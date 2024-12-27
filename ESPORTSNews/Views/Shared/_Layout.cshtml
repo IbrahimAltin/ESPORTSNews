@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ESPORTSNews</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ESPORTSNews.styles.css" asp-append-version="true" />
+    <style>
+        .nav-item {
+            border-right: 1px solid #1f1f1f;
+            border-left: 1px solid #1f1f1f;
+        }
+
+        .navbar-light .navbar-nav .nav-link.text-dark {
+            color: #BFBFCB !important;
+        }
+
+        .auth {
+            display: flex;
+            align-items: center;
+            position: sticky;
+            right: 20px;
+            list-style: none;
+        }
+
+        .auth-links a {
+            margin-left: 10px;
+            padding: 5px 15px;
+            border: 1px solid green;
+            border-radius: 5px;
+            color: green;
+            text-decoration: none;
+            transition: background 0.3s, color 0.3s;
+        }
+
+            .auth-links a:hover {
+                background: green;
+                color: #fff;
+            }
+
+        .username-display {
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            background-color: rgba(5, 5, 9, 0.8);
+        }
+
+        .dropdown-item {
+            color: #BFBFCB;
+        }
+
+            .dropdown-item:hover {
+                background-color: #4caf50;
+                color: white;
+            }
+
+        .username-display {
+            color: white !important;
+        }
+    </style>
+</head>
+
+<body style="background-color: #0B0B0B; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <header style="background-color: rgba(5, 5, 9)">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light box-shadow mb-3" style="border-bottom: 1px solid #1f1f1f">
+            <div class="container-fluid">
+                <a class="navbar-brand" style="color:#4caf50" asp-area="" asp-controller="Home" asp-action="Index"><img alt="ESPORTSNews-Logo" height="30" src="~/images/logo/ESPORTSNews.png" width="184" /></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1" style="justify-content: center">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" style="border-left: 2px solid #1f1f1f" asp-area="" asp-controller="Games" asp-action="Index">Oyunlar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Teams" asp-action="Index">Takımlar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" style="border-right: 2px solid #1f1f1f" asp-area="" asp-controller="About" asp-action="Index">Hakkında</a>
+                        </li>
+                    </ul>
+                    <ul class="auth navbar-nav">
+                        @{
+                            var username = ViewContext.HttpContext.Session.GetString("Username");
+                        }
+                        @if (!string.IsNullOrEmpty(username))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="username-display nav-link dropdown-toggle" href="#" id="usernameDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">@username</a>
+                                <ul class="dropdown-menu" aria-labelledby="usernameDropdown">
+                                    <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">Çıkış</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="auth-links">
+                                <a href="@Url.Action("Login", "Account")">Giriş Yap</a>
+                            </li>
+                            <li class="auth-links">
+                                <a href="@Url.Action("Register", "Account")">Kayıt Ol</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+        </main>
+    </div>
+
+    <footer class="footer text-muted" style="border-top: 1px solid #1f1f1f">
+        <div class="container" style="color: #BFBFCB;">
+            &copy; 2024 - ESPORTSNews - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

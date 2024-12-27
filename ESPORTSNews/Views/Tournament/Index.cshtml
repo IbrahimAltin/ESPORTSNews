@@ -1,0 +1,195 @@
+﻿@{
+    ViewData["Title"] = "Tournament";
+}
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ESPORTSNews.styles.css" asp-append-version="true" />
+
+<style>
+    
+    h3 {
+        color: #4caf50;
+    }
+
+    .matches {
+        background-color: #1E1E1E;
+        width: 75%;
+        min-width: 500px;
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+    }
+
+    .matches:hover {
+        transform: scale(1.05);
+        background-color: #2b2b2b;
+    }
+
+    .team-block {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin-bottom: 0.5rem;
+        text-decoration: none;
+        color: #BFBFCB;
+        cursor: pointer;
+    }
+
+        .team-block:hover {
+            color: #BFBFCB;
+        }
+
+    .versus {
+        color: #BFBFCB;
+        text-align: center;
+        margin: 1rem 0;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    .baslik {
+        text-decoration: none;
+        color: #BFBFCB;
+    }
+
+        .baslik:hover {
+            color: #BFBFCB;
+        }
+
+    #baslik {
+        text-align: center;
+        color: #BFBFCB;
+        font-size: 30px;
+        padding: 12px;
+    }
+
+    #league-of-legends, #counter-strike2{
+        cursor: pointer;
+        color: #BFBFCB; /* Normal renk */
+        transition: color 0.3s ease;
+    }
+
+</style>
+
+<div class="Tournament" height="auto">
+    <div class="container mx-auto p-4">
+        <div class="baslik"><h1 id="baslik"><strong id="counter-strike2">Counter-Strike2: PGL CS2 Major Copenhagen 2024</strong></h1></div>
+        <div class="flex flex-col items-center space-y-4">
+            <!-- Match 1 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#eternalfire" id="eternalfire" class="team-block">
+                    <img alt="ETERNALFIRE Team" class="rounded-full" height="50" src="~/images/teams/cs2/eternalfire.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">ETERNALFIRE</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#cloud9" id="cloud9" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">CLOUD9</h3>
+                    <img alt="CLOUD9 Team" class="rounded-full" height="50" src="~/images/teams/cs2/cloud9.png" width="50" />
+                </a>
+            </div>
+
+            <!-- Match 2 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#faze" id="faze" class="team-block">
+                    <img alt="FAZE Team" class="rounded-full" height="50" src="~/images/teams/cs2/faze.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">FAZE</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#g2" id="g2" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">G2</h3>
+                    <img alt="G2 Team" class="rounded-full" height="50" src="~/images/teams/cs2/g2.png" width="50" />
+                </a>
+            </div>
+
+            <!-- Match 3 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#mouz" id="mouz" class="team-block">
+                    <img alt="MOUZ Team" class="rounded-full" height="50" src="~/images/teams/cs2/mouz.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">MOUZ</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#navi" id="navi" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">NAVI</h3>
+                    <img alt="NAVI Team" class="rounded-full" height="50" src="~/images/teams/cs2/navi.png" width="50" />
+                </a>
+            </div>
+
+            <!-- Match 4 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#pain" id="pain" class="team-block">
+                    <img alt="PAIN Team" class="rounded-full" height="50" src="~/images/teams/cs2/pain.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">PAIN</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#teamspirit" id="teamspirit" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">TEAMSPIRIT</h3>
+                    <img alt="TEAMSPIRIT Team" class="rounded-full" height="50" src="~/images/teams/cs2/teamspirit.png" width="50" />
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="Tournament" height="auto">
+    <div class="container mx-auto p-4">
+        <div class="baslik"><h1 id="baslik"><strong id="league-of-legends">League of Legends: 2024 World Championship</strong></h1></div>
+        <div class="flex flex-col items-center space-y-4">
+            <!-- Match 1 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#fly" id="fly" class="team-block">
+                    <img alt="FLYQUEST Team" class="rounded-full" height="50" src="~/images/teams/lol/fly.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">FLYQUEST</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#geng" id="geng" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">GEN-G</h3>
+                    <img alt="GEN-G Team" class="rounded-full" height="50" src="~/images/teams/lol/geng.png" width="50" />
+                </a>
+            </div>
+
+            <!-- Match 2 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#t1" id="t1" class="team-block">
+                    <img alt="T1 Team" class="rounded-full" height="50" src="~/images/teams/lol/t1.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">T1</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#tes" id="tes" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">TES</h3>
+                    <img alt="TES Team" class="rounded-full" height="50" src="~/images/teams/lol/tes.png" width="50" />
+                </a>
+            </div>
+
+            <!-- Match 3 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#blg" id="blg" class="team-block">
+                    <img alt="BLG Team" class="rounded-full" height="50" src="~/images/teams/lol/blg.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">BLG</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#hle" id="hle" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">HLE</h3>
+                    <img alt="HLE Team" class="rounded-full" height="50" src="~/images/teams/lol/hle.png" width="50" />
+                </a>
+            </div>
+
+            <!-- Match 4 -->
+            <div class="matches rounded shadow w-full ">
+                <a href="#lng" id="lng" class="team-block">
+                    <img alt="LNG Team" class="rounded-full" height="50" src="~/images/teams/lol/lng.png" width="50" />
+                    <h3 class="ml-4 text-xl font-bold">LNG</h3>
+                </a>
+                <div class="versus">VS</div>
+                <a href="#wbg" id="wbg" class="team-block">
+                    <h3 class="mr-4 text-xl font-bold">WBG</h3>
+                    <img alt="WBG Team" class="rounded-full" height="50" src="~/images/teams/lol/wbg.png" width="50" />
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

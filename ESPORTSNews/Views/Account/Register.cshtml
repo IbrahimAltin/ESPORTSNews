@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<style>
+    .main {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 82vh;
+        color: #FAFAFA;
+    }
+
+    .register-container {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        width: 100%;
+        max-width: 400px;
+    }
+
+        .register-container h2 {
+            margin-bottom: 20px;
+            color: #4caf50;
+        }
+
+        .register-container input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #FAFAFA;
+            font-size: 14px;
+        }
+
+            .register-container input::placeholder {
+                color: #FAFAFA; /* Gri renk */
+            }
+
+    .register {
+        width: 100%;
+        padding: 10px;
+        margin-top: 10px;
+        background-color: #4caf50;
+        color: #FAFAFA;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .register:hover {
+            background-color: #45a049;
+        }
+
+</style>
+
+<div class="main">
+    <div class="register-container">
+        <h2>Yeni Hesap Oluştur</h2>
+        <form method="post" asp-action="Register">
+            <input type="text" name="username" placeholder="Kullanıcı Adı" required />
+            <input type="text" name="fullName" placeholder="Ad Soyad" required />
+            <input type="email" name="email" placeholder="E-posta" required />
+            <input type="tel" name="phoneNumber" placeholder="Telefon Numarası" required />
+            <input type="password" name="password" placeholder="Şifre" required />
+            <input type="password" name="confirmPassword" placeholder="Şifreyi Doğrula" required />
+            <button type="submit" class="register">Kayıt Ol</button>
+        </form>
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="text-danger">@ViewBag.ErrorMessage</div>
+        }
+    </div>
+</div>

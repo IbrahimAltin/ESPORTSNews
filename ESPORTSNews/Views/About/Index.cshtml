@@ -1,0 +1,359 @@
+﻿@{
+    ViewData["Title"] = "About Us";
+}
+
+<style>
+    .contact {
+        color: #BFBFCB;
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .sections {
+        padding: 48px 0 48px 0;
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 1272px;
+        border-top: 1px solid #1f1f1f;
+    }
+
+    .right-section {
+        background-color: #1A1A20;
+        padding: 20px;
+        border-radius: 10px;
+        position: relative; 
+    }
+
+    .section-left {
+        width: 47.5%;
+    }
+
+    .section-right {
+        width: 47.5%;
+        position: relative; 
+    }
+
+    h2 {
+        color: #FAFAFA;
+        font-size: 2em;
+        margin-bottom: 20px;
+    }
+
+    h3 {
+        color: #FAFAFA;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0 0 24px;
+    }
+
+    p {
+        font-size: 1em;
+    }
+
+    .title {
+        color: white;
+        font-size: 20px;
+        margin: 48px 0 24px;
+    }
+
+    .author {
+        color: white;
+        font-size: 20px;
+        padding: 24px 0 4px;
+    }
+
+    label {
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    #query-type, #company-type {
+        font-size: 12px;
+        color: #BFBFCB;
+        font-weight: bold;
+        background-color: rgba(47, 47, 54);
+    }
+
+    #company, #name, #email, #message {
+        font-size: 12px;
+        background-color: rgba(47, 47, 54);
+    }
+
+    .logos {
+        display: flex;
+        justify-content: space-between;
+    }
+
+        .logos img {
+            width: 50px;
+            height: auto;
+        }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 5px;
+            background-color: #2c2c2f;
+            color: #ffffff;
+        }
+
+            .form-group input::placeholder, .form-group textarea::placeholder {
+                color: #888;
+            }
+
+        .form-group textarea {
+            resize: vertical;
+            height: 100px;
+        }
+
+    .form-row {
+        display: flex;
+        justify-content: space-between;
+    }
+
+        .form-row .form-group {
+            width: 48%;
+        }
+
+    .submit-btn {
+        background-color: #1c1c1f;
+        color: #ffffff;
+        padding: 10px 20px;
+        border: 2px solid rgba(72,249,85);
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+        .submit-btn:hover {
+            background-color: rgba(72,249,85);
+            color: #000;
+        }
+
+    .success-message {
+        display: none;
+        position: absolute;
+        top: 50%; 
+        left: 50%; 
+        transform: translate(-50%, -50%); 
+        background-color: #4caf50;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        z-index: 10; 
+        text-align: center; 
+    }
+
+    .blur {
+        filter: blur(2px);
+    }
+
+    .tick {
+        display: inline-block;
+        width: 50px; 
+        height: 50px; 
+        background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Check_mark_green.svg/1200px-Check_mark_green.svg.png'); 
+        background-size: cover;
+        margin-right: 8px; 
+        border-radius: 50%;
+    }
+
+
+    .whoweare {
+        color: #fff;
+        margin: 0;
+        padding: 0;
+    }
+
+    .weare {
+        text-align: center;
+        color: #FAFAFA;
+        font-size: 36px;
+        background: linear-gradient(to right, #4caf50, #4a90e2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .container {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .weare-card {
+        margin: 10px;
+        width: 250px;
+        padding: 10px;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+        .weare-card img {
+            width: 100%;
+            height: 200px;
+            border-radius: 50%;
+        }
+
+    .weare-title {
+        font-size: 16px;
+        font-weight: bold;
+        margin: 5px 0 5px;
+    }
+
+    .weare-info {
+        font-size: 12px;
+        color: #b3b3b3;
+        background-color: #333;
+        border-radius: 4px;
+        padding: 2px 6px;
+        display: inline-block;
+        margin-top: 5px;
+    }
+
+
+</style>
+
+
+<div class="whoweare">
+    <h1 class="weare">BİZ KİMİZ</h1>
+    <div class="container">
+        <div class="weare-card">
+            <img alt="İbrahim Altın" height="50" src="~/images/about/who-we-are/ibrahim.jpg" width="50" />
+            <div class="weare-title">İbrahim Altın</div>
+            <div class="weare-info">Öğrenci</div>
+        </div>
+
+        <div class="weare-card">
+            <img alt="Emin Kane" height="50" src="~/images/about/who-we-are/emin.jpg" width="50" />
+            <div class="weare-title">Emin Kane</div>
+            <div class="weare-info">Öğrenci</div>
+        </div>
+
+        <div class="weare-card">
+            <img alt="Çağatay Deniz" height="50" src="~/images/about/who-we-are/cagatay.jpg" width="50" />
+            <div class="weare-title">Çağatay Deniz</div>
+            <div class="weare-info">Öğrenci</div>
+        </div>
+
+        <div class="weare-card">
+            <img alt="A.Berke Güler" height="50" src="~/images/about/who-we-are/berke.jpg" width="50" />
+            <div class="weare-title">A.Berke Güler</div>
+            <div class="weare-info">Öğrenci</div>
+        </div>
+
+    </div>
+</div>
+
+
+<div class="contact">
+    <div class="sections">
+        <div class="section-left">
+            <div class="left-section">
+                <h2>Bizimle iletişime geçin</h2>
+                <p>Gelişmiş araçlarımızı kullanın ve e-spor pazarından haberdar olun. E-spor hakkında öğrenmek istediğiniz her şey burada.</p>
+                <p class="title">Müşterilerimiz neden ESPORTSNews'i seçiyor?</p>
+                <p>"E-spor, son yıllarda genç nesil arasında büyük bir popülarite kazandı. Bu, sadece bir oyun değil, aynı zamanda bir kariyer fırsatı."</p>
+                <p class="author">Sezgin "Fabre" Kalaycı</p>
+                <p>Eternal Fire Coach</p>
+                <div class="logos">
+                    <img alt="ETERNAL FIRE logo" height="50" src="~/images/about/teams/eternalfire.png" width="50" />
+                    <img alt="G2 logo" height="50" src="~/images/about/teams/g2.png" width="50" />
+                    <img alt="NAVI logo" height="50" src="~/images/about/teams/navi.png" width="50" />
+                    <img alt="TEAMSIPIRIT logo" height="50" src="~/images/about/teams/teamspirit.png" width="50" />
+                </div>
+            </div>
+        </div>
+        <div class="section-right">
+            <div class="right-section">
+                <h3>İletişim Formu</h3>
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="query-type">Sorgulama tipi</label>
+                        <select id="query-type" name="query-type">
+                            <option value="" disabled selected>Sorgulama tipi</option>
+                            <option value="report">Rapor sorgusu</option>
+                            <option value="consulting">Danışmanlık sorgusu</option>
+                            <option value="media">Medya sorgulama</option>
+                            <option value="dashboard">Pano erişimi</option>
+                            <option value="advertising">Reklam sorgulama</option>
+                            <option value="pro-subscription">PRO abonelik</option>
+                            <option value="streams-charts">Streams Charts soruşturma</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="company">Şirket</label>
+                            <input id="company" name="company" placeholder="Buraya yaz" type="text" />
+                        </div>
+                        <div class="form-group">
+                            <label for="company-type">Şirket türü</label>
+                            <select id="company-type" name="company-type">
+                                <option value="" disabled selected>Şirket türü</option>
+                                <option value="esports-team">E-spor takımı / organizasyonu</option>
+                                <option value="esports-organizer">E-spor organizatörü</option>
+                                <option value="agency">Ajans</option>
+                                <option value="media">Medya</option>
+                                <option value="vendor">Satıcı/Tedarikçi</option>
+                                <option value="service">Hizmet</option>
+                                <option value="other">Diğer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">İsim *</label>
+                            <input id="name" name="name" placeholder="Buraya yaz" required type="text" />
+                        </div>
+                        <div class="form-group">
+                            <label for="email">E-posta *</label>
+                            <input id="email" name="email" placeholder="Buraya yaz" required type="email" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">İleti *</label>
+                        <textarea id="message" name="message" placeholder="Buraya yaz" required></textarea>
+                    </div>
+                    <button class="submit-btn" type="submit">Göndermek</button>
+                </form>
+            </div>
+            <div class="success-message" id="success-message">
+                <img class="tick" alt="tick" height="50" src="~/images/about/tick.png" /> <br />
+                Başarıyla gönderildi!
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.getElementById('contact-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+        document.querySelector('.right-section').classList.add('blur'); 
+        document.getElementById('success-message').style.display = 'block';
+        setTimeout(() => {
+            document.querySelector('.right-section').classList.remove('blur');
+            document.getElementById('success-message').style.display = 'none';
+        }, 3000);
+    });
+</script>

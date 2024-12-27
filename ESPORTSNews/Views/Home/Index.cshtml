@@ -1,0 +1,147 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<style>
+    .main {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #fff;
+    }
+
+    .banner {
+        text-align: center;
+        padding: 100px 20px;
+        color: #fff;
+        position: relative;
+    }
+
+        .banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+        }
+
+    .banner-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .banner h2 {
+        color: #4caf50;
+        font-size: 48px;
+        margin-bottom: 20px;
+    }
+
+    .banner p {
+        font-size: 18px;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    .cta-button {
+        margin-top: 20px;
+        padding: 15px 30px;
+        font-size: 18px;
+        color: #fff;
+        background: #4caf50;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .cta-button:hover {
+            background: #1e6120;
+        }
+
+    .features-section {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+        .features-section h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #4caf50;
+        }
+
+    .features {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        width: 300px;
+        color: #fff;
+        text-align: center;
+    }
+
+        .feature-card i {
+            font-size: 40px;
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+</style>
+
+<div class="main">
+    <div class="banner">
+        <div class="banner-content">
+            <h2>E-Spor Dünyasına Hoş Geldiniz!</h2>
+            <p><i>E-spor turnuvaları, heyecan ve rekabet dolu bir dünya. Hemen katıl ve kendini göster!</i></p>
+            <form method="post" action="/Tournament">
+                <button class="cta-button">Turnuvaları Görüntüle</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="features-section" id="features">
+        <h2>Neden Bizi Seçmelisiniz?</h2>
+        <div class="features">
+            <div class="feature-card">
+                <i class="fas fa-gamepad"></i>
+                <h3>Profesyonel Turnuvalar</h3>
+                <p>Rekabetçi oyunların tadını çıkar ve büyük ödüller kazan.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-trophy"></i>
+                <h3>Ödüller ve Şöhret</h3>
+                <p>Kazananların ödülleri topladığı ve isimlerini duyurduğu bir yer!</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-users"></i>
+                <h3>Topluluk Etkileşimi</h3>
+                <p>Dünyanın dört bir yanından oyuncularla tanış.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
