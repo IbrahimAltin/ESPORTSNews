@@ -1,1 +1,377 @@
 # ESPORTSNews
+
+E-spor dünyasını tek platformdan takip etmek için geliştirilen ASP.NET Core 8 MVC uygulaması. Oyunlar, takımlar,
+kadrolar (oyuncu ve koç), turnuvalar ve maçlar tek yerde toplanır; ilerleyen fazlarda Twitch ve Kick'teki canlı
+turnuva yayınlarına yönlendirme ve anlık izleyici toplamları eklenecektir.
+
+> **v2.0:** Proje bir üniversite web programlama projesi olarak başladı (v1.x). v2.0 ile birlikte ticari bir
+> ürüne dönüşüm süreci başlamıştır: gerçek veri kaynakları, genişletilebilir veri modeli, API ve güvenlik
+> iyileştirmeleri eklenmiştir. Ticari yayına geçmeden önce veri kaynaklarının lisans koşulları gözden geçirilmelidir
+> (bkz. [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)).
+
+## İçindekiler
+
+- [Özellikler](#özellikler)
+- [Teknolojiler](#teknolojiler)
+- [Mimari](#mimari)
+- [Veri modeli](#veri-modeli)
+- [Klasör yapısı](#klasör-yapısı)
+- [Kurulum](#kurulum)
+- [Yapılandırma](#yapılandırma)
+- [Sayfalar](#sayfalar)
+- [API](#api)
+- [Veri senkronu nasıl çalışır?](#veri-senkronu-nasıl-çalışır)
+- [Yeni bir oyun ya da veri kaynağı eklemek](#yeni-bir-oyun-ya-da-veri-kaynağı-eklemek)
+- [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)
+- [Güvenlik](#güvenlik)
+- [Yol haritası](#yol-haritası)
+- [Sorun giderme](#sorun-giderme)
+
+## Özellikler
+
+**Mevcut (Faz 0 + Faz 1)**
+
+- 12 oyunluk katalog (CS2, VALORANT, League of Legends, Dota 2, PUBG, Rainbow Six Siege ve diğerleri).
+- CS2, VALORANT ve LoL için PandaScore'dan otomatik veri senkronu: canlı, yaklaşan ve biten maçlar, turnuvalar,
+  takımlar ve güncel kadrolar.
+- Organizasyon bazlı görünüm: örneğin NAVI'nin CS2 ve VALORANT takımları aynı organizasyon altında birbirine bağlı.
+- Takım detay sayfası: oyuncular, koç ve teknik ekip, eski kadro, organizasyonun diğer oyunlardaki takımları, maç geçmişi.
+- Oyun detay sayfası: canlı ve yaklaşan maçlar, o oyunda müsabakada olan takımlar ve kadroları.
+- Arama ve filtreleme: takım adı, kısaltma, organizasyon ya da kadrodaki oyuncu takma adıyla arama; oyuna ve
+  turnuva durumuna göre filtre.
+- Maçlara ait resmi ve co-stream yayın linkleri (Twitch, Kick, YouTube) veritabanında tutulur.
+- JSON REST API ve Swagger arayüzü.
+- Kullanıcı kaydı ve girişi (hash'lenmiş şifrelerle).
+
+**Planlanan**
+
+- Twitch ve Kick canlı yayın toplayıcı, maç başına ve oyun başına anlık izleyici toplamı (Faz 2).
+- Liquipedia ile koç/analist bilgisi ve kadro geçmişi, gelişmiş tam metin arama (Faz 3).
+- SignalR ile canlı güncellenen sayfalar, izleyici grafikleri, favori takım bildirimleri (Faz 4).
+
+## Teknolojiler
+
+| Katman | Teknoloji |
+|---|---|
+| Uygulama | ASP.NET Core 8 MVC (Razor views) |
+| Veritabanı | SQL Server, Entity Framework Core 9 (code-first migration) |
+| Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`) |
+| API belgeleri | Swashbuckle (Swagger / OpenAPI) |
+| Arayüz | Bootstrap, özel CSS (`wwwroot/css/esports.css`) |
+| Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher` |
+| Dış veri | PandaScore REST API |
+
+## Mimari
+
+```
+                    ┌────────────────────────────┐
+                    │  PandaScore REST API        │  (ileride: Liquipedia, GRID, Twitch, Kick)
+                    └─────────────┬──────────────┘
+                                  │ IEsportsDataProvider
+                    ┌─────────────▼──────────────┐
+                    │  EsportsSyncWorker          │  5 dk'da bir tetiklenir
+                    │   └─ EsportsSyncService     │  upsert + ExternalId eşleme
+                    └─────────────┬──────────────┘
+                                  │ EF Core
+                    ┌─────────────▼──────────────┐
+                    │  SQL Server                 │
+                    └─────────────┬──────────────┘
+                                  │ EsportsQueryService
+              ┌───────────────────┴───────────────────┐
+   ┌──────────▼──────────┐                 ┌──────────▼──────────┐
+   │ MVC sayfaları        │                 │ /api/v1 JSON API     │
+   │ Games, Teams,        │                 │ EsportsApiController │
+   │ Tournament           │                 │                      │
+   └─────────────────────┘                 └──────────────────────┘
+```
+
+Temel ilkeler:
+
+- **Sayfalar ve API her zaman yerel veritabanından okur.** Dış API'ye istek sadece arka plan senkronundan gider;
+  böylece ziyaretçi sayısı dış API limitlerini etkilemez.
+- **Veri kaynağı değiştirilebilir.** Senkron servisi sadece `IEsportsDataProvider` arayüzünü ve sağlayıcıdan bağımsız
+  ara modelleri (`ProviderMatch`, `ProviderTeam`...) bilir. Yeni kaynak eklemek için yeni bir sınıf yazmak yeterlidir.
+- **Kaynaklar arası eşleme `ExternalId` tablosuyla yapılır.** Aynı takımın PandaScore ve (ileride) Liquipedia
+  kayıtları tek bir yerel `Team` kaydına bağlanır.
+
+## Veri modeli
+
+```
+Game (CS2, VALORANT, LoL ...)
+ ├─ Team ─────────────── Organization (NAVI, Eternal Fire ...)
+ │   └─ RosterMembership ── Person (oyuncu / koç / analist)
+ │        Role: Player | Substitute | Coach | AssistantCoach | Analyst | Manager
+ │        StartDate, EndDate (EndDate boşsa güncel kadro)
+ └─ Tournament
+     └─ Match (Upcoming | Live | Finished | Canceled | Postponed)
+         ├─ MatchOpponent (takım + skor)
+         └─ LiveStream (Twitch / Kick / YouTube kanalı, resmi mi, izleyici)
+              └─ StreamSnapshot (izleyici sayısı zaman serisi, Faz 2)
+
+ExternalId (EntityType, EntityId, Provider, ExternalKey)  → harici kaynak eşlemesi
+User                                                       → site kullanıcıları
+```
+
+| Tablo | Açıklama |
+|---|---|
+| `Games` | Oyunlar. `PandaScoreSlug` doluysa o oyun senkronlanır. `TwitchGameId` ve `KickCategoryId` Faz 2 için ayrıldı. |
+| `Organizations` | Kulüp/organizasyon. Bir organizasyonun her oyunda ayrı takımı olabilir. |
+| `Teams` | Organizasyonun bir oyundaki takımı. `RosterSyncedAt` kadronun en son ne zaman yenilendiğini tutar. |
+| `People` | Oyuncu, koç ve diğer ekip üyeleri. |
+| `RosterMemberships` | Kişinin takımdaki görevi ve tarih aralığı. Kadrodan ayrılanlar silinmez, `EndDate` alır. |
+| `Tournaments` | Turnuva; lig, seri, tier, bölge, tarih ve durum bilgisiyle. |
+| `Matches`, `MatchOpponents` | Maçlar, taraflar ve skorlar. |
+| `Streams`, `StreamSnapshots` | Yayın kanalları ve izleyici geçmişi. |
+| `ExternalIds` | Yerel kaydın harici sağlayıcıdaki kimliği. |
+
+Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** çevrilerek gösterilir.
+
+## Klasör yapısı
+
+```
+ESPORTSNews/
+├─ Controllers/
+│  ├─ Api/EsportsApiController.cs     JSON API (/api/v1)
+│  ├─ GamesController.cs              /Games, /Games/Details/{slug}
+│  ├─ TeamsController.cs              /Teams, /Teams/Details/{id}
+│  ├─ TournamentController.cs         /Tournament
+│  └─ AccountController.cs            kayıt / giriş / çıkış
+├─ Data/AppDbContext.cs               EF Core bağlamı ve tablo yapılandırması
+├─ Migrations/                        veritabanı migration'ları
+├─ Models/
+│  ├─ Esports/                        veri modeli, enum'lar, view model'ler
+│  └─ User.cs
+├─ Services/
+│  ├─ Esports/
+│  │  ├─ Providers/
+│  │  │  ├─ IEsportsDataProvider.cs   veri kaynağı arayüzü + ara modeller
+│  │  │  └─ PandaScoreProvider.cs     PandaScore istemcisi
+│  │  ├─ EsportsSyncService.cs        sağlayıcı verisini veritabanına yazar
+│  │  ├─ EsportsSyncWorker.cs         zamanlanmış arka plan işi
+│  │  ├─ EsportsQueryService.cs       sayfa ve API sorguları
+│  │  ├─ EsportsSeeder.cs             boş veritabanı için başlangıç verisi
+│  │  └─ Slug.cs                      URL dostu ad üretici
+│  └─ UserService.cs
+├─ Views/                             Razor sayfaları (_MatchRow ortak maç satırı)
+├─ wwwroot/                           CSS, JS, görseller
+├─ appsettings.json
+└─ Program.cs                         servis kayıtları ve uygulama başlangıcı
+```
+
+## Kurulum
+
+### Gereksinimler
+
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- SQL Server (Express, Developer ya da LocalDB yeterli)
+- İsteğe bağlı: Visual Studio 2022 veya VS Code
+- İsteğe bağlı: EF Core komut satırı aracı → `dotnet tool install --global dotnet-ef --version 9.0.0`
+
+### Adımlar
+
+1. **Bağlantı cümlesini ayarlayın.** `ESPORTSNews/appsettings.json` içindeki `ConnectionStrings:DefaultConnection`
+   değerini kendi SQL Server'ınıza göre düzenleyin. Örnekler:
+
+   ```jsonc
+   // Windows kimlik doğrulaması
+   "Data Source=BILGISAYAR_ADI;Initial Catalog=ESPORTSNews;Integrated Security=True;Trust Server Certificate=True"
+   // LocalDB
+   "Server=(localdb)\\MSSQLLocalDB;Database=ESPORTSNews;Trusted_Connection=True"
+   // SQL kullanıcı adı / şifre
+   "Server=localhost,1433;Database=ESPORTSNews;User Id=sa;Password=...;TrustServerCertificate=True"
+   ```
+
+   Şifre içeren bağlantı cümlelerini `appsettings.json` yerine user-secrets'a koyun (aşağıda).
+
+2. **PandaScore API anahtarı alın (isteğe bağlı ama önerilir).** https://app.pandascore.co adresinde ücretsiz hesap
+   açın ve token'ı user-secrets ile kaydedin. Anahtar asla koda ya da `appsettings.json`'a yazılmamalıdır.
+
+   ```bash
+   cd ESPORTSNews
+   dotnet user-secrets set "PandaScore:ApiKey" "<token>"
+   ```
+
+   Anahtar yoksa site başlangıç verisiyle çalışır, senkron servisi devreye girmez.
+
+3. **Uygulamayı çalıştırın.**
+
+   ```bash
+   cd ESPORTSNews
+   dotnet run
+   ```
+
+   ya da Visual Studio'da `ESPORTSNews.sln` dosyasını açıp **F5**. Varsayılan adresler:
+   `http://localhost:5054` ve `https://localhost:7080`.
+
+   Development ortamında uygulama açılırken migration'ları kendisi uygular ve veritabanı boşsa başlangıç verisini
+   (oyunlar, takımlar, örnek turnuvalar) ekler. Elle uygulamak isterseniz:
+
+   ```bash
+   dotnet ef database update
+   ```
+
+4. **Kontrol edin.** `/Games`, `/Teams`, `/Tournament` sayfalarını ve `/swagger` adresini açın. PandaScore anahtarı
+   girdiyseniz birkaç saniye içinde konsolda `PandaScore: Counter-Strike 2 senkronlandı (...)` satırlarını görürsünüz.
+
+## Yapılandırma
+
+Tüm ayarlar `appsettings.json`, `appsettings.{Ortam}.json`, user-secrets ya da ortam değişkenleriyle verilebilir.
+Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `PandaScore__ApiKey`).
+
+| Anahtar | Varsayılan | Açıklama |
+|---|---|---|
+| `ConnectionStrings:DefaultConnection` | (zorunlu) | SQL Server bağlantı cümlesi |
+| `PandaScore:ApiKey` | boş | PandaScore token'ı. Boşsa senkron çalışmaz. |
+| `PandaScore:BaseUrl` | `https://api.pandascore.co/` | API adresi (test için sahte sunucuya yönlendirilebilir) |
+| `PandaScore:PageSize` | `100` | Tek istekte alınan kayıt sayısı (en fazla 100) |
+| `EsportsSync:Enabled` | `true` | Arka plan senkronunu açar/kapatır |
+| `EsportsSync:MatchIntervalMinutes` | `5` | Maç senkronu aralığı (dakika) |
+| `EsportsSync:RosterRefreshHours` | `12` | Kadroların yenilenme aralığı (saat) |
+| `Database:MigrateOnStartup` | `false` | Production'da açılışta migration uygulamak için `true` yapın |
+
+## Sayfalar
+
+| Adres | İçerik |
+|---|---|
+| `/Games` | Oyun kataloğu; canlı/yaklaşan maç sayısı, anlık istemci tarafı arama |
+| `/Games/Details/{slug}` | Oyunun canlı ve yaklaşan maçları, müsabakadaki takımlar ve kadroları (örn. `/Games/Details/cs2`) |
+| `/Teams?game=&q=&page=` | Takım arama ve oyuna göre filtre (örn. `/Teams?game=valorant&q=navi`) |
+| `/Teams/Details/{id}` | Takım: oyuncular, koç/ekip, eski kadro, organizasyonun diğer takımları, maçlar |
+| `/Tournament?game=&status=&q=` | Turnuvalar ve maçları; oyun, durum (`Upcoming`, `Running`, `Finished`) ve metin filtresi |
+
+## API
+
+Development ortamında etkileşimli belgeler `/swagger` adresindedir. Tüm uçlar `GET`'tir ve JSON döner.
+
+| Uç | Parametreler | Açıklama |
+|---|---|---|
+| `/api/v1/games` | | Oyunlar, takım ve maç sayılarıyla |
+| `/api/v1/games/{slug}/teams` | | Oyunda müsabakadaki takımlar + güncel kadrolar |
+| `/api/v1/teams` | `game`, `q`, `page`, `pageSize` | Takım arama |
+| `/api/v1/teams/{id}` | | Takım, kadro, organizasyon ve son 20 maç |
+| `/api/v1/organizations/{slug}` | | Organizasyonun tüm oyunlardaki takımları ve kadroları |
+| `/api/v1/tournaments` | `game`, `status`, `q` | Turnuvalar ve maçları |
+| `/api/v1/matches` | `game`, `status`, `take` | Maçlar ve yayın linkleri |
+
+`status` değerleri: maçlar için `Upcoming`, `Live`, `Finished`, `Canceled`, `Postponed`; turnuvalar için
+`Upcoming`, `Running`, `Finished`.
+
+### Örnekler
+
+```bash
+# Şu an canlı CS2 maçları ve yayın linkleri
+curl "https://localhost:7080/api/v1/matches?game=cs2&status=Live"
+
+# NAVI organizasyonunun tüm oyunlardaki kadroları
+curl "https://localhost:7080/api/v1/organizations/natus-vincere"
+```
+
+Örnek yanıt (`/api/v1/matches?status=Live`, test verisiyle):
+
+```json
+[
+  {
+    "match": {
+      "id": 9,
+      "name": "EF vs NAVI",
+      "status": "Live",
+      "bestOf": 3,
+      "beginAt": "2026-12-08T19:02:38Z",
+      "opponents": [
+        { "teamId": 1, "name": "Eternal Fire", "score": 1 },
+        { "teamId": 6, "name": "Natus Vincere", "score": 0 }
+      ]
+    },
+    "tournament": { "id": 3, "displayName": "BLAST Premier World Final 2026 Playoffs", "game": "cs2" },
+    "streams": [
+      { "platform": "Twitch", "channel": "blastpremier", "url": "https://www.twitch.tv/blastpremier", "language": "en", "isOfficial": true },
+      { "platform": "Kick", "channel": "turkcecs", "url": "https://kick.com/turkcecs", "language": "tr", "isOfficial": false }
+    ]
+  }
+]
+```
+
+## Veri senkronu nasıl çalışır?
+
+Her turda (varsayılan 5 dakika), `PandaScoreSlug` alanı dolu olan her oyun için:
+
+1. `/{oyun}/matches/running`, `/upcoming` ve `/past` uçlarından maçlar çekilir.
+2. Her maç için turnuva, takımlar, maç, skorlar ve yayın linkleri veritabanına **upsert** edilir. Kayıt daha önce
+   görülmüşse `ExternalId` ile bulunur ve güncellenir; görülmemişse oluşturulur.
+3. Başlangıç verisindeki bir takımla aynı isimde gelen takım (ör. "Eternal Fire"), yeni kayıt açılmadan mevcut
+   kayda bağlanır.
+4. Turnuva durumları (yaklaşan / devam ediyor / bitti) maçlara ve tarihlere göre yeniden hesaplanır.
+5. Bu turda görülen ve kadrosu `RosterRefreshHours` süresinden eski olan takımların kadroları `/{oyun}/teams`
+   ucundan yenilenir. Listeden çıkan oyuncular silinmez, `EndDate` alarak "eski kadro"ya geçer.
+
+**İstek bütçesi:** 3 oyun × 3 istek × 12 tur ≈ saatte 108 istek + kadro yenilemeleri. Ücretsiz plan saatte 1.000
+istek verdiği için oyun sayısını artırmak mümkündür. Limit aşılırsa (HTTP 429) o tur atlanır ve log'a yazılır.
+
+## Yeni bir oyun ya da veri kaynağı eklemek
+
+**Senkronlanan oyun eklemek:** `Games` tablosunda ilgili oyunun `PandaScoreSlug` alanını PandaScore'daki URL
+önekiyle doldurun (ör. `csgo`, `valorant`, `lol`, `dota2`; diğer oyunlar için
+[PandaScore belgelerine](https://developers.pandascore.co) bakın).
+
+```sql
+UPDATE Games SET PandaScoreSlug = 'dota2' WHERE Slug = 'dota2';
+```
+
+Her yeni oyun saatte yaklaşık 36 istek ekler.
+
+**Yeni veri kaynağı eklemek:**
+
+1. `Services/Esports/Providers/` altında `IEsportsDataProvider` arayüzünü uygulayan bir sınıf yazın.
+2. Gerekirse `DataProvider` enum'una yeni bir değer ekleyin.
+3. `Program.cs` içinde kaydedin:
+
+   ```csharp
+   builder.Services.AddHttpClient<YeniProvider>();
+   builder.Services.AddTransient<IEsportsDataProvider>(sp => sp.GetRequiredService<YeniProvider>());
+   ```
+
+Senkron servisi kayıtlı ve yapılandırılmış tüm sağlayıcıları sırayla çalıştırır; başka bir değişiklik gerekmez.
+
+## Veri kaynakları ve lisans
+
+| Kaynak | Durum | Not |
+|---|---|---|
+| PandaScore | Kullanılıyor | Ücretsiz plan: fikstür, sonuç, takım ve oyuncu bilgisi, 1.000 istek/saat. Canlı skor ve detaylı istatistik ücretli. |
+| Liquipedia API | Faz 3 | Anahtar başvuruyla verilir. Ticari olmayan projeler için ücretsiz, ticari kullanım ücretli. İçerik CC-BY-SA, kaynak gösterilmeli. |
+| Twitch Helix | Faz 2 | `Get Streams` ile oyun bazında canlı yayın ve izleyici sayısı. Uygulama kaydı gerekir. |
+| Kick Public API | Faz 2 | `/public/v2/livestreams` ile kategori bazında canlı yayınlar. Uygulama kaydı gerekir. |
+| HLTV | Kullanılmıyor | Resmi API'si yok ve kullanım koşulları veri çekmeyi (scraping) yasaklıyor. Sadece dış link verilebilir. |
+
+Ayrıntılı değerlendirme proje sahibindeki strateji dokümanında (`STRATEJI.md`) yer alır; bu dosya bilinçli olarak
+repoya dahil edilmez (`.gitignore`).
+
+## Güvenlik
+
+- Şifreler ASP.NET Core `PasswordHasher` (PBKDF2) ile hash'lenir, düz metin saklanmaz.
+- Eski sürümden kalan düz metin şifreli hesaplar, ilk başarılı girişte otomatik olarak hash'e çevrilir.
+- API anahtarları ve şifreli bağlantı cümleleri user-secrets (geliştirme) ya da ortam değişkenleri (sunucu) ile
+  verilmelidir; `appsettings.json` içine gizli bilgi yazılmamalıdır.
+- Kullanıcı adı ve e-posta veritabanında benzersizdir.
+
+## Yol haritası
+
+| Faz | Kapsam | Durum |
+|---|---|---|
+| 0 | Şifre hash'leme, yapılandırma temizliği, Swagger | ✅ Tamamlandı |
+| 1 | Veri modeli, PandaScore senkronu, veritabanına bağlı sayfalar ve API | ✅ Tamamlandı |
+| 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ⏳ Sırada |
+| 3 | Liquipedia ile koç/kadro geçmişi, SQL Server Full-Text Search, birleşik arama sayfası | 🔜 |
+| 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takım bildirimleri, Redis/Meilisearch | 🔜 |
+
+## Sorun giderme
+
+| Belirti | Olası neden ve çözüm |
+|---|---|
+| `ConnectionStrings:DefaultConnection tanımlı değil` | `appsettings.json` içinde bağlantı cümlesi yok ya da yanlış yazılmış. |
+| Açılışta SQL bağlantı hatası | SQL Server çalışmıyor ya da sunucu adı yanlış. SQL Server Configuration Manager'dan servisi kontrol edin. |
+| Konsolda "Hiçbir e-spor veri sağlayıcısı yapılandırılmamış" | PandaScore anahtarı girilmemiş. Site başlangıç verisiyle çalışır; anahtarı user-secrets ile ekleyin. |
+| `PandaScore isteği reddedildi (Unauthorized)` | Token yanlış ya da süresi dolmuş. Yeni token alıp user-secrets'ı güncelleyin. |
+| `PandaScore rate limit aşıldı` | Saatlik istek limiti doldu. `EsportsSync:MatchIntervalMinutes` değerini artırın ya da oyun sayısını azaltın. |
+| Koç bölümleri boş | PandaScore koç bilgisi vermiyor; Faz 3'te Liquipedia ile gelecek. |
+| Takım logoları görünmüyor | Logo harici bir adresten geliyor ve erişilemiyor; sayfa otomatik olarak yer tutucu gösterir. |
+| Eski hesapla giriş yapılamıyor | Şifre büyük/küçük harf duyarlıdır. Sorun sürerse `Users` tablosundaki kaydı kontrol edin. |

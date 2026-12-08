@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Proje sahibine özel strateji dokümanı (repoya dahil edilmez)
+STRATEJI.md
