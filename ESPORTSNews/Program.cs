@@ -31,6 +31,7 @@ builder.Services.Configure<EsportsSyncOptions>(builder.Configuration.GetSection(
 builder.Services.AddHttpClient<PandaScoreProvider>(c => c.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddTransient<IEsportsDataProvider>(sp => sp.GetRequiredService<PandaScoreProvider>());
 builder.Services.AddScoped<EsportsSyncService>();
+builder.Services.AddScoped<EsportsQueryService>();
 builder.Services.AddHostedService<EsportsSyncWorker>();
 
 // Oturum
