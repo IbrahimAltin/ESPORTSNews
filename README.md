@@ -13,9 +13,17 @@ yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını g
 
 Görüntüler örnek (test) verisiyle alınmıştır.
 
-| Ana sayfa: canlı maçlar ve anlık izleyici | Oyun detayı: izleyici özeti ve popüler yayınlar |
-|---|---|
-| ![Ana sayfa](docs/screenshots/anasayfa-canli-izleyici.png) | ![Oyun detayı](docs/screenshots/oyun-detay-populer-yayinlar.png) |
+**Ana sayfa: canlı maçlar ve anlık izleyici**
+
+![Ana sayfa](docs/screenshots/anasayfa-canli-izleyici.png)
+
+**Oyun detayı: izleyici özeti ve popüler yayınlar**
+
+![Oyun detayı](docs/screenshots/oyun-detay-populer-yayinlar.png)
+
+**Turnuvalar: maçlar, canlı yayın bağlantıları ve toplam izleyici**
+
+![Turnuvalar](docs/screenshots/turnuvalar-canli-yayinlar.png)
 
 ## İçindekiler
 
