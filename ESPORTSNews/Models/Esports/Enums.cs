@@ -34,6 +34,16 @@ namespace ESPORTSNews.Models.Esports
         Other = 9
     }
 
+    /// <summary>Yayının bir maça nasıl bağlandığı.</summary>
+    public enum StreamLinkSource
+    {
+        None = 0,
+        /// <summary>Veri sağlayıcının (PandaScore) verdiği resmi/kayıtlı yayın.</summary>
+        Provider = 1,
+        /// <summary>Yayın başlığında iki takımın adı geçtiği için otomatik eşleştirildi (düşük güven).</summary>
+        TitleMatch = 2
+    }
+
     /// <summary>Harici veri sağlayıcıları. ExternalId tablosunda kullanılır.</summary>
     public enum DataProvider
     {

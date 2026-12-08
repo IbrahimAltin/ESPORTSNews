@@ -107,6 +107,36 @@ namespace ESPORTSNews.Migrations
                     b.ToTable("Games");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Esports.GameViewerSnapshot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("GameId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Platform")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StreamCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ViewerCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId", "CapturedAt");
+
+                    b.ToTable("GameViewerSnapshots");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Esports.LiveStream", b =>
                 {
                     b.Property<int>("Id")
@@ -119,6 +149,13 @@ namespace ESPORTSNews.Migrations
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int?>("GameId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("IsLive")
                         .HasColumnType("bit");
@@ -133,11 +170,25 @@ namespace ESPORTSNews.Migrations
                     b.Property<DateTime?>("LastSeenAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("LinkSource")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MatchId")
                         .HasColumnType("int");
 
                     b.Property<int>("Platform")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Tags")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
 
                     b.Property<string>("Title")
                         .HasMaxLength(512)
@@ -153,12 +204,16 @@ namespace ESPORTSNews.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GameId");
+
                     b.HasIndex("MatchId");
 
                     b.HasIndex("IsLive", "MatchId");
 
                     b.HasIndex("Platform", "Channel")
                         .IsUnique();
+
+                    b.HasIndex("IsLive", "GameId", "ViewerCount");
 
                     b.ToTable("Streams", (string)null);
                 });
@@ -533,12 +588,30 @@ namespace ESPORTSNews.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Esports.GameViewerSnapshot", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Esports.Game", "Game")
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Esports.LiveStream", b =>
                 {
+                    b.HasOne("ESPORTSNews.Models.Esports.Game", "Game")
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("ESPORTSNews.Models.Esports.Match", "Match")
                         .WithMany("Streams")
                         .HasForeignKey("MatchId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Game");
 
                     b.Navigation("Match");
                 });

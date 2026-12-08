@@ -3,6 +3,7 @@ using ESPORTSNews.Models;
 using ESPORTSNews.Services;
 using ESPORTSNews.Services.Esports;
 using ESPORTSNews.Services.Esports.Providers;
+using ESPORTSNews.Services.Esports.Streams;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,6 +42,17 @@ builder.Services.AddTransient<IEsportsDataProvider>(sp => sp.GetRequiredService<
 builder.Services.AddScoped<EsportsSyncService>();
 builder.Services.AddScoped<EsportsQueryService>();
 builder.Services.AddHostedService<EsportsSyncWorker>();
+
+// Canlı yayınlar ve izleyici sayıları (Twitch, Kick): platformlar değiştirilebilir (ILiveStreamSource)
+builder.Services.Configure<LiveStreamOptions>(builder.Configuration.GetSection(LiveStreamOptions.SectionName));
+builder.Services.Configure<TwitchOptions>(builder.Configuration.GetSection(TwitchOptions.SectionName));
+builder.Services.Configure<KickOptions>(builder.Configuration.GetSection(KickOptions.SectionName));
+builder.Services.AddHttpClient(TwitchStreamSource.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddHttpClient(KickStreamSource.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddSingleton<ILiveStreamSource, TwitchStreamSource>();
+builder.Services.AddSingleton<ILiveStreamSource, KickStreamSource>();
+builder.Services.AddScoped<LiveStreamCollector>();
+builder.Services.AddHostedService<LiveStreamWorker>();
 
 // Oturum
 builder.Services.AddDistributedMemoryCache();

@@ -4,7 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ESPORTSNews.Services.Esports
 {
-    public record GameSummary(Game Game, int TeamCount, int LiveMatchCount, int UpcomingMatchCount);
+    public record GameSummary(Game Game, int TeamCount, int LiveMatchCount, int UpcomingMatchCount, GameViewers? Viewers = null);
+
+    /// <summary>Bir oyunun anlık izleyici sayısı (platform kırılımıyla).</summary>
+    public record GameViewers(int Total, int StreamCount, IReadOnlyDictionary<StreamPlatform, int> ByPlatform, DateTime CapturedAt);
+
+    public record ViewerPoint(DateTime CapturedAt, int Total, IReadOnlyDictionary<StreamPlatform, int> ByPlatform);
 
     public record TeamFilter(string? Game = null, string? Query = null, int Page = 1, int PageSize = 48);
 
@@ -32,8 +37,66 @@ namespace ESPORTSNews.Services.Esports
                     Upcoming = g.Tournaments.SelectMany(t => t.Matches).Count(m => m.Status == MatchStatus.Upcoming)
                 })
                 .ToListAsync(ct);
-            return rows.Select(r => new GameSummary(r.Game, r.Teams, r.Live, r.Upcoming)).ToList();
+            var viewers = await GetCurrentViewersAsync(ct);
+            return rows.Select(r => new GameSummary(r.Game, r.Teams, r.Live, r.Upcoming, viewers.GetValueOrDefault(r.Game.Id))).ToList();
         }
+
+        /// <summary>Bu süreden eski izleyici ölçümleri "anlık" sayılmaz.</summary>
+        public static readonly TimeSpan ViewerFreshness = TimeSpan.FromMinutes(10);
+
+        /// <summary>Her oyun için her platformun en son ölçümünü toplar.</summary>
+        public async Task<Dictionary<int, GameViewers>> GetCurrentViewersAsync(CancellationToken ct = default)
+        {
+            var since = DateTime.UtcNow - ViewerFreshness;
+            var latest = await _db.GameViewerSnapshots.AsNoTracking()
+                .Where(s => s.CapturedAt >= since)
+                .GroupBy(s => new { s.GameId, s.Platform })
+                .Select(g => g.OrderByDescending(s => s.CapturedAt).First())
+                .ToListAsync(ct);
+
+            return latest.GroupBy(s => s.GameId).ToDictionary(
+                g => g.Key,
+                g => new GameViewers(
+                    g.Sum(s => s.ViewerCount),
+                    g.Sum(s => s.StreamCount),
+                    g.ToDictionary(s => s.Platform, s => s.ViewerCount),
+                    g.Max(s => s.CapturedAt)));
+        }
+
+        /// <summary>Oyunun son <paramref name="hours"/> saatlik izleyici geçmişi (toplama turu başına bir nokta).</summary>
+        public async Task<List<ViewerPoint>> GetViewerHistoryAsync(int gameId, int hours, CancellationToken ct = default)
+        {
+            var since = DateTime.UtcNow.AddHours(-Math.Clamp(hours, 1, 24 * 7));
+            var rows = await _db.GameViewerSnapshots.AsNoTracking()
+                .Where(s => s.GameId == gameId && s.CapturedAt >= since)
+                .OrderBy(s => s.CapturedAt)
+                .ToListAsync(ct);
+
+            // Platformların ölçümleri aynı tur içinde birkaç saniye arayla yazılır; dakikaya yuvarlayıp birleştir.
+            return rows
+                .GroupBy(s => new DateTime(s.CapturedAt.Ticks - s.CapturedAt.Ticks % TimeSpan.TicksPerMinute, DateTimeKind.Utc))
+                .Select(g => new ViewerPoint(g.Key, g.Sum(s => s.ViewerCount),
+                    g.GroupBy(s => s.Platform).ToDictionary(p => p.Key, p => p.Last().ViewerCount)))
+                .ToList();
+        }
+
+        /// <summary>Oyunda şu an en çok izlenen yayınlar.</summary>
+        public Task<List<LiveStream>> GetTopStreamsAsync(int gameId, int take = 10, CancellationToken ct = default) =>
+            _db.Streams.AsNoTracking()
+                .Where(s => s.IsLive && s.GameId == gameId)
+                .Include(s => s.Match!).ThenInclude(m => m.Opponents).ThenInclude(o => o.Team)
+                .OrderByDescending(s => s.ViewerCount)
+                .Take(Math.Clamp(take, 1, 100))
+                .AsSplitQuery()
+                .ToListAsync(ct);
+
+        public Task<Match?> GetMatchAsync(int id, CancellationToken ct = default) =>
+            _db.Matches.AsNoTracking()
+                .Include(m => m.Tournament).ThenInclude(t => t.Game)
+                .Include(m => m.Opponents).ThenInclude(o => o.Team)
+                .Include(m => m.Streams)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(m => m.Id == id, ct);
 
         public Task<Game?> GetGameAsync(string slug, CancellationToken ct = default) =>
             _db.Games.AsNoTracking().FirstOrDefaultAsync(g => g.Slug == slug, ct);

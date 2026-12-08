@@ -24,6 +24,7 @@ namespace ESPORTSNews.Data
         public DbSet<MatchOpponent> MatchOpponents => Set<MatchOpponent>();
         public DbSet<LiveStream> Streams => Set<LiveStream>();
         public DbSet<StreamSnapshot> StreamSnapshots => Set<StreamSnapshot>();
+        public DbSet<GameViewerSnapshot> GameViewerSnapshots => Set<GameViewerSnapshot>();
         public DbSet<ExternalId> ExternalIds => Set<ExternalId>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -100,7 +101,9 @@ namespace ESPORTSNews.Data
                 e.ToTable("Streams");
                 e.HasIndex(s => new { s.Platform, s.Channel }).IsUnique();
                 e.HasIndex(s => new { s.IsLive, s.MatchId });
+                e.HasIndex(s => new { s.IsLive, s.GameId, s.ViewerCount });
                 e.HasOne(s => s.Match).WithMany(m => m.Streams).HasForeignKey(s => s.MatchId).OnDelete(DeleteBehavior.SetNull);
+                e.HasOne(s => s.Game).WithMany().HasForeignKey(s => s.GameId).OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<StreamSnapshot>(e =>
@@ -117,6 +120,12 @@ namespace ESPORTSNews.Data
                     else if (prop.ClrType == typeof(DateTime?)) prop.SetValueConverter(utcNullable);
                 }
             }
+
+            modelBuilder.Entity<GameViewerSnapshot>(e =>
+            {
+                e.HasIndex(s => new { s.GameId, s.CapturedAt });
+                e.HasOne(s => s.Game).WithMany().HasForeignKey(s => s.GameId).OnDelete(DeleteBehavior.Cascade);
+            });
 
             modelBuilder.Entity<ExternalId>(e =>
             {

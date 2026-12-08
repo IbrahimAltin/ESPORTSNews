@@ -260,7 +260,10 @@ namespace ESPORTSNews.Services.Esports
                 if (stream.MatchId == null && stream.Match == null
                     || pm.Status == MatchStatus.Live
                     || pm.Status == MatchStatus.Upcoming && currentStatus != MatchStatus.Live)
+                {
                     stream.Match = match;
+                    stream.LinkSource = StreamLinkSource.Provider;
+                }
             }
         }
 
