@@ -144,7 +144,7 @@ namespace ESPORTSNews.Controllers.Api
                 status = t.Status.ToString(),
                 t.BeginAt,
                 t.EndAt,
-                matches = t.Matches.OrderBy(m => m.BeginAt ?? m.ScheduledAt).Select(MatchDto)
+                matches = t.Matches.OrderBy(m => m.BeginAt ?? m.ScheduledAt).Select(MatchWithStreamsDto)
             }));
         }
 

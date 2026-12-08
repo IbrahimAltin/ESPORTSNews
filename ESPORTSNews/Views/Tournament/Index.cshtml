@@ -38,6 +38,13 @@
             <strong>@t.Game.Name: @t.DisplayName</strong>
             <span class="es-badge @EsportsDisplay.TournamentStatusCss(t.Status)">@EsportsDisplay.TournamentStatusName(t.Status)</span>
             @if (!string.IsNullOrEmpty(t.Tier)) { <span class="es-badge">Tier @t.Tier.ToUpperInvariant()</span> }
+            @{
+                var liveViewers = t.Matches.Where(m => m.Status == MatchStatus.Live).SelectMany(m => m.Streams).Where(s => s.IsLive).Sum(s => s.ViewerCount ?? 0);
+            }
+            @if (liveViewers > 0)
+            {
+                <span class="es-viewer-total">👁 @liveViewers.ToString("N0", new System.Globalization.CultureInfo("tr-TR")) izleyici</span>
+            }
         </h2>
         <div class="es-muted" style="text-align:center">
             @EsportsDisplay.Time(t.BeginAt) – @EsportsDisplay.Time(t.EndAt)

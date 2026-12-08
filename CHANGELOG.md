@@ -12,6 +12,7 @@
 **Arama**
 - Yeni `/Search` sayfası ve üst menüde arama kutusu: takım, oyuncu, koç, turnuva ve organizasyonlarda ortak arama,
   tür ve oyun filtreleri, alaka sıralaması.
+- Turnuvalar ve takım sayfalarındaki maçlarda yayın butonları (izleyici sayılarıyla) ve canlı turnuvalarda toplam izleyici.
 - Yeni `/api/v1/search` ucu. Takım API'sine kadro geçmişi (`history`) ve kişilere tarih ve kaynak alanları eklendi.
 
 **Veri**

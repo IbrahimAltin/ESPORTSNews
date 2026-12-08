@@ -184,6 +184,7 @@ namespace ESPORTSNews.Services.Esports
                 .Where(m => m.Opponents.Any(o => o.TeamId == teamId))
                 .Include(m => m.Tournament)
                 .Include(m => m.Opponents).ThenInclude(o => o.Team)
+                .Include(m => m.Streams)
                 .OrderBy(m => m.Status == MatchStatus.Live ? 0 : m.Status == MatchStatus.Upcoming ? 1 : 2)
                 .ThenByDescending(m => m.Status == MatchStatus.Upcoming ? null : (m.BeginAt ?? m.ScheduledAt))
                 .ThenBy(m => m.ScheduledAt)
@@ -214,6 +215,7 @@ namespace ESPORTSNews.Services.Esports
             var q = _db.Tournaments.AsNoTracking()
                 .Include(t => t.Game)
                 .Include(t => t.Matches).ThenInclude(m => m.Opponents).ThenInclude(o => o.Team)
+                .Include(t => t.Matches).ThenInclude(m => m.Streams)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(filter.Game)) q = q.Where(t => t.Game.Slug == filter.Game);
