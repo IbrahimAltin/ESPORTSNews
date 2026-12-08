@@ -29,7 +29,7 @@ turnuva yayınlarına yönlendirme ve anlık izleyici toplamları eklenecektir.
 
 ## Özellikler
 
-**Mevcut (Faz 0 + Faz 1)**
+**Mevcut (Faz 0, 1 ve 2)**
 
 - 12 oyunluk katalog (CS2, VALORANT, League of Legends, Dota 2, PUBG, Rainbow Six Siege ve diğerleri).
 - CS2, VALORANT ve LoL için PandaScore'dan otomatik veri senkronu: canlı, yaklaşan ve biten maçlar, turnuvalar,
@@ -40,12 +40,17 @@ turnuva yayınlarına yönlendirme ve anlık izleyici toplamları eklenecektir.
 - Arama ve filtreleme: takım adı, kısaltma, organizasyon ya da kadrodaki oyuncu takma adıyla arama; oyuna ve
   turnuva durumuna göre filtre.
 - Maçlara ait resmi ve co-stream yayın linkleri (Twitch, Kick, YouTube) veritabanında tutulur.
+- Twitch ve Kick canlı yayın toplayıcı: her dakika CS2, VALORANT ve LoL kategorilerindeki canlı yayınlar çekilir.
+  Oyun başına ve maç başına anlık izleyici toplamı, platform kırılımıyla (Twitch / Kick) gösterilir.
+- Yayın ve maç eşleştirme: PandaScore'un verdiği resmi yayınlar doğrudan, co-stream'ler ise başlıkta iki takımın da
+  adı geçiyorsa otomatik olarak maça bağlanır.
+- Oyun detay sayfasında "Popüler yayınlar", ana sayfada "anlık izleyici" sayacı ve izleyiciye göre sıralı canlı maçlar.
+- İzleyici geçmişi (oyun ve yayın bazında zaman serisi) API'den okunabilir.
 - JSON REST API ve Swagger arayüzü.
 - Kullanıcı kaydı ve girişi (hash'lenmiş şifrelerle).
 
 **Planlanan**
 
-- Twitch ve Kick canlı yayın toplayıcı, maç başına ve oyun başına anlık izleyici toplamı (Faz 2).
 - Liquipedia ile koç/analist bilgisi ve kadro geçmişi, gelişmiş tam metin arama (Faz 3).
 - SignalR ile canlı güncellenen sayfalar, izleyici grafikleri, favori takım bildirimleri (Faz 4).
 
@@ -189,9 +194,13 @@ ESPORTSNews/
      },
      "PandaScore": {
        "ApiKey": "PANDASCORE_TOKEN"
-     }
+     },
+     "Twitch": { "ClientId": "TWITCH_CLIENT_ID", "ClientSecret": "TWITCH_CLIENT_SECRET" },
+     "Kick": { "ClientId": "KICK_CLIENT_ID", "ClientSecret": "KICK_CLIENT_SECRET" }
    }
    ```
+
+   Kullanmadığınız bölümleri (ör. Twitch/Kick) silebilir ya da boş bırakabilirsiniz; o servis devreye girmez.
 
    Bağlantı cümlesi örnekleri:
 
@@ -208,7 +217,17 @@ ESPORTSNews/
    açın ve token'ı `appsettings.Local.json` içindeki `PandaScore:ApiKey` alanına yazın. Anahtar yoksa site
    başlangıç verisiyle çalışır, senkron servisi devreye girmez.
 
-3. **Uygulamayı çalıştırın.**
+3. **Twitch ve Kick uygulaması oluşturun (isteğe bağlı, canlı izleyici sayıları için).**
+   - **Twitch:** https://dev.twitch.tv/console/apps adresinde "Register Your Application" deyin. OAuth Redirect URL
+     olarak `http://localhost` yazmanız yeterli, kategori "Website Integration". Oluşan **Client ID** ve
+     **New Secret** ile alınan değeri `Twitch:ClientId` ve `Twitch:ClientSecret` alanlarına yazın.
+   - **Kick:** https://kick.com/settings/developer adresinden bir uygulama oluşturun (hesapta iki adımlı doğrulama
+     açık olmalı). **Client ID** ve **Client Secret** değerlerini `Kick:ClientId` ve `Kick:ClientSecret` alanlarına yazın.
+
+   İkisi de sadece "app access token" (client credentials) kullanır; kullanıcı girişi gerekmez. Anahtar girilmeyen
+   platform atlanır ve konsola bir uyarı düşer.
+
+4. **Uygulamayı çalıştırın.**
 
    ```bash
    cd ESPORTSNews
@@ -225,8 +244,10 @@ ESPORTSNews/
    dotnet ef database update
    ```
 
-4. **Kontrol edin.** `/Games`, `/Teams`, `/Tournament` sayfalarını ve `/swagger` adresini açın. PandaScore anahtarı
+5. **Kontrol edin.** `/Games`, `/Teams`, `/Tournament` sayfalarını ve `/swagger` adresini açın. PandaScore anahtarı
    girdiyseniz birkaç saniye içinde konsolda `PandaScore: Counter-Strike 2 senkronlandı (...)` satırlarını görürsünüz.
+   Twitch/Kick anahtarları girildiyse yaklaşık 15 saniye sonra `Twitch: N canlı yayın işlendi, M yayın maçlara bağlı.`
+   satırları gelir ve ana sayfadaki "anlık izleyici" sayacı dolar.
 
 ## Yapılandırma
 
@@ -244,6 +265,14 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `EsportsSync:Enabled` | `true` | Arka plan senkronunu açar/kapatır |
 | `EsportsSync:MatchIntervalMinutes` | `5` | Maç senkronu aralığı (dakika) |
 | `EsportsSync:RosterRefreshHours` | `12` | Kadroların yenilenme aralığı (saat) |
+| `Twitch:ClientId` / `Twitch:ClientSecret` | boş (`appsettings.Local.json`) | Twitch uygulama bilgileri. Boşsa Twitch atlanır. |
+| `Kick:ClientId` / `Kick:ClientSecret` | boş (`appsettings.Local.json`) | Kick uygulama bilgileri. Boşsa Kick atlanır. |
+| `LiveStreams:Enabled` | `true` | Yayın toplayıcıyı açar/kapatır |
+| `LiveStreams:IntervalSeconds` | `60` | Toplama aralığı (en az 30 sn) |
+| `LiveStreams:MaxStreamsPerGame` | `500` | Platform ve oyun başına en fazla çekilecek yayın |
+| `LiveStreams:MinViewersToStore` | `50` | Bir maça bağlı olmayan yayınlar bu izleyicinin altındaysa kaydedilmez (toplama yine dahil) |
+| `LiveStreams:MatchByTitle` | `true` | Başlığında iki takımın da adı geçen yayınları canlı maça bağlar |
+| `LiveStreams:Categories` | cs2, valorant, lol | Oyun slug'ı → Twitch oyun adı / Kick kategori adı |
 | `Database:MigrateOnStartup` | `false` | Production'da açılışta migration uygulamak için `true` yapın |
 
 ## Sayfalar
@@ -268,7 +297,10 @@ Development ortamında etkileşimli belgeler `/swagger` adresindedir. Tüm uçla
 | `/api/v1/teams/{id}` | | Takım, kadro, organizasyon ve son 20 maç |
 | `/api/v1/organizations/{slug}` | | Organizasyonun tüm oyunlardaki takımları ve kadroları |
 | `/api/v1/tournaments` | `game`, `status`, `q` | Turnuvalar ve maçları |
-| `/api/v1/matches` | `game`, `status`, `take` | Maçlar ve yayın linkleri |
+| `/api/v1/matches` | `game`, `status`, `take` | Maçlar, yayın linkleri ve canlı maçlarda izleyici toplamı |
+| `/api/v1/matches/{id}/streams` | | Maçın yayınları, izleyici sayıları ve platform toplamları |
+| `/api/v1/live` | | Şu an canlı maçlar izleyiciye göre sıralı, toplam ve platform kırılımı |
+| `/api/v1/games/{slug}/viewers` | `hours` (1-168), `top` | Oyunun anlık izleyicisi, en popüler yayınlar ve dakikalık izleyici geçmişi |
 
 `status` değerleri: maçlar için `Upcoming`, `Live`, `Finished`, `Canceled`, `Postponed`; turnuvalar için
 `Upcoming`, `Running`, `Finished`.
@@ -324,6 +356,27 @@ Her turda (varsayılan 5 dakika), `PandaScoreSlug` alanı dolu olan her oyun iç
 **İstek bütçesi:** 3 oyun × 3 istek × 12 tur ≈ saatte 108 istek + kadro yenilemeleri. Ücretsiz plan saatte 1.000
 istek verdiği için oyun sayısını artırmak mümkündür. Limit aşılırsa (HTTP 429) o tur atlanır ve log'a yazılır.
 
+## Canlı yayın toplayıcı nasıl çalışır?
+
+Her turda (varsayılan 60 saniye), anahtarı girilmiş her platform (Twitch, Kick) ve `LiveStreams:Categories`
+listesindeki her oyun için:
+
+1. Kategori kimliği bulunur (Twitch `GET /helix/games?name=`, Kick `GET /public/v2/categories?name=`) ve
+   `Games.TwitchGameId` / `Games.KickCategoryId` alanına yazılır; sonraki turlarda tekrar sorulmaz.
+2. Kategorideki canlı yayınlar sayfa sayfa çekilir (Twitch `GET /helix/streams?game_id=`, Kick
+   `GET /public/v2/livestreams?category_id=`).
+3. Oyunun o platformdaki toplam izleyicisi ve yayın sayısı `GameViewerSnapshots` tablosuna yazılır.
+4. Yayınlar `Streams` tablosuna upsert edilir. PandaScore'un verdiği resmi yayın linkleri zaten maça bağlıdır
+   (`LinkSource = Provider`). Diğer yayınlarda başlıkta canlı bir maçın **iki takımının da** adı, kısaltması ya da
+   takma adı geçiyorsa ve bu tek bir maça uyuyorsa yayın o maça bağlanır (`LinkSource = TitleMatch`).
+5. Kategori taramasında görünmeyen ama canlı bir maça bağlı kanallar ayrıca kanal adıyla sorgulanır (yayıncı
+   kategoriyi yanlış seçmiş olabilir).
+6. Bu turda görülmeyen yayınlar `IsLive = false` olur. Maça bağlı canlı yayınlar için `StreamSnapshots` tablosuna
+   izleyici kaydı düşer.
+
+Siteye gösterilen izleyici sayıları son 10 dakikadaki en güncel ölçümdür. Token'lar 5 dakika kala yenilenir, 401
+dönerse bir kez yeniden alınır. İki platformun da ücretsiz API limitleri dakikalık turlar için fazlasıyla yeterlidir.
+
 ## Yeni bir oyun ya da veri kaynağı eklemek
 
 **Senkronlanan oyun eklemek:** `Games` tablosunda ilgili oyunun `PandaScoreSlug` alanını PandaScore'daki URL
@@ -377,8 +430,8 @@ repoya dahil edilmez (`.gitignore`).
 |---|---|---|
 | 0 | Şifre hash'leme, yapılandırma temizliği, Swagger | ✅ Tamamlandı |
 | 1 | Veri modeli, PandaScore senkronu, veritabanına bağlı sayfalar ve API | ✅ Tamamlandı |
-| 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ⏳ Sırada |
-| 3 | Liquipedia ile koç/kadro geçmişi, SQL Server Full-Text Search, birleşik arama sayfası | 🔜 |
+| 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ✅ Tamamlandı |
+| 3 | Liquipedia ile koç/kadro geçmişi, SQL Server Full-Text Search, birleşik arama sayfası | ⏳ Sırada |
 | 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takım bildirimleri, Redis/Meilisearch | 🔜 |
 
 ## Sorun giderme
@@ -390,6 +443,10 @@ repoya dahil edilmez (`.gitignore`).
 | Konsolda "Hiçbir e-spor veri sağlayıcısı yapılandırılmamış" | PandaScore anahtarı girilmemiş. Site başlangıç verisiyle çalışır; anahtarı `appsettings.Local.json`'a ekleyin. |
 | `PandaScore isteği reddedildi (Unauthorized)` | Token yanlış ya da süresi dolmuş. Yeni token alıp `appsettings.Local.json`'ı güncelleyin. |
 | `PandaScore rate limit aşıldı` | Saatlik istek limiti doldu. `EsportsSync:MatchIntervalMinutes` değerini artırın ya da oyun sayısını azaltın. |
+| Konsolda "Twitch ve Kick kimlik bilgileri tanımlı değil" | `appsettings.Local.json`'a Twitch ya da Kick ClientId/ClientSecret ekleyin. |
+| `Twitch token alınamadı (400/403)` ya da `Kick token alınamadı` | ClientId/ClientSecret yanlış ya da secret yenilenmiş. Geliştirici panelinden yeni secret alın. |
+| "Kategori bulunamadı" uyarısı | Twitch/Kick'teki kategori adı farklı. `LiveStreams:Categories` altında adı düzeltin ya da `Games` tablosuna kimliği elle yazın. |
+| Bir yayın yanlış maça bağlandı ya da bağlanmadı | Başlık eşleştirmesi takım adı, kısaltma ve `SearchAliases` alanını kullanır. Takımın takma adlarını ekleyin. |
 | Koç bölümleri boş | PandaScore koç bilgisi vermiyor; Faz 3'te Liquipedia ile gelecek. |
 | Takım logoları görünmüyor | Logo harici bir adresten geliyor ve erişilemiyor; sayfa otomatik olarak yer tutucu gösterir. |
 | Eski hesapla giriş yapılamıyor | Şifre büyük/küçük harf duyarlıdır. Sorun sürerse `Users` tablosundaki kaydı kontrol edin. |
