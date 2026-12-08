@@ -1,0 +1,155 @@
+@model ESPORTSNews.Services.Esports.SearchResults
+@using ESPORTSNews.Models.Esports
+@using ESPORTSNews.Services.Esports
+@{
+    var games = (List<Game>)ViewData["Games"]!;
+    var types = new (SearchType Type, string Label)[]
+    {
+        (SearchType.All, "Tümü"), (SearchType.Teams, "Takımlar"), (SearchType.Players, "Oyuncular"),
+        (SearchType.Coaches, "Koçlar ve ekip"), (SearchType.Tournaments, "Turnuvalar"), (SearchType.Organizations, "Organizasyonlar")
+    };
+    var hasQuery = Model.Query.Length >= EsportsSearchService.MinQueryLength;
+}
+<link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
+
+<div class="es-main es-section">
+    <h1 class="es-heading">ARAMA</h1>
+
+    <form method="get" asp-action="Index" class="es-search">
+        <input type="hidden" name="type" value="@Model.Type" />
+        <input type="hidden" name="game" value="@Model.Game" />
+        <input type="text" name="q" value="@Model.Query" class="center-input" autofocus
+               placeholder="Takım, oyuncu, koç, turnuva ya da organizasyon ara..." />
+        <button type="submit" class="es-button">Ara</button>
+    </form>
+
+    <div class="es-chips">
+        @foreach (var t in types)
+        {
+            <a class="es-chip @(Model.Type == t.Type ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query" asp-route-type="@t.Type" asp-route-game="@Model.Game">@t.Label</a>
+        }
+    </div>
+    <div class="es-chips">
+        <a class="es-chip @(Model.Game == null ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query" asp-route-type="@Model.Type">Tüm oyunlar</a>
+        @foreach (var g in games.Where(g => g.PandaScoreSlug != null))
+        {
+            <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query" asp-route-type="@Model.Type" asp-route-game="@g.Slug">@g.Name</a>
+        }
+    </div>
+
+    @if (!hasQuery)
+    {
+        <div class="es-empty">En az @EsportsSearchService.MinQueryLength karakter yazın. Örnek: <a asp-route-q="navi">navi</a>, <a asp-route-q="faker">faker</a>, <a asp-route-q="blast">blast</a></div>
+    }
+    else if (Model.Total == 0)
+    {
+        <div class="es-empty">"@Model.Query" için sonuç bulunamadı. Filtreleri kaldırmayı ya da farklı bir yazım denemeyi deneyin.</div>
+    }
+
+    @if (Model.Games.Count > 0)
+    {
+        <h2 class="es-subheading">Oyunlar</h2>
+        <div class="es-chips">
+            @foreach (var g in Model.Games)
+            {
+                <a class="es-chip" asp-controller="Games" asp-action="Details" asp-route-id="@g.Slug">@g.Name</a>
+            }
+        </div>
+    }
+
+    @if (Model.Teams.Count > 0)
+    {
+        <h2 class="es-subheading">Takımlar <span class="es-muted">(@Model.Teams.Count)</span></h2>
+        <div class="es-results">
+            @foreach (var t in Model.Teams)
+            {
+                var players = t.Roster.Where(r => r.Role is RosterRole.Player).Select(r => r.Person.Nickname).OrderBy(n => n).ToList();
+                var coach = t.Roster.FirstOrDefault(r => r.Role == RosterRole.Coach)?.Person.Nickname;
+                <a class="es-result" asp-controller="Teams" asp-action="Details" asp-route-id="@t.Id">
+                    <img src="@(t.LogoUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="" />
+                    <div>
+                        <div class="title">@t.Name @if (!string.IsNullOrEmpty(t.Acronym) && t.Acronym != t.Name) { <span class="es-muted">(@t.Acronym)</span> }</div>
+                        <div class="es-muted">@t.Game.Name@(string.IsNullOrEmpty(t.Region) ? "" : $" · {t.Region}")</div>
+                        @if (players.Count > 0) { <div class="sub">@string.Join(", ", players)@(coach == null ? "" : $" · Koç: {coach}")</div> }
+                    </div>
+                </a>
+            }
+        </div>
+    }
+
+    @if (Model.People.Count > 0)
+    {
+        <h2 class="es-subheading">@(Model.Type == SearchType.Coaches ? "Koçlar ve ekip" : Model.Type == SearchType.Players ? "Oyuncular" : "Oyuncular ve ekip") <span class="es-muted">(@Model.People.Count)</span></h2>
+        <div class="es-results">
+            @foreach (var h in Model.People)
+            {
+                var m = h.Current.FirstOrDefault() ?? h.Last;
+                var content = $"{h.Person.Nickname}";
+                if (m != null)
+                {
+                    <a class="es-result" asp-controller="Teams" asp-action="Details" asp-route-id="@m.TeamId">
+                        <img src="@(h.Person.ImageUrl ?? m.Team.LogoUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="" />
+                        <div>
+                            <div class="title">@h.Person.Nickname @if (!string.IsNullOrEmpty(h.Person.FullName)) { <span class="es-muted">@h.Person.FullName</span> }</div>
+                            <div class="sub">
+                                @if (h.Current.Count > 0)
+                                {
+                                    @string.Join(" · ", h.Current.Select(c => $"{EsportsDisplay.RoleName(c.Role)}, {c.Team.Name} ({c.Team.Game.Name})"))
+                                }
+                                else
+                                {
+                                    <text>Eski: @EsportsDisplay.RoleName(m.Role), @m.Team.Name (@m.Team.Game.Name)@(m.EndDate != null ? $" · {m.EndDate:yyyy}'e kadar" : "")</text>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(h.Person.Nationality)) { <div class="es-muted">@h.Person.Nationality</div> }
+                        </div>
+                    </a>
+                }
+                else
+                {
+                    <div class="es-result"><div><div class="title">@content</div><div class="es-muted">Takım bilgisi yok</div></div></div>
+                }
+            }
+        </div>
+    }
+
+    @if (Model.Tournaments.Count > 0)
+    {
+        <h2 class="es-subheading">Turnuvalar <span class="es-muted">(@Model.Tournaments.Count)</span></h2>
+        <div class="es-results">
+            @foreach (var t in Model.Tournaments)
+            {
+                <a class="es-result" asp-controller="Tournament" asp-action="Index" asp-route-game="@t.Game.Slug" asp-route-q="@(t.LeagueName ?? t.Name)">
+                    <div>
+                        <div class="title">@t.DisplayName</div>
+                        <div class="es-muted">@t.Game.Name · @EsportsDisplay.Time(t.BeginAt)@(t.EndAt != null ? $" – {EsportsDisplay.Time(t.EndAt)}" : "")</div>
+                        <span class="es-badge @EsportsDisplay.TournamentStatusCss(t.Status)">@EsportsDisplay.TournamentStatusName(t.Status)</span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+
+    @if (Model.Organizations.Count > 0)
+    {
+        <h2 class="es-subheading">Organizasyonlar <span class="es-muted">(@Model.Organizations.Count)</span></h2>
+        <div class="es-results">
+            @foreach (var o in Model.Organizations)
+            {
+                var first = o.Teams.OrderBy(t => t.Game.DisplayOrder).FirstOrDefault();
+                <div class="es-result">
+                    <img src="@(o.LogoUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="" />
+                    <div>
+                        <div class="title">@o.Name</div>
+                        <div class="sub">
+                            @foreach (var t in o.Teams.OrderBy(t => t.Game.DisplayOrder))
+                            {
+                                <a class="es-chip" asp-controller="Teams" asp-action="Details" asp-route-id="@t.Id">@t.Game.Name</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

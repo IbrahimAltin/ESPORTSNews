@@ -11,6 +11,9 @@
     <link rel="stylesheet" href="~/css/notification.css" />
     <style>
 
+        .nav-search { display: flex; align-items: center; margin: 0 10px; }
+        .nav-search input { background: #1e1e1e; border: 1px solid #333; color: #ddd; border-radius: 6px; padding: 5px 10px; width: 190px; font-size: 14px; }
+        .nav-search input:focus { outline: none; border-color: #4caf50; }
         .nav-item {
             border-right: 1px solid #1f1f1f;
             border-left: 1px solid #1f1f1f;
@@ -98,6 +101,9 @@
                             <a class="nav-link text-dark" style="border-right: 2px solid #1f1f1f" asp-area="" asp-controller="About" asp-action="Index">Hakkında</a>
                         </li>
                     </ul>
+                    <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
+                        <input type="search" name="q" placeholder="Takım, oyuncu, koç ara..." aria-label="Ara" />
+                    </form>
                     <ul class="auth navbar-nav">
                         @{
                             var username = ViewContext.HttpContext.Session.GetString("Username");

@@ -33,6 +33,8 @@ namespace ESPORTSNews.Models.Esports
     {
         public Team Team { get; set; } = null!;
         public List<Match> Matches { get; set; } = new();
+        /// <summary>Kadro Liquipedia'dan geliyorsa takımın Liquipedia sayfası (CC-BY-SA kaynak gösterimi için).</summary>
+        public string? LiquipediaUrl { get; set; }
         public List<RosterMembership> Players =>
             Team.Roster.Where(r => r.IsCurrent && r.Role is RosterRole.Player or RosterRole.Substitute)
                 .OrderBy(r => r.Role).ThenBy(r => r.Person.Nickname).ToList();
@@ -40,7 +42,7 @@ namespace ESPORTSNews.Models.Esports
             Team.Roster.Where(r => r.IsCurrent && r.Role is not (RosterRole.Player or RosterRole.Substitute))
                 .OrderBy(r => r.Role).ThenBy(r => r.Person.Nickname).ToList();
         public List<RosterMembership> Former =>
-            Team.Roster.Where(r => !r.IsCurrent).OrderByDescending(r => r.EndDate).Take(20).ToList();
+            Team.Roster.Where(r => !r.IsCurrent).OrderByDescending(r => r.EndDate).ThenByDescending(r => r.StartDate).Take(60).ToList();
     }
 
     public class TournamentIndexViewModel

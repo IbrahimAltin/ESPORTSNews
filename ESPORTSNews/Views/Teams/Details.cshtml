@@ -77,9 +77,29 @@
 
     @if (Model.Former.Count > 0)
     {
-        <h2 class="es-subheading">Eski kadro</h2>
-        <div class="es-roster-line" style="text-align:center">
-            @string.Join(", ", Model.Former.Select(r => $"{r.Person.Nickname} ({EsportsDisplay.RoleName(r.Role)})"))
+        <h2 class="es-subheading">Kadro geçmişi</h2>
+        <table class="es-history">
+            <thead><tr><th>Takma ad</th><th>İsim</th><th>Rol</th><th>Katılış</th><th>Ayrılış</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Former)
+                {
+                    <tr>
+                        <td class="nick">@r.Person.Nickname</td>
+                        <td class="es-muted">@r.Person.FullName</td>
+                        <td>@EsportsDisplay.RoleName(r.Role)</td>
+                        <td>@(r.StartDate?.ToString("MM.yyyy") ?? "-")</td>
+                        <td>@(r.EndDate?.ToString("MM.yyyy") ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (Model.LiquipediaUrl != null)
+    {
+        <div class="es-source">
+            Kadro ve kadro geçmişi verisi: <a href="@Model.LiquipediaUrl" target="_blank" rel="noopener">Liquipedia</a>
+            (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>)
         </div>
     }
 </div>

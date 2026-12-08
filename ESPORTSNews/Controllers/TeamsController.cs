@@ -1,6 +1,8 @@
 using ESPORTSNews.Models.Esports;
 using ESPORTSNews.Services.Esports;
+using ESPORTSNews.Services.Esports.Liquipedia;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace ESPORTSNews.Controllers
 {
@@ -9,7 +11,13 @@ namespace ESPORTSNews.Controllers
         private const int PageSize = 48;
         private readonly EsportsQueryService _query;
 
-        public TeamsController(EsportsQueryService query) => _query = query;
+        private readonly LiquipediaOptions _liquipedia;
+
+        public TeamsController(EsportsQueryService query, IOptions<LiquipediaOptions> liquipedia)
+        {
+            _query = query;
+            _liquipedia = liquipedia.Value;
+        }
 
         // GET: /Teams?game=cs2&q=navi&page=1
         public async Task<IActionResult> Index(string? game, string? q, int page = 1, CancellationToken ct = default)
@@ -29,7 +37,18 @@ namespace ESPORTSNews.Controllers
             var team = await _query.GetTeamAsync(id, ct);
             if (team == null) return NotFound();
             ViewData["Title"] = team.Name;
-            return View(new TeamDetailsViewModel { Team = team, Matches = await _query.GetTeamMatchesAsync(id, 20, ct) });
+            string? liquipediaUrl = null;
+            if (team.Roster.Any(r => r.Source == DataProvider.Liquipedia) && _liquipedia.Wikis.TryGetValue(team.Game.Slug, out var wiki))
+            {
+                var page = await _query.GetExternalKeyAsync(DataProvider.Liquipedia, EntityType.Team, team.Id, ct);
+                if (page != null) liquipediaUrl = LiquipediaRosterSync.PageUrl(wiki, page);
+            }
+            return View(new TeamDetailsViewModel
+            {
+                Team = team,
+                Matches = await _query.GetTeamMatchesAsync(id, 20, ct),
+                LiquipediaUrl = liquipediaUrl
+            });
         }
     }
 }

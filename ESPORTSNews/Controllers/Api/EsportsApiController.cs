@@ -14,8 +14,45 @@ namespace ESPORTSNews.Controllers.Api
     public class EsportsApiController : ControllerBase
     {
         private readonly EsportsQueryService _query;
+        private readonly EsportsSearchService _search;
 
-        public EsportsApiController(EsportsQueryService query) => _query = query;
+        public EsportsApiController(EsportsQueryService query, EsportsSearchService search)
+        {
+            _query = query;
+            _search = search;
+        }
+
+        /// <summary>Takım, oyuncu, koç, turnuva ve organizasyonlarda ortak arama.</summary>
+        /// <param name="q">Aranan metin (en az 2 karakter)</param>
+        /// <param name="type">All, Teams, Players, Coaches, Tournaments, Organizations</param>
+        /// <param name="game">Oyun slug'ı (ör. cs2)</param>
+        [HttpGet("search")]
+        public async Task<IActionResult> Search([FromQuery] string q, [FromQuery] SearchType type = SearchType.All,
+            [FromQuery] string? game = null, [FromQuery] int take = 20, CancellationToken ct = default)
+        {
+            var r = await _search.SearchAsync(q, type, game, take, ct);
+            return Ok(new
+            {
+                query = r.Query,
+                type = r.Type.ToString(),
+                game = r.Game,
+                total = r.Total,
+                teams = r.Teams.Select(t => TeamDto(t, includeRoster: true)),
+                people = r.People.Select(h => new
+                {
+                    h.Person.Id,
+                    h.Person.Nickname,
+                    h.Person.FullName,
+                    h.Person.Nationality,
+                    isStaff = h.IsStaff,
+                    current = h.Current.Select(m => new { teamId = m.TeamId, team = m.Team.Name, game = m.Team.Game.Slug, role = m.Role.ToString(), m.Position, m.StartDate }),
+                    last = h.Last == null ? null : new { teamId = h.Last.TeamId, team = h.Last.Team.Name, game = h.Last.Team.Game.Slug, role = h.Last.Role.ToString(), h.Last.StartDate, h.Last.EndDate }
+                }),
+                tournaments = r.Tournaments.Select(t => new { t.Id, t.DisplayName, game = t.Game.Slug, status = t.Status.ToString(), t.BeginAt, t.EndAt }),
+                organizations = r.Organizations.Select(o => new { o.Slug, o.Name, teams = o.Teams.Select(t => new { t.Id, t.Name, game = t.Game.Slug }) }),
+                games = r.Games.Select(g => new { g.Slug, g.Name })
+            });
+        }
 
         [HttpGet("games")]
         public async Task<IActionResult> Games(CancellationToken ct)
@@ -229,6 +266,9 @@ namespace ESPORTSNews.Controllers.Api
                 : null,
             staff = includeRoster
                 ? t.Roster.Where(r => r.IsCurrent && r.Role is not (RosterRole.Player or RosterRole.Substitute)).Select(PersonDto)
+                : null,
+            history = includeRoster
+                ? t.Roster.Where(r => !r.IsCurrent).OrderByDescending(r => r.EndDate).Select(PersonDto)
                 : null
         };
 
@@ -240,7 +280,10 @@ namespace ESPORTSNews.Controllers.Api
             r.Person.Nationality,
             r.Person.ImageUrl,
             role = r.Role.ToString(),
-            r.Position
+            r.Position,
+            r.StartDate,
+            r.EndDate,
+            source = r.Source.ToString()
         };
 
         private static object MatchDto(Match m) => new
