@@ -154,7 +154,8 @@ ESPORTSNews/
 │  └─ UserService.cs
 ├─ Views/                             Razor sayfaları (_MatchRow ortak maç satırı)
 ├─ wwwroot/                           CSS, JS, görseller
-├─ appsettings.json
+├─ appsettings.json                  ortak ayarlar
+├─ appsettings.Local.example.json    gizli/yerel ayar şablonu (asıl dosya .gitignore'da)
 └─ Program.cs                         servis kayıtları ve uygulama başlangıcı
 ```
 
@@ -169,29 +170,43 @@ ESPORTSNews/
 
 ### Adımlar
 
-1. **Bağlantı cümlesini ayarlayın.** `ESPORTSNews/appsettings.json` içindeki `ConnectionStrings:DefaultConnection`
-   değerini kendi SQL Server'ınıza göre düzenleyin. Örnekler:
-
-   ```jsonc
-   // Windows kimlik doğrulaması
-   "Data Source=BILGISAYAR_ADI;Initial Catalog=ESPORTSNews;Integrated Security=True;Trust Server Certificate=True"
-   // LocalDB
-   "Server=(localdb)\\MSSQLLocalDB;Database=ESPORTSNews;Trusted_Connection=True"
-   // SQL kullanıcı adı / şifre
-   "Server=localhost,1433;Database=ESPORTSNews;User Id=sa;Password=...;TrustServerCertificate=True"
-   ```
-
-   Şifre içeren bağlantı cümlelerini `appsettings.json` yerine user-secrets'a koyun (aşağıda).
-
-2. **PandaScore API anahtarı alın (isteğe bağlı ama önerilir).** https://app.pandascore.co adresinde ücretsiz hesap
-   açın ve token'ı user-secrets ile kaydedin. Anahtar asla koda ya da `appsettings.json`'a yazılmamalıdır.
+1. **Yerel ayar dosyasını oluşturun.** Makineye özel ve gizli bilgiler (SQL Server adı, veritabanı adı,
+   API anahtarları) repoya girmez; `ESPORTSNews/appsettings.Local.json` dosyasında tutulur ve bu dosya
+   `.gitignore`'dadır. Şablonu kopyalayın:
 
    ```bash
    cd ESPORTSNews
-   dotnet user-secrets set "PandaScore:ApiKey" "<token>"
+   copy appsettings.Local.example.json appsettings.Local.json   # Windows
+   cp appsettings.Local.example.json appsettings.Local.json     # macOS / Linux
    ```
 
-   Anahtar yoksa site başlangıç verisiyle çalışır, senkron servisi devreye girmez.
+   Ardından `appsettings.Local.json` içindeki değerleri kendi ortamınıza göre doldurun:
+
+   ```json
+   {
+     "ConnectionStrings": {
+       "DefaultConnection": "Data Source=SUNUCU_ADI;Initial Catalog=VERITABANI_ADI;Integrated Security=True;Trust Server Certificate=True"
+     },
+     "PandaScore": {
+       "ApiKey": "PANDASCORE_TOKEN"
+     }
+   }
+   ```
+
+   Bağlantı cümlesi örnekleri:
+
+   ```jsonc
+   // Windows kimlik doğrulaması
+   "Data Source=SUNUCU_ADI;Initial Catalog=VERITABANI_ADI;Integrated Security=True;Trust Server Certificate=True"
+   // LocalDB
+   "Server=(localdb)\\MSSQLLocalDB;Database=VERITABANI_ADI;Trusted_Connection=True"
+   // SQL kullanıcı adı / şifre
+   "Server=SUNUCU_ADI,1433;Database=VERITABANI_ADI;User Id=KULLANICI;Password=...;TrustServerCertificate=True"
+   ```
+
+2. **PandaScore API anahtarı alın (isteğe bağlı ama önerilir).** https://app.pandascore.co adresinde ücretsiz hesap
+   açın ve token'ı `appsettings.Local.json` içindeki `PandaScore:ApiKey` alanına yazın. Anahtar yoksa site
+   başlangıç verisiyle çalışır, senkron servisi devreye girmez.
 
 3. **Uygulamayı çalıştırın.**
 
@@ -215,13 +230,15 @@ ESPORTSNews/
 
 ## Yapılandırma
 
-Tüm ayarlar `appsettings.json`, `appsettings.{Ortam}.json`, user-secrets ya da ortam değişkenleriyle verilebilir.
+Ayarlar şu sırayla okunur, sonraki öncekini ezer: `appsettings.json` → `appsettings.{Ortam}.json` → user-secrets →
+`appsettings.Local.json` → ortam değişkenleri. Gizli ve makineye özel değerler sadece `appsettings.Local.json`'da
+(ya da sunucuda ortam değişkenlerinde) tutulmalıdır.
 Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `PandaScore__ApiKey`).
 
 | Anahtar | Varsayılan | Açıklama |
 |---|---|---|
-| `ConnectionStrings:DefaultConnection` | (zorunlu) | SQL Server bağlantı cümlesi |
-| `PandaScore:ApiKey` | boş | PandaScore token'ı. Boşsa senkron çalışmaz. |
+| `ConnectionStrings:DefaultConnection` | (zorunlu, `appsettings.Local.json`) | SQL Server bağlantı cümlesi |
+| `PandaScore:ApiKey` | boş (`appsettings.Local.json`) | PandaScore token'ı. Boşsa senkron çalışmaz. |
 | `PandaScore:BaseUrl` | `https://api.pandascore.co/` | API adresi (test için sahte sunucuya yönlendirilebilir) |
 | `PandaScore:PageSize` | `100` | Tek istekte alınan kayıt sayısı (en fazla 100) |
 | `EsportsSync:Enabled` | `true` | Arka plan senkronunu açar/kapatır |
@@ -349,8 +366,9 @@ repoya dahil edilmez (`.gitignore`).
 
 - Şifreler ASP.NET Core `PasswordHasher` (PBKDF2) ile hash'lenir, düz metin saklanmaz.
 - Eski sürümden kalan düz metin şifreli hesaplar, ilk başarılı girişte otomatik olarak hash'e çevrilir.
-- API anahtarları ve şifreli bağlantı cümleleri user-secrets (geliştirme) ya da ortam değişkenleri (sunucu) ile
-  verilmelidir; `appsettings.json` içine gizli bilgi yazılmamalıdır.
+- Sunucu adı, veritabanı adı, şifreler ve API anahtarları yalnızca `appsettings.Local.json` (geliştirme) ya da
+  ortam değişkenleri (sunucu) ile verilir. Bu dosya `.gitignore`'dadır; `appsettings.json` içine gizli bilgi
+  yazılmamalıdır.
 - Kullanıcı adı ve e-posta veritabanında benzersizdir.
 
 ## Yol haritası
@@ -367,10 +385,10 @@ repoya dahil edilmez (`.gitignore`).
 
 | Belirti | Olası neden ve çözüm |
 |---|---|
-| `ConnectionStrings:DefaultConnection tanımlı değil` | `appsettings.json` içinde bağlantı cümlesi yok ya da yanlış yazılmış. |
+| `ConnectionStrings:DefaultConnection tanımlı değil` | `appsettings.Local.json` yok ya da bağlantı cümlesi eksik. Şablondan kopyalayıp doldurun. |
 | Açılışta SQL bağlantı hatası | SQL Server çalışmıyor ya da sunucu adı yanlış. SQL Server Configuration Manager'dan servisi kontrol edin. |
-| Konsolda "Hiçbir e-spor veri sağlayıcısı yapılandırılmamış" | PandaScore anahtarı girilmemiş. Site başlangıç verisiyle çalışır; anahtarı user-secrets ile ekleyin. |
-| `PandaScore isteği reddedildi (Unauthorized)` | Token yanlış ya da süresi dolmuş. Yeni token alıp user-secrets'ı güncelleyin. |
+| Konsolda "Hiçbir e-spor veri sağlayıcısı yapılandırılmamış" | PandaScore anahtarı girilmemiş. Site başlangıç verisiyle çalışır; anahtarı `appsettings.Local.json`'a ekleyin. |
+| `PandaScore isteği reddedildi (Unauthorized)` | Token yanlış ya da süresi dolmuş. Yeni token alıp `appsettings.Local.json`'ı güncelleyin. |
 | `PandaScore rate limit aşıldı` | Saatlik istek limiti doldu. `EsportsSync:MatchIntervalMinutes` değerini artırın ya da oyun sayısını azaltın. |
 | Koç bölümleri boş | PandaScore koç bilgisi vermiyor; Faz 3'te Liquipedia ile gelecek. |
 | Takım logoları görünmüyor | Logo harici bir adresten geliyor ve erişilemiyor; sayfa otomatik olarak yer tutucu gösterir. |

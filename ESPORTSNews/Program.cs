@@ -8,6 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Makineye özel ve gizli ayarlar (bağlantı cümlesi, API anahtarları) appsettings.Local.json dosyasından okunur.
+// Bu dosya .gitignore'dadır; şablon için appsettings.Local.example.json'a bakın.
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+// Sunucuda ortam değişkenleri her zaman en son sözü söyler.
+builder.Configuration.AddEnvironmentVariables();
+
 // MVC (controller + view) ve JSON API
 builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
@@ -16,9 +22,11 @@ builder.Services.AddSwaggerGen(c =>
     c.SwaggerDoc("v1", new() { Title = "ESPORTSNews API", Version = "v1" });
 });
 
-// Veritabanı: bağlantı cümlesi appsettings.json > ConnectionStrings:DefaultConnection
+// Veritabanı: bağlantı cümlesi appsettings.Local.json > ConnectionStrings:DefaultConnection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection tanımlı değil.");
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection tanımlı değil. appsettings.Local.example.json dosyasını " +
+        "appsettings.Local.json olarak kopyalayıp kendi SQL Server bilgilerinizi girin.");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
 
 // Kullanıcı hesapları

@@ -7,7 +7,8 @@ dönüştürülmeye başlanmıştır. Bu sürüm, gerçek veriyle çalışan ve 
 
 **Güvenlik ve altyapı**
 - Şifreler PasswordHasher ile hash'leniyor; eski hesaplar ilk girişte otomatik olarak dönüştürülüyor.
-- Bağlantı cümlesi ve API anahtarları yapılandırma dosyasına ve user-secrets'a taşındı.
+- Bağlantı cümlesi ve API anahtarları repoya girmeyen `appsettings.Local.json` dosyasına taşındı
+  (şablon: `appsettings.Local.example.json`).
 - Swagger ve otomatik migration (Development) eklendi.
 
 **Veri modeli**

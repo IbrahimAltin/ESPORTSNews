@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 # Proje sahibine özel strateji dokümanı (repoya dahil edilmez)
 STRATEJI.md
+
+# Makineye özel ve gizli ayarlar (bağlantı cümlesi, API anahtarları)
+appsettings.Local.json
