@@ -4,10 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ESPORTSNews</title>
+    <link rel="icon" type="image/x-icon" href="~/ESPORTSNews.ico" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ESPORTSNews.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/notification.css" />
     <style>
+
         .nav-item {
             border-right: 1px solid #1f1f1f;
             border-left: 1px solid #1f1f1f;
@@ -62,6 +65,12 @@
         .username-display {
             color: white !important;
         }
+
+        .alert {
+            background: none;
+            border: none;
+        }
+
     </style>
 </head>
 
@@ -116,13 +125,24 @@
 
     <div class="container">
         <main role="main" class="pb-3">
-            @RenderBody()
+            
             @if (TempData["SuccessMessage"] != null)
             {
-                <div class="alert alert-success">
-                    @TempData["SuccessMessage"]
+                
+                <div class="notifications">
+                    <div class="notification notification--success">
+                        <div class="notification_body">
+                            <img src="~/images/about/check-circle.svg"
+                                    alt="Success"
+                                    class="notification_icon">
+                            @TempData["SuccessMessage"] &#128640;
+                        </div>
+                        <div class="notification_progress"></div>
+                    </div>
                 </div>
             }
+
+            @RenderBody()
         </main>
     </div>
 
@@ -134,6 +154,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/notification.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -30,7 +30,7 @@ namespace ESPORTSNews.Controllers
                 return View();
             }
 
-            TempData["SuccessMessage"] = "Giriş başarılı";
+            TempData["SuccessMessage"] = " Başarıyla hesaba giriş yapıldı! ";
             HttpContext.Session.SetString("Username", authenticatedUser.Username); // Kullanıcı adını oturuma ekleyin
 
             return RedirectToAction("Index", "Home"); // Ana sayfaya yönlendir

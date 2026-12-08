@@ -120,6 +120,8 @@
         .form-group textarea {
             resize: vertical;
             height: 100px;
+            max-height: 200px;
+            min-height: 50px;
         }
 
     .form-row {
@@ -133,20 +135,22 @@
 
     .submit-btn {
         background-color: #1c1c1f;
-        color: #ffffff;
+        color: limegreen;
         padding: 10px 20px;
-        border: 2px solid rgba(72,249,85);
+        border: 2px solid green;
         border-radius: 10px;
         cursor: pointer;
         font-size: 14px;
         display: block;
         width: 100%;
         text-align: center;
+        transition: background 0.3s, color 0.3s;
     }
 
         .submit-btn:hover {
-            background-color: rgba(72,249,85);
-            color: #000;
+            background-color: green;
+            border-color: green;
+            color: white;
         }
 
     .success-message {
@@ -155,7 +159,7 @@
         top: 50%; 
         left: 50%; 
         transform: translate(-50%, -50%); 
-        background-color: #4caf50;
+        background-color: green;
         color: white;
         padding: 10px;
         border-radius: 8px;
@@ -239,25 +243,25 @@
     <h1 class="weare">BİZ KİMİZ</h1>
     <div class="container">
         <div class="weare-card">
-            <img alt="İbrahim Altın" height="50" src="~/images/about/who-we-are/ibrahim.jpg" width="50" />
+            <img id="weare-img" alt="İbrahim Altın" height="50" src="~/images/about/who-we-are/ibrahim.jpg" width="50" />
             <div class="weare-title">İbrahim Altın</div>
             <div class="weare-info">Öğrenci</div>
         </div>
 
         <div class="weare-card">
-            <img alt="Emin Kane" height="50" src="~/images/about/who-we-are/emin.jpg" width="50" />
+            <img id="weare-img" alt="Emin Kane" height="50" src="~/images/about/who-we-are/emin.jpg" width="50" />
             <div class="weare-title">Emin Kane</div>
             <div class="weare-info">Öğrenci</div>
         </div>
 
         <div class="weare-card">
-            <img alt="Çağatay Deniz" height="50" src="~/images/about/who-we-are/cagatay.jpg" width="50" />
+            <img id="weare-img" alt="Çağatay Deniz" height="50" src="~/images/about/who-we-are/cagatay.jpg" width="50" />
             <div class="weare-title">Çağatay Deniz</div>
             <div class="weare-info">Öğrenci</div>
         </div>
 
         <div class="weare-card">
-            <img alt="A.Berke Güler" height="50" src="~/images/about/who-we-are/berke.jpg" width="50" />
+            <img id="weare-img" alt="A.Berke Güler" height="50" src="~/images/about/who-we-are/berke.jpg" width="50" />
             <div class="weare-title">A.Berke Güler</div>
             <div class="weare-info">Öğrenci</div>
         </div>
@@ -332,13 +336,13 @@
                     </div>
                     <div class="form-group">
                         <label for="message">İleti *</label>
-                        <textarea id="message" name="message" placeholder="Buraya yaz" required></textarea>
+                        <textarea id="message" maxlength="500" name="message" placeholder="Maksimum 500 karakter girebilirsiniz..." required></textarea>
                     </div>
                     <button class="submit-btn" type="submit">Göndermek</button>
                 </form>
             </div>
             <div class="success-message" id="success-message">
-                <img class="tick" alt="tick" height="50" src="~/images/about/tick.png" /> <br />
+                <img class="tick" alt="tick" height="50" src="~/images/about/check-circle.svg" /> <br />
                 Başarıyla gönderildi!
             </div>
         </div>
