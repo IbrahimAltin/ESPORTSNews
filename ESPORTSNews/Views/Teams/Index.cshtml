@@ -1,301 +1,50 @@
-﻿@{
-    ViewData["Title"] = "teams";
+@model ESPORTSNews.Models.Esports.TeamsIndexViewModel
+@{
+    ViewData["Title"] = "Takımlar";
 }
+<link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
 
+<div class="es-main">
+    <h1 class="es-heading">TAKIMLAR</h1>
 
-<style>
-    .main {
-        color: #fff;
-        margin: 0;
-        padding: 0;
-    }
+    <form method="get" asp-action="Index" class="es-search">
+        <input type="hidden" name="game" value="@Model.Game" />
+        <input type="text" name="q" value="@Model.Query" class="center-input" placeholder="Takım, kısaltma ya da oyuncu adıyla ara..." />
+        <button type="submit" class="es-button">Ara</button>
+    </form>
 
-    .teams {
-        text-align: center;
-        color: #FAFAFA;
-        font-size: 36px;
-        background: linear-gradient(to right, #4caf50, #4a90e2);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .search {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 10px; /* Elemanlar arasındaki boşluk */
-        margin-top: 20px;
-    }
-
-    .center-input {
-        width: 50%; /* Arama inputunun genişliği */
-        border-radius: 8px;
-        text-align: center;
-        padding: 10px;
-        border: 1px solid #333;
-        background-color: #2c2c2f;
-        color: #BFBFCB;
-    }
-
-        .center-input::placeholder {
-            color: #BFBFCB;
+    <div class="es-chips">
+        <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query">Tümü</a>
+        @foreach (var g in Model.Games)
+        {
+            <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" asp-action="Index" asp-route-game="@g.Slug" asp-route-q="@Model.Query">@g.Name</a>
         }
-
-    .container {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding: 20px;
-    }
-
-    .team-card {
-        background-color: #1e1e1e;
-        border-radius: 8px;
-        margin: 10px;
-        width: 250px;
-        padding: 10px;
-        box-sizing: border-box;
-        text-align: center;
-        cursor: pointer;
-        transition: transform 0.2s ease;
-        text-decoration: none;
-        color: #BFBFCB;
-    }
-
-        .team-card:hover {
-            transform: scale(1.05);
-            background-color: #2b2b2b;
-            color: #BFBFCB;
-        }
-
-        .team-card img {
-            width: 100%;
-            height: 200px;
-            border-radius: 8px;
-        }
-
-    .team-title {
-        font-size: 16px;
-        font-weight: bold;
-        margin: 5px 0 5px;
-    }
-
-    .team-genre {
-        font-size: 14px;
-        color: #b3b3b3;
-        margin-top: 5px;
-        padding: 2px 6px;
-        display: inline-block;
-    }
-
-    .team-info {
-        font-size: 12px;
-        color: #b3b3b3;
-        background-color: #333;
-        border-radius: 4px;
-        padding: 2px 6px;
-        display: inline-block;
-        margin-top: 5px;
-    }
-
-    .team-options {
-        margin-top: 5px;
-        color: #b3b3b3;
-    }
-
-        .team-options i {
-            margin: 0 5px;
-        }
-</style>
-
-<div class="main">
-    <h1 class="teams">TAKIMLAR</h1>
-    <div class="search">
-        <input type="text" id="search" class="center-input" placeholder="Takımlar'da ara..." />
     </div>
-    <div class="container">
-        <a href="/Tournament#eternalfire" class="team-card" alt="eternal fire ef">
-            <img alt="ETERNAL FIRE team cover" height="200" src="~/images/teams/cs2/eternalfire.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">ETERNAL FIRE</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
 
-        <a href="/Tournament#g2" class="team-card" alt="g2 g 2">
-            <img alt="G2 team cover" height="200" src="~/images/teams/cs2/g2.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">G2</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#navi" class="team-card" alt="navi navı natus vincere">
-            <img alt="NAVI team cover" height="200" src="~/images/teams/cs2/navi.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">NAVI</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#teamspirit" class="team-card" alt="teamspirit team spirit">
-            <img alt="TEAMSPIRIT team cover" height="200" src="~/images/teams/cs2/teamspirit.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">TEAMSIPIRIT</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#faze" class="team-card" alt="faze clan">
-            <img alt="FAZE CLAN team cover" height="200" src="~/images/teams/cs2/faze.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">FAZE CLAN</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#mouz" class="team-card" alt="mouz">
-            <img alt="MOUZ team cover" height="200" src="~/images/teams/cs2/mouz.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">MOUZ</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#cloud9" class="team-card" alt="cloud9 cloud 9">
-            <img alt="CLOUD9 team cover" height="200" src="~/images/teams/cs2/cloud9.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">CLOUD</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#pain" class="team-card" alt="pain">
-            <img alt="PAIN team cover" height="200" src="~/images/teams/cs2/pain.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">PAIN</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#fly" class="team-card" alt="fly quest flyquest ">
-            <img alt="FLY team cover" height="200" src="~/images/teams/lol/fly.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">FLY</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#geng" class="team-card" alt="gen g gen-g">
-            <img alt="GEN-G team cover" height="200" src="~/images/teams/lol/geng.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">GEN-G</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#t1" class="team-card" alt="t1 t 1">
-            <img alt="T1 team cover" height="200" src="~/images/teams/lol/t1.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">T1</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#tes" class="team-card" alt="tes">
-            <img alt="TES team cover" height="200" src="~/images/teams/lol/tes.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">TES</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#wbg" class="team-card" alt="wbg">
-            <img alt="WBG team cover" height="200" src="~/images/teams/lol/wbg.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">WBG</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#blg" class="team-card" alt="blg">
-            <img alt="BLG team cover" height="200" src="~/images/teams/lol/blg.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">BLG</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#hle" class="team-card" alt="hle">
-            <img alt="HLE team cover" height="200" src="~/images/teams/lol/hle.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">HLE</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
-        <a href="/Tournament#lng" class="team-card" alt="lng">
-            <img alt="LNG team cover" height="200" src="~/images/teams/lol/lng.png" width="200" />
-            <div class="team-genre">Takım</div>
-            <div class="team-title">LNG</div>
-            <div class="team-info">daha fazla...</div>
-            <div class="team-options">
-                <i class="fas fa-ellipsis-v"></i>
-            </div>
-        </a>
-
+    <div class="es-grid">
+        @if (Model.Teams.Count == 0)
+        {
+            <div class="es-empty">Aramanızla eşleşen takım bulunamadı.</div>
+        }
+        @foreach (var t in Model.Teams)
+        {
+            <a asp-action="Details" asp-route-id="@t.Id" class="team-card">
+                <img alt="@t.Name logo" src="@(t.LogoUrl ?? ESPORTSNews.Models.Esports.EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" />
+                <div class="team-genre">@t.Game.Name</div>
+                <div class="team-title">@t.Name</div>
+                <div class="team-info">kadro ve maçlar...</div>
+            </a>
+        }
     </div>
-</div>
 
-
-<script>
-        // Arama kutusunu ve team-card'ları seçiyoruz
-    const searchInput = document.getElementById('search');
-    const teamCards = document.querySelectorAll('.team-card');
-
-    // Arama çubuğu her değiştiğinde çalışacak
-    searchInput.addEventListener('input', function () {
-        const query = this.value.toLowerCase(); // Kullanıcı sorgusunu küçük harfe çeviriyoruz
-
-        // Tüm team-card'lar üzerinde döngü
-        for (let card of teamCards) {
-            const altText = card.getAttribute('alt').toLowerCase(); // Alt özelliğini alıp küçük harfe çevir
-            if (altText.includes(query)) {
-                card.style.display = 'block'; // Sorguya uygunsa görünür yap
-            } else {
-                card.style.display = 'none'; // Uygun değilse gizle
+    @if (Model.PageCount > 1)
+    {
+        <div class="es-chips" style="margin-bottom:24px">
+            @for (var p = 1; p <= Model.PageCount; p++)
+            {
+                <a class="es-chip @(p == Model.Page ? "active" : "")" asp-action="Index" asp-route-game="@Model.Game" asp-route-q="@Model.Query" asp-route-page="@p">@p</a>
             }
-        }
-    });
-</script>
+        </div>
+    }
+    <div class="es-empty">@Model.Total takım</div>
+</div>

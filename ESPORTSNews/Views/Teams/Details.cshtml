@@ -1,0 +1,85 @@
+@model ESPORTSNews.Models.Esports.TeamDetailsViewModel
+@using ESPORTSNews.Models.Esports
+@{
+    var team = Model.Team;
+    var otherTeams = team.Organization?.Teams.Where(t => t.Id != team.Id).OrderBy(t => t.Game.DisplayOrder).ToList() ?? new();
+}
+<link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
+
+<div class="es-main es-section">
+    <div class="es-team-header">
+        <img src="@(team.LogoUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="@team.Name logo" />
+        <div>
+            <h1 class="es-heading" style="text-align:left">@team.Name</h1>
+            <div class="es-muted">
+                <a class="es-chip" asp-controller="Games" asp-action="Details" asp-route-id="@team.Game.Slug">@team.Game.Name</a>
+                @if (!string.IsNullOrEmpty(team.Region)) { <span class="es-chip">@team.Region</span> }
+            </div>
+        </div>
+    </div>
+
+    @if (otherTeams.Count > 0)
+    {
+        <h2 class="es-subheading">@team.Organization!.Name diğer oyunlarda</h2>
+        <div class="es-chips">
+            @foreach (var ot in otherTeams)
+            {
+                <a class="es-chip" asp-action="Details" asp-route-id="@ot.Id">@ot.Game.Name</a>
+            }
+        </div>
+    }
+
+    <h2 class="es-subheading">Oyuncular</h2>
+    @if (Model.Players.Count == 0)
+    {
+        <div class="es-empty">Kadro bilgisi henüz yok. Veri sağlayıcı bağlandığında otomatik dolacak.</div>
+    }
+    <div class="es-roster">
+        @foreach (var r in Model.Players)
+        {
+            <div class="es-person">
+                <img src="@(r.Person.ImageUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="@r.Person.Nickname" />
+                <div class="nick">@r.Person.Nickname</div>
+                <div class="es-muted">@r.Person.FullName</div>
+                <div class="role">@EsportsDisplay.RoleName(r.Role)@(string.IsNullOrEmpty(r.Position) ? "" : $" · {r.Position}")</div>
+                @if (!string.IsNullOrEmpty(r.Person.Nationality)) { <div class="es-muted">@r.Person.Nationality</div> }
+            </div>
+        }
+    </div>
+
+    <h2 class="es-subheading">Koç ve teknik ekip</h2>
+    @if (Model.Staff.Count == 0)
+    {
+        <div class="es-empty">Koç bilgisi henüz yok.</div>
+    }
+    <div class="es-roster">
+        @foreach (var r in Model.Staff)
+        {
+            <div class="es-person">
+                <img src="@(r.Person.ImageUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="@r.Person.Nickname" />
+                <div class="nick">@r.Person.Nickname</div>
+                <div class="es-muted">@r.Person.FullName</div>
+                <div class="role">@EsportsDisplay.RoleName(r.Role)</div>
+            </div>
+        }
+    </div>
+
+    <h2 class="es-subheading">Maçlar</h2>
+    @if (Model.Matches.Count == 0)
+    {
+        <div class="es-empty">Maç bilgisi yok.</div>
+    }
+    @foreach (var m in Model.Matches)
+    {
+        <div class="es-muted">@m.Tournament.DisplayName</div>
+        <partial name="_MatchRow" model="m" />
+    }
+
+    @if (Model.Former.Count > 0)
+    {
+        <h2 class="es-subheading">Eski kadro</h2>
+        <div class="es-roster-line" style="text-align:center">
+            @string.Join(", ", Model.Former.Select(r => $"{r.Person.Nickname} ({EsportsDisplay.RoleName(r.Role)})"))
+        </div>
+    }
+</div>

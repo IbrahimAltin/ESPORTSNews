@@ -1,0 +1,43 @@
+@model ESPORTSNews.Models.Esports.Match
+@using ESPORTSNews.Models.Esports
+@{
+    var opps = Model.Opponents.OrderBy(o => o.Position).ToList();
+    var a = opps.ElementAtOrDefault(0);
+    var b = opps.ElementAtOrDefault(1);
+    var showScore = Model.Status is MatchStatus.Live or MatchStatus.Finished && (a?.Score != null || b?.Score != null);
+}
+<div class="es-match">
+    @if (a != null)
+    {
+        <a class="side" asp-controller="Teams" asp-action="Details" asp-route-id="@a.TeamId">
+            <img src="@(a.Team.LogoUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="@a.Team.Name" />
+            <h3>@a.Team.Name</h3>
+        </a>
+    }
+    else { <div class="side"><h3>TBD</h3></div> }
+
+    <div class="center">
+        @if (showScore)
+        {
+            <div class="score">@(a?.Score ?? 0) : @(b?.Score ?? 0)</div>
+        }
+        else
+        {
+            <div class="versus">VS</div>
+        }
+        <span class="es-badge @EsportsDisplay.StatusCss(Model.Status)">@EsportsDisplay.StatusName(Model.Status)</span>
+        <div class="es-muted">
+            @if (Model.BestOf != null) { <text>Bo@(Model.BestOf) · </text> }
+            @EsportsDisplay.Time(Model.BeginAt ?? Model.ScheduledAt)
+        </div>
+    </div>
+
+    @if (b != null)
+    {
+        <a class="side right" asp-controller="Teams" asp-action="Details" asp-route-id="@b.TeamId">
+            <h3>@b.Team.Name</h3>
+            <img src="@(b.Team.LogoUrl ?? EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" alt="@b.Team.Name" />
+        </a>
+    }
+    else { <div class="side right"><h3>TBD</h3></div> }
+</div>

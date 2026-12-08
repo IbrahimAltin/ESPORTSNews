@@ -1,0 +1,55 @@
+@model ESPORTSNews.Models.Esports.GameDetailsViewModel
+@using ESPORTSNews.Models.Esports
+<link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
+
+<div class="es-main es-section">
+    <h1 class="es-heading">@Model.Game.Name</h1>
+    <div class="es-chips">
+        <a class="es-chip" asp-controller="Teams" asp-action="Index" asp-route-game="@Model.Game.Slug">Tüm @Model.Game.Name takımları</a>
+        <a class="es-chip" asp-controller="Tournament" asp-action="Index" asp-route-game="@Model.Game.Slug">Turnuvalar</a>
+    </div>
+
+    <h2 class="es-subheading"><span class="es-live">●</span> Canlı maçlar</h2>
+    @if (Model.LiveMatches.Count == 0)
+    {
+        <div class="es-empty">Şu an canlı maç yok.</div>
+    }
+    @foreach (var m in Model.LiveMatches)
+    {
+        <div class="es-muted">@m.Tournament.DisplayName</div>
+        <partial name="_MatchRow" model="m" />
+    }
+
+    <h2 class="es-subheading">Yaklaşan maçlar</h2>
+    @if (Model.UpcomingMatches.Count == 0)
+    {
+        <div class="es-empty">Yaklaşan maç bilgisi yok.</div>
+    }
+    @foreach (var m in Model.UpcomingMatches)
+    {
+        <div class="es-muted">@m.Tournament.DisplayName</div>
+        <partial name="_MatchRow" model="m" />
+    }
+
+    <h2 class="es-subheading">Müsabakadaki takımlar ve kadroları</h2>
+    @if (Model.CompetingTeams.Count == 0)
+    {
+        <div class="es-empty">Bu oyun için henüz takım verisi yok.</div>
+    }
+    @foreach (var t in Model.CompetingTeams)
+    {
+        var players = t.Roster.Where(r => r.Role is RosterRole.Player or RosterRole.Substitute).OrderBy(r => r.Person.Nickname).ToList();
+        var staff = t.Roster.Where(r => r.Role is not (RosterRole.Player or RosterRole.Substitute)).ToList();
+        <div class="es-team-block">
+            <h3><a asp-controller="Teams" asp-action="Details" asp-route-id="@t.Id">@t.Name</a></h3>
+            <div class="es-roster-line">
+                <strong>Oyuncular:</strong>
+                @(players.Count > 0 ? string.Join(", ", players.Select(p => p.Person.Nickname)) : "Kadro bilgisi henüz yok")
+            </div>
+            <div class="es-roster-line">
+                <strong>Koç / ekip:</strong>
+                @(staff.Count > 0 ? string.Join(", ", staff.Select(s => $"{s.Person.Nickname} ({EsportsDisplay.RoleName(s.Role)})")) : "Bilgi yok")
+            </div>
+        </div>
+    }
+</div>
