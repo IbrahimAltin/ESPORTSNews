@@ -1,16 +1,25 @@
 # ESPORTSNews
 
 E-spor dünyasını tek platformdan takip etmek için geliştirilen ASP.NET Core 8 MVC uygulaması. Oyunlar, takımlar,
-kadrolar (oyuncu ve koç), turnuvalar ve maçlar tek yerde toplanır; ilerleyen fazlarda Twitch ve Kick'teki canlı
-turnuva yayınlarına yönlendirme ve anlık izleyici toplamları eklenecektir.
+kadrolar (oyuncu ve koç), turnuvalar ve maçlar tek yerde toplanır. Twitch ve Kick'teki canlı turnuva yayınlarına
+yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını gösterir.
 
 > **v2.0:** Proje bir üniversite web programlama projesi olarak başladı (v1.x). v2.0 ile birlikte ticari bir
 > ürüne dönüşüm süreci başlamıştır: gerçek veri kaynakları, genişletilebilir veri modeli, API ve güvenlik
 > iyileştirmeleri eklenmiştir. Ticari yayına geçmeden önce veri kaynaklarının lisans koşulları gözden geçirilmelidir
 > (bkz. [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)).
 
+## Ekran görüntüleri
+
+Görüntüler örnek (test) verisiyle alınmıştır.
+
+| Ana sayfa: canlı maçlar ve anlık izleyici | Oyun detayı: izleyici özeti ve popüler yayınlar |
+|---|---|
+| ![Ana sayfa](docs/screenshots/anasayfa-canli-izleyici.png) | ![Oyun detayı](docs/screenshots/oyun-detay-populer-yayinlar.png) |
+
 ## İçindekiler
 
+- [Ekran görüntüleri](#ekran-görüntüleri)
 - [Özellikler](#özellikler)
 - [Teknolojiler](#teknolojiler)
 - [Mimari](#mimari)
