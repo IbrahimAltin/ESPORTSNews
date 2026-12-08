@@ -38,7 +38,7 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 
 ## Özellikler
 
-**Mevcut (Faz 0, 1 ve 2)**
+**Mevcut (Faz 0, 1, 2 ve 3)**
 
 - 12 oyunluk katalog (CS2, VALORANT, League of Legends, Dota 2, PUBG, Rainbow Six Siege ve diğerleri).
 - CS2, VALORANT ve LoL için PandaScore'dan otomatik veri senkronu: canlı, yaklaşan ve biten maçlar, turnuvalar,
@@ -55,12 +55,15 @@ Görüntüler örnek (test) verisiyle alınmıştır.
   adı geçiyorsa otomatik olarak maça bağlanır.
 - Oyun detay sayfasında "Popüler yayınlar", ana sayfada "anlık izleyici" sayacı ve izleyiciye göre sıralı canlı maçlar.
 - İzleyici geçmişi (oyun ve yayın bazında zaman serisi) API'den okunabilir.
+- Liquipedia ile eksiksiz kadrolar: oyuncular, yedekler, koç, yardımcı koç, analist ve menajer; katılış ve ayrılış
+  tarihleriyle kadro geçmişi. Kaynak gösterimi (CC BY-SA) takım sayfasında.
+- Birleşik arama (`/Search` ve üst menüdeki arama kutusu): takım, oyuncu, koç, turnuva ve organizasyonlarda tek
+  seferde arama; türe ve oyuna göre filtre. Eski oyuncular "Eski: takım" bilgisiyle bulunur.
 - JSON REST API ve Swagger arayüzü.
 - Kullanıcı kaydı ve girişi (hash'lenmiş şifrelerle).
 
 **Planlanan**
 
-- Liquipedia ile koç/analist bilgisi ve kadro geçmişi, gelişmiş tam metin arama (Faz 3).
 - SignalR ile canlı güncellenen sayfalar, izleyici grafikleri, favori takım bildirimleri (Faz 4).
 
 ## Teknolojiler
@@ -79,7 +82,7 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 
 ```
                     ┌────────────────────────────┐
-                    │  PandaScore REST API        │  (ileride: Liquipedia, GRID, Twitch, Kick)
+                    │  PandaScore REST API        │  (+ Liquipedia, Twitch, Kick)
                     └─────────────┬──────────────┘
                                   │ IEsportsDataProvider
                     ┌─────────────▼──────────────┐
@@ -105,7 +108,7 @@ Temel ilkeler:
   böylece ziyaretçi sayısı dış API limitlerini etkilemez.
 - **Veri kaynağı değiştirilebilir.** Senkron servisi sadece `IEsportsDataProvider` arayüzünü ve sağlayıcıdan bağımsız
   ara modelleri (`ProviderMatch`, `ProviderTeam`...) bilir. Yeni kaynak eklemek için yeni bir sınıf yazmak yeterlidir.
-- **Kaynaklar arası eşleme `ExternalId` tablosuyla yapılır.** Aynı takımın PandaScore ve (ileride) Liquipedia
+- **Kaynaklar arası eşleme `ExternalId` tablosuyla yapılır.** Aynı takımın PandaScore ve Liquipedia
   kayıtları tek bir yerel `Team` kaydına bağlanır.
 
 ## Veri modeli
@@ -205,7 +208,8 @@ ESPORTSNews/
        "ApiKey": "PANDASCORE_TOKEN"
      },
      "Twitch": { "ClientId": "TWITCH_CLIENT_ID", "ClientSecret": "TWITCH_CLIENT_SECRET" },
-     "Kick": { "ClientId": "KICK_CLIENT_ID", "ClientSecret": "KICK_CLIENT_SECRET" }
+     "Kick": { "ClientId": "KICK_CLIENT_ID", "ClientSecret": "KICK_CLIENT_SECRET" },
+     "Liquipedia": { "ApiKey": "LIQUIPEDIA_API_KEY" }
    }
    ```
 
@@ -236,7 +240,12 @@ ESPORTSNews/
    İkisi de sadece "app access token" (client credentials) kullanır; kullanıcı girişi gerekmez. Anahtar girilmeyen
    platform atlanır ve konsola bir uyarı düşer.
 
-4. **Uygulamayı çalıştırın.**
+4. **Liquipedia API anahtarı için başvurun (isteğe bağlı, koç ve kadro geçmişi için).** https://liquipedia.net/api
+   adresindeki formu doldurun. Ücretsiz erişim eğitim ve ticari olmayan açık kaynak projelere verilir ve genelde
+   sürelidir; ticari kullanım ücretlidir. Gelen anahtarı `Liquipedia:ApiKey` alanına yazın. Anahtar yoksa kadrolar
+   PandaScore'dan gelir (koç bilgisi olmadan).
+
+5. **Uygulamayı çalıştırın.**
 
    ```bash
    cd ESPORTSNews
@@ -253,7 +262,7 @@ ESPORTSNews/
    dotnet ef database update
    ```
 
-5. **Kontrol edin.** `/Games`, `/Teams`, `/Tournament` sayfalarını ve `/swagger` adresini açın. PandaScore anahtarı
+6. **Kontrol edin.** `/Games`, `/Teams`, `/Tournament` sayfalarını ve `/swagger` adresini açın. PandaScore anahtarı
    girdiyseniz birkaç saniye içinde konsolda `PandaScore: Counter-Strike 2 senkronlandı (...)` satırlarını görürsünüz.
    Twitch/Kick anahtarları girildiyse yaklaşık 15 saniye sonra `Twitch: N canlı yayın işlendi, M yayın maçlara bağlı.`
    satırları gelir ve ana sayfadaki "anlık izleyici" sayacı dolar.
@@ -282,6 +291,11 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `LiveStreams:MinViewersToStore` | `50` | Bir maça bağlı olmayan yayınlar bu izleyicinin altındaysa kaydedilmez (toplama yine dahil) |
 | `LiveStreams:MatchByTitle` | `true` | Başlığında iki takımın da adı geçen yayınları canlı maça bağlar |
 | `LiveStreams:Categories` | cs2, valorant, lol | Oyun slug'ı → Twitch oyun adı / Kick kategori adı |
+| `Liquipedia:ApiKey` | boş (`appsettings.Local.json`) | LiquipediaDB anahtarı. Boşsa Liquipedia atlanır. |
+| `Liquipedia:RosterRefreshHours` | `24` | Bir takımın kadrosunun en sık yenilenme aralığı |
+| `Liquipedia:MaxTeamsPerRun` | `60` | Saatlik turda en fazla güncellenecek takım |
+| `Liquipedia:RequestDelayMs` | `2500` | İki Liquipedia isteği arasındaki bekleme |
+| `Liquipedia:Wikis` | 12 oyun | Oyun slug'ı → Liquipedia wiki adı (`cs2` → `counterstrike`) |
 | `Database:MigrateOnStartup` | `false` | Production'da açılışta migration uygulamak için `true` yapın |
 
 ## Sayfalar
@@ -291,7 +305,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Games` | Oyun kataloğu; canlı/yaklaşan maç sayısı, anlık istemci tarafı arama |
 | `/Games/Details/{slug}` | Oyunun canlı ve yaklaşan maçları, müsabakadaki takımlar ve kadroları (örn. `/Games/Details/cs2`) |
 | `/Teams?game=&q=&page=` | Takım arama ve oyuna göre filtre (örn. `/Teams?game=valorant&q=navi`) |
-| `/Teams/Details/{id}` | Takım: oyuncular, koç/ekip, eski kadro, organizasyonun diğer takımları, maçlar |
+| `/Teams/Details/{id}` | Takım: oyuncular, koç/ekip, kadro geçmişi (tarihli), organizasyonun diğer takımları, maçlar |
+| `/Search?q=&type=&game=` | Birleşik arama. `type`: `All`, `Teams`, `Players`, `Coaches`, `Tournaments`, `Organizations` |
 | `/Tournament?game=&status=&q=` | Turnuvalar ve maçları; oyun, durum (`Upcoming`, `Running`, `Finished`) ve metin filtresi |
 
 ## API
@@ -300,6 +315,7 @@ Development ortamında etkileşimli belgeler `/swagger` adresindedir. Tüm uçla
 
 | Uç | Parametreler | Açıklama |
 |---|---|---|
+| `/api/v1/search` | `q`, `type`, `game`, `take` | Takım, oyuncu, koç, turnuva ve organizasyonlarda ortak arama |
 | `/api/v1/games` | | Oyunlar, takım ve maç sayılarıyla |
 | `/api/v1/games/{slug}/teams` | | Oyunda müsabakadaki takımlar + güncel kadrolar |
 | `/api/v1/teams` | `game`, `q`, `page`, `pageSize` | Takım arama |
@@ -386,6 +402,29 @@ listesindeki her oyun için:
 Siteye gösterilen izleyici sayıları son 10 dakikadaki en güncel ölçümdür. Token'lar 5 dakika kala yenilenir, 401
 dönerse bir kez yeniden alınır. İki platformun da ücretsiz API limitleri dakikalık turlar için fazlasıyla yeterlidir.
 
+## Liquipedia kadro senkronu nasıl çalışır?
+
+Saatte bir, `Liquipedia:Wikis` listesindeki her oyun için kadrosu `RosterRefreshHours` süresinden eski olan takımlar
+(önce maçı olanlar) işlenir:
+
+1. Takımın Liquipedia sayfası bulunur: `ExternalIds` tablosunda kayıtlıysa o kullanılır, değilse `/v3/team` ucunda
+   ad ve sayfa adıyla aranır ("Team Vitality" ↔ "Vitality" gibi farklar denenir). Bulunamayan takım log'a yazılır;
+   sayfa adı `ExternalIds` tablosuna (`Provider = 2`, `EntityType = 2`) elle eklenebilir.
+2. `/v3/squadplayer` ucundan 8 takımlık gruplar halinde aktif, yedek ve eski oyuncular ile teknik ekip çekilir.
+3. Takımın kadrosu Liquipedia verisiyle yeniden yazılır. Kişiler Liquipedia sayfasıyla eşlenir; aynı takımda aynı
+   takma adla PandaScore'dan gelmiş kişi varsa yeni kişi açılmaz, mevcut kayıt kullanılır.
+4. Kadrosu Liquipedia'dan gelen takımlarda PandaScore kadroya dokunmaz.
+
+İstekler sırayla ve aralıklı gider (Liquipedia sıkı istek sınırı uygular). 3 oyun ve yaklaşık 60 takım için günde
+birkaç düzine istek yeterlidir. Liquipedia içeriği CC BY-SA lisanslıdır; takım sayfasında kaynak bağlantısı gösterilir.
+
+## Arama nasıl çalışır?
+
+`EsportsSearchService` takım adı, kısaltma, takma ad (`SearchAliases`), organizasyon, güncel kadrodaki oyuncu, kişi
+takma adı ve gerçek adı, turnuva/lig/seri adı ve oyun adında arar. Sonuçlar tam eşleşme, baştan eşleşme, kelime başı
+ve içinde geçme sırasıyla sıralanır. LocalDB Full-Text Search desteklemediği için LIKE tabanlıdır; veri büyüdüğünde
+SQL Server Full-Text ya da Meilisearch'e geçmek Faz 4'te planlanmıştır.
+
 ## Yeni bir oyun ya da veri kaynağı eklemek
 
 **Senkronlanan oyun eklemek:** `Games` tablosunda ilgili oyunun `PandaScoreSlug` alanını PandaScore'daki URL
@@ -416,7 +455,7 @@ Senkron servisi kayıtlı ve yapılandırılmış tüm sağlayıcıları sırayl
 | Kaynak | Durum | Not |
 |---|---|---|
 | PandaScore | Kullanılıyor | Ücretsiz plan: fikstür, sonuç, takım ve oyuncu bilgisi, 1.000 istek/saat. Canlı skor ve detaylı istatistik ücretli. |
-| Liquipedia API | Faz 3 | Anahtar başvuruyla verilir. Ticari olmayan projeler için ücretsiz, ticari kullanım ücretli. İçerik CC-BY-SA, kaynak gösterilmeli. |
+| Liquipedia API | Faz 3 ✅ | Anahtar başvuruyla verilir. Ticari olmayan projeler için ücretsiz, ticari kullanım ücretli. İçerik CC-BY-SA, kaynak gösterilmeli. |
 | Twitch Helix | Faz 2 | `Get Streams` ile oyun bazında canlı yayın ve izleyici sayısı. Uygulama kaydı gerekir. |
 | Kick Public API | Faz 2 | `/public/v2/livestreams` ile kategori bazında canlı yayınlar. Uygulama kaydı gerekir. |
 | HLTV | Kullanılmıyor | Resmi API'si yok ve kullanım koşulları veri çekmeyi (scraping) yasaklıyor. Sadece dış link verilebilir. |
@@ -440,7 +479,7 @@ repoya dahil edilmez (`.gitignore`).
 | 0 | Şifre hash'leme, yapılandırma temizliği, Swagger | ✅ Tamamlandı |
 | 1 | Veri modeli, PandaScore senkronu, veritabanına bağlı sayfalar ve API | ✅ Tamamlandı |
 | 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ✅ Tamamlandı |
-| 3 | Liquipedia ile koç/kadro geçmişi, SQL Server Full-Text Search, birleşik arama sayfası | ⏳ Sırada |
+| 3 | Liquipedia ile koç/kadro geçmişi, birleşik arama sayfası ve API, örnek verinin temizlenmesi | ✅ Tamamlandı |
 | 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takım bildirimleri, Redis/Meilisearch | 🔜 |
 
 ## Sorun giderme
@@ -456,6 +495,9 @@ repoya dahil edilmez (`.gitignore`).
 | `Twitch token alınamadı (400/403)` ya da `Kick token alınamadı` | ClientId/ClientSecret yanlış ya da secret yenilenmiş. Geliştirici panelinden yeni secret alın. |
 | "Kategori bulunamadı" uyarısı | Twitch/Kick'teki kategori adı farklı. `LiveStreams:Categories` altında adı düzeltin ya da `Games` tablosuna kimliği elle yazın. |
 | Bir yayın yanlış maça bağlandı ya da bağlanmadı | Başlık eşleştirmesi takım adı, kısaltma ve `SearchAliases` alanını kullanır. Takımın takma adlarını ekleyin. |
-| Koç bölümleri boş | PandaScore koç bilgisi vermiyor; Faz 3'te Liquipedia ile gelecek. |
+| Koç bölümleri boş | PandaScore koç bilgisi vermiyor. `Liquipedia:ApiKey` girildiğinde en geç bir saat içinde dolar. |
+| `Liquipedia isteği reddedildi (401/403)` | Anahtar yanlış ya da süresi dolmuş (ücretsiz anahtarlar süreli verilir). |
+| `"X" takımının sayfası bulunamadı` | Liquipedia'daki ad farklı. Sayfa adını (ör. `Team_Liquid`) `ExternalIds` tablosuna elle ekleyin. |
+| Eski 2024 örnek turnuvaları görünüyor | v2.2 ile açılışta otomatik silinir. Production'da `Database:MigrateOnStartup` açık olmalı. |
 | Takım logoları görünmüyor | Logo harici bir adresten geliyor ve erişilemiyor; sayfa otomatik olarak yer tutucu gösterir. |
 | Eski hesapla giriş yapılamıyor | Şifre büyük/küçük harf duyarlıdır. Sorun sürerse `Users` tablosundaki kaydı kontrol edin. |

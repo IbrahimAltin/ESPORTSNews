@@ -1,5 +1,24 @@
 # Değişiklik Günlüğü
 
+## v2.2 (2026-12-09): Liquipedia kadroları ve birleşik arama (Faz 3)
+
+**Liquipedia entegrasyonu**
+- LiquipediaDB v3 (`/team`, `/squadplayer`) ile oyuncu, yedek, koç, yardımcı koç, analist ve menajer bilgisi.
+- Kadro geçmişi: katılış ve ayrılış tarihleriyle eski oyuncular ve teknik ekip.
+- Takım eşleştirme ad ve sayfa adıyla otomatik; bulunamayanlar elle eklenebilir. Kişiler PandaScore kayıtlarıyla birleşir.
+- Saatlik arka plan servisi, sıralı ve aralıklı istekler. Anahtar `appsettings.Local.json`'da (`Liquipedia:ApiKey`).
+- Takım sayfasında Liquipedia kaynak gösterimi (CC BY-SA).
+
+**Arama**
+- Yeni `/Search` sayfası ve üst menüde arama kutusu: takım, oyuncu, koç, turnuva ve organizasyonlarda ortak arama,
+  tür ve oyun filtreleri, alaka sıralaması.
+- Yeni `/api/v1/search` ucu. Takım API'sine kadro geçmişi (`history`) ve kişilere tarih ve kaynak alanları eklendi.
+
+**Veri**
+- 2024 örnek turnuva ve maçları artık eklenmiyor; mevcut veritabanlarından açılışta otomatik siliniyor.
+  Turnuva ve maçların tamamı gerçek veri kaynaklarından geliyor.
+- Migration `LiquipediaRosters` (`Teams.LiquipediaSyncedAt`).
+
 ## v2.1 (2026-12-08): Twitch ve Kick canlı izleyici sayıları
 
 **Canlı yayın toplayıcı**
