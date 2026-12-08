@@ -1,6 +1,8 @@
 using ESPORTSNews.Data;
 using ESPORTSNews.Models;
 using ESPORTSNews.Services;
+using ESPORTSNews.Services.Esports;
+using ESPORTSNews.Services.Esports.Providers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,6 +25,14 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(conn
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<UserService>();
 
+// E-spor verisi: sağlayıcılar değiştirilebilir (IEsportsDataProvider)
+builder.Services.Configure<PandaScoreOptions>(builder.Configuration.GetSection(PandaScoreOptions.SectionName));
+builder.Services.Configure<EsportsSyncOptions>(builder.Configuration.GetSection(EsportsSyncOptions.SectionName));
+builder.Services.AddHttpClient<PandaScoreProvider>(c => c.Timeout = TimeSpan.FromSeconds(30));
+builder.Services.AddTransient<IEsportsDataProvider>(sp => sp.GetRequiredService<PandaScoreProvider>());
+builder.Services.AddScoped<EsportsSyncService>();
+builder.Services.AddHostedService<EsportsSyncWorker>();
+
 // Oturum
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -34,12 +44,13 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Geliştirme ortamında migration'ları uygula.
+// Geliştirme ortamında migration'ları uygula ve boş veritabanına başlangıç verisini ekle.
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
+    await EsportsSeeder.SeedAsync(db);
 }
 
 if (app.Environment.IsDevelopment())
