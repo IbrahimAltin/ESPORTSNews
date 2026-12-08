@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace ESPORTSNews.Models
 {
@@ -7,21 +7,25 @@ namespace ESPORTSNews.Models
         public int Id { get; set; }
 
         [Required]
-        public string Username { get; set; }
+        public string Username { get; set; } = "";
 
         [Required]
-        public string FullName { get; set; }
+        public string FullName { get; set; } = "";
 
         [Required]
         [EmailAddress]
-        public string Email { get; set; }
+        public string Email { get; set; } = "";
 
         [Required]
         [Phone]
-        public string PhoneNumber { get; set; }
+        public string PhoneNumber { get; set; } = "";
 
+        /// <summary>
+        /// ASP.NET Core PasswordHasher ile üretilmiş şifre özeti (hash). Düz metin şifre tutulmaz.
+        /// Sütun adı geriye dönük uyumluluk için "Password" olarak kalır.
+        /// </summary>
         [Required]
-        public string Password { get; set; }  // Not: Şifreler düz metin olarak saklanmamalıdır!
+        public string Password { get; set; } = "";
 
         public DateTime EnrollmentDate { get; set; }
     }

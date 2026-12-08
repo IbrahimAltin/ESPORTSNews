@@ -64,12 +64,11 @@ namespace ESPORTSNews.Controllers
                 FullName = fullName,
                 Email = email,
                 PhoneNumber = phoneNumber,
-                Password = password, // Not: Şifrelerin düz metin olarak saklanmaması gerekir, hashing kullanılmalıdır
                 EnrollmentDate = DateTime.Now
             };
 
-            var result = await _userService.Register(user);
-            if (result != "Kayıt başarılı!")
+            var result = await _userService.Register(user, password); // Şifre servis içinde hash'lenir
+            if (result != UserService.RegisterSuccess)
             {
                 ViewBag.ErrorMessage = result;
                 return View();

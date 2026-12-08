@@ -1,22 +1,29 @@
 using ESPORTSNews.Data;
+using ESPORTSNews.Models;
 using ESPORTSNews.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorPages();
-
-// Add DbContext
-builder.Services.AddDbContext<AppDbContext>(options =>
+// MVC (controller + view) ve JSON API
+builder.Services.AddControllersWithViews();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
 {
-    options.UseSqlServer("Data Source=localhost;Initial Catalog=ESPORTSNews;Integrated Security=True;Trust Server Certificate=True");
+    c.SwaggerDoc("v1", new() { Title = "ESPORTSNews API", Version = "v1" });
 });
 
-// Add UserService
+// Veritabanı: bağlantı cümlesi appsettings.json > ConnectionStrings:DefaultConnection
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection tanımlı değil.");
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+
+// Kullanıcı hesapları
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<UserService>();
 
-// Add session services
+// Oturum
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -27,8 +34,20 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// Geliştirme ortamında migration'ları uygula.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
@@ -43,6 +62,7 @@ app.UseSession();
 
 app.UseAuthorization();
 
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

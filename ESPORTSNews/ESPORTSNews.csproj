@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>esportsnews-8f3c2a51-6d4e-4b8a-9c1f-2e7d5a0b9c34</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
