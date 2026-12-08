@@ -41,3 +41,14 @@
     }
     else { <div class="side right"><h3>TBD</h3></div> }
 </div>
+@if (Model.Streams.Count > 0)
+{
+    <div class="es-streams">
+        @foreach (var s in Model.Streams.OrderByDescending(s => s.IsOfficial).Take(4))
+        {
+            <a class="home-stream @s.Platform.ToString().ToLowerInvariant()" href="@s.Url" target="_blank" rel="noopener">
+                @s.Platform · @s.Channel@(string.IsNullOrEmpty(s.Language) ? "" : $" ({s.Language.ToUpperInvariant()})")@(s.IsOfficial ? " ✓" : "")
+            </a>
+        }
+    </div>
+}

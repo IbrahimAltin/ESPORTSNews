@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "About Us";
+    ViewData["Title"] = "Hakkında";
 }
 
 <style>
@@ -11,7 +11,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 100vh;
+        min-height: 60vh;
     }
 
     .sections {
@@ -235,7 +235,43 @@
         margin-top: 5px;
     }
 
+    .weare-bio {
+        max-width: 640px;
+        margin: 0 auto 10px;
+        text-align: center;
+        color: #BFBFCB;
+        line-height: 1.6;
+    }
 
+    .platform {
+        max-width: 1000px;
+        margin: 10px auto 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: center;
+        padding: 0 16px;
+    }
+
+    .platform-card {
+        background: #1e1e1e;
+        border-radius: 10px;
+        padding: 18px;
+        width: 300px;
+        color: #BFBFCB;
+    }
+
+        .platform-card h3 {
+            color: #4caf50;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .platform-card p {
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0;
+        }
 </style>
 
 
@@ -245,41 +281,39 @@
         <div class="weare-card">
             <img id="weare-img" alt="İbrahim Altın" height="50" src="~/images/about/who-we-are/ibrahim.jpg" width="50" />
             <div class="weare-title">İbrahim Altın</div>
-            <div class="weare-info">Öğrenci</div>
+            <div class="weare-info">Kurucu &amp; Geliştirici</div>
         </div>
+    </div>
+    <p class="weare-bio">
+        ESPORTSNews, e-spor takipçilerinin dağınık kaynaklar arasında kaybolmadan maçları, takımları ve turnuvaları
+        tek yerden izleyebilmesi fikriyle doğdu. Üniversite projesi olarak başlayan platform, bugün gerçek verilerle
+        çalışan bağımsız bir ürüne dönüşüyor.
+    </p>
 
-        <div class="weare-card">
-            <img id="weare-img" alt="Emin Kane" height="50" src="~/images/about/who-we-are/emin.jpg" width="50" />
-            <div class="weare-title">Emin Kane</div>
-            <div class="weare-info">Öğrenci</div>
+    <div class="platform">
+        <div class="platform-card">
+            <h3>Canlı maç takibi</h3>
+            <p>CS2, VALORANT ve League of Legends maçlarının canlı skorları, yaklaşan karşılaşmalar ve resmi yayın bağlantıları.</p>
         </div>
-
-        <div class="weare-card">
-            <img id="weare-img" alt="Çağatay Deniz" height="50" src="~/images/about/who-we-are/cagatay.jpg" width="50" />
-            <div class="weare-title">Çağatay Deniz</div>
-            <div class="weare-info">Öğrenci</div>
+        <div class="platform-card">
+            <h3>Takımlar ve kadrolar</h3>
+            <p>Her takımın oyuncu ve teknik ekip kadrosu, kadro geçmişi ve organizasyonun diğer oyunlardaki takımları.</p>
         </div>
-
-        <div class="weare-card">
-            <img id="weare-img" alt="A.Berke Güler" height="50" src="~/images/about/who-we-are/berke.jpg" width="50" />
-            <div class="weare-title">A.Berke Güler</div>
-            <div class="weare-info">Öğrenci</div>
+        <div class="platform-card">
+            <h3>Turnuvalar tek ekranda</h3>
+            <p>Devam eden, yaklaşan ve biten turnuvalar; oyuna ve duruma göre filtreleme, takım ve turnuva arama.</p>
         </div>
-
     </div>
 </div>
-
 
 <div class="contact">
     <div class="sections">
         <div class="section-left">
             <div class="left-section">
                 <h2>Bizimle iletişime geçin</h2>
-                <p>Gelişmiş araçlarımızı kullanın ve e-spor pazarından haberdar olun. E-spor hakkında öğrenmek istediğiniz her şey burada.</p>
-                <p class="title">Müşterilerimiz neden ESPORTSNews'i seçiyor?</p>
-                <p>"E-spor, son yıllarda genç nesil arasında büyük bir popülarite kazandı. Bu, sadece bir oyun değil, aynı zamanda bir kariyer fırsatı."</p>
-                <p class="author">Sezgin "Fabre" Kalaycı</p>
-                <p>Eternal Fire Coach</p>
+                <p>Maçlar, takımlar ve turnuvalar hakkında öğrenmek istediğiniz her şey burada. Görüş ve önerilerinizi bekliyoruz.</p>
+                <p class="title">Takip ettiğimiz takımlardan bazıları</p>
+                <p>Reklam, iş birliği, veri ve medya talepleriniz için formu doldurabilirsiniz.</p>
                 <div class="logos">
                     <img alt="ETERNAL FIRE logo" height="50" src="~/images/about/teams/eternalfire.png" width="50" />
                     <img alt="G2 logo" height="50" src="~/images/about/teams/g2.png" width="50" />
@@ -299,10 +333,9 @@
                             <option value="report">Rapor sorgusu</option>
                             <option value="consulting">Danışmanlık sorgusu</option>
                             <option value="media">Medya sorgulama</option>
-                            <option value="dashboard">Pano erişimi</option>
+                            <option value="api">API erişimi</option>
                             <option value="advertising">Reklam sorgulama</option>
                             <option value="pro-subscription">PRO abonelik</option>
-                            <option value="streams-charts">Streams Charts soruşturma</option>
                         </select>
                     </div>
                     <div class="form-row">
@@ -338,7 +371,7 @@
                         <label for="message">İleti *</label>
                         <textarea id="message" maxlength="500" name="message" placeholder="Maksimum 500 karakter girebilirsiniz..." required></textarea>
                     </div>
-                    <button class="submit-btn" type="submit">Göndermek</button>
+                    <button class="submit-btn" type="submit">Gönder</button>
                 </form>
             </div>
             <div class="success-message" id="success-message">

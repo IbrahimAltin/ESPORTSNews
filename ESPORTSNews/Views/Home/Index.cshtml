@@ -1,142 +1,128 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
+<link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
 
-<style>
-    .main {
-        margin: 0;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: #fff;
-    }
-
-    .banner {
-        text-align: center;
-        padding: 100px 20px;
-        color: #fff;
-        position: relative;
-    }
-
-        .banner::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1;
-        }
-
-    .banner-content {
-        position: relative;
-        z-index: 2;
-    }
-
-    .banner h2 {
-        color: #4caf50;
-        font-size: 48px;
-        margin-bottom: 20px;
-    }
-
-    .banner p {
-        font-size: 18px;
-        max-width: 600px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-
-    .cta-button {
-        margin-top: 20px;
-        padding: 15px 30px;
-        font-size: 18px;
-        color: #fff;
-        background: #4caf50;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background 0.3s;
-    }
-
-        .cta-button:hover {
-            background: #1e6120;
-        }
-
-    .features-section {
-        padding: 50px 20px;
-        text-align: center;
-    }
-
-        .features-section h2 {
-            font-size: 36px;
-            margin-bottom: 20px;
-            color: #4caf50;
-        }
-
-    .features {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .feature-card {
-        background: rgba(255, 255, 255, 0.1);
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        width: 300px;
-        color: #fff;
-        text-align: center;
-    }
-
-        .feature-card i {
-            font-size: 40px;
-            color: #4caf50;
-            margin-bottom: 15px;
-        }
-
-        .feature-card h3 {
-            font-size: 22px;
-            margin-bottom: 10px;
-        }
-
-        .feature-card p {
-            font-size: 14px;
-            line-height: 1.4;
-        }
-
-</style>
-
-<div class="main">
-    <div class="banner">
-        <div class="banner-content">
-            <h2>E-Spor Dünyasına Hoş Geldiniz!</h2>
-            <p><i>E-spor turnuvaları, heyecan ve rekabet dolu bir dünya. Hemen katıl ve kendini göster!</i></p>
-            <form method="post" action="/Tournament">
-                <button class="cta-button">Turnuvaları Görüntüle</button>
-            </form>
+<div class="es-main">
+    <section class="home-hero">
+        <h1 class="es-heading">E-spor dünyası tek ekranda</h1>
+        <p>CS2, VALORANT ve League of Legends maçlarını canlı takip et, takımların kadrolarını incele, yayınlara tek tıkla geç.</p>
+        <div class="es-chips">
+            <a class="es-button" href="#canli">Canlı maçlar</a>
+            <a class="es-button" asp-controller="Tournament" asp-action="Index">Turnuvalar</a>
+            <a class="es-button" asp-controller="Teams" asp-action="Index">Takımlar</a>
         </div>
-    </div>
+    </section>
 
-    <div class="features-section" id="features">
-        <h2>Neden Bizi Seçmelisiniz?</h2>
-        <div class="features">
-            <div class="feature-card">
-                <i class="fas fa-gamepad"></i>
-                <h3>Profesyonel Turnuvalar</h3>
-                <p>Rekabetçi oyunların tadını çıkar ve büyük ödüller kazan.</p>
-            </div>
-            <div class="feature-card">
-                <i class="fas fa-trophy"></i>
-                <h3>Ödüller ve Şöhret</h3>
-                <p>Kazananların ödülleri topladığı ve isimlerini duyurduğu bir yer!</p>
-            </div>
-            <div class="feature-card">
-                <i class="fas fa-users"></i>
-                <h3>Topluluk Etkileşimi</h3>
-                <p>Dünyanın dört bir yanından oyuncularla tanış.</p>
-            </div>
-        </div>
-    </div>
+    <section class="home-stats" id="stats">
+        <div class="home-stat"><span class="value" id="stat-live">–</span><span class="label">canlı maç</span></div>
+        <div class="home-stat"><span class="value" id="stat-upcoming">–</span><span class="label">yaklaşan maç</span></div>
+        <div class="home-stat"><span class="value" id="stat-teams">–</span><span class="label">takım</span></div>
+        <div class="home-stat"><span class="value" id="stat-games">–</span><span class="label">oyun</span></div>
+    </section>
+
+    <section class="es-section">
+        <h2 class="es-subheading" id="canli"><span class="es-live">●</span> Şu an canlı</h2>
+        <div class="es-muted" style="text-align:center">Her dakika kendiliğinden yenilenir · <span id="updated-at"></span></div>
+        <div id="live-list" class="home-list"><div class="es-empty">Yükleniyor...</div></div>
+
+        <h2 class="es-subheading">Yaklaşan maçlar</h2>
+        <div id="upcoming-list" class="home-list"><div class="es-empty">Yükleniyor...</div></div>
+
+        <h2 class="es-subheading">Son sonuçlar</h2>
+        <div id="finished-list" class="home-list"><div class="es-empty">Yükleniyor...</div></div>
+
+        <h2 class="es-subheading">Oyunlar</h2>
+        <div id="game-chips" class="es-chips" style="margin-bottom:30px"></div>
+    </section>
 </div>
 
+<script>
+    (function () {
+        const placeholder = '/images/logo/favicon.ico';
+        const timeFmt = new Intl.DateTimeFormat('tr-TR', {
+            timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+        const platformNames = { Twitch: 'Twitch', Kick: 'Kick', YouTube: 'YouTube', Other: 'Yayın' };
 
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmt = d => d ? timeFmt.format(new Date(d)) : 'Tarih belirsiz';
+
+        async function getJson(url) {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) throw new Error(res.status);
+            return res.json();
+        }
+
+        function teamHtml(o, right) {
+            if (!o) return `<div class="side ${right ? 'right' : ''}"><h3>TBD</h3></div>`;
+            const img = `<img src="${esc(o.logoUrl || placeholder)}" alt="${esc(o.name)}" onerror="this.onerror=null;this.src='${placeholder}'" />`;
+            const name = `<h3>${esc(o.name)}</h3>`;
+            return `<a class="side ${right ? 'right' : ''}" href="/Teams/Details/${o.teamId}">${right ? name + img : img + name}</a>`;
+        }
+
+        function matchHtml(item) {
+            const m = item.match;
+            const [a, b] = m.opponents;
+            const status = m.status;
+            const showScore = (status === 'Live' || status === 'Finished') && (a?.score != null || b?.score != null);
+            const badge = status === 'Live' ? '<span class="es-badge live">CANLI</span>'
+                : status === 'Upcoming' ? '<span class="es-badge upcoming">Yaklaşan</span>'
+                : '<span class="es-badge finished">Bitti</span>';
+            const streams = (item.streams || [])
+                .sort((x, y) => (y.isOfficial - x.isOfficial))
+                .slice(0, 4)
+                .map(s => `<a class="home-stream ${esc(s.platform.toLowerCase())}" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(platformNames[s.platform] || s.platform)} · ${esc(s.channel)}${s.language ? ' (' + esc(s.language.toUpperCase()) + ')' : ''}${s.isOfficial ? ' ✓' : ''}</a>`)
+                .join('');
+            return `
+                <div class="home-match">
+                    <div class="es-muted home-match-title">${esc(item.tournament.displayName)}</div>
+                    <div class="es-match">
+                        ${teamHtml(a, false)}
+                        <div class="center">
+                            ${showScore ? `<div class="score">${a?.score ?? 0} : ${b?.score ?? 0}</div>` : '<div class="versus">VS</div>'}
+                            ${badge}
+                            <div class="es-muted">${m.bestOf ? 'Bo' + m.bestOf + ' · ' : ''}${fmt(m.beginAt || m.scheduledAt)}</div>
+                        </div>
+                        ${teamHtml(b, true)}
+                    </div>
+                    ${streams ? `<div class="home-streams">${streams}</div>` : ''}
+                </div>`;
+        }
+
+        async function renderMatches(status, take, elementId, emptyText) {
+            const el = document.getElementById(elementId);
+            try {
+                const items = await getJson(`/api/v1/matches?status=${status}&take=${take}`);
+                el.innerHTML = items.length ? items.map(matchHtml).join('') : `<div class="es-empty">${emptyText}</div>`;
+            } catch {
+                el.innerHTML = '<div class="es-empty">Veriler şu an alınamıyor.</div>';
+            }
+        }
+
+        async function renderGames() {
+            try {
+                const games = await getJson('/api/v1/games');
+                const sum = key => games.reduce((t, g) => t + g[key], 0);
+                document.getElementById('stat-live').textContent = sum('liveMatchCount');
+                document.getElementById('stat-upcoming').textContent = sum('upcomingMatchCount');
+                document.getElementById('stat-teams').textContent = sum('teamCount');
+                document.getElementById('stat-games').textContent = games.length;
+                document.getElementById('game-chips').innerHTML = games.map(g =>
+                    `<a class="es-chip" href="/Games/Details/${esc(g.slug)}">${esc(g.name)}${g.liveMatchCount ? ` <span class="es-live">● ${g.liveMatchCount}</span>` : ''}</a>`
+                ).join('');
+            } catch { /* istatistikler isteğe bağlı */ }
+        }
+
+        async function refreshLive() {
+            await Promise.all([renderMatches('Live', 12, 'live-list', 'Şu an canlı maç yok.'), renderGames()]);
+            document.getElementById('updated-at').textContent = 'son güncelleme ' +
+                new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date());
+        }
+
+        refreshLive();
+        renderMatches('Upcoming', 8, 'upcoming-list', 'Yaklaşan maç bilgisi yok.');
+        renderMatches('Finished', 6, 'finished-list', 'Henüz sonuç yok.');
+        setInterval(refreshLive, 60000);
+    })();
+</script>
