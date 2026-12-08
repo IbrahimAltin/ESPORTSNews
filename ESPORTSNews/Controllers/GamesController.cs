@@ -29,7 +29,9 @@ namespace ESPORTSNews.Controllers
                 Game = game,
                 LiveMatches = await _query.GetMatchesAsync(game.Slug, MatchStatus.Live, 50, ct),
                 UpcomingMatches = await _query.GetMatchesAsync(game.Slug, MatchStatus.Upcoming, 20, ct),
-                CompetingTeams = await _query.GetCompetingTeamsAsync(game.Id, ct)
+                CompetingTeams = await _query.GetCompetingTeamsAsync(game.Id, ct),
+                Viewers = (await _query.GetCurrentViewersAsync(ct)).GetValueOrDefault(game.Id),
+                TopStreams = await _query.GetTopStreamsAsync(game.Id, 12, ct)
             };
             return View(vm);
         }

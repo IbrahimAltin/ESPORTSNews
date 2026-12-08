@@ -1,6 +1,7 @@
 @model ESPORTSNews.Models.Esports.GamesIndexViewModel
 @{
     ViewData["Title"] = "Oyunlar";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
 }
 <link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
 
@@ -17,7 +18,12 @@
                 <img alt="@g.Game.Name kapak" src="@g.Game.ImageUrl" />
                 <div class="game-title">@g.Game.Name</div>
                 <div class="game-info">
-                    @if (g.LiveMatchCount > 0)
+                    @if (g.Viewers is { Total: > 0 } v)
+                    {
+                        <span>👁 @v.Total.ToString("N0", tr) izleyici</span>
+                        @if (g.LiveMatchCount > 0) { <span class="es-live"> · ● @g.LiveMatchCount canlı</span> }
+                    }
+                    else if (g.LiveMatchCount > 0)
                     {
                         <span class="es-live">● @g.LiveMatchCount canlı maç</span>
                     }

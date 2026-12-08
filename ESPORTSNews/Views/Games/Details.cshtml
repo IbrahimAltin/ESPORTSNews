@@ -1,9 +1,22 @@
 @model ESPORTSNews.Models.Esports.GameDetailsViewModel
 @using ESPORTSNews.Models.Esports
+@using System.Globalization
+@{ var tr = new CultureInfo("tr-TR"); }
 <link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
 
 <div class="es-main es-section">
     <h1 class="es-heading">@Model.Game.Name</h1>
+    @if (Model.Viewers != null)
+    {
+        <div class="es-viewers">
+            <span class="total">👁 @Model.Viewers.Total.ToString("N0", tr) anlık izleyici</span>
+            <span class="es-muted">@Model.Viewers.StreamCount.ToString("N0", tr) canlı yayın</span>
+            @foreach (var p in Model.Viewers.ByPlatform.OrderByDescending(x => x.Value))
+            {
+                <span class="es-platform @p.Key.ToString().ToLowerInvariant()">@p.Key @p.Value.ToString("N0", tr)</span>
+            }
+        </div>
+    }
     <div class="es-chips">
         <a class="es-chip" asp-controller="Teams" asp-action="Index" asp-route-game="@Model.Game.Slug">Tüm @Model.Game.Name takımları</a>
         <a class="es-chip" asp-controller="Tournament" asp-action="Index" asp-route-game="@Model.Game.Slug">Turnuvalar</a>
@@ -18,6 +31,30 @@
     {
         <div class="es-muted">@m.Tournament.DisplayName</div>
         <partial name="_MatchRow" model="m" />
+    }
+
+    @if (Model.TopStreams.Count > 0)
+    {
+        <h2 class="es-subheading">Popüler yayınlar</h2>
+        <div class="es-stream-grid">
+            @foreach (var s in Model.TopStreams)
+            {
+                <a class="es-stream-card @s.Platform.ToString().ToLowerInvariant()" href="@s.Url" target="_blank" rel="noopener">
+                    <div class="thumb">
+                        @if (!string.IsNullOrEmpty(s.ThumbnailUrl))
+                        {
+                            <img src="@s.ThumbnailUrl" alt="" loading="lazy" onerror="this.remove()" />
+                        }
+                        <span class="es-live-dot">● CANLI</span>
+                    </div>
+                    <div class="body">
+                        <div class="name">@(s.DisplayName ?? s.Channel) <span class="es-muted">· @s.Platform@(string.IsNullOrEmpty(s.Language) ? "" : $" · {s.Language.ToUpperInvariant()}")</span></div>
+                        <div class="title">@s.Title</div>
+                        <div class="viewers">👁 @((s.ViewerCount ?? 0).ToString("N0", tr))</div>
+                    </div>
+                </a>
+            }
+        </div>
     }
 
     <h2 class="es-subheading">Yaklaşan maçlar</h2>

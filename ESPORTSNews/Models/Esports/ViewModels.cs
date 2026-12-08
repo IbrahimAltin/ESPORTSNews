@@ -13,6 +13,8 @@ namespace ESPORTSNews.Models.Esports
         public List<Match> LiveMatches { get; set; } = new();
         public List<Match> UpcomingMatches { get; set; } = new();
         public List<Team> CompetingTeams { get; set; } = new();
+        public ESPORTSNews.Services.Esports.GameViewers? Viewers { get; set; }
+        public List<LiveStream> TopStreams { get; set; } = new();
     }
 
     public class TeamsIndexViewModel

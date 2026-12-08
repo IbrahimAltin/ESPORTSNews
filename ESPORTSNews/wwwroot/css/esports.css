@@ -132,3 +132,26 @@
 .home-stream.twitch { border-color: #9146ff; }
 .home-stream.kick { border-color: #53fc18; }
 .home-stream.youtube { border-color: #ff0000; }
+
+/* Canlı izleyici sayıları */
+.home-viewers { color: #4caf50; font-weight: bold; font-size: 14px; margin: 4px 4px 0; }
+.home-viewers .es-muted { font-weight: normal; }
+.es-viewer-total { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 6px; background: #1b3a1d; color: #7ee081; font-weight: bold; font-size: 13px; }
+.es-viewers { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.es-viewers .total { font-size: 20px; font-weight: bold; color: #4caf50; }
+.es-platform { padding: 3px 9px; border-radius: 12px; font-size: 13px; background: #222; border: 1px solid #444; color: #ddd; }
+.es-platform.twitch { border-color: #9146ff; }
+.es-platform.kick { border-color: #53fc18; }
+.es-platform.youtube { border-color: #ff0000; }
+.es-stream-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 8px 0 20px; }
+.es-stream-card { display: block; background: #1e1e1e; border-radius: 10px; overflow: hidden; color: #ddd; text-decoration: none; border-top: 3px solid #444; }
+.es-stream-card:hover { color: #fff; background: #262626; }
+.es-stream-card.twitch { border-top-color: #9146ff; }
+.es-stream-card.kick { border-top-color: #53fc18; }
+.es-stream-card .thumb { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #191919, #262626); }
+.es-stream-card .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.es-live-dot { position: absolute; left: 8px; top: 8px; background: #e53935; color: #fff; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+.es-stream-card .body { padding: 10px 12px; }
+.es-stream-card .name { font-weight: bold; font-size: 14px; }
+.es-stream-card .title { font-size: 13px; color: #aaa; margin: 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-stream-card .viewers { color: #4caf50; font-weight: bold; font-size: 13px; }

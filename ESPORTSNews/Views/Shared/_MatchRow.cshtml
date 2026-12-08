@@ -4,6 +4,11 @@
     var opps = Model.Opponents.OrderBy(o => o.Position).ToList();
     var a = opps.ElementAtOrDefault(0);
     var b = opps.ElementAtOrDefault(1);
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var visibleStreams = Model.Status == MatchStatus.Live
+        ? Model.Streams.Where(s => s.IsLive).ToList()
+        : Model.Streams.ToList();
+    var totalViewers = Model.Status == MatchStatus.Live ? visibleStreams.Sum(s => s.ViewerCount ?? 0) : 0;
     var showScore = Model.Status is MatchStatus.Live or MatchStatus.Finished && (a?.Score != null || b?.Score != null);
 }
 <div class="es-match">
@@ -41,13 +46,17 @@
     }
     else { <div class="side right"><h3>TBD</h3></div> }
 </div>
-@if (Model.Streams.Count > 0)
+@if (visibleStreams.Count > 0)
 {
     <div class="es-streams">
-        @foreach (var s in Model.Streams.OrderByDescending(s => s.IsOfficial).Take(4))
+        @if (totalViewers > 0)
+        {
+            <span class="es-viewer-total">👁 @totalViewers.ToString("N0", tr)</span>
+        }
+        @foreach (var s in visibleStreams.OrderByDescending(s => s.ViewerCount ?? 0).ThenByDescending(s => s.IsOfficial).Take(6))
         {
             <a class="home-stream @s.Platform.ToString().ToLowerInvariant()" href="@s.Url" target="_blank" rel="noopener">
-                @s.Platform · @s.Channel@(string.IsNullOrEmpty(s.Language) ? "" : $" ({s.Language.ToUpperInvariant()})")@(s.IsOfficial ? " ✓" : "")
+                @s.Platform · @s.Channel@(string.IsNullOrEmpty(s.Language) ? "" : $" ({s.Language.ToUpperInvariant()})")@(s.IsOfficial ? " ✓" : "")@(s.IsLive && s.ViewerCount > 0 ? $" · 👁 {s.ViewerCount.Value.ToString("N0", tr)}" : "")
             </a>
         }
     </div>

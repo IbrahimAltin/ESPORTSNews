@@ -18,7 +18,7 @@
         <div class="home-stat"><span class="value" id="stat-live">–</span><span class="label">canlı maç</span></div>
         <div class="home-stat"><span class="value" id="stat-upcoming">–</span><span class="label">yaklaşan maç</span></div>
         <div class="home-stat"><span class="value" id="stat-teams">–</span><span class="label">takım</span></div>
-        <div class="home-stat"><span class="value" id="stat-games">–</span><span class="label">oyun</span></div>
+        <div class="home-stat"><span class="value" id="stat-viewers">–</span><span class="label">anlık izleyici</span></div>
     </section>
 
     <section class="es-section">
@@ -47,6 +47,7 @@
 
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const fmt = d => d ? timeFmt.format(new Date(d)) : 'Tarih belirsiz';
+        const num = n => new Intl.NumberFormat('tr-TR').format(n || 0);
 
         async function getJson(url) {
             const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
@@ -69,11 +70,16 @@
             const badge = status === 'Live' ? '<span class="es-badge live">CANLI</span>'
                 : status === 'Upcoming' ? '<span class="es-badge upcoming">Yaklaşan</span>'
                 : '<span class="es-badge finished">Bitti</span>';
+            // Canlı maçta sadece açık yayınlar, diğerlerinde kayıtlı yayın bağlantıları
             const streams = (item.streams || [])
-                .sort((x, y) => (y.isOfficial - x.isOfficial))
-                .slice(0, 4)
-                .map(s => `<a class="home-stream ${esc(s.platform.toLowerCase())}" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(platformNames[s.platform] || s.platform)} · ${esc(s.channel)}${s.language ? ' (' + esc(s.language.toUpperCase()) + ')' : ''}${s.isOfficial ? ' ✓' : ''}</a>`)
+                .filter(s => status !== 'Live' || s.isLive)
+                .slice(0, 6)
+                .map(s => `<a class="home-stream ${esc(s.platform.toLowerCase())}" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title || '')}">${esc(platformNames[s.platform] || s.platform)} · ${esc(s.displayName || s.channel)}${s.language ? ' (' + esc(s.language.toUpperCase()) + ')' : ''}${s.isOfficial ? ' ✓' : ''}${s.viewerCount ? ` · 👁 ${num(s.viewerCount)}` : ''}</a>`)
                 .join('');
+            const viewers = status === 'Live' && item.totalViewers
+                ? `<div class="home-viewers">👁 ${num(item.totalViewers)} izleyici${Object.keys(item.byPlatform || {}).length > 1
+                    ? ' · ' + Object.entries(item.byPlatform).map(([p, v]) => `${esc(p)} ${num(v)}`).join(' · ') : ''}</div>`
+                : '';
             return `
                 <div class="home-match">
                     <div class="es-muted home-match-title">${esc(item.tournament.displayName)}</div>
@@ -83,6 +89,7 @@
                             ${showScore ? `<div class="score">${a?.score ?? 0} : ${b?.score ?? 0}</div>` : '<div class="versus">VS</div>'}
                             ${badge}
                             <div class="es-muted">${m.bestOf ? 'Bo' + m.bestOf + ' · ' : ''}${fmt(m.beginAt || m.scheduledAt)}</div>
+                            ${viewers}
                         </div>
                         ${teamHtml(b, true)}
                     </div>
@@ -93,7 +100,8 @@
         async function renderMatches(status, take, elementId, emptyText) {
             const el = document.getElementById(elementId);
             try {
-                const items = await getJson(`/api/v1/matches?status=${status}&take=${take}`);
+                let items = await getJson(`/api/v1/matches?status=${status}&take=${take}`);
+                if (status === 'Live') items = items.sort((x, y) => y.totalViewers - x.totalViewers);
                 el.innerHTML = items.length ? items.map(matchHtml).join('') : `<div class="es-empty">${emptyText}</div>`;
             } catch {
                 el.innerHTML = '<div class="es-empty">Veriler şu an alınamıyor.</div>';
@@ -107,9 +115,9 @@
                 document.getElementById('stat-live').textContent = sum('liveMatchCount');
                 document.getElementById('stat-upcoming').textContent = sum('upcomingMatchCount');
                 document.getElementById('stat-teams').textContent = sum('teamCount');
-                document.getElementById('stat-games').textContent = games.length;
+                document.getElementById('stat-viewers').textContent = num(sum('liveViewers'));
                 document.getElementById('game-chips').innerHTML = games.map(g =>
-                    `<a class="es-chip" href="/Games/Details/${esc(g.slug)}">${esc(g.name)}${g.liveMatchCount ? ` <span class="es-live">● ${g.liveMatchCount}</span>` : ''}</a>`
+                    `<a class="es-chip" href="/Games/Details/${esc(g.slug)}">${esc(g.name)}${g.liveMatchCount ? ` <span class="es-live">● ${g.liveMatchCount}</span>` : ''}${g.liveViewers ? ` <span class="es-muted">👁 ${num(g.liveViewers)}</span>` : ''}</a>`
                 ).join('');
             } catch { /* istatistikler isteğe bağlı */ }
         }

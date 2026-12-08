@@ -6,7 +6,7 @@ namespace ESPORTSNews.Controllers.Api
 {
     /// <summary>
     /// Oyun, takım, kadro, turnuva ve maç verisi için JSON API. Swagger: /swagger (Development).
-    /// Canlı yayın ve izleyici toplamı uçları Faz 2'de eklenecek.
+    /// İzleyici sayıları Twitch ve Kick'ten yaklaşık dakikada bir toplanır.
     /// </summary>
     [ApiController]
     [Route("api/v1")]
@@ -29,7 +29,9 @@ namespace ESPORTSNews.Controllers.Api
                 g.Game.ImageUrl,
                 g.TeamCount,
                 g.LiveMatchCount,
-                g.UpcomingMatchCount
+                g.UpcomingMatchCount,
+                liveViewers = g.Viewers?.Total ?? 0,
+                liveStreams = g.Viewers?.StreamCount ?? 0
             }));
         }
 
@@ -109,18 +111,108 @@ namespace ESPORTSNews.Controllers.Api
             }));
         }
 
+        /// <summary>Şu an canlı maçlar, yayınları ve toplam izleyici sayıları.</summary>
+        [HttpGet("live")]
+        public async Task<IActionResult> Live([FromQuery] string? game, CancellationToken ct)
+        {
+            var matches = await _query.GetMatchesAsync(game, MatchStatus.Live, 100, ct);
+            var items = matches.Select(MatchWithStreamsDto).ToList();
+            var liveStreams = matches.SelectMany(m => m.Streams).Where(s => s.IsLive).ToList();
+            return Ok(new
+            {
+                totalViewers = liveStreams.Sum(s => s.ViewerCount ?? 0),
+                byPlatform = ByPlatform(liveStreams),
+                matchCount = items.Count,
+                matches = items.OrderByDescending(i => i.TotalViewers)
+            });
+        }
+
+        /// <summary>Maçın yayınları (platform kırılımıyla).</summary>
+        [HttpGet("matches/{id:int}/streams")]
+        public async Task<IActionResult> MatchStreams(int id, CancellationToken ct)
+        {
+            var match = await _query.GetMatchAsync(id, ct);
+            if (match == null) return NotFound();
+            var live = match.Streams.Where(s => s.IsLive).ToList();
+            return Ok(new
+            {
+                matchId = match.Id,
+                status = match.Status.ToString(),
+                totalViewers = live.Sum(s => s.ViewerCount ?? 0),
+                byPlatform = ByPlatform(live),
+                streams = match.Streams.OrderByDescending(s => s.IsLive).ThenByDescending(s => s.ViewerCount).Select(StreamDto)
+            });
+        }
+
+        /// <summary>Oyunun anlık izleyici sayısı, en çok izlenen yayınlar ve son saatlerin izleyici geçmişi.</summary>
+        [HttpGet("games/{slug}/viewers")]
+        public async Task<IActionResult> GameViewers(string slug, [FromQuery] int hours = 24, [FromQuery] int top = 10, CancellationToken ct = default)
+        {
+            var game = await _query.GetGameAsync(slug, ct);
+            if (game == null) return NotFound();
+            var current = (await _query.GetCurrentViewersAsync(ct)).GetValueOrDefault(game.Id);
+            var topStreams = await _query.GetTopStreamsAsync(game.Id, top, ct);
+            var history = await _query.GetViewerHistoryAsync(game.Id, hours, ct);
+            return Ok(new
+            {
+                game = game.Slug,
+                totalViewers = current?.Total ?? 0,
+                streamCount = current?.StreamCount ?? 0,
+                byPlatform = current?.ByPlatform.ToDictionary(k => k.Key.ToString(), v => v.Value) ?? new Dictionary<string, int>(),
+                capturedAt = current?.CapturedAt,
+                topStreams = topStreams.Select(s => new
+                {
+                    stream = StreamDto(s),
+                    match = s.Match == null ? null : new { s.Match.Id, s.Match.Name, status = s.Match.Status.ToString() }
+                }),
+                history = history.Select(p => new
+                {
+                    p.CapturedAt,
+                    p.Total,
+                    byPlatform = p.ByPlatform.ToDictionary(k => k.Key.ToString(), v => v.Value)
+                })
+            });
+        }
+
         [HttpGet("matches")]
         public async Task<IActionResult> Matches([FromQuery] string? game, [FromQuery] MatchStatus? status,
             [FromQuery] int take = 50, CancellationToken ct = default)
         {
             var list = await _query.GetMatchesAsync(game, status, take, ct);
-            return Ok(list.Select(m => new
-            {
-                match = MatchDto(m),
-                tournament = new { m.Tournament.Id, m.Tournament.DisplayName, game = m.Tournament.Game.Slug },
-                streams = m.Streams.Select(s => new { platform = s.Platform.ToString(), s.Channel, s.Url, s.Language, s.IsOfficial })
-            }));
+            return Ok(list.Select(MatchWithStreamsDto));
         }
+
+        public record MatchWithStreams(object Match, object Tournament, int TotalViewers, object ByPlatform, IEnumerable<object> Streams);
+
+        private static MatchWithStreams MatchWithStreamsDto(Match m)
+        {
+            var live = m.Streams.Where(s => s.IsLive).ToList();
+            return new MatchWithStreams(
+                MatchDto(m),
+                new { m.Tournament.Id, m.Tournament.DisplayName, game = m.Tournament.Game.Slug },
+                live.Sum(s => s.ViewerCount ?? 0),
+                ByPlatform(live),
+                m.Streams.OrderByDescending(s => s.IsLive).ThenByDescending(s => s.IsOfficial).ThenByDescending(s => s.ViewerCount)
+                    .Select(StreamDto).ToList());
+        }
+
+        private static object StreamDto(LiveStream s) => new
+        {
+            platform = s.Platform.ToString(),
+            s.Channel,
+            s.DisplayName,
+            s.Url,
+            s.Language,
+            s.Title,
+            s.IsOfficial,
+            s.IsLive,
+            viewerCount = s.IsLive ? s.ViewerCount : null,
+            linkSource = s.LinkSource.ToString(),
+            s.ThumbnailUrl
+        };
+
+        private static Dictionary<string, int> ByPlatform(IEnumerable<LiveStream> streams) =>
+            streams.GroupBy(s => s.Platform.ToString()).ToDictionary(g => g.Key, g => g.Sum(s => s.ViewerCount ?? 0));
 
         private static object TeamDto(Team t, bool includeRoster) => new
         {
