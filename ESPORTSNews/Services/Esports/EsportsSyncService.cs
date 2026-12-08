@@ -269,6 +269,14 @@ namespace ESPORTSNews.Services.Esports
 
         private async Task SyncRosterAsync(DataProvider provider, Team team, IReadOnlyList<ProviderPerson> roster, CancellationToken ct)
         {
+            // Kadrosu Liquipedia'dan gelen takımlarda (koç ve geçmiş dahil daha eksiksiz) kadroya dokunma.
+            if (provider != DataProvider.Liquipedia &&
+                await _db.RosterMemberships.AnyAsync(r => r.TeamId == team.Id && r.Source == DataProvider.Liquipedia, ct))
+            {
+                team.RosterSyncedAt = DateTime.UtcNow;
+                return;
+            }
+
             var current = await _db.RosterMemberships
                 .Where(r => r.TeamId == team.Id && r.EndDate == null && r.Source == provider)
                 .ToListAsync(ct);

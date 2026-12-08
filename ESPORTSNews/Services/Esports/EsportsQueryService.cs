@@ -102,6 +102,11 @@ namespace ESPORTSNews.Services.Esports
             _db.Games.AsNoTracking().FirstOrDefaultAsync(g => g.Slug == slug, ct);
 
         /// <summary>Oyunda canlı, yaklaşan ya da son 30 günde maçı olan takımlar, güncel kadrolarıyla.</summary>
+        public Task<string?> GetExternalKeyAsync(DataProvider provider, EntityType type, int entityId, CancellationToken ct = default) =>
+            _db.ExternalIds.AsNoTracking()
+                .Where(x => x.Provider == provider && x.EntityType == type && x.EntityId == entityId)
+                .Select(x => x.ExternalKey).FirstOrDefaultAsync(ct);
+
         public async Task<List<Team>> GetCompetingTeamsAsync(int gameId, CancellationToken ct = default)
         {
             var since = DateTime.UtcNow.AddDays(-CompetingWindowDays);

@@ -69,32 +69,22 @@ namespace ESPORTSNews.Services.Esports
             var lng = T(lol, "LNG Esports", "lng-esports", "lng.png", "lng");
             var wbg = T(lol, "Weibo Gaming", "weibo-gaming", "wbg.png", "wbg");
 
-            var copenhagen = new Tournament
-            {
-                Game = cs2, Name = "PGL CS2 Major Copenhagen 2024", LeagueName = "PGL", SerieName = "Copenhagen 2024",
-                Tier = "s", Status = TournamentStatus.Finished,
-                BeginAt = new DateTime(2024, 3, 17, 0, 0, 0, DateTimeKind.Utc), EndAt = new DateTime(2024, 3, 31, 0, 0, 0, DateTimeKind.Utc)
-            };
-            var worlds = new Tournament
-            {
-                Game = lol, Name = "2024 World Championship", LeagueName = "Worlds", SerieName = "2024",
-                Tier = "s", Status = TournamentStatus.Finished,
-                BeginAt = new DateTime(2024, 9, 25, 0, 0, 0, DateTimeKind.Utc), EndAt = new DateTime(2024, 11, 2, 0, 0, 0, DateTimeKind.Utc)
-            };
-            db.Tournaments.AddRange(copenhagen, worlds);
-
-            void M(Tournament t, Team a, Team b)
-            {
-                var match = new Match { Tournament = t, Status = MatchStatus.Finished, Name = $"{a.Name} vs {b.Name}" };
-                match.Opponents.Add(new MatchOpponent { Team = a, Position = 0 });
-                match.Opponents.Add(new MatchOpponent { Team = b, Position = 1 });
-                db.Matches.Add(match);
-            }
-
-            M(copenhagen, ef, c9); M(copenhagen, faze, g2); M(copenhagen, mouz, navi); M(copenhagen, pain, spirit);
-            M(worlds, fly, geng); M(worlds, t1, tes); M(worlds, blg, hle); M(worlds, lng, wbg);
-
+            // Turnuva ve maçlar artık başlangıç verisinde yok: hepsi gerçek veri kaynaklarından gelir.
             await db.SaveChangesAsync(ct);
+        }
+
+        /// <summary>
+        /// Eski sürümlerin eklediği örnek turnuvaları ve maçları siler (2024 PGL Copenhagen, Worlds 2024).
+        /// Hiçbir veri kaynağına bağlı olmayan turnuvalar örnek veridir; maçları cascade ile silinir.
+        /// </summary>
+        public static async Task<int> RemoveSampleDataAsync(AppDbContext db, CancellationToken ct = default)
+        {
+            var linked = db.ExternalIds.Where(x => x.EntityType == EntityType.Tournament).Select(x => x.EntityId);
+            var samples = await db.Tournaments.Where(t => !linked.Contains(t.Id)).ToListAsync(ct);
+            if (samples.Count == 0) return 0;
+            db.Tournaments.RemoveRange(samples);
+            await db.SaveChangesAsync(ct);
+            return samples.Count;
         }
 
         private static Game G(int order, string slug, string name, string genre, string image, string aliases, string? pandaScoreSlug) => new()

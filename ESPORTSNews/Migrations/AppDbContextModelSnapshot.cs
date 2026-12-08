@@ -446,6 +446,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("GameId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("LiquipediaSyncedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("LogoUrl")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)");

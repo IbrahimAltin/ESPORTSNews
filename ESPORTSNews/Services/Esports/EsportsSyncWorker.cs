@@ -30,8 +30,8 @@ namespace ESPORTSNews.Services.Esports
                 var providers = scope.ServiceProvider.GetServices<IEsportsDataProvider>();
                 if (!providers.Any(p => p.IsConfigured))
                 {
-                    _logger.LogWarning("Hiçbir e-spor veri sağlayıcısı yapılandırılmamış. PandaScore anahtarı için: " +
-                                       "dotnet user-secrets set \"PandaScore:ApiKey\" \"<token>\". Site başlangıç verisiyle çalışmaya devam eder.");
+                    _logger.LogWarning("Hiçbir e-spor veri sağlayıcısı yapılandırılmamış. PandaScore token'ını appsettings.Local.json içindeki " +
+                                       "PandaScore:ApiKey alanına yazın. Site başlangıç verisiyle çalışmaya devam eder.");
                     return;
                 }
             }
