@@ -1,0 +1,62 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+@using ESPORTSNews.Models.Community
+<div class="es-main es-section">
+    <partial name="_AdminNav" model="Model" />
+    <form method="get" action="/Admin/Users" class="cm-search" style="max-width:360px;margin-bottom:14px">
+        <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Kullanıcı adı ya da ad ara..." />
+    </form>
+    <div class="table-responsive">
+        <table class="es-history cm-table">
+            <thead><tr><th>Kullanıcı</th><th>Rol</th><th>Konu / yorum</th><th>Durum</th><th>İşlemler</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.Users)
+                {
+                    var muted = u.MutedUntil != null && u.MutedUntil > DateTime.UtcNow;
+                    <tr>
+                        <td><strong>@u.Username</strong><div class="es-muted">@u.FullName</div></td>
+                        <td>
+                            @if (Model.User.IsAdmin)
+                            {
+                                <form method="post" action="/Admin/SetRole" class="cm-inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="userId" value="@u.Id" />
+                                    <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                                        @foreach (var role in Enum.GetValues<UserRole>())
+                                        {
+                                            <option value="@role" selected="@(role == u.Role)">@CommunityDisplay.RoleName(role)</option>
+                                        }
+                                    </select>
+                                </form>
+                            }
+                            else { @CommunityDisplay.RoleName(u.Role) }
+                        </td>
+                        <td>@u.PostCount / @u.CommentCount</td>
+                        <td>@(muted ? "Susturuldu: " + TimeZoneInfo.ConvertTimeFromUtc(u.MutedUntil!.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")).ToString("dd.MM.yyyy HH:mm") + " kadar" : "Aktif")</td>
+                        <td>
+                            @if (u.Id == Model.User.Id || u.Role >= Model.User.Role) { <span class="es-muted">—</span> }
+                            else {
+                            <form method="post" action="/Admin/Mute" class="cm-inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                @if (muted)
+                                {
+                                    <input type="hidden" name="hours" value="0" />
+                                    <button class="cm-act" type="submit">Susturmayı kaldır</button>
+                                }
+                                else
+                                {
+                                    <select name="hours" class="form-select form-select-sm">
+                                        <option value="1">1 saat</option><option value="24">1 gün</option><option value="168">1 hafta</option><option value="720">30 gün</option>
+                                    </select>
+                                    <button class="cm-act mod" type="submit">Sustur</button>
+                                }
+                            </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="es-muted" style="margin-top:10px">Editörler konu ve anket açar; Moderatörler gizler, kilitler, susturur ve raporları kapatır; Adminler rol verir ve topluluk açar.</p>
+</div>

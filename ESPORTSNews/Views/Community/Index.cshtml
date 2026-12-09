@@ -1,0 +1,135 @@
+@model ESPORTSNews.Models.Community.CommunityIndexViewModel
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Community
+@{
+    var c = Model.Current;
+    var baseUrl = c == null ? "/Community" : $"/Community/{c.Slug}";
+    string SortUrl(PostSort s) => $"{baseUrl}?sort={s}" + (Model.Feed != null ? $"&feed={Model.Feed}" : "") + (Model.Query != null ? $"&q={Uri.EscapeDataString(Model.Query)}" : "");
+    string PageUrl(int page) => SortUrl(Model.Sort) + $"&page={page}";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    ViewData["ShowCommunity"] = c == null;
+}
+
+<div class="es-main es-section cm-layout">
+    <div class="cm-main">
+        @if (c == null)
+        {
+            <div class="cm-hero">
+                <div>
+                    <h1 class="es-heading" style="text-align:left;margin:0">Topluluk</h1>
+                    <p class="es-muted">Editörlerin açtığı konular, anketler ve tahminler. Üye ol, topluluklara katıl, yorum yaz.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="cm-hero">
+                <div>
+                    <div class="es-muted"><a href="/Community">Topluluk</a> /</div>
+                    <h1 class="es-heading" style="text-align:left;margin:4px 0">@c.Name</h1>
+                    @if (!string.IsNullOrEmpty(c.Description)) { <p class="es-muted">@c.Description</p> }
+                    <div class="es-muted">@Model.Stats.GetValueOrDefault(c.Id).Members üye · @Model.Stats.GetValueOrDefault(c.Id).Posts konu</div>
+                </div>
+                <div class="cm-hero-actions">
+                    @if (Model.User != null)
+                    {
+                        <form method="post" action="/Community/Join/@c.Id">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button class="es-follow-btn @(Model.Joined.Contains(c.Id) ? "on" : "")" type="submit">@(Model.Joined.Contains(c.Id) ? "✓ Üyesin" : "+ Katıl")</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="es-follow-btn" asp-controller="Account" asp-action="Login">+ Katıl</a>
+                    }
+                    @if (Model.User?.IsEditor == true)
+                    {
+                        <a class="es-button primary" href="/Community/New?community=@c.Slug">Konu aç</a>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="cm-toolbar">
+            <div class="es-range" role="group" aria-label="Sıralama">
+                <a class="@(Model.Sort == PostSort.Active ? "on" : "")" href="@SortUrl(PostSort.Active)">Aktif</a>
+                <a class="@(Model.Sort == PostSort.New ? "on" : "")" href="@SortUrl(PostSort.New)">Yeni</a>
+                <a class="@(Model.Sort == PostSort.Top ? "on" : "")" href="@SortUrl(PostSort.Top)">Popüler</a>
+            </div>
+            @if (c == null && Model.User != null)
+            {
+                <div class="es-range" role="group" aria-label="Akış">
+                    <a class="@(Model.Feed == null ? "on" : "")" href="/Community?sort=@Model.Sort">Tümü</a>
+                    <a class="@(Model.Feed == "joined" ? "on" : "")" href="/Community?sort=@Model.Sort&feed=joined">Üye olduklarım</a>
+                </div>
+            }
+            @if (c == null)
+            {
+                <form class="cm-search" method="get" action="/Community">
+                    <input type="search" name="q" value="@Model.Query" placeholder="Konularda ara..." class="form-control" />
+                </form>
+            }
+            @if (c == null && Model.User?.IsEditor == true)
+            {
+                <a class="es-button primary" href="/Community/New">Konu aç</a>
+            }
+        </div>
+
+        @if (Model.Posts.Count == 0)
+        {
+            <div class="es-empty">
+                @(Model.Feed == "joined" ? "Üye olduğun topluluklarda henüz konu yok. Sağdaki listeden topluluklara katılabilirsin." : "Henüz konu yok.")
+                @if (Model.User?.IsEditor == true) { <div style="margin-top:10px"><a class="es-button" href="/Community/New@(c != null ? "?community=" + c.Slug : "")">İlk konuyu aç</a></div> }
+            </div>
+        }
+        <div class="cm-posts">
+            @foreach (var item in Model.Posts)
+            {
+                <partial name="_PostCard" model="item" view-data="ViewData" />
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="es-pager">
+                @if (Model.Page > 1) { <a class="es-chip" href="@PageUrl(Model.Page - 1)">← Önceki</a> }
+                <span class="es-muted">Sayfa @Model.Page / @Model.TotalPages</span>
+                @if (Model.Page < Model.TotalPages) { <a class="es-chip" href="@PageUrl(Model.Page + 1)">Sonraki →</a> }
+            </nav>
+        }
+    </div>
+
+    <aside class="cm-side">
+        <div class="cm-box">
+            <h2>Topluluklar</h2>
+            <ul class="cm-communities">
+                @foreach (var cm in Model.Communities)
+                {
+                    var stats = Model.Stats.GetValueOrDefault(cm.Id);
+                    <li class="@(c?.Id == cm.Id ? "active" : "")">
+                        <a href="/Community/@cm.Slug">
+                            @if (cm.Game?.ImageUrl != null) { <img src="@cm.Game.ImageUrl" alt="" onerror="this.style.display='none'" /> } else { <span class="cm-dot">#</span> }
+                            <span class="name">@cm.Name</span>
+                            <span class="es-muted">@stats.Posts</span>
+                        </a>
+                        @if (Model.Joined.Contains(cm.Id)) { <span class="cm-joined" title="Üyesin">✓</span> }
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="cm-box">
+            <h2>Kurallar</h2>
+            <ol class="cm-rules">
+                <li>Saygılı ol; hakaret, küfür ve nefret söylemi yasak.</li>
+                <li>Spam, reklam ve bahis içeriği paylaşma.</li>
+                <li>Anket ve tahminler eğlence içindir; para ya da ödül yoktur.</li>
+                <li>Uygunsuz içeriği "Bildir" ile moderatörlere ilet.</li>
+            </ol>
+            @if (Model.User == null)
+            {
+                <p class="es-muted" style="margin:8px 0 0">Yorum yazmak ve topluluklara katılmak için <a asp-controller="Account" asp-action="Login">giriş yap</a> ya da <a asp-controller="Account" asp-action="Register">kayıt ol</a>.</p>
+            }
+        </div>
+    </aside>
+</div>

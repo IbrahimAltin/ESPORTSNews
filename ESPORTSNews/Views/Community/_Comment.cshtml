@@ -1,0 +1,89 @@
+@model ESPORTSNews.Models.Community.Comment
+@using ESPORTSNews.Models.Community
+@inject ESPORTSNews.Services.Community.ContentFormatter Format
+@{
+    var vm = (PostDetailsViewModel)ViewData["Vm"]!;
+    var user = vm.User;
+    var c = Model;
+    var canSee = !c.IsHidden || user?.IsModerator == true;
+    var isReply = c.ParentId != null;
+}
+<div class="cm-comment @(isReply ? "reply" : "") @(c.IsHidden ? "hidden-post" : "")" id="yorum-@c.Id">
+    <div class="cm-comment-head">
+        <strong>@c.Author.Username</strong>
+        @if (c.Author.Role >= UserRole.Editor) { <span class="cm-role">@CommunityDisplay.RoleName(c.Author.Role)</span> }
+        @if (c.AuthorId == vm.Post.AuthorId) { <span class="cm-role op">Konu sahibi</span> }
+        <span class="es-muted">@CommunityDisplay.Ago(c.CreatedAt)@(c.EditedAt != null ? " · düzenlendi" : "")</span>
+        @if (c.IsHidden) { <span class="cm-flag warn">Gizlendi</span> }
+    </div>
+    <div class="cm-comment-body">
+        @if (c.IsDeleted) { <em class="es-muted">Bu yorum silindi.</em> }
+        else if (!canSee) { <em class="es-muted">Bu yorum moderatör tarafından gizlendi.</em> }
+        else { @Format.RenderComment(c.Body) }
+    </div>
+    @if (!c.IsDeleted && canSee)
+    {
+        <div class="cm-actions">
+            @if (user != null)
+            {
+                <form method="post" action="/Community/LikeComment/@c.Id" class="cm-like-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="cm-act @(vm.LikedComments.Contains(c.Id) ? "on" : "")">▲ <span>@c.LikeCount</span></button>
+                </form>
+                @if (!vm.Post.IsLocked || user.IsModerator)
+                {
+                    <button type="button" class="cm-act" data-reply="@(c.ParentId ?? c.Id)" data-name="@c.Author.Username">Yanıtla</button>
+                }
+                @if (c.AuthorId == user.Id)
+                {
+                    <details class="cm-inline">
+                        <summary class="cm-act">Düzenle</summary>
+                        <form method="post" action="/Community/EditComment/@c.Id">
+                            @Html.AntiForgeryToken()
+                            <textarea name="body" rows="3" class="form-control" maxlength="4000" required>@c.Body</textarea>
+                            <button type="submit" class="es-button">Kaydet</button>
+                        </form>
+                    </details>
+                }
+                @if (c.AuthorId == user.Id || user.IsModerator)
+                {
+                    <form method="post" action="/Community/DeleteComment/@c.Id" onsubmit="return confirm('Yorum silinsin mi?')">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="cm-act">Sil</button>
+                    </form>
+                }
+                @if (c.AuthorId != user.Id)
+                {
+                    <details class="cm-inline">
+                        <summary class="cm-act">Bildir</summary>
+                        <form method="post" action="/Community/Report">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="target" value="Comment" /><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="postId" value="@vm.Post.Id" />
+                            <input name="reason" class="form-control" maxlength="300" placeholder="Neden? (isteğe bağlı)" />
+                            <button type="submit" class="es-button">Gönder</button>
+                        </form>
+                    </details>
+                }
+                @if (user.IsModerator)
+                {
+                    <form method="post" action="/Community/ModerateComment/@c.Id">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="hide" value="@(c.IsHidden ? "false" : "true")" />
+                        <button type="submit" class="cm-act mod">@(c.IsHidden ? "Göster" : "Gizle")</button>
+                    </form>
+                }
+            }
+            else
+            {
+                <span class="cm-act">▲ @c.LikeCount</span>
+            }
+        </div>
+    }
+    @if (!isReply)
+    {
+        foreach (var r in vm.RepliesOf(c.Id))
+        {
+            <partial name="_Comment" model="r" view-data="ViewData" />
+        }
+    }
+</div>

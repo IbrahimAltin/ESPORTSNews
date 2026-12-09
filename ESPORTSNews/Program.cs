@@ -6,6 +6,7 @@ using ESPORTSNews.Services.Esports.Providers;
 using ESPORTSNews.Services.Esports.Streams;
 using ESPORTSNews.Services.Esports.Liquipedia;
 using ESPORTSNews.Services.Live;
+using ESPORTSNews.Services.Community;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -71,6 +72,11 @@ builder.Services.AddScoped<MatchNotificationService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CurrentUser>();
 
+// Topluluk (Faz 5)
+builder.Services.Configure<CommunityOptions>(builder.Configuration.GetSection(CommunityOptions.SectionName));
+builder.Services.AddSingleton<ContentFormatter>();
+builder.Services.AddScoped<CommunityService>();
+
 // Oturum
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -91,6 +97,8 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
     await EsportsSeeder.SeedAsync(db);
     await EsportsSeeder.SyncGameCatalogAsync(db);
     await EsportsSeeder.RemoveSampleDataAsync(db);
+    // Varsayılan topluluklar ve Community:AdminUsernames'teki yöneticiler.
+    await CommunitySeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<CommunityOptions>>().Value);
 }
 
 if (app.Environment.IsDevelopment())

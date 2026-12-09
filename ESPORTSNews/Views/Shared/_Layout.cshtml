@@ -20,6 +20,7 @@
         string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
         var username = ViewContext.HttpContext.Session.GetString("Username");
         var unread = string.IsNullOrEmpty(username) ? 0 : await CurrentUser.UnreadCountAsync();
+        var sessionUser = string.IsNullOrEmpty(username) ? null : await CurrentUser.GetAsync();
     }
     <header class="es-header">
         <nav class="navbar navbar-expand-lg">
@@ -35,6 +36,7 @@
                         <li class="nav-item"><a class="nav-link @Active("Games")" asp-area="" asp-controller="Games" asp-action="Index">Oyunlar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Teams")" asp-area="" asp-controller="Teams" asp-action="Index">Takımlar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Tournament")" asp-area="" asp-controller="Tournament" asp-action="Index">Turnuvalar</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Community")" href="/Community">Topluluk</a></li>
                         <li class="nav-item"><a class="nav-link @Active("About")" asp-area="" asp-controller="About" asp-action="Index">Hakkında</a></li>
                     </ul>
                     <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
@@ -55,6 +57,15 @@
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="usernameDropdown">
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">★ Favorilerim</a></li>
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">Bildirimler</a></li>
+                                    <li><a class="dropdown-item" href="/Community?feed=joined">Topluluklarım</a></li>
+                                    @if (sessionUser?.IsEditor == true)
+                                    {
+                                        <li><a class="dropdown-item" href="/Community/New">✎ Yeni konu</a></li>
+                                    }
+                                    @if (sessionUser?.IsModerator == true)
+                                    {
+                                        <li><a class="dropdown-item" href="/Admin">🛡 Yönetim</a></li>
+                                    }
                                     <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">Çıkış</a></li>
                                 </ul>

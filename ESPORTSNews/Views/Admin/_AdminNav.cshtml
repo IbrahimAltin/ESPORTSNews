@@ -1,0 +1,16 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+@{ var action = ViewContext.RouteData.Values["action"]?.ToString(); }
+<div class="cm-hero">
+    <div>
+        <h1 class="es-heading" style="text-align:left;margin:0">Yönetim</h1>
+        <div class="es-muted">@Model.UserCount üye · @Model.PostCount konu · @Model.CommentCount yorum</div>
+    </div>
+</div>
+<div class="cm-toolbar">
+    <div class="es-range">
+        <a class="@(action == "Index" ? "on" : "")" href="/Admin">Raporlar @(Model.OpenReports > 0 ? $"({Model.OpenReports})" : "")</a>
+        <a class="@(action == "Users" ? "on" : "")" href="/Admin/Users">Üyeler</a>
+        @if (Model.User.IsAdmin) { <a class="@(action == "Communities" ? "on" : "")" href="/Admin/Communities">Topluluklar</a> }
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(Model.Message)) { <div class="cm-alert">@Model.Message</div> }

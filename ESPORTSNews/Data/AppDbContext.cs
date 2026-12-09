@@ -1,5 +1,7 @@
 using ESPORTSNews.Models;
 using ESPORTSNews.Models.Esports;
+using ESPORTSNews.Models.Community;
+using CommunityEntity = ESPORTSNews.Models.Community.Community;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -28,6 +30,19 @@ namespace ESPORTSNews.Data
         public DbSet<ExternalId> ExternalIds => Set<ExternalId>();
         public DbSet<FavoriteTeam> FavoriteTeams => Set<FavoriteTeam>();
         public DbSet<Notification> Notifications => Set<Notification>();
+
+        // Faz 5: topluluk
+        public DbSet<CommunityEntity> Communities => Set<CommunityEntity>();
+        public DbSet<CommunityMember> CommunityMembers => Set<CommunityMember>();
+        public DbSet<Post> Posts => Set<Post>();
+        public DbSet<PostFollow> PostFollows => Set<PostFollow>();
+        public DbSet<PostLike> PostLikes => Set<PostLike>();
+        public DbSet<Comment> Comments => Set<Comment>();
+        public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
+        public DbSet<Poll> Polls => Set<Poll>();
+        public DbSet<PollOption> PollOptions => Set<PollOption>();
+        public DbSet<PollVote> PollVotes => Set<PollVote>();
+        public DbSet<Report> Reports => Set<Report>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -114,7 +129,10 @@ namespace ESPORTSNews.Data
                 e.HasOne(s => s.Stream).WithMany(st => st.Snapshots).HasForeignKey(s => s.StreamId).OnDelete(DeleteBehavior.Cascade);
             });
 
-            foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t => t.ClrType.Namespace == typeof(Game).Namespace))
+            ConfigureCommunity(modelBuilder);
+
+            foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>
+                         t.ClrType.Namespace == typeof(Game).Namespace || t.ClrType.Namespace == typeof(Post).Namespace))
             {
                 foreach (var prop in entity.GetProperties())
                 {
@@ -147,6 +165,78 @@ namespace ESPORTSNews.Data
             {
                 e.HasIndex(x => new { x.Provider, x.EntityType, x.ExternalKey }).IsUnique();
                 e.HasIndex(x => new { x.EntityType, x.EntityId });
+            });
+        }
+
+        private static void ConfigureCommunity(ModelBuilder b)
+        {
+            b.Entity<CommunityEntity>(e =>
+            {
+                e.HasIndex(c => c.Slug).IsUnique();
+                e.HasOne(c => c.Game).WithMany().HasForeignKey(c => c.GameId).OnDelete(DeleteBehavior.SetNull);
+            });
+            b.Entity<CommunityMember>(e =>
+            {
+                e.HasIndex(m => new { m.CommunityId, m.UserId }).IsUnique();
+                e.HasIndex(m => m.UserId);
+                e.HasOne(m => m.Community).WithMany(c => c.Members).HasForeignKey(m => m.CommunityId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+            b.Entity<Post>(e =>
+            {
+                e.HasIndex(p => new { p.CommunityId, p.IsHidden, p.LastActivityAt });
+                e.HasIndex(p => p.CreatedAt);
+                e.HasOne(p => p.Community).WithMany(c => c.Posts).HasForeignKey(p => p.CommunityId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(p => p.Author).WithMany().HasForeignKey(p => p.AuthorId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(p => p.Team).WithMany().HasForeignKey(p => p.TeamId).OnDelete(DeleteBehavior.SetNull);
+                e.HasOne(p => p.Tournament).WithMany().HasForeignKey(p => p.TournamentId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.NoAction);
+            });
+            b.Entity<PostFollow>(e =>
+            {
+                e.HasIndex(f => new { f.PostId, f.UserId }).IsUnique();
+                e.HasOne(f => f.Post).WithMany().HasForeignKey(f => f.PostId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            b.Entity<PostLike>(e =>
+            {
+                e.HasIndex(l => new { l.PostId, l.UserId }).IsUnique();
+                e.HasOne(l => l.Post).WithMany().HasForeignKey(l => l.PostId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            b.Entity<Comment>(e =>
+            {
+                e.HasIndex(c => new { c.PostId, c.CreatedAt });
+                e.HasIndex(c => new { c.AuthorId, c.CreatedAt });
+                e.HasOne(c => c.Post).WithMany(p => p.Comments).HasForeignKey(c => c.PostId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(c => c.Author).WithMany().HasForeignKey(c => c.AuthorId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(c => c.Parent).WithMany(c => c.Replies).HasForeignKey(c => c.ParentId).OnDelete(DeleteBehavior.NoAction);
+            });
+            b.Entity<CommentLike>(e =>
+            {
+                e.HasIndex(l => new { l.CommentId, l.UserId }).IsUnique();
+                e.HasOne(l => l.Comment).WithMany().HasForeignKey(l => l.CommentId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            b.Entity<Poll>(e =>
+            {
+                e.HasOne(p => p.Post).WithMany(p => p.Polls).HasForeignKey(p => p.PostId).OnDelete(DeleteBehavior.Cascade);
+            });
+            b.Entity<PollOption>(e =>
+            {
+                e.HasOne(o => o.Poll).WithMany(p => p.Options).HasForeignKey(o => o.PollId).OnDelete(DeleteBehavior.Cascade);
+            });
+            b.Entity<PollVote>(e =>
+            {
+                e.HasIndex(v => new { v.PollId, v.UserId }).IsUnique();
+                e.HasOne(v => v.Poll).WithMany(p => p.Votes).HasForeignKey(v => v.PollId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(v => v.Option).WithMany().HasForeignKey(v => v.OptionId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(v => v.User).WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            b.Entity<Report>(e =>
+            {
+                e.HasIndex(r => new { r.ResolvedAt, r.CreatedAt });
+                e.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

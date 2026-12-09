@@ -1,0 +1,82 @@
+@model ESPORTSNews.Models.Community.PostEditViewModel
+@{
+    var isNew = Model.Id == null;
+}
+
+<div class="es-main es-section cm-edit">
+    <div class="es-muted cm-crumbs"><a href="/Community">Topluluk</a> / @(isNew ? "Yeni konu" : "Düzenle")</div>
+    <h1 class="es-heading" style="text-align:left">@(isNew ? "Yeni konu aç" : "Konuyu düzenle")</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Error)) { <div class="cm-alert error">@Model.Error</div> }
+
+    <form method="post" action="/Community/Save" class="cm-form">
+        @Html.AntiForgeryToken()
+        @if (!isNew) { <input type="hidden" name="Id" value="@Model.Id" /> }
+
+        <label>Topluluk
+            <select name="CommunityId" class="form-select" required>
+                @foreach (var c in Model.Communities)
+                {
+                    <option value="@c.Id" selected="@(c.Id == Model.CommunityId)">@c.Name</option>
+                }
+            </select>
+        </label>
+
+        <label>Başlık
+            <input name="Title" class="form-control" value="@Model.Title" maxlength="200" minlength="5" required placeholder="Ör. IEM Katowice'de favorin kim?" />
+        </label>
+
+        <label>İçerik <span class="es-muted">(Markdown: **kalın**, *italik*, ## başlık, - liste, [bağlantı](https://...))</span>
+            <textarea name="Body" class="form-control" rows="12" maxlength="20000" required>@Model.Body</textarea>
+        </label>
+
+        <fieldset class="cm-fieldset">
+            <legend>Etiketler <span class="es-muted">(isteğe bağlı)</span></legend>
+            <div class="cm-grid3">
+                <label>Takım
+                    <select name="TeamId" class="form-select">
+                        <option value="">—</option>
+                        @foreach (var t in Model.Teams) { <option value="@t.Id" selected="@(t.Id == Model.TeamId)">@t.Name</option> }
+                    </select>
+                </label>
+                <label>Turnuva
+                    <select name="TournamentId" class="form-select">
+                        <option value="">—</option>
+                        @foreach (var t in Model.Tournaments) { <option value="@t.Id" selected="@(t.Id == Model.TournamentId)">@t.Name</option> }
+                    </select>
+                </label>
+                <label>Maç
+                    <select name="MatchId" class="form-select">
+                        <option value="">—</option>
+                        @foreach (var m in Model.Matches) { <option value="@m.Id" selected="@(m.Id == Model.MatchId)">@m.Name</option> }
+                    </select>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="cm-fieldset">
+            <legend>Anket / tahmin <span class="es-muted">(isteğe bağlı, eğlence amaçlı)</span></legend>
+            @if (Model.HasPoll)
+            {
+                <p class="es-muted">Bu konunun anketi var; oyların korunması için anket düzenlenemez.</p>
+            }
+            else
+            {
+                <label>Soru
+                    <input name="PollQuestion" class="form-control" value="@Model.PollQuestion" maxlength="200" placeholder="Ör. Finali kim kazanır?" />
+                </label>
+                <label>Seçenekler <span class="es-muted">(her satıra bir seçenek, 2-10 arası)</span>
+                    <textarea name="PollOptions" class="form-control" rows="4" placeholder="NAVI&#10;Vitality">@Model.PollOptions</textarea>
+                </label>
+                <label>Kapanış zamanı <span class="es-muted">(Türkiye saati, boş bırakılırsa süresiz)</span>
+                    <input type="datetime-local" name="PollClosesAt" class="form-control" value="@(Model.PollClosesAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                </label>
+            }
+        </fieldset>
+
+        <div class="cm-form-actions">
+            <button type="submit" class="es-button primary">@(isNew ? "Yayınla" : "Kaydet")</button>
+            <a class="es-button" href="@(isNew ? "/Community" : $"/Community/Post/{Model.Id}")">Vazgeç</a>
+        </div>
+    </form>
+</div>

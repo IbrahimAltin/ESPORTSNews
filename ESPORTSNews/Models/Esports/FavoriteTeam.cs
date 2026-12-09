@@ -19,7 +19,11 @@ namespace ESPORTSNews.Models.Esports
     public enum NotificationType
     {
         MatchStarted = 0,
-        MatchFinished = 1
+        MatchFinished = 1,
+        NewPost = 2,
+        NewComment = 3,
+        Reply = 4,
+        Moderation = 5
     }
 
     /// <summary>Site içi bildirim (ör. favori takımın maçı başladı).</summary>
@@ -42,6 +46,8 @@ namespace ESPORTSNews.Models.Esports
         public string? Url { get; set; }
 
         public int? MatchId { get; set; }
+
+        public int? PostId { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

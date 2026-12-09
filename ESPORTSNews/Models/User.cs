@@ -28,5 +28,11 @@ namespace ESPORTSNews.Models
         public string Password { get; set; } = "";
 
         public DateTime EnrollmentDate { get; set; }
+
+        /// <summary>Topluluk rolü (Faz 5): Üye, Editör, Moderatör, Admin.</summary>
+        public ESPORTSNews.Models.Community.UserRole Role { get; set; }
+
+        /// <summary>Moderatör tarafından susturulduysa bu tarihe kadar yorum yazamaz.</summary>
+        public DateTime? MutedUntil { get; set; }
     }
 }

@@ -1,0 +1,37 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+@using ESPORTSNews.Models.Community
+<div class="es-main es-section">
+    <partial name="_AdminNav" model="Model" />
+    @if (Model.Reports.Count == 0)
+    {
+        <div class="es-empty">Açık rapor yok. 🎉</div>
+    }
+    <div class="cm-posts">
+        @foreach (var r in Model.Reports)
+        {
+            <article class="cm-post">
+                <div class="cm-post-meta">
+                    <span class="cm-flag warn">@(r.Report.TargetType == ReportTarget.Post ? "Konu" : "Yorum")</span>
+                    @if (r.SameTargetCount > 1) { <span class="cm-flag">@r.SameTargetCount rapor</span> }
+                    @if (r.TargetHidden) { <span class="cm-flag">zaten gizli</span> }
+                    <span class="es-muted">Bildiren: @r.ReporterName · @CommunityDisplay.Ago(r.Report.CreatedAt)</span>
+                </div>
+                <h3>@if (r.Url != null) { <a href="@r.Url">@r.TargetTitle</a> } else { <span>(içerik silinmiş)</span> }</h3>
+                <p class="cm-excerpt"><strong>@r.TargetAuthor:</strong> @r.TargetText</p>
+                <p class="es-muted">Neden: @r.Report.Reason</p>
+                <div class="cm-actions">
+                    <form method="post" action="/Admin/Resolve">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="target" value="@r.Report.TargetType" /><input type="hidden" name="targetId" value="@r.Report.TargetId" /><input type="hidden" name="hide" value="true" />
+                        <button class="cm-act mod" type="submit">Gizle ve kapat</button>
+                    </form>
+                    <form method="post" action="/Admin/Resolve">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="target" value="@r.Report.TargetType" /><input type="hidden" name="targetId" value="@r.Report.TargetId" /><input type="hidden" name="hide" value="false" />
+                        <button class="cm-act" type="submit">Sorun yok, reddet</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+</div>

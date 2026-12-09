@@ -1,0 +1,200 @@
+@model ESPORTSNews.Models.Community.PostDetailsViewModel
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Community
+@inject ESPORTSNews.Services.Community.ContentFormatter Format
+@{
+    var p = Model.Post;
+    var user = Model.User;
+    ViewData["Vm"] = Model;
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString("dd.MM.yyyy HH:mm");
+    var path = Context.Request.Path.ToString();
+}
+
+<div class="es-main es-section cm-post-page">
+    <div class="es-muted cm-crumbs"><a href="/Community">Topluluk</a> / <a href="/Community/@p.Community.Slug">@p.Community.Name</a></div>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="cm-alert" role="status">@Model.Error</div>
+    }
+
+    <article class="cm-article">
+        <div class="cm-post-meta">
+            @if (p.IsPinned) { <span class="cm-flag pin">📌 Sabit</span> }
+            @if (p.IsLocked) { <span class="cm-flag">🔒 Yoruma kapalı</span> }
+            @if (p.IsHidden) { <span class="cm-flag warn">Gizli (yalnızca yetkililer görür)</span> }
+            <span><strong>@p.Author.Username</strong> <span class="cm-role">@CommunityDisplay.RoleName(p.Author.Role)</span></span>
+            <span class="es-muted">@Local(p.CreatedAt)@(p.UpdatedAt != null ? " · düzenlendi" : "")</span>
+        </div>
+        <h1 class="cm-title">@p.Title</h1>
+
+        @if (p.Team != null || p.Tournament != null || p.Match != null)
+        {
+            <div class="es-chips" style="justify-content:flex-start;margin:6px 0 14px">
+                @if (p.Team != null) { <a class="es-chip" href="/Teams/Details/@p.Team.Id">🛡 @p.Team.Name</a> }
+                @if (p.Tournament != null) { <a class="es-chip" href="/Tournament?q=@Uri.EscapeDataString(p.Tournament.Name)">🏆 @p.Tournament.DisplayName</a> }
+                @if (p.Match != null)
+                {
+                    var opp = p.Match.Opponents.OrderBy(o => o.Position).ToList();
+                    <span class="es-chip">⚔ @string.Join(" vs ", opp.Select(o => o.Team.Name)) @(p.Match.Status == ESPORTSNews.Models.Esports.MatchStatus.Finished ? "· " + string.Join(" : ", opp.Select(o => o.Score?.ToString() ?? "-")) : "")</span>
+                }
+            </div>
+        }
+
+        <div class="cm-body">@Format.RenderPost(p.Body)</div>
+
+        @foreach (var poll in p.Polls)
+        {
+            var total = poll.Votes.Count;
+            var mine = Model.MyVotes.GetValueOrDefault(poll.Id);
+            var open = poll.IsOpen(DateTime.UtcNow);
+            var showResults = mine != 0 || !open || user == null;
+            <section class="cm-poll" id="anket-@poll.Id">
+                <div class="cm-poll-head">
+                    <strong>📊 @poll.Question</strong>
+                    <span class="es-muted">@total oy · @(open ? poll.ClosesAt == null ? "süresiz" : "kapanış " + Local(poll.ClosesAt.Value) : "oylama kapandı")</span>
+                </div>
+                @foreach (var o in poll.Options.OrderBy(x => x.DisplayOrder))
+                {
+                    var count = poll.Votes.Count(v => v.OptionId == o.Id);
+                    var pct = total == 0 ? 0 : (int)Math.Round(count * 100.0 / total);
+                    if (showResults)
+                    {
+                        <div class="cm-poll-row @(mine == o.Id ? "mine" : "")">
+                            <div class="bar" style="width:@pct%"></div>
+                            <span class="label">@o.Text @(mine == o.Id ? "✓" : "")</span>
+                            <span class="value">%@pct · @count</span>
+                        </div>
+                    }
+                    if (user != null && open)
+                    {
+                        <form method="post" action="/Community/Vote" class="cm-poll-vote">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="pollId" value="@poll.Id" /><input type="hidden" name="optionId" value="@o.Id" />
+                            @if (!showResults) { <button type="submit" class="cm-poll-option">@o.Text</button> }
+                            else if (mine != o.Id) { <button type="submit" class="cm-act small">Oyumu buna çevir</button> }
+                        </form>
+                    }
+                }
+                @if (user == null) { <p class="es-muted" style="margin:8px 0 0">Oy vermek için <a asp-controller="Account" asp-action="Login">giriş yap</a>.</p> }
+            </section>
+        }
+
+        <div class="cm-actions big">
+            @if (user != null)
+            {
+                <form method="post" action="/Community/Like/@p.Id">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="cm-act @(Model.Liked ? "on" : "")">▲ Beğen · @p.LikeCount</button>
+                </form>
+                <form method="post" action="/Community/Follow/@p.Id">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="cm-act @(Model.Following ? "on" : "")">@(Model.Following ? "🔔 Takip ediliyor" : "🔕 Takip et")</button>
+                </form>
+                @if (!Model.IsMember)
+                {
+                    <form method="post" action="/Community/Join/@p.CommunityId">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="@path" />
+                        <button type="submit" class="cm-act">+ @p.Community.Name topluluğuna katıl</button>
+                    </form>
+                }
+                @if (p.AuthorId != user.Id)
+                {
+                    <details class="cm-inline">
+                        <summary class="cm-act">Bildir</summary>
+                        <form method="post" action="/Community/Report">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="target" value="Post" /><input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="postId" value="@p.Id" />
+                            <input name="reason" class="form-control" maxlength="300" placeholder="Neden? (isteğe bağlı)" />
+                            <button type="submit" class="es-button">Gönder</button>
+                        </form>
+                    </details>
+                }
+                @if (Model.CanEdit)
+                {
+                    <a class="cm-act" href="/Community/Edit/@p.Id">Düzenle</a>
+                    <form method="post" action="/Community/Delete/@p.Id" onsubmit="return confirm('Konu ve tüm yorumları silinsin mi? Bu geri alınamaz.')">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="cm-act">Sil</button>
+                    </form>
+                }
+                @if (user.IsModerator)
+                {
+                    foreach (var (action, label) in new[] { (p.IsPinned ? "unpin" : "pin", p.IsPinned ? "Sabitlemeyi kaldır" : "Sabitle"),
+                                                            (p.IsLocked ? "unlock" : "lock", p.IsLocked ? "Yoruma aç" : "Kilitle"),
+                                                            (p.IsHidden ? "unhide" : "hide", p.IsHidden ? "Göster" : "Gizle") })
+                    {
+                        <form method="post" action="/Community/Moderate/@p.Id">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="action" value="@action" />
+                            <button type="submit" class="cm-act mod">@label</button>
+                        </form>
+                    }
+                }
+            }
+            else
+            {
+                <span class="cm-act">▲ @p.LikeCount</span>
+                <a class="cm-act" asp-controller="Account" asp-action="Login">Beğenmek, takip etmek ve yorum yazmak için giriş yap</a>
+            }
+        </div>
+    </article>
+
+    <section class="cm-comments" id="yorumlar">
+        <h2 class="es-subheading">Yorumlar <span class="es-muted">(@p.CommentCount)</span></h2>
+
+        @if (user == null)
+        {
+            <div class="es-empty">Yorum yazmak için <a asp-controller="Account" asp-action="Login">giriş yap</a> ya da <a asp-controller="Account" asp-action="Register">kayıt ol</a>.</div>
+        }
+        else if (p.IsLocked && !user.IsModerator)
+        {
+            <div class="es-empty">Bu konu yoruma kapatıldı.</div>
+        }
+        else if (user.IsMuted)
+        {
+            <div class="es-empty">Hesabın geçici olarak yorum yazamıyor.</div>
+        }
+        else
+        {
+            <form method="post" action="/Community/Comment" class="cm-comment-form" id="yorum-yaz">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="postId" value="@p.Id" />
+                <input type="hidden" name="parentId" id="reply-parent" />
+                <div class="cm-replying" id="reply-info" hidden>Yanıtlanıyor: <strong id="reply-name"></strong> <button type="button" class="cm-act" id="reply-cancel">Vazgeç</button></div>
+                <textarea name="body" id="comment-body" rows="3" class="form-control" maxlength="4000" required placeholder="Düşüncelerini yaz... (**kalın**, *italik*, bağlantı desteklenir)"></textarea>
+                <button type="submit" class="es-button primary">Yorum gönder</button>
+            </form>
+        }
+
+        @if (Model.TopLevel.Count == 0)
+        {
+            <p class="es-muted">Henüz yorum yok. İlk yorumu sen yaz!</p>
+        }
+        @foreach (var c in Model.TopLevel)
+        {
+            <partial name="_Comment" model="c" view-data="ViewData" />
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const parent = document.getElementById('reply-parent');
+            const info = document.getElementById('reply-info');
+            const body = document.getElementById('comment-body');
+            if (!parent) return;
+            document.querySelectorAll('[data-reply]').forEach(b => b.addEventListener('click', () => {
+                parent.value = b.dataset.reply;
+                document.getElementById('reply-name').textContent = b.dataset.name;
+                info.hidden = false;
+                body.focus();
+                document.getElementById('yorum-yaz').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }));
+            document.getElementById('reply-cancel').addEventListener('click', () => { parent.value = ''; info.hidden = true; });
+        })();
+    </script>
+}

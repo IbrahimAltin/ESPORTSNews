@@ -1,0 +1,27 @@
+@model ESPORTSNews.Services.Community.PostListItem
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Community
+@{
+    var p = Model.Post;
+    var showCommunity = ViewData["ShowCommunity"] as bool? ?? true;
+}
+<article class="cm-post @(p.IsHidden ? "hidden-post" : "")">
+    <div class="cm-post-meta">
+        @if (showCommunity)
+        {
+            <a class="cm-community-chip" href="/Community/@p.Community.Slug">@p.Community.Name</a>
+        }
+        @if (p.IsPinned) { <span class="cm-flag pin">📌 Sabit</span> }
+        @if (p.IsLocked) { <span class="cm-flag">🔒 Kilitli</span> }
+        @if (p.IsHidden) { <span class="cm-flag warn">Gizli</span> }
+        @if (p.Polls.Count > 0) { <span class="cm-flag poll">📊 Anket</span> }
+        <span class="es-muted">@p.Author.Username · @CommunityDisplay.Ago(p.CreatedAt)</span>
+    </div>
+    <h3><a href="@CommunityService.PostUrl(p)">@p.Title</a></h3>
+    <p class="cm-excerpt">@Model.Excerpt</p>
+    <div class="cm-post-stats">
+        <span title="Beğeni">▲ @p.LikeCount</span>
+        <a href="@(CommunityService.PostUrl(p))#yorumlar">💬 @p.CommentCount yorum</a>
+        <span class="es-muted">son hareket @CommunityDisplay.Ago(p.LastActivityAt)</span>
+    </div>
+</article>

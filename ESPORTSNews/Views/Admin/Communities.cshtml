@@ -1,0 +1,48 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+<div class="es-main es-section">
+    <partial name="_AdminNav" model="Model" />
+    <div class="cm-box">
+        <h2>Yeni topluluk</h2>
+        <form method="post" action="/Admin/SaveCommunity" class="cm-form">
+            @Html.AntiForgeryToken()
+            <div class="cm-grid3">
+                <label>Ad <input name="name" class="form-control" required maxlength="100" /></label>
+                <label>Adres (slug) <input name="slug" class="form-control" maxlength="64" placeholder="boş bırakılırsa addan" /></label>
+                <label>Oyun
+                    <select name="gameId" class="form-select"><option value="">—</option>
+                        @foreach (var g in Model.Games) { <option value="@g.Id">@g.Name</option> }
+                    </select>
+                </label>
+            </div>
+            <label>Açıklama <input name="description" class="form-control" maxlength="400" /></label>
+            <label>Sıra <input name="displayOrder" type="number" class="form-control" value="100" style="max-width:120px" /></label>
+            <div><button class="es-button primary" type="submit">Oluştur</button></div>
+        </form>
+    </div>
+    <div class="table-responsive" style="margin-top:16px">
+        <table class="es-history cm-table">
+            <thead><tr><th>Ad</th><th>Adres</th><th>Oyun</th><th>Sıra</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Communities)
+                {
+                    <tr>
+                        <td colspan="5">
+                            <form method="post" action="/Admin/SaveCommunity" class="cm-row-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <input name="name" class="form-control form-control-sm" value="@c.Name" required />
+                                <input name="slug" class="form-control form-control-sm" value="@c.Slug" />
+                                <select name="gameId" class="form-select form-select-sm"><option value="">—</option>
+                                    @foreach (var g in Model.Games) { <option value="@g.Id" selected="@(g.Id == c.GameId)">@g.Name</option> }
+                                </select>
+                                <input name="displayOrder" type="number" class="form-control form-control-sm" value="@c.DisplayOrder" />
+                                <input name="description" class="form-control form-control-sm wide" value="@c.Description" placeholder="Açıklama" />
+                                <button class="cm-act" type="submit">Kaydet</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
