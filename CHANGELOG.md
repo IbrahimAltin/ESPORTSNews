@@ -2,6 +2,8 @@
 
 ## Yayınlanmamış
 
+- Footer: yıl otomatik, "Gizlilik" bağlantısı, kaynak kodu bağlantısı ve veri kaynakları.
+- Proje Business Source License 1.1 (BUSL-1.1) ile lisanslandı (`LICENSE`): kaynak kodu görünür, canlı ve ticari kullanım izne bağlı.
 - Arama sonuçlarında sonucun neyle eşleştiği yazıyor (ör. "Oyuncu adıyla eşleşti: b1t", "Lig adıyla eşleşti").
 - Takım kataloğu: S/A seviye turnuvalardaki tüm takımlar kadrolarıyla ekleniyor (ör. son maçlarda görünmeyen büyük
   takımlar). Hiçbir kaynağa bağlı olmayan yerel takımlar adıyla aranıp eşleştiriliyor ve kadroları geliyor.
