@@ -2,6 +2,7 @@
 
 ## Yayınlanmamış
 
+- Arama sonuçlarında sonucun neyle eşleştiği yazıyor (ör. "Oyuncu adıyla eşleşti: b1t", "Lig adıyla eşleşti").
 - Takım kataloğu: S/A seviye turnuvalardaki tüm takımlar kadrolarıyla ekleniyor (ör. son maçlarda görünmeyen büyük
   takımlar). Hiçbir kaynağa bağlı olmayan yerel takımlar adıyla aranıp eşleştiriliyor ve kadroları geliyor.
 

@@ -32,7 +32,15 @@
                 <img alt="@t.Name logo" src="@(t.LogoUrl ?? ESPORTSNews.Models.Esports.EsportsDisplay.TeamPlaceholder)" onerror="this.onerror=null;this.src='/images/logo/favicon.ico'" />
                 <div class="team-genre">@t.Game.Name</div>
                 <div class="team-title">@t.Name</div>
-                <div class="team-info">kadro ve maçlar...</div>
+                @{ var why = ESPORTSNews.Services.Esports.SearchMatch.ForTeam(t, Model.Query); }
+                @if (why != null)
+                {
+                    <div class="es-match-reason">@why</div>
+                }
+                else
+                {
+                    <div class="team-info">kadro ve maçlar...</div>
+                }
             </a>
         }
     </div>

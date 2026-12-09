@@ -49,6 +49,11 @@
         <div class="es-muted" style="text-align:center">
             @EsportsDisplay.Time(t.BeginAt) – @EsportsDisplay.Time(t.EndAt)
         </div>
+        var why = ESPORTSNews.Services.Esports.SearchMatch.ForTournament(t, Model.Query);
+        @if (why != null)
+        {
+            <div class="es-match-reason" style="text-align:center">@why</div>
+        }
         @foreach (var m in t.Matches
             .OrderBy(m => m.Status == MatchStatus.Live ? 0 : m.Status == MatchStatus.Upcoming ? 1 : 2)
             .ThenBy(m => m.BeginAt ?? m.ScheduledAt))

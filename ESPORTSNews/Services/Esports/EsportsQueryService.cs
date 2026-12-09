@@ -155,10 +155,14 @@ namespace ESPORTSNews.Services.Esports
             var total = await q.CountAsync(ct);
             var page = Math.Max(1, filter.Page);
             var size = Math.Clamp(filter.PageSize, 1, 200);
-            var items = await q
-                .OrderBy(t => t.Game.DisplayOrder).ThenBy(t => t.Name)
-                .Skip((page - 1) * size).Take(size)
-                .ToListAsync(ct);
+            var ordered = q.OrderBy(t => t.Game.DisplayOrder).ThenBy(t => t.Name).Skip((page - 1) * size).Take(size);
+            if (!string.IsNullOrWhiteSpace(filter.Query))
+            {
+                // "Neyle eşleşti" bilgisi için aranan isimle eşleşen güncel kadro üyelerini de getir.
+                var term = filter.Query.Trim();
+                ordered = ordered.Include(t => t.Roster.Where(r => r.EndDate == null && r.Person.Nickname.Contains(term))).ThenInclude(r => r.Person);
+            }
+            var items = await ordered.AsSplitQuery().ToListAsync(ct);
             return (items, total);
         }
 

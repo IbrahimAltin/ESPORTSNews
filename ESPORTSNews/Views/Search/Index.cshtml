@@ -71,6 +71,7 @@
                         <div class="title">@t.Name @if (!string.IsNullOrEmpty(t.Acronym) && t.Acronym != t.Name) { <span class="es-muted">(@t.Acronym)</span> }</div>
                         <div class="es-muted">@t.Game.Name@(string.IsNullOrEmpty(t.Region) ? "" : $" · {t.Region}")</div>
                         @if (players.Count > 0) { <div class="sub">@string.Join(", ", players)@(coach == null ? "" : $" · Koç: {coach}")</div> }
+                        @if (SearchMatch.ForTeam(t, Model.Query) is string whyTeam) { <div class="es-match-reason">@whyTeam</div> }
                     </div>
                 </a>
             }
@@ -102,6 +103,7 @@
                                 }
                             </div>
                             @if (!string.IsNullOrEmpty(h.Person.Nationality)) { <div class="es-muted">@h.Person.Nationality</div> }
+                            @if (SearchMatch.ForPerson(h.Person, Model.Query) is string whyPerson) { <div class="es-match-reason">@whyPerson</div> }
                         </div>
                     </a>
                 }
@@ -124,6 +126,7 @@
                         <div class="title">@t.DisplayName</div>
                         <div class="es-muted">@t.Game.Name · @EsportsDisplay.Time(t.BeginAt)@(t.EndAt != null ? $" – {EsportsDisplay.Time(t.EndAt)}" : "")</div>
                         <span class="es-badge @EsportsDisplay.TournamentStatusCss(t.Status)">@EsportsDisplay.TournamentStatusName(t.Status)</span>
+                        @if (SearchMatch.ForTournament(t, Model.Query) is string whyTour) { <div class="es-match-reason">@whyTour</div> }
                     </div>
                 </a>
             }
