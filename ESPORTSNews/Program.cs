@@ -5,6 +5,7 @@ using ESPORTSNews.Services.Esports;
 using ESPORTSNews.Services.Esports.Providers;
 using ESPORTSNews.Services.Esports.Streams;
 using ESPORTSNews.Services.Esports.Liquipedia;
+using ESPORTSNews.Services.Live;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -63,6 +64,13 @@ builder.Services.AddSingleton<ILiveStreamSource, KickStreamSource>();
 builder.Services.AddScoped<LiveStreamCollector>();
 builder.Services.AddHostedService<LiveStreamWorker>();
 
+// Canlı güncellemeler ve favori takım bildirimleri (SignalR)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<LiveNotifier>();
+builder.Services.AddScoped<MatchNotificationService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<CurrentUser>();
+
 // Oturum
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
@@ -106,6 +114,7 @@ app.UseSession();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<LiveHub>(LiveHub.Path);
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

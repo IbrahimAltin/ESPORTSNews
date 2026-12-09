@@ -1,0 +1,38 @@
+@model List<ESPORTSNews.Models.Esports.Notification>
+@using ESPORTSNews.Models.Esports
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string When(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString("dd.MM.yyyy HH:mm");
+}
+
+<div class="es-main es-section">
+    <div class="es-section-head">
+        <h1 class="es-heading" style="text-align:left;margin:0">Bildirimler</h1>
+        @if (Model.Any(n => n.ReadAt == null))
+        {
+            <form asp-action="MarkAllRead" method="post">
+                <button type="submit" class="es-button">Tümünü okundu say</button>
+            </form>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="es-empty">
+            Henüz bildirim yok. <a asp-controller="Favorites" asp-action="Index">Favori takımlarının</a> maçları başlayınca burada görünecek.
+        </div>
+    }
+    <div class="es-notifications">
+        @foreach (var n in Model)
+        {
+            <a class="es-notification @(n.ReadAt == null ? "unread" : "")" asp-action="Open" asp-route-id="@n.Id">
+                <span class="icon">@(n.Type == NotificationType.MatchStarted ? "🔴" : "🏁")</span>
+                <span class="text">
+                    <strong>@n.Title</strong>
+                    @if (!string.IsNullOrEmpty(n.Body)) { <span class="es-muted">@n.Body</span> }
+                </span>
+                <span class="es-muted when">@When(n.CreatedAt)</span>
+            </a>
+        }
+    </div>
+</div>

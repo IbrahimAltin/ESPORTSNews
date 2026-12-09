@@ -25,6 +25,12 @@ namespace ESPORTSNews.Models.Esports
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
+        /// <summary>Favori takım bildirimi: "maç başladı" bildiriminin gönderildiği an (Faz 4).</summary>
+        public DateTime? LiveNotifiedAt { get; set; }
+
+        /// <summary>Favori takım bildirimi: "maç bitti" bildiriminin gönderildiği an (Faz 4).</summary>
+        public DateTime? FinishedNotifiedAt { get; set; }
+
         public ICollection<MatchOpponent> Opponents { get; set; } = new List<MatchOpponent>();
         public ICollection<LiveStream> Streams { get; set; } = new List<LiveStream>();
     }

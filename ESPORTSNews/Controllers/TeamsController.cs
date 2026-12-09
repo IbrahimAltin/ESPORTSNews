@@ -1,4 +1,7 @@
+using ESPORTSNews.Data;
 using ESPORTSNews.Models.Esports;
+using ESPORTSNews.Services.Live;
+using Microsoft.EntityFrameworkCore;
 using ESPORTSNews.Services.Esports;
 using ESPORTSNews.Services.Esports.Liquipedia;
 using Microsoft.AspNetCore.Mvc;
@@ -12,11 +15,15 @@ namespace ESPORTSNews.Controllers
         private readonly EsportsQueryService _query;
 
         private readonly LiquipediaOptions _liquipedia;
+        private readonly CurrentUser _user;
+        private readonly AppDbContext _db;
 
-        public TeamsController(EsportsQueryService query, IOptions<LiquipediaOptions> liquipedia)
+        public TeamsController(EsportsQueryService query, IOptions<LiquipediaOptions> liquipedia, CurrentUser user, AppDbContext db)
         {
             _query = query;
             _liquipedia = liquipedia.Value;
+            _user = user;
+            _db = db;
         }
 
         // GET: /Teams?game=cs2&q=navi&page=1
@@ -43,11 +50,15 @@ namespace ESPORTSNews.Controllers
                 var page = await _query.GetExternalKeyAsync(DataProvider.Liquipedia, EntityType.Team, team.Id, ct);
                 if (page != null) liquipediaUrl = LiquipediaRosterSync.PageUrl(wiki, page);
             }
+            var userId = await _user.GetIdAsync(ct);
             return View(new TeamDetailsViewModel
             {
                 Team = team,
                 Matches = await _query.GetTeamMatchesAsync(id, 20, ct),
-                LiquipediaUrl = liquipediaUrl
+                LiquipediaUrl = liquipediaUrl,
+                IsSignedIn = userId != null,
+                IsFavorite = userId != null && await _db.FavoriteTeams.AnyAsync(f => f.UserId == userId && f.TeamId == id, ct),
+                FollowerCount = await _db.FavoriteTeams.CountAsync(f => f.TeamId == id, ct)
             });
         }
     }

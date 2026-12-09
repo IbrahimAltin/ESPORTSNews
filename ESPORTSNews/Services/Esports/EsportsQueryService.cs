@@ -73,10 +73,53 @@ namespace ESPORTSNews.Services.Esports
                 .ToListAsync(ct);
 
             // Platformların ölçümleri aynı tur içinde birkaç saniye arayla yazılır; dakikaya yuvarlayıp birleştir.
-            return rows
-                .GroupBy(s => new DateTime(s.CapturedAt.Ticks - s.CapturedAt.Ticks % TimeSpan.TicksPerMinute, DateTimeKind.Utc))
-                .Select(g => new ViewerPoint(g.Key, g.Sum(s => s.ViewerCount),
-                    g.GroupBy(s => s.Platform).ToDictionary(p => p.Key, p => p.Last().ViewerCount)))
+            var perMinute = rows
+                .GroupBy(s => Floor(s.CapturedAt, 1))
+                .Select(g => (At: g.Key, ByPlatform: g.GroupBy(s => s.Platform).ToDictionary(p => p.Key, p => p.Last().ViewerCount)));
+            return Bucket(perMinute, BucketMinutes(hours));
+        }
+
+        /// <summary>
+        /// Maça bağlı yayınların toplam izleyici geçmişi (Faz 4 grafikleri). Yayın bazlı ölçümler dakikaya yuvarlanıp
+        /// platform bazında toplanır.
+        /// </summary>
+        public async Task<List<ViewerPoint>> GetMatchViewerHistoryAsync(int matchId, int hours, CancellationToken ct = default)
+        {
+            var since = DateTime.UtcNow.AddHours(-Math.Clamp(hours, 1, 24 * 7));
+            var rows = await _db.StreamSnapshots.AsNoTracking()
+                .Where(s => s.Stream.MatchId == matchId && s.CapturedAt >= since)
+                .Select(s => new { s.CapturedAt, s.ViewerCount, s.StreamId, s.Stream.Platform })
+                .ToListAsync(ct);
+
+            var perMinute = rows
+                .GroupBy(s => Floor(s.CapturedAt, 1))
+                .OrderBy(g => g.Key)
+                .Select(g => (At: g.Key, ByPlatform: g.GroupBy(s => s.Platform)
+                    .ToDictionary(p => p.Key, p => p.GroupBy(x => x.StreamId).Sum(x => x.Last().ViewerCount))));
+            return Bucket(perMinute, BucketMinutes(hours));
+        }
+
+        /// <summary>Uzun aralıklarda grafiği hafif tutmak için kova boyu (dakika).</summary>
+        private static int BucketMinutes(int hours) => hours <= 6 ? 1 : hours <= 24 ? 5 : 30;
+
+        private static DateTime Floor(DateTime t, int minutes)
+        {
+            var size = TimeSpan.TicksPerMinute * minutes;
+            return new DateTime(t.Ticks - t.Ticks % size, DateTimeKind.Utc);
+        }
+
+        /// <summary>Dakikalık ölçümleri kovalara toplar: her platform için kovadaki ortalama.</summary>
+        private static List<ViewerPoint> Bucket(IEnumerable<(DateTime At, Dictionary<StreamPlatform, int> ByPlatform)> perMinute, int minutes)
+        {
+            return perMinute
+                .GroupBy(p => Floor(p.At, minutes))
+                .OrderBy(g => g.Key)
+                .Select(g =>
+                {
+                    var platforms = g.SelectMany(p => p.ByPlatform.Keys).Distinct()
+                        .ToDictionary(k => k, k => (int)Math.Round(g.Average(p => p.ByPlatform.GetValueOrDefault(k))));
+                    return new ViewerPoint(g.Key, platforms.Values.Sum(), platforms);
+                })
                 .ToList();
         }
 

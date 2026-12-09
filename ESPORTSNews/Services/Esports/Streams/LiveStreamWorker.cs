@@ -1,3 +1,6 @@
+using ESPORTSNews.Data;
+using ESPORTSNews.Services.Live;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace ESPORTSNews.Services.Esports.Streams
@@ -37,12 +40,20 @@ namespace ESPORTSNews.Services.Esports.Streams
             await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
 
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(Math.Max(30, _options.IntervalSeconds)));
+            var nextCleanup = DateTime.UtcNow.AddMinutes(5);
             do
             {
                 try
                 {
                     using var scope = _scopeFactory.CreateScope();
                     await scope.ServiceProvider.GetRequiredService<LiveStreamCollector>().CollectAsync(stoppingToken);
+                    await scope.ServiceProvider.GetRequiredService<LiveNotifier>().LiveUpdatedAsync("streams", stoppingToken);
+
+                    if (DateTime.UtcNow >= nextCleanup)
+                    {
+                        nextCleanup = DateTime.UtcNow.AddHours(6);
+                        await CleanupAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), stoppingToken);
+                    }
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -53,6 +64,16 @@ namespace ESPORTSNews.Services.Esports.Streams
                     _logger.LogError(ex, "Canlı yayın toplama turu başarısız oldu.");
                 }
             } while (await timer.WaitForNextTickAsync(stoppingToken));
+        }
+
+        /// <summary>Eski izleyici geçmişini siler; tablolar sınırsız büyümez.</summary>
+        private async Task CleanupAsync(AppDbContext db, CancellationToken ct)
+        {
+            var streamCutoff = DateTime.UtcNow.AddDays(-Math.Max(1, _options.StreamSnapshotRetentionDays));
+            var gameCutoff = DateTime.UtcNow.AddDays(-Math.Max(1, _options.GameSnapshotRetentionDays));
+            var a = await db.StreamSnapshots.Where(s => s.CapturedAt < streamCutoff).ExecuteDeleteAsync(ct);
+            var b = await db.GameViewerSnapshots.Where(s => s.CapturedAt < gameCutoff).ExecuteDeleteAsync(ct);
+            if (a + b > 0) _logger.LogInformation("Eski izleyici geçmişi temizlendi: {Streams} yayın, {Games} oyun kaydı.", a, b);
         }
     }
 }

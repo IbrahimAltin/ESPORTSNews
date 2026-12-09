@@ -26,6 +26,12 @@ namespace ESPORTSNews.Services.Esports.Streams
 
         /// <summary>Oyun slug'ı → platformdaki kategori adı. Kategori kimliği ilk turda bulunup Games tablosuna yazılır.</summary>
         public Dictionary<string, PlatformCategoryNames> Categories { get; set; } = new();
+
+        /// <summary>Yayın bazlı izleyici geçmişi (maç grafikleri) kaç gün saklanır.</summary>
+        public int StreamSnapshotRetentionDays { get; set; } = 14;
+
+        /// <summary>Oyun bazlı izleyici geçmişi (oyun grafikleri) kaç gün saklanır.</summary>
+        public int GameSnapshotRetentionDays { get; set; } = 90;
     }
 
     public class PlatformCategoryNames

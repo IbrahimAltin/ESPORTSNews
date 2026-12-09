@@ -1,4 +1,5 @@
 using ESPORTSNews.Services.Esports.Providers;
+using ESPORTSNews.Services.Live;
 using Microsoft.Extensions.Options;
 
 namespace ESPORTSNews.Services.Esports
@@ -48,6 +49,8 @@ namespace ESPORTSNews.Services.Esports
                     using var scope = _scopeFactory.CreateScope();
                     var sync = scope.ServiceProvider.GetRequiredService<EsportsSyncService>();
                     await sync.SyncAllAsync(stoppingToken);
+                    await scope.ServiceProvider.GetRequiredService<MatchNotificationService>().ProcessAsync(stoppingToken);
+                    await scope.ServiceProvider.GetRequiredService<LiveNotifier>().LiveUpdatedAsync("matches", stoppingToken);
 
                     if (DateTime.UtcNow >= nextCatalog)
                     {

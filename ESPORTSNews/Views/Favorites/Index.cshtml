@@ -1,0 +1,58 @@
+@model ESPORTSNews.Models.Esports.FavoritesViewModel
+@using ESPORTSNews.Models.Esports
+
+<div class="es-main es-section">
+    <h1 class="es-heading">Favorilerim</h1>
+    <p class="es-muted" style="text-align:center">Favori takımlarının maçları başladığında ve bittiğinde bildirim alırsın.</p>
+
+    @if (Model.Teams.Count == 0)
+    {
+        <div class="es-empty">
+            Henüz favori takımın yok. Bir takım sayfasında <strong>☆ Favorilere ekle</strong> düğmesine bas.
+            <div style="margin-top:12px"><a class="es-button" asp-controller="Teams" asp-action="Index">Takımlara göz at</a></div>
+        </div>
+    }
+    else
+    {
+        <h2 class="es-subheading">Takımlar</h2>
+        <div class="es-chips" style="justify-content:flex-start">
+            @foreach (var t in Model.Teams)
+            {
+                <a class="es-chip" asp-controller="Teams" asp-action="Details" asp-route-id="@t.Id">★ @t.Name <span class="es-muted">· @t.Game.Name</span></a>
+            }
+        </div>
+
+        <h2 class="es-subheading"><span class="es-live">●</span> Şu an canlı</h2>
+        @if (Model.Live.Count == 0) { <div class="es-empty">Favori takımlarının şu an canlı maçı yok.</div> }
+        @foreach (var m in Model.Live)
+        {
+            <div class="es-muted">@m.Tournament.DisplayName</div>
+            <partial name="_MatchRow" model="m" />
+        }
+
+        <h2 class="es-subheading">Yaklaşan maçlar</h2>
+        @if (Model.Upcoming.Count == 0) { <div class="es-empty">Yaklaşan maç bilgisi yok.</div> }
+        @foreach (var m in Model.Upcoming)
+        {
+            <div class="es-muted">@m.Tournament.DisplayName</div>
+            <partial name="_MatchRow" model="m" />
+        }
+
+        <h2 class="es-subheading">Son sonuçlar</h2>
+        @if (Model.Recent.Count == 0) { <div class="es-empty">Henüz sonuç yok.</div> }
+        @foreach (var m in Model.Recent)
+        {
+            <div class="es-muted">@m.Tournament.DisplayName</div>
+            <partial name="_MatchRow" model="m" />
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Canlı veri değişince sayfayı sessizce yenile (yalnızca sekme görünürken).
+        window.addEventListener('es:live', e => {
+            if (e.detail.source === 'matches' && document.visibilityState === 'visible') location.reload();
+        });
+    </script>
+}

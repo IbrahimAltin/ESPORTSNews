@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject ESPORTSNews.Services.Live.CurrentUser CurrentUser
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -18,6 +19,7 @@
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
         string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
         var username = ViewContext.HttpContext.Session.GetString("Username");
+        var unread = string.IsNullOrEmpty(username) ? 0 : await CurrentUser.UnreadCountAsync();
     }
     <header class="es-header">
         <nav class="navbar navbar-expand-lg">
@@ -42,9 +44,18 @@
                     <ul class="auth navbar-nav">
                         @if (!string.IsNullOrEmpty(username))
                         {
+                            <li class="nav-item">
+                                <a class="es-bell" href="@Url.Action("Index", "Notifications")" title="Bildirimler" aria-label="Bildirimler">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                                    <span class="es-bell-count" id="es-bell-count" @(unread == 0 ? "hidden" : "")>@(unread > 99 ? "99+" : unread.ToString())</span>
+                                </a>
+                            </li>
                             <li class="nav-item dropdown">
                                 <a class="username-display nav-link dropdown-toggle" href="#" id="usernameDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">@username</a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="usernameDropdown">
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">★ Favorilerim</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">Bildirimler</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">Çıkış</a></li>
                                 </ul>
                             </li>
@@ -94,10 +105,14 @@
             </div>
         </div>
     </footer>
+    <div class="es-toasts" id="es-toasts" aria-live="polite"></div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/notification.js"></script>
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script src="~/js/viewer-chart.js" asp-append-version="true"></script>
+    <script src="~/js/live.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

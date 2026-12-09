@@ -245,3 +245,63 @@ a.es-result:hover { background: var(--es-surface-2); border-color: var(--es-bord
     .es-history th:nth-child(2), .es-history td:nth-child(2) { display: none; }
     .es-tournament-title { font-size: 18px; }
 }
+
+/* ---------- Faz 4: favoriler, bildirimler, grafikler ---------- */
+.es-team-header { flex-wrap: wrap; }
+.es-follow { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.es-follow form { margin: 0; }
+.es-follow-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--es-text); border: 1px solid var(--es-border-strong); font-weight: 600; text-decoration: none;
+}
+.es-follow-btn:hover { border-color: var(--es-green); color: var(--es-green); }
+.es-follow-btn.on { background: rgba(76, 175, 80, .14); border-color: var(--es-green); color: var(--es-green); }
+.es-follow .es-muted { font-size: 12px; }
+
+.es-notifications { display: flex; flex-direction: column; gap: 8px; }
+.es-notification {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-decoration: none; color: var(--es-text);
+    background: var(--es-surface); border: 1px solid var(--es-border); border-radius: var(--es-radius);
+}
+.es-notification:hover { border-color: var(--es-border-strong); color: #fff; }
+.es-notification.unread { border-left: 3px solid var(--es-green); }
+.es-notification .text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.es-notification .when { font-size: 12px; white-space: nowrap; }
+
+.es-range { display: inline-flex; gap: 4px; background: var(--es-bg-2); border: 1px solid var(--es-border); border-radius: 999px; padding: 3px; }
+.es-range button { background: transparent; border: 0; color: var(--es-muted); font-size: 13px; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.es-range button.on { background: var(--es-surface-2, #24242a); color: #fff; }
+
+.es-chart { position: relative; background: var(--es-surface); border: 1px solid var(--es-border); border-radius: var(--es-radius); padding: 14px 16px 10px; }
+.es-chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.es-chart .grid { stroke: rgba(255, 255, 255, .06); stroke-width: 1; }
+.es-chart .axis { stroke: rgba(255, 255, 255, .18); stroke-width: 1; }
+.es-chart .tick { fill: var(--es-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.es-chart .end-label { fill: var(--es-text-2); font-size: 12px; font-weight: 600; }
+.es-chart .cross { stroke: rgba(255, 255, 255, .35); stroke-width: 1; stroke-dasharray: 3 3; }
+.es-chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 14px; }
+.es-chart-legend { display: flex; gap: 14px; font-size: 13px; color: var(--es-text-2); }
+.es-chart-legend i, .es-chart-tip i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.es-chart-tip {
+    position: absolute; top: 44px; pointer-events: none; min-width: 150px; padding: 8px 10px; font-size: 12px;
+    background: #0f0f12; border: 1px solid var(--es-border-strong); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.es-chart-tip div { display: flex; align-items: center; gap: 4px; }
+.es-chart-tip b { margin-left: auto; padding-left: 12px; color: #fff; font-variant-numeric: tabular-nums; }
+.es-chart-tip .total { border-top: 1px solid var(--es-border); margin-top: 4px; padding-top: 4px; }
+.es-chart-empty { color: var(--es-muted); text-align: center; padding: 28px 8px; font-size: 14px; }
+.es-chart-table { margin-top: 6px; font-size: 12px; color: var(--es-muted); }
+.es-chart-table summary { cursor: pointer; }
+.es-chart-table table { width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.es-chart-table th, .es-chart-table td { padding: 3px 6px; text-align: right; border-bottom: 1px solid var(--es-border); }
+.es-chart-table th:first-child, .es-chart-table td:first-child { text-align: left; }
+
+.es-match-chart { margin: 6px 0 0; }
+.es-match-chart > summary { cursor: pointer; color: var(--es-muted); font-size: 13px; padding: 4px 4px; list-style: none; }
+.es-match-chart > summary::-webkit-details-marker { display: none; }
+.es-match-chart > summary:hover { color: var(--es-text); }
+.es-match-chart .chart-body { margin-top: 6px; }
+
+@media (max-width: 767.98px) {
+    .es-follow { margin-left: 0; align-items: flex-start; width: 100%; }
+}

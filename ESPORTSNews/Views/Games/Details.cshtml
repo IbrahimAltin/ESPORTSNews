@@ -21,6 +21,16 @@
         <a class="es-chip" asp-controller="Tournament" asp-action="Index" asp-route-game="@Model.Game.Slug">Turnuvalar</a>
     </div>
 
+    <div class="es-section-head">
+        <h2 class="es-subheading">İzleyici grafiği</h2>
+        <div class="es-range" role="group" aria-label="Zaman aralığı">
+            <button type="button" data-hours="6">6 saat</button>
+            <button type="button" data-hours="24" class="on">24 saat</button>
+            <button type="button" data-hours="168">7 gün</button>
+        </div>
+    </div>
+    <div id="game-viewer-chart" class="es-chart"><div class="es-chart-empty">Yükleniyor...</div></div>
+
     <h2 class="es-subheading"><span class="es-live">●</span> Canlı maçlar</h2>
     @if (Model.LiveMatches.Count == 0)
     {
@@ -89,3 +99,29 @@
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const slug = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Game.Slug));
+            const box = document.getElementById('game-viewer-chart');
+            let hours = 24;
+            async function load() {
+                try {
+                    const res = await fetch(`/api/v1/games/${encodeURIComponent(slug)}/viewers?hours=${hours}&top=1`);
+                    const data = await res.json();
+                    EsViewerChart.render(box, data.history, { title: 'Toplam izleyici' });
+                } catch {
+                    box.innerHTML = '<div class="es-chart-empty">Grafik şu an yüklenemedi.</div>';
+                }
+            }
+            document.querySelectorAll('.es-range button').forEach(b => b.addEventListener('click', () => {
+                document.querySelectorAll('.es-range button').forEach(x => x.classList.toggle('on', x === b));
+                hours = +b.dataset.hours;
+                load();
+            }));
+            window.addEventListener('es:live', e => { if (e.detail.source === 'streams') load(); });
+            load();
+        })();
+    </script>
+}

@@ -35,6 +35,10 @@ namespace ESPORTSNews.Models.Esports
         public List<Match> Matches { get; set; } = new();
         /// <summary>Kadro Liquipedia'dan geliyorsa takımın Liquipedia sayfası (CC-BY-SA kaynak gösterimi için).</summary>
         public string? LiquipediaUrl { get; set; }
+        /// <summary>Giriş yapmış kullanıcı bu takımı favorilere eklemiş mi (Faz 4).</summary>
+        public bool IsFavorite { get; set; }
+        public bool IsSignedIn { get; set; }
+        public int FollowerCount { get; set; }
         public List<RosterMembership> Players =>
             Team.Roster.Where(r => r.IsCurrent && r.Role is RosterRole.Player or RosterRole.Substitute)
                 .OrderBy(r => r.Role).ThenBy(r => r.Person.Nickname).ToList();
@@ -119,5 +123,14 @@ namespace ESPORTSNews.Models.Esports
         }
 
         public const string TeamPlaceholder = "/images/logo/favicon.ico";
+    }
+
+    /// <summary>Favorilerim sayfası (Faz 4).</summary>
+    public class FavoritesViewModel
+    {
+        public List<Team> Teams { get; set; } = new();
+        public List<Match> Live { get; set; } = new();
+        public List<Match> Upcoming { get; set; } = new();
+        public List<Match> Recent { get; set; } = new();
     }
 }

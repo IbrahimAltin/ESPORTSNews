@@ -116,3 +116,21 @@ a:hover { color: var(--es-green-2); }
     .nav-search { width: 100%; }
     .auth { padding-bottom: 8px; }
 }
+
+/* ---------- Bildirim zili ve anlık bildirimler (Faz 4) ---------- */
+.es-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 999px; color: var(--es-text-2); }
+.es-bell:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+.es-bell svg { width: 20px; height: 20px; }
+.es-bell-count {
+    position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: var(--es-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.es-bell-count[hidden] { display: none; }
+.es-toasts { position: fixed; right: 18px; bottom: 18px; z-index: 1080; display: flex; flex-direction: column; gap: 10px; max-width: min(360px, calc(100vw - 36px)); }
+.es-toast {
+    display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-decoration: none; color: var(--es-text);
+    background: var(--es-surface); border: 1px solid var(--es-border-strong); border-left: 3px solid var(--es-green); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .5); opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s;
+}
+.es-toast.show { opacity: 1; transform: none; }
+.es-toast span { color: var(--es-muted); font-size: 13px; }

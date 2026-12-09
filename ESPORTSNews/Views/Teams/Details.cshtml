@@ -15,6 +15,23 @@
                 @if (!string.IsNullOrEmpty(team.Region)) { <span class="es-chip">@team.Region</span> }
             </div>
         </div>
+        <div class="es-follow">
+            @if (Model.IsSignedIn)
+            {
+                <form asp-controller="Favorites" asp-action="Toggle" method="post">
+                    <input type="hidden" name="teamId" value="@team.Id" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <button type="submit" class="es-follow-btn @(Model.IsFavorite ? "on" : "")">
+                        @(Model.IsFavorite ? "★ Favorilerde" : "☆ Favorilere ekle")
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="es-follow-btn" asp-controller="Account" asp-action="Login">☆ Favorilere ekle</a>
+            }
+            <span class="es-muted">@Model.FollowerCount takipçi · maç başlayınca bildirim</span>
+        </div>
     </div>
 
     @if (otherTeams.Count > 0)

@@ -181,6 +181,27 @@ namespace ESPORTSNews.Controllers.Api
             });
         }
 
+        /// <summary>Maçın izleyici geçmişi (platform kırılımıyla). Grafikler için.</summary>
+        [HttpGet("matches/{id:int}/viewers")]
+        public async Task<IActionResult> MatchViewers(int id, [FromQuery] int hours = 12, CancellationToken ct = default)
+        {
+            var match = await _query.GetMatchAsync(id, ct);
+            if (match == null) return NotFound();
+            var history = await _query.GetMatchViewerHistoryAsync(id, hours, ct);
+            return Ok(new
+            {
+                matchId = match.Id,
+                status = match.Status.ToString(),
+                peakViewers = history.Count == 0 ? 0 : history.Max(p => p.Total),
+                history = history.Select(p => new
+                {
+                    p.CapturedAt,
+                    p.Total,
+                    byPlatform = p.ByPlatform.ToDictionary(k => k.Key.ToString(), v => v.Value)
+                })
+            });
+        }
+
         /// <summary>Oyunun anlık izleyici sayısı, en çok izlenen yayınlar ve son saatlerin izleyici geçmişi.</summary>
         [HttpGet("games/{slug}/viewers")]
         public async Task<IActionResult> GameViewers(string slug, [FromQuery] int hours = 24, [FromQuery] int top = 10, CancellationToken ct = default)

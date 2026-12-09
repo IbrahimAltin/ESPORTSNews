@@ -26,6 +26,8 @@ namespace ESPORTSNews.Data
         public DbSet<StreamSnapshot> StreamSnapshots => Set<StreamSnapshot>();
         public DbSet<GameViewerSnapshot> GameViewerSnapshots => Set<GameViewerSnapshot>();
         public DbSet<ExternalId> ExternalIds => Set<ExternalId>();
+        public DbSet<FavoriteTeam> FavoriteTeams => Set<FavoriteTeam>();
+        public DbSet<Notification> Notifications => Set<Notification>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -125,6 +127,20 @@ namespace ESPORTSNews.Data
             {
                 e.HasIndex(s => new { s.GameId, s.CapturedAt });
                 e.HasOne(s => s.Game).WithMany().HasForeignKey(s => s.GameId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<FavoriteTeam>(e =>
+            {
+                e.HasIndex(f => new { f.UserId, f.TeamId }).IsUnique();
+                e.HasIndex(f => f.TeamId);
+                e.HasOne(f => f.User).WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(f => f.Team).WithMany().HasForeignKey(f => f.TeamId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Notification>(e =>
+            {
+                e.HasIndex(n => new { n.UserId, n.ReadAt, n.CreatedAt });
+                e.HasOne(n => n.User).WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<ExternalId>(e =>

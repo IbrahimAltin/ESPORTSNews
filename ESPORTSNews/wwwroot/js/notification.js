@@ -1,5 +1,6 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
     const notification = document.querySelector(".notification");
+    if (!notification) return;
     const progress = notification.querySelector(".notification_progress");
 
     // Fade-in Animation (Simulates @keyframes fade-in)
