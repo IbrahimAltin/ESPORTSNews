@@ -1,0 +1,118 @@
+/* ESPORTSNews tema: renkler, tipografi, üst menü ve alt bilgi. Tüm sayfalarda yüklenir. */
+:root {
+    --es-bg: #0b0b0d;
+    --es-bg-2: #111114;
+    --es-surface: #18181c;
+    --es-surface-2: #1f1f24;
+    --es-surface-3: #26262c;
+    --es-border: #2a2a31;
+    --es-border-strong: #3a3a42;
+    --es-text: #e6e6ec;
+    --es-text-2: #bfbfcb;
+    --es-muted: #8a8a96;
+    --es-green: #4caf50;
+    --es-green-2: #7ee081;
+    --es-green-bg: rgba(76, 175, 80, .12);
+    --es-blue: #4a90e2;
+    --es-red: #ff4d4f;
+    --es-twitch: #9146ff;
+    --es-kick: #53fc18;
+    --es-youtube: #ff0000;
+    --es-gradient: linear-gradient(90deg, #4caf50, #4a90e2);
+    --es-radius: 12px;
+    --es-radius-sm: 8px;
+    --es-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    --es-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+    background: var(--es-bg) !important;
+    color: var(--es-text);
+    font-family: var(--es-font) !important;
+    margin-bottom: 0 !important;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+body > .container { flex: 1 0 auto; max-width: 1200px; }
+a { color: var(--es-green); }
+a:hover { color: var(--es-green-2); }
+::selection { background: var(--es-green); color: #0b0b0d; }
+:focus-visible { outline: 2px solid var(--es-green); outline-offset: 2px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--es-bg); }
+::-webkit-scrollbar-thumb { background: var(--es-surface-3); border-radius: 10px; }
+
+/* Üst menü */
+.es-header {
+    position: sticky; top: 0; z-index: 1000;
+    background: rgba(8, 8, 11, .82);
+    backdrop-filter: saturate(160%) blur(10px);
+    -webkit-backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid var(--es-border);
+}
+.es-header .navbar { padding: 10px 0; margin-bottom: 0 !important; }
+.es-header .navbar-brand img { height: 28px; width: auto; }
+.es-nav { gap: 4px; justify-content: center; }
+.es-nav .nav-link {
+    color: var(--es-text-2) !important; font-weight: 500; padding: 8px 14px !important;
+    border-radius: 8px; transition: background .15s, color .15s; position: relative;
+}
+.es-nav .nav-link:hover { color: #fff !important; background: var(--es-surface-2); }
+.es-nav .nav-link.active { color: #fff !important; }
+.es-nav .nav-link.active::after {
+    content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px;
+    border-radius: 2px; background: var(--es-gradient);
+}
+.es-nav .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--es-red); margin-right: 6px; animation: es-pulse 1.6s infinite; vertical-align: middle; }
+
+.nav-search { position: relative; display: flex; align-items: center; margin: 0 12px; }
+.nav-search svg { position: absolute; left: 10px; width: 15px; height: 15px; color: var(--es-muted); pointer-events: none; }
+.nav-search input {
+    background: var(--es-surface); border: 1px solid var(--es-border); color: var(--es-text);
+    border-radius: 999px; padding: 7px 14px 7px 32px; width: 230px; font-size: 14px; transition: border-color .15s, width .2s;
+}
+.nav-search input::placeholder { color: var(--es-muted); }
+.nav-search input:focus { outline: none; border-color: var(--es-green); width: 270px; }
+
+.auth { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; }
+.auth-links a {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    text-decoration: none; transition: background .15s, color .15s, border-color .15s;
+    border: 1px solid var(--es-border-strong); color: var(--es-text-2);
+}
+.auth-links a:hover { border-color: var(--es-green); color: #fff; }
+.auth-links a.primary { background: var(--es-green); border-color: var(--es-green); color: #0b0b0d; }
+.auth-links a.primary:hover { background: var(--es-green-2); border-color: var(--es-green-2); color: #0b0b0d; }
+.username-display { font-weight: 600; color: #fff !important; cursor: pointer; }
+.dropdown-menu { background: var(--es-surface); border: 1px solid var(--es-border); }
+.dropdown-item { color: var(--es-text-2); }
+.dropdown-item:hover { background: var(--es-green); color: #0b0b0d; }
+.navbar-toggler { border-color: var(--es-border-strong) !important; }
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+.alert { background: none; border: none; }
+
+/* Alt bilgi */
+.es-footer {
+    flex-shrink: 0; margin-top: 48px; border-top: 1px solid var(--es-border);
+    background: var(--es-bg-2); color: var(--es-muted); font-size: 13px; padding: 22px 0;
+}
+.es-footer .inner { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; justify-content: space-between; }
+.es-footer a { color: var(--es-text-2); text-decoration: none; }
+.es-footer a:hover { color: var(--es-green); }
+.es-footer .links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+@keyframes es-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 77, 79, .6); } 70% { box-shadow: 0 0 0 7px rgba(255, 77, 79, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 77, 79, 0); } }
+
+@media (max-width: 991.98px) {
+    .es-nav { justify-content: flex-start; padding: 8px 0; }
+    .es-nav .nav-link.active::after { display: none; }
+    .nav-search { margin: 6px 0 10px; }
+    .nav-search input, .nav-search input:focus { width: 100%; }
+    .nav-search { width: 100%; }
+    .auth { padding-bottom: 8px; }
+}

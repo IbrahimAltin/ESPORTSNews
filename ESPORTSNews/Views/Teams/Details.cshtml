@@ -4,7 +4,6 @@
     var team = Model.Team;
     var otherTeams = team.Organization?.Teams.Where(t => t.Id != team.Id).OrderBy(t => t.Game.DisplayOrder).ToList() ?? new();
 }
-<link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
 
 <div class="es-main es-section">
     <div class="es-team-header">
