@@ -3,6 +3,7 @@
 ## Yayınlanmamış
 
 - Arayüz yenilendi (tema aynı): ortak renk ve boşluk değişkenleri, yapışkan bulanık üst menü (aktif sayfa çizgisi, canlı göstergesi, arama ikonu), yenilenen kartlar, maç satırları ve takım başlığı, ana sayfada vitrin alanı ve istatistik kartları, mobil düzen iyileştirmeleri, sayfa altına yapışan footer.
+- Mobile Legends ve Overwatch 2 görselleri eklendi; README ekran görüntüleri yeni arayüzle yenilendi (7 görsel).
 - Oyun listesi e-spora göre yenilendi: Mobile Legends ve Overwatch 2 eklendi, Warzone yerine Call of Duty, FC 25 yerine EA SPORTS FC; Fortnite ve PUBG çıkarıldı. PandaScore verisi 3 yerine 10 oyun için çekiliyor. Mevcut veritabanları açılışta otomatik güncellenir.
 - Bireysel (oyuncu-oyuncu) maçlar takım maçı gibi gösterilmiyor.
 - Footer: yıl otomatik, "Gizlilik" bağlantısı, kaynak kodu bağlantısı ve veri kaynakları.

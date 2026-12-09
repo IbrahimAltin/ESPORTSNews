@@ -17,6 +17,14 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 
 ![Ana sayfa](docs/screenshots/anasayfa-canli-izleyici.png)
 
+**Ana sayfa (mobil)**
+
+<img src="docs/screenshots/anasayfa-mobil.png" alt="Ana sayfa mobil" width="390">
+
+**Oyunlar**
+
+![Oyunlar](docs/screenshots/oyunlar.png)
+
 **Oyun detayı: izleyici özeti ve popüler yayınlar**
 
 ![Oyun detayı](docs/screenshots/oyun-detay-populer-yayinlar.png)
@@ -24,6 +32,14 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 **Turnuvalar: maçlar, canlı yayın bağlantıları ve toplam izleyici**
 
 ![Turnuvalar](docs/screenshots/turnuvalar-canli-yayinlar.png)
+
+**Takım detayı: oyuncular ve teknik ekip**
+
+![Takım detayı](docs/screenshots/takim-detay-kadro.png)
+
+**Arama: sonucun neyle eşleştiği**
+
+![Arama](docs/screenshots/arama-eslesme.png)
 
 ## İçindekiler
 
