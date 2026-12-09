@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## Yayınlanmamış
+
+- Takım kataloğu: S/A seviye turnuvalardaki tüm takımlar kadrolarıyla ekleniyor (ör. son maçlarda görünmeyen büyük
+  takımlar). Hiçbir kaynağa bağlı olmayan yerel takımlar adıyla aranıp eşleştiriliyor ve kadroları geliyor.
+
 ## v2.2 (2026-12-09): Liquipedia kadroları ve birleşik arama (Faz 3)
 
 **Liquipedia entegrasyonu**

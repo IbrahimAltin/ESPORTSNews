@@ -27,6 +27,15 @@ namespace ESPORTSNews.Services.Esports.Providers
 
         /// <summary>Takımları güncel kadrolarıyla (oyuncu/koç) getirir.</summary>
         Task<IReadOnlyList<ProviderTeam>> GetTeamsAsync(Game game, IReadOnlyCollection<string> externalTeamIds, CancellationToken ct);
+
+        /// <summary>Devam eden ve yaklaşan turnuvalar (isteğe bağlı seviye filtresiyle, ör. "s", "a").</summary>
+        Task<IReadOnlyList<ProviderTournament>> GetActiveTournamentsAsync(Game game, IReadOnlyCollection<string> tiers, CancellationToken ct);
+
+        /// <summary>Turnuvaya katılan takımlar, kadrolarıyla.</summary>
+        Task<IReadOnlyList<ProviderTeam>> GetTournamentTeamsAsync(string tournamentExternalId, CancellationToken ct);
+
+        /// <summary>Takımı adıyla arar (kadrolarıyla).</summary>
+        Task<IReadOnlyList<ProviderTeam>> SearchTeamsAsync(Game game, string name, CancellationToken ct);
     }
 
     // Sağlayıcıdan bağımsız ara modeller (DTO). Senkron servisi sadece bunları bilir.

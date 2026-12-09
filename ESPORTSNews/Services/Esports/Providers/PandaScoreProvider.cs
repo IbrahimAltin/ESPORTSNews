@@ -87,7 +87,53 @@ namespace ESPORTSNews.Services.Esports.Providers
             return result;
         }
 
-        private async Task<JsonDocument?> GetJsonAsync(string path, CancellationToken ct)
+        public async Task<IReadOnlyList<ProviderTournament>> GetActiveTournamentsAsync(Game game, IReadOnlyCollection<string> tiers, CancellationToken ct)
+        {
+            var result = new List<ProviderTournament>();
+            var tierFilter = tiers.Count > 0 ? $"&filter[tier]={string.Join(',', tiers)}" : "";
+            foreach (var feed in new[] { "running", "upcoming" })
+            {
+                using var doc = await GetJsonAsync($"{game.PandaScoreSlug}/tournaments/{feed}?page[size]=100{tierFilter}", ct);
+                if (doc == null) continue;
+                foreach (var t in doc.RootElement.EnumerateArray())
+                {
+                    var pt = ParseTournament(t, t);
+                    if (pt != null) result.Add(pt);
+                }
+            }
+            return result;
+        }
+
+        public async Task<IReadOnlyList<ProviderTeam>> GetTournamentTeamsAsync(string tournamentExternalId, CancellationToken ct)
+        {
+            // Yanıt: { "type": "Team", "rosters": [ takım + players ] }
+            using var doc = await GetJsonAsync($"tournaments/{tournamentExternalId}/rosters", ct, allowObject: true);
+            var result = new List<ProviderTeam>();
+            if (doc == null || doc.RootElement.ValueKind != JsonValueKind.Object) return result;
+            if (Str(doc.RootElement, "type") is string type && type != "Team") return result;
+            if (!doc.RootElement.TryGetProperty("rosters", out var rosters) || rosters.ValueKind != JsonValueKind.Array) return result;
+            foreach (var r in rosters.EnumerateArray())
+            {
+                var team = ParseTeam(r, includeRoster: true);
+                if (team != null) result.Add(team);
+            }
+            return result;
+        }
+
+        public async Task<IReadOnlyList<ProviderTeam>> SearchTeamsAsync(Game game, string name, CancellationToken ct)
+        {
+            using var doc = await GetJsonAsync($"{game.PandaScoreSlug}/teams?search[name]={Uri.EscapeDataString(name)}&page[size]=10", ct);
+            var result = new List<ProviderTeam>();
+            if (doc == null) return result;
+            foreach (var t in doc.RootElement.EnumerateArray())
+            {
+                var team = ParseTeam(t, includeRoster: true);
+                if (team != null) result.Add(team);
+            }
+            return result;
+        }
+
+        private async Task<JsonDocument?> GetJsonAsync(string path, CancellationToken ct, bool allowObject = false)
         {
             using var response = await _http.GetAsync(path, ct);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
@@ -107,7 +153,7 @@ namespace ESPORTSNews.Services.Esports.Providers
 
             await using var stream = await response.Content.ReadAsStreamAsync(ct);
             var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-            if (doc.RootElement.ValueKind != JsonValueKind.Array)
+            if (doc.RootElement.ValueKind != JsonValueKind.Array && !(allowObject && doc.RootElement.ValueKind == JsonValueKind.Object))
             {
                 doc.Dispose();
                 return null;
@@ -123,25 +169,8 @@ namespace ESPORTSNews.Services.Esports.Providers
             if (id == null || !m.TryGetProperty("tournament", out var t) || t.ValueKind != JsonValueKind.Object)
                 return null;
 
-            string? leagueName = null, leagueImage = null, serieName = null;
-            if (m.TryGetProperty("league", out var league) && league.ValueKind == JsonValueKind.Object)
-            {
-                leagueName = Str(league, "name");
-                leagueImage = Str(league, "image_url");
-            }
-            if (m.TryGetProperty("serie", out var serie) && serie.ValueKind == JsonValueKind.Object)
-                serieName = Str(serie, "full_name") ?? Str(serie, "name");
-
-            var tournament = new ProviderTournament(
-                Id(t)!,
-                Str(t, "name") ?? "Turnuva",
-                leagueName,
-                serieName,
-                Str(t, "tier"),
-                Str(t, "region"),
-                leagueImage,
-                Date(t, "begin_at"),
-                Date(t, "end_at"));
+            var tournament = ParseTournament(t, m);
+            if (tournament == null) return null;
 
             var scores = new Dictionary<string, int?>();
             if (m.TryGetProperty("results", out var results) && results.ValueKind == JsonValueKind.Array)
@@ -191,6 +220,32 @@ namespace ESPORTSNews.Services.Esports.Providers
                 tournament,
                 opponents,
                 streams);
+        }
+
+        /// <summary>Turnuva nesnesini okur. Lig ve seri bilgisi maç ya da turnuva nesnesinin kendisinden gelir.</summary>
+        private static ProviderTournament? ParseTournament(JsonElement t, JsonElement m)
+        {
+            if (Id(t) == null) return null;
+            string? leagueName = null, leagueImage = null, serieName = null;
+            if (m.TryGetProperty("league", out var league) && league.ValueKind == JsonValueKind.Object)
+            {
+                leagueName = Str(league, "name");
+                leagueImage = Str(league, "image_url");
+            }
+            if (m.TryGetProperty("serie", out var serie) && serie.ValueKind == JsonValueKind.Object)
+                serieName = Str(serie, "full_name") ?? Str(serie, "name");
+
+            return new ProviderTournament(
+                Id(t)!,
+                Str(t, "name") ?? "Turnuva",
+                leagueName,
+                serieName,
+                Str(t, "tier"),
+                Str(t, "region"),
+                leagueImage,
+                Date(t, "begin_at"),
+                Date(t, "end_at"));
+
         }
 
         private static ProviderTeam? ParseTeam(JsonElement t, bool includeRoster)

@@ -17,6 +17,18 @@ namespace ESPORTSNews.Services.Esports
 
         /// <summary>Takım kadrolarının (oyuncu/koç) kaç saatte bir yenileneceği.</summary>
         public int RosterRefreshHours { get; set; } = 12;
+
+        /// <summary>Takım kataloğu (büyük turnuvalardaki tüm takımlar) kaç saatte bir yenilenir.</summary>
+        public int CatalogIntervalHours { get; set; } = 24;
+
+        /// <summary>Kataloğa alınacak turnuva seviyeleri (PandaScore tier: s, a, b, c, d).</summary>
+        public List<string> CatalogTiers { get; set; } = new() { "s", "a" };
+
+        /// <summary>Oyun başına katalog turunda en fazla işlenecek turnuva.</summary>
+        public int MaxCatalogTournaments { get; set; } = 25;
+
+        /// <summary>Oyun başına katalog turunda adıyla aranıp eşleştirilecek en fazla takım.</summary>
+        public int MaxTeamLookups { get; set; } = 20;
     }
 
     /// <summary>
@@ -103,6 +115,89 @@ namespace ESPORTSNews.Services.Esports
 
             _logger.LogInformation("{Provider}: {Game} senkronlandı ({Matches} maç, {Rosters} kadro yenilendi).",
                 provider.Provider, game.Name, matchCount, dueTeamKeys.Count);
+        }
+
+        /// <summary>
+        /// Takım kataloğu: S/A seviye devam eden ve yaklaşan turnuvalardaki tüm takımları kadrolarıyla ekler
+        /// (son maçlarda görünmeyen büyük takımlar da gelsin diye) ve hiçbir kaynağa bağlı olmayan yerel
+        /// takımları adıyla arayıp eşleştirir.
+        /// </summary>
+        public async Task SyncCatalogAsync(CancellationToken ct)
+        {
+            var games = await _db.Games.OrderBy(g => g.DisplayOrder).ToListAsync(ct);
+            foreach (var provider in _providers.Where(p => p.IsConfigured))
+            {
+                foreach (var game in games.Where(provider.SupportsGame))
+                {
+                    try
+                    {
+                        await SyncGameCatalogAsync(provider, game, ct);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _logger.LogError(ex, "{Provider} takım kataloğu {Game} için başarısız oldu.", provider.Provider, game.Name);
+                        _db.ChangeTracker.Clear();
+                    }
+                }
+            }
+        }
+
+        private async Task SyncGameCatalogAsync(IEsportsDataProvider provider, Game game, CancellationToken ct)
+        {
+            var tournaments = (await provider.GetActiveTournamentsAsync(game, _options.CatalogTiers, ct))
+                .OrderBy(t => t.BeginAt ?? DateTime.MaxValue)
+                .Take(Math.Max(0, _options.MaxCatalogTournaments))
+                .ToList();
+
+            var teamCount = 0;
+            foreach (var pt in tournaments)
+            {
+                await UpsertTournamentAsync(provider.Provider, game, pt, ct);
+                await _db.SaveChangesAsync(ct);
+
+                foreach (var ptTeam in await provider.GetTournamentTeamsAsync(pt.ExternalId, ct))
+                {
+                    var team = await UpsertTeamAsync(provider.Provider, game, ptTeam, ct);
+                    if (ptTeam.Roster is { Count: > 0 })
+                        await SyncRosterAsync(provider.Provider, team, ptTeam.Roster, ct);
+                    teamCount++;
+                }
+                await _db.SaveChangesAsync(ct);
+            }
+
+            await RefreshTournamentStatusesAsync(game.Id, ct);
+            await _db.SaveChangesAsync(ct);
+
+            // Hiçbir kaynağa bağlı olmayan yerel takımlar (ör. başlangıç verisi): adıyla ara ve eşleştir.
+            var linkedTeamIds = _db.ExternalIds.Where(x => x.Provider == provider.Provider && x.EntityType == EntityType.Team).Select(x => x.EntityId);
+            var unlinked = await _db.Teams.Where(t => t.GameId == game.Id && !linkedTeamIds.Contains(t.Id))
+                .OrderBy(t => t.Name).Take(Math.Max(0, _options.MaxTeamLookups)).ToListAsync(ct);
+
+            var linked = 0;
+            foreach (var team in unlinked)
+            {
+                var hits = await provider.SearchTeamsAsync(game, team.Name, ct);
+                var hit = hits.FirstOrDefault(h => Slug.From(h.Name) == Slug.From(team.Name))
+                          ?? hits.FirstOrDefault(h => !string.IsNullOrEmpty(h.Acronym) && string.Equals(h.Acronym, team.Acronym, StringComparison.OrdinalIgnoreCase));
+                if (hit == null)
+                {
+                    _logger.LogInformation("{Provider}: \"{Team}\" ({Game}) için eşleşen takım bulunamadı.", provider.Provider, team.Name, game.Name);
+                    continue;
+                }
+                if (await FindLocalIdAsync(provider.Provider, EntityType.Team, hit.ExternalId, ct) != null) continue; // başka bir yerel kayda bağlı
+
+                LinkExternal(provider.Provider, EntityType.Team, team.Id, hit.ExternalId);
+                team.Acronym = hit.Acronym ?? team.Acronym;
+                team.Region = hit.Region ?? team.Region;
+                if (!string.IsNullOrWhiteSpace(hit.ImageUrl)) team.LogoUrl = hit.ImageUrl;
+                if (hit.Roster is { Count: > 0 })
+                    await SyncRosterAsync(provider.Provider, team, hit.Roster, ct);
+                linked++;
+            }
+            await _db.SaveChangesAsync(ct);
+
+            _logger.LogInformation("{Provider}: {Game} takım kataloğu güncellendi ({Tournaments} turnuva, {Teams} takım, {Linked} yerel takım eşleşti).",
+                provider.Provider, game.Name, tournaments.Count, teamCount, linked);
         }
 
         // ---------- Upsert yardımcıları ----------

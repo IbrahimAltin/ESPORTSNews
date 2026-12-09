@@ -43,6 +43,7 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 - [Güvenlik](#güvenlik)
 - [Yol haritası](#yol-haritası)
 - [Sorun giderme](#sorun-giderme)
+- [Lisans](#lisans)
 
 ## Özellikler
 
@@ -291,6 +292,10 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `EsportsSync:Enabled` | `true` | Arka plan senkronunu açar/kapatır |
 | `EsportsSync:MatchIntervalMinutes` | `5` | Maç senkronu aralığı (dakika) |
 | `EsportsSync:RosterRefreshHours` | `12` | Kadroların yenilenme aralığı (saat) |
+| `EsportsSync:CatalogIntervalHours` | `24` | Takım kataloğunun (büyük turnuvalardaki tüm takımlar) yenilenme aralığı |
+| `EsportsSync:CatalogTiers` | `["s","a"]` | Kataloğa alınan turnuva seviyeleri |
+| `EsportsSync:MaxCatalogTournaments` | `25` | Oyun başına katalog turunda işlenen en fazla turnuva |
+| `EsportsSync:MaxTeamLookups` | `20` | Oyun başına adıyla aranıp eşleştirilen en fazla takım |
 | `Twitch:ClientId` / `Twitch:ClientSecret` | boş (`appsettings.Local.json`) | Twitch uygulama bilgileri. Boşsa Twitch atlanır. |
 | `Kick:ClientId` / `Kick:ClientSecret` | boş (`appsettings.Local.json`) | Kick uygulama bilgileri. Boşsa Kick atlanır. |
 | `LiveStreams:Enabled` | `true` | Yayın toplayıcıyı açar/kapatır |
@@ -385,6 +390,11 @@ Her turda (varsayılan 5 dakika), `PandaScoreSlug` alanı dolu olan her oyun iç
 4. Turnuva durumları (yaklaşan / devam ediyor / bitti) maçlara ve tarihlere göre yeniden hesaplanır.
 5. Bu turda görülen ve kadrosu `RosterRefreshHours` süresinden eski olan takımların kadroları `/{oyun}/teams`
    ucundan yenilenir. Listeden çıkan oyuncular silinmez, `EndDate` alarak "eski kadro"ya geçer.
+
+**Takım kataloğu (günde bir):** Son maçlarda görünmeyen büyük takımların da sitede olması için devam eden ve
+yaklaşan S/A seviye turnuvaların katılımcıları (`/tournaments/{id}/rosters`) kadrolarıyla eklenir. Hiçbir kaynağa
+bağlı olmayan yerel takımlar (ör. başlangıç verisi) `/{oyun}/teams?search[name]=` ile adıyla aranıp eşleştirilir ve
+kadroları çekilir.
 
 **İstek bütçesi:** 3 oyun × 3 istek × 12 tur ≈ saatte 108 istek + kadro yenilemeleri. Ücretsiz plan saatte 1.000
 istek verdiği için oyun sayısını artırmak mümkündür. Limit aşılırsa (HTTP 429) o tur atlanır ve log'a yazılır.
@@ -509,3 +519,18 @@ repoya dahil edilmez (`.gitignore`).
 | Eski 2024 örnek turnuvaları görünüyor | v2.2 ile açılışta otomatik silinir. Production'da `Database:MigrateOnStartup` açık olmalı. |
 | Takım logoları görünmüyor | Logo harici bir adresten geliyor ve erişilemiyor; sayfa otomatik olarak yer tutucu gösterir. |
 | Eski hesapla giriş yapılamıyor | Şifre büyük/küçük harf duyarlıdır. Sorun sürerse `Users` tablosundaki kaydı kontrol edin. |
+
+## Lisans
+
+Copyright (C) 2024-2026 İbrahim Altın
+
+Bu proje [Business Source License 1.1](LICENSE) (BUSL-1.1) ile lisanslanmıştır. Kaynak kodu herkese açıktır:
+okuyabilir, inceleyebilir, kendi bilgisayarınızda çalıştırıp deneyebilir ve değiştirebilirsiniz. Ancak kodun ya da
+değiştirilmiş bir sürümünün **canlı (üretim) ortamda kullanılması**, örneğin herkese açık bir web sitesi olarak
+yayınlanması ya da ticari bir üründe kullanılması, proje sahibinin yazılı izni olmadan yapılamaz.
+
+Her sürüm, yayınlanmasından dört yıl sonra (en geç `LICENSE` dosyasındaki Change Date tarihinde) GNU GPL v2.0 ya da
+sonraki bir sürümle açık kaynak hâline gelir. Ticari ya da canlı kullanım lisansı için proje sahibiyle iletişime geçin.
+
+Liquipedia'dan gelen veriler [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) lisanslıdır; PandaScore,
+Twitch ve Kick verileri kendi kullanım koşullarına tabidir (bkz. [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)).

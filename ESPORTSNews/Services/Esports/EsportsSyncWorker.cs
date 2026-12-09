@@ -40,6 +40,7 @@ namespace ESPORTSNews.Services.Esports
             await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
 
             using var timer = new PeriodicTimer(TimeSpan.FromMinutes(Math.Max(1, _options.MatchIntervalMinutes)));
+            var nextCatalog = DateTime.UtcNow;
             do
             {
                 try
@@ -47,6 +48,12 @@ namespace ESPORTSNews.Services.Esports
                     using var scope = _scopeFactory.CreateScope();
                     var sync = scope.ServiceProvider.GetRequiredService<EsportsSyncService>();
                     await sync.SyncAllAsync(stoppingToken);
+
+                    if (DateTime.UtcNow >= nextCatalog)
+                    {
+                        nextCatalog = DateTime.UtcNow.AddHours(Math.Max(1, _options.CatalogIntervalHours));
+                        await sync.SyncCatalogAsync(stoppingToken);
+                    }
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
