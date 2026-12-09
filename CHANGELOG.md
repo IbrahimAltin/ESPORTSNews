@@ -1,6 +1,6 @@
 # Değişiklik Günlüğü
 
-## Yayınlanmamış
+## v2.4 (2026-12-09): Canlı güncelleme, izleyici grafikleri, favoriler ve bildirimler (Faz 4)
 
 **Faz 4: Canlılık**
 - SignalR (`/hubs/live`): maç senkronu ve yayın toplayıcı her turdan sonra `liveUpdated` gönderir; ana sayfa,
@@ -16,6 +16,7 @@
 - Sayfalarda bildirim kutusu yokken oluşan JavaScript hatası giderildi.
 
 **Diğer**
+- `docs/screenshots/IMAGES.md`: tüm ekran görüntülerinin açıklamaları ve tıklanabilir içindekiler listesi.
 - Arayüz yenilendi (tema aynı): ortak renk ve boşluk değişkenleri, yapışkan bulanık üst menü (aktif sayfa çizgisi, canlı göstergesi, arama ikonu), yenilenen kartlar, maç satırları ve takım başlığı, ana sayfada vitrin alanı ve istatistik kartları, mobil düzen iyileştirmeleri, sayfa altına yapışan footer.
 - Mobile Legends ve Overwatch 2 görselleri eklendi; README ekran görüntüleri yeni arayüzle yenilendi (7 görsel).
 - Oyun listesi e-spora göre yenilendi: Mobile Legends ve Overwatch 2 eklendi, Warzone yerine Call of Duty, FC 25 yerine EA SPORTS FC; Fortnite ve PUBG çıkarıldı. PandaScore verisi 3 yerine 10 oyun için çekiliyor. Mevcut veritabanları açılışta otomatik güncellenir.

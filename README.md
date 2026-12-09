@@ -11,7 +11,7 @@ yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını g
 
 ## Ekran görüntüleri
 
-Görüntüler örnek (test) verisiyle alınmıştır.
+Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıklamaları: [docs/screenshots/IMAGES.md](docs/screenshots/IMAGES.md).
 
 **Ana sayfa: canlı maçlar ve anlık izleyici**
 
