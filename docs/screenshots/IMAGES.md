@@ -19,8 +19,10 @@ geçmiş veriler de test için üretilmiştir.
 12. [Topluluk](#topluluk)
 13. [Topluluk konusu: anket ve yorumlar](#topluluk-konu)
 14. [Topluluk konusu (mobil)](#topluluk-konu-mobil)
-15. [Yeni konu (editör)](#topluluk-yeni-konu)
+15. [Yeni konu (moderatör)](#topluluk-yeni-konu)
 16. [Yönetim: raporlar](#yonetim-raporlar)
+17. [İletişim](#iletisim)
+18. [Yönetim: mesajlar ve editör başvuruları](#yonetim-mesajlar)
 
 ---
 
@@ -188,11 +190,11 @@ Aynı konunun telefon görünümü.
 [↑ İçindekiler](#içindekiler)
 
 <a name="topluluk-yeni-konu"></a>
-## 15. Yeni konu (editör)
+## 15. Yeni konu (moderatör)
 
 Dosya: `topluluk-yeni-konu.png`
 
-Yalnızca Editör ve üstü rollerin açabildiği form: topluluk, başlık, Markdown içerik, takım / turnuva / maç etiketleri
+Yalnızca Moderatör (editör seviyesi) ve üstü rollerin açabildiği form: topluluk, başlık, Markdown içerik, takım / turnuva / maç etiketleri
 ve isteğe bağlı anket (seçenekler ve kapanış zamanı).
 
 ![Yeni konu](topluluk-yeni-konu.png)
@@ -204,9 +206,34 @@ ve isteğe bağlı anket (seçenekler ve kapanış zamanı).
 
 Dosya: `yonetim-raporlar.png`
 
-Moderatör paneli: açık raporlar, bildiren üye ve neden; "Gizle ve kapat" ya da "Sorun yok, reddet". Üyeler sekmesinde
-rol verme ve susturma, Topluluklar sekmesinde yeni topluluk açma.
+Admin paneli: açık raporlar, bildiren üye ve neden; "Gizle ve kapat" ya da "Sorun yok, reddet". Üyeler sekmesinde
+susturma; Süper Admin ayrıca rol verir ve Topluluklar sekmesinde yeni topluluk açar.
 
 ![Yönetim raporlar](yonetim-raporlar.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="iletisim"></a>
+## 17. İletişim
+
+Dosya: `iletisim.png`
+
+`/Contact` sayfası: konu seçimi (genel soru, veri düzeltme, iş birliği, reklam, medya, API, hata bildirimi, editör
+başvurusu), ad, e-posta, konu başlığı ve mesaj; yanda yardım konuları ve "Topluluk editörü olun" kartı. Editör
+başvurusunda oyunlar, deneyim ve örnek bağlantı alanları açılır (giriş gerekir).
+
+![İletişim](iletisim.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="yonetim-mesajlar"></a>
+## 18. Yönetim: mesajlar ve editör başvuruları
+
+Dosya: `yonetim-mesajlar.png`
+
+İletişim mesajları ve editör başvuruları türe ve duruma göre süzülür. Adminler "İncelemeye al", "Reddet" ya da
+"Yanıtlandı, kapat" der ve iç not ekler; başvuruyu "Onayla, Moderatör yap" ile onaylamak Süper Admine aittir.
+
+![Yönetim mesajlar](yonetim-mesajlar.png)
 
 [↑ İçindekiler](#içindekiler)
