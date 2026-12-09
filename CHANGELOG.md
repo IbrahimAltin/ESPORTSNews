@@ -2,6 +2,20 @@
 
 ## Yayınlanmamış
 
+**Faz 4: Canlılık**
+- SignalR (`/hubs/live`): maç senkronu ve yayın toplayıcı her turdan sonra `liveUpdated` gönderir; ana sayfa,
+  oyun sayfası ve Favorilerim kendiliğinden yenilenir. Bağlantı yoksa ana sayfa 2 dakikada bir yenilenir.
+- İzleyici grafikleri: oyun sayfasında 6 saat / 24 saat / 7 gün, ana sayfada canlı maç başına grafik. Bağımlılıksız
+  SVG; ipucu, uçta seri adları ve tablo görünümü. Yeni uç: `GET /api/v1/matches/{id}/viewers`. Uzun aralıklarda
+  veriler 5 ya da 30 dakikalık ortalamalara indirgenir.
+- Favori takımlar: takım sayfasında "Favorilere ekle" ve takipçi sayısı, `/Favorites` sayfası.
+- Bildirimler: favori takımın maçı başlayınca ve bitince site içi bildirim; üst menüde zil ve okunmamış sayısı,
+  anlık bildirim kutusu, `/Notifications` sayfası. Her maç için bildirim bir kez gider.
+- İzleyici geçmişi temizliği: `LiveStreams:StreamSnapshotRetentionDays` (14) ve `GameSnapshotRetentionDays` (90).
+- Migration: `FavoritesAndNotifications` (FavoriteTeams, Notifications tabloları; Matches'e bildirim alanları).
+- Sayfalarda bildirim kutusu yokken oluşan JavaScript hatası giderildi.
+
+**Diğer**
 - Arayüz yenilendi (tema aynı): ortak renk ve boşluk değişkenleri, yapışkan bulanık üst menü (aktif sayfa çizgisi, canlı göstergesi, arama ikonu), yenilenen kartlar, maç satırları ve takım başlığı, ana sayfada vitrin alanı ve istatistik kartları, mobil düzen iyileştirmeleri, sayfa altına yapışan footer.
 - Mobile Legends ve Overwatch 2 görselleri eklendi; README ekran görüntüleri yeni arayüzle yenilendi (7 görsel).
 - Oyun listesi e-spora göre yenilendi: Mobile Legends ve Overwatch 2 eklendi, Warzone yerine Call of Duty, FC 25 yerine EA SPORTS FC; Fortnite ve PUBG çıkarıldı. PandaScore verisi 3 yerine 10 oyun için çekiliyor. Mevcut veritabanları açılışta otomatik güncellenir.

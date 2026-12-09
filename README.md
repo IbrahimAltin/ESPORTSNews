@@ -41,6 +41,14 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 
 ![Arama](docs/screenshots/arama-eslesme.png)
 
+**İzleyici grafiği: oyun bazında Twitch ve Kick**
+
+![İzleyici grafiği](docs/screenshots/izleyici-grafigi.png)
+
+**Favori takım bildirimleri**
+
+![Bildirimler](docs/screenshots/bildirimler.png)
+
 ## İçindekiler
 
 - [Ekran görüntüleri](#ekran-görüntüleri)
@@ -63,7 +71,7 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 
 ## Özellikler
 
-**Mevcut (Faz 0, 1, 2 ve 3)**
+**Mevcut (Faz 0, 1, 2, 3 ve 4)**
 
 - E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
   Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
@@ -87,10 +95,16 @@ Görüntüler örnek (test) verisiyle alınmıştır.
   seferde arama; türe ve oyuna göre filtre. Eski oyuncular "Eski: takım" bilgisiyle bulunur.
 - JSON REST API ve Swagger arayüzü.
 - Kullanıcı kaydı ve girişi (hash'lenmiş şifrelerle).
+- Canlı güncelleme (SignalR): yeni maç ya da izleyici verisi geldiğinde açık sayfalar kendiliğinden yenilenir.
+- İzleyici grafikleri: oyun sayfasında 6 saat / 24 saat / 7 gün, ana sayfada her canlı maç için Twitch ve Kick
+  kırılımlı grafik; üzerine gelince ipucu, tablo görünümü.
+- Favori takımlar ve bildirimler: üyeler takım takip eder; favori takımın maçı başlayınca ve bitince site içi bildirim
+  (zil simgesi ve anlık bildirim kutusu), `/Favorites` sayfasında takımların canlı, yaklaşan ve biten maçları.
+- Eski izleyici geçmişi otomatik temizlenir (yayın bazlı 14 gün, oyun bazlı 90 gün; ayarlanabilir).
 
 **Planlanan**
 
-- SignalR ile canlı güncellenen sayfalar, izleyici grafikleri, favori takım bildirimleri (Faz 4).
+- Topluluk (Faz 5): editörlerin açtığı konular, üyelerin takip ve yorumları, anketler ve oylamalar.
 
 ## Teknolojiler
 
@@ -98,11 +112,12 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 |---|---|
 | Uygulama | ASP.NET Core 8 MVC (Razor views) |
 | Veritabanı | SQL Server, Entity Framework Core 9 (code-first migration) |
-| Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`) |
+| Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`, `LiveStreamWorker`, `LiquipediaWorker`) |
+| Canlı güncelleme | ASP.NET Core SignalR (`/hubs/live`), istemci `@microsoft/signalr` (MIT) |
 | API belgeleri | Swashbuckle (Swagger / OpenAPI) |
-| Arayüz | Bootstrap, özel CSS (`wwwroot/css/esports.css`) |
+| Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`), bağımlılıksız SVG izleyici grafikleri |
 | Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher` |
-| Dış veri | PandaScore REST API |
+| Dış veri | PandaScore, Twitch Helix, Kick Public API, LiquipediaDB |
 
 ## Mimari
 
@@ -338,6 +353,9 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Teams/Details/{id}` | Takım: oyuncular, koç/ekip, kadro geçmişi (tarihli), organizasyonun diğer takımları, maçlar |
 | `/Search?q=&type=&game=` | Birleşik arama. `type`: `All`, `Teams`, `Players`, `Coaches`, `Tournaments`, `Organizations` |
 | `/Tournament?game=&status=&q=` | Turnuvalar ve maçları; oyun, durum (`Upcoming`, `Running`, `Finished`) ve metin filtresi |
+| `/Favorites` | Favori takımlar ve maçları (giriş gerekir) |
+| `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
+| `/hubs/live` | SignalR kanalı: `liveUpdated` (herkese) ve `notification` (yalnızca ilgili kullanıcıya) olayları |
 
 ## API
 
@@ -355,6 +373,7 @@ Development ortamında etkileşimli belgeler `/swagger` adresindedir. Tüm uçla
 | `/api/v1/matches` | `game`, `status`, `take` | Maçlar, yayın linkleri ve canlı maçlarda izleyici toplamı |
 | `/api/v1/matches/{id}/streams` | | Maçın yayınları, izleyici sayıları ve platform toplamları |
 | `/api/v1/live` | | Şu an canlı maçlar izleyiciye göre sıralı, toplam ve platform kırılımı |
+| `/api/v1/matches/{id}/viewers` | `hours` (1-168) | Maçın izleyici geçmişi (platform kırılımıyla) ve tepe izleyici |
 | `/api/v1/games/{slug}/viewers` | `hours` (1-168), `top` | Oyunun anlık izleyicisi, en popüler yayınlar ve dakikalık izleyici geçmişi |
 
 `status` değerleri: maçlar için `Upcoming`, `Live`, `Finished`, `Canceled`, `Postponed`; turnuvalar için
@@ -515,7 +534,8 @@ repoya dahil edilmez (`.gitignore`).
 | 1 | Veri modeli, PandaScore senkronu, veritabanına bağlı sayfalar ve API | ✅ Tamamlandı |
 | 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ✅ Tamamlandı |
 | 3 | Liquipedia ile koç/kadro geçmişi, birleşik arama sayfası ve API, örnek verinin temizlenmesi | ✅ Tamamlandı |
-| 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takım bildirimleri, Redis/Meilisearch | 🔜 |
+| 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takımlar ve bildirimler | ✅ Tamamlandı |
+| 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar | 🔜 |
 
 ## Sorun giderme
 
