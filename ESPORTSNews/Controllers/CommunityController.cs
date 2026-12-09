@@ -54,7 +54,7 @@ namespace ESPORTSNews.Controllers
             var communities = await _community.GetCommunitiesAsync(ct);
             var joined = await _community.GetJoinedCommunityIdsAsync(user?.Id, ct);
             IReadOnlyCollection<int>? ids = current != null ? new[] { current.Id } : feed == "joined" && user != null ? joined : null;
-            var (posts, total) = await _community.GetPostsAsync(ids, sort, page, user?.IsModerator == true, ct, q);
+            var (posts, total) = await _community.GetPostsAsync(ids, sort, page, user?.CanModerate == true, ct, q);
             return new CommunityIndexViewModel
             {
                 Communities = communities,
@@ -78,7 +78,7 @@ namespace ESPORTSNews.Controllers
         {
             var post = await _community.GetPostAsync(id, ct);
             var user = await _current.GetAsync(ct);
-            if (post == null || (post.IsHidden && user?.IsModerator != true)) return NotFound();
+            if (post == null || (post.IsHidden && user?.CanModerate != true)) return NotFound();
             ViewData["Title"] = post.Title;
             var state = await _community.GetUserStateAsync(id, user?.Id, ct);
             return View(new PostDetailsViewModel
@@ -102,7 +102,7 @@ namespace ESPORTSNews.Controllers
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            if (!user.IsEditor) return Forbidden();
+            if (!user.CanPost) return Forbidden();
             ViewData["Title"] = "Yeni konu";
             var vm = new PostEditViewModel();
             await FillEditListsAsync(vm, ct);
@@ -117,7 +117,7 @@ namespace ESPORTSNews.Controllers
             if (user == null) return RedirectToAction("Login", "Account");
             var post = await _community.GetPostAsync(id, ct);
             if (post == null) return NotFound();
-            if (!(user.IsModerator || (user.IsEditor && post.AuthorId == user.Id))) return Forbidden();
+            if (!(user.CanModerate || (user.CanPost && post.AuthorId == user.Id))) return Forbidden();
             ViewData["Title"] = "Konuyu düzenle";
             var poll = post.Polls.FirstOrDefault();
             var vm = new PostEditViewModel
@@ -138,14 +138,14 @@ namespace ESPORTSNews.Controllers
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            if (!user.IsEditor) return Forbidden();
+            if (!user.CanPost) return Forbidden();
 
             Post? existing = null;
             if (input.Id != null)
             {
                 existing = await _db.Posts.AsNoTracking().FirstOrDefaultAsync(p => p.Id == input.Id, ct);
                 if (existing == null) return NotFound();
-                if (!(user.IsModerator || existing.AuthorId == user.Id)) return Forbidden();
+                if (!(user.CanModerate || existing.AuthorId == user.Id)) return Forbidden();
             }
 
             input.Title = (input.Title ?? "").Trim();
@@ -204,7 +204,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             var post = await _db.Posts.AsNoTracking().Include(p => p.Community).FirstOrDefaultAsync(p => p.Id == id, ct);
             if (post == null) return NotFound();
-            if (user == null || !(user.IsModerator || (user.IsEditor && post.AuthorId == user.Id))) return Forbidden();
+            if (user == null || !(user.CanModerate || (user.CanPost && post.AuthorId == user.Id))) return Forbidden();
             await _community.DeletePostAsync(id, ct);
             return Redirect($"/Community/{post.Community.Slug}");
         }
@@ -324,7 +324,7 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> Moderate(int postId, string action, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
-            if (user?.IsModerator != true) return Forbidden();
+            if (user?.CanModerate != true) return Forbidden();
             if (!await _db.Posts.AnyAsync(p => p.Id == postId, ct)) return NotFound();
             switch (action)
             {
@@ -343,7 +343,7 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> ModerateComment(int id, bool hide, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
-            if (user?.IsModerator != true) return Forbidden();
+            if (user?.CanModerate != true) return Forbidden();
             var postId = await _community.SetCommentHiddenAsync(id, hide, ct);
             return postId == null ? NotFound() : Redirect($"/Community/Post/{postId}#yorum-{id}");
         }

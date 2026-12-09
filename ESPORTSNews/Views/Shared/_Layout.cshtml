@@ -38,6 +38,7 @@
                         <li class="nav-item"><a class="nav-link @Active("Tournament")" asp-area="" asp-controller="Tournament" asp-action="Index">Turnuvalar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Community")" href="/Community">Topluluk</a></li>
                         <li class="nav-item"><a class="nav-link @Active("About")" asp-area="" asp-controller="About" asp-action="Index">Hakkında</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Contact")" href="/Contact">İletişim</a></li>
                     </ul>
                     <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
@@ -58,11 +59,11 @@
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">★ Favorilerim</a></li>
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">Bildirimler</a></li>
                                     <li><a class="dropdown-item" href="/Community?feed=joined">Topluluklarım</a></li>
-                                    @if (sessionUser?.IsEditor == true)
+                                    @if (sessionUser?.CanPost == true)
                                     {
                                         <li><a class="dropdown-item" href="/Community/New">✎ Yeni konu</a></li>
                                     }
-                                    @if (sessionUser?.IsModerator == true)
+                                    @if (sessionUser?.CanModerate == true)
                                     {
                                         <li><a class="dropdown-item" href="/Admin">🛡 Yönetim</a></li>
                                     }
@@ -111,6 +112,8 @@
             <div class="links">
                 <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                 <a asp-area="" asp-controller="About" asp-action="Index">Hakkında</a>
+                <a href="/Contact">İletişim</a>
+                <a href="/Contact?type=EditorApplication">Editör ol</a>
                 <a href="https://github.com/IbrahimAltin/ESPORTSNews" target="_blank" rel="noopener">Kaynak kodu (BUSL-1.1)</a>
                 <span>Veriler: PandaScore, Twitch, Kick, Liquipedia</span>
             </div>

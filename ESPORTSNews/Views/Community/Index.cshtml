@@ -43,7 +43,7 @@
                     {
                         <a class="es-follow-btn" asp-controller="Account" asp-action="Login">+ Katıl</a>
                     }
-                    @if (Model.User?.IsEditor == true)
+                    @if (Model.User?.CanPost == true)
                     {
                         <a class="es-button primary" href="/Community/New?community=@c.Slug">Konu aç</a>
                     }
@@ -70,7 +70,7 @@
                     <input type="search" name="q" value="@Model.Query" placeholder="Konularda ara..." class="form-control" />
                 </form>
             }
-            @if (c == null && Model.User?.IsEditor == true)
+            @if (c == null && Model.User?.CanPost == true)
             {
                 <a class="es-button primary" href="/Community/New">Konu aç</a>
             }
@@ -80,7 +80,7 @@
         {
             <div class="es-empty">
                 @(Model.Feed == "joined" ? "Üye olduğun topluluklarda henüz konu yok. Sağdaki listeden topluluklara katılabilirsin." : "Henüz konu yok.")
-                @if (Model.User?.IsEditor == true) { <div style="margin-top:10px"><a class="es-button" href="/Community/New@(c != null ? "?community=" + c.Slug : "")">İlk konuyu aç</a></div> }
+                @if (Model.User?.CanPost == true) { <div style="margin-top:10px"><a class="es-button" href="/Community/New@(c != null ? "?community=" + c.Slug : "")">İlk konuyu aç</a></div> }
             </div>
         }
         <div class="cm-posts">

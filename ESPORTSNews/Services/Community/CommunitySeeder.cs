@@ -5,10 +5,10 @@ using CommunityEntity = ESPORTSNews.Models.Community.Community;
 
 namespace ESPORTSNews.Services.Community
 {
-    /// <summary>Varsayılan toplulukları (Genel + her oyun) oluşturur ve ayarlardaki kullanıcıları Admin yapar.</summary>
+    /// <summary>Varsayılan toplulukları (Genel + her oyun) oluşturur.</summary>
     public static class CommunitySeeder
     {
-        public static async Task SeedAsync(AppDbContext db, CommunityOptions options)
+        public static async Task SeedAsync(AppDbContext db)
         {
             var existing = await db.Communities.Select(c => c.Slug).ToListAsync();
             if (!existing.Contains("genel"))
@@ -26,11 +26,6 @@ namespace ESPORTSNews.Services.Community
                     Description = $"{g.Name} maçları, takımları ve turnuvaları üzerine konular."
                 });
             await db.SaveChangesAsync();
-
-            var admins = options.AdminUsernames.Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n.Trim()).ToList();
-            if (admins.Count > 0)
-                await db.Users.Where(u => admins.Contains(u.Username) && u.Role != UserRole.Admin)
-                    .ExecuteUpdateAsync(u => u.SetProperty(x => x.Role, UserRole.Admin));
         }
     }
 }

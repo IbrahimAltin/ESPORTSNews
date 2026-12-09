@@ -231,11 +231,11 @@ namespace ESPORTSNews.Services.Community
             if (body.Length > 4000) return (null, "Yorum en fazla 4000 karakter olabilir.");
 
             var post = await _db.Posts.FirstOrDefaultAsync(p => p.Id == postId, ct);
-            if (post == null || (post.IsHidden && !user.IsModerator)) return (null, "Konu bulunamadı.");
-            if (post.IsLocked && !user.IsModerator) return (null, "Bu konu yoruma kapatıldı.");
+            if (post == null || (post.IsHidden && !user.CanModerate)) return (null, "Konu bulunamadı.");
+            if (post.IsLocked && !user.CanModerate) return (null, "Bu konu yoruma kapatıldı.");
 
             var since = DateTime.UtcNow.AddMinutes(-1);
-            if (!user.IsModerator && await _db.Comments.CountAsync(c => c.AuthorId == user.Id && c.CreatedAt >= since, ct) >= _options.MaxCommentsPerMinute)
+            if (!user.CanModerate && await _db.Comments.CountAsync(c => c.AuthorId == user.Id && c.CreatedAt >= since, ct) >= _options.MaxCommentsPerMinute)
                 return (null, "Çok hızlı yorum yazıyorsun, biraz bekleyip tekrar dene.");
 
             Comment? parent = null;
@@ -280,7 +280,7 @@ namespace ESPORTSNews.Services.Community
         public async Task<int?> DeleteCommentAsync(int commentId, SessionUser user, CancellationToken ct)
         {
             var c = await _db.Comments.FirstOrDefaultAsync(x => x.Id == commentId, ct);
-            if (c == null || (c.AuthorId != user.Id && !user.IsModerator)) return null;
+            if (c == null || (c.AuthorId != user.Id && !user.CanModerate)) return null;
             c.IsDeleted = true;
             c.Body = "";
             await _db.SaveChangesAsync(ct);

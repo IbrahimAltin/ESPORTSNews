@@ -1,0 +1,83 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Contact
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string Link(ContactType? t, ContactStatus? s) => "/Admin/Messages" + (t != null || s != null ? "?" : "")
+        + (t != null ? "type=" + t : "") + (t != null && s != null ? "&" : "") + (s != null ? "status=" + s : "");
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="es-main es-section">
+    <partial name="_AdminNav" model="Model" />
+
+    <div class="cm-filter-row">
+        <div class="es-range">
+            <a class="@(Model.MessageType == null ? "on" : "")" href="@Link(null, Model.MessageStatus)">Tümü</a>
+            <a class="@(Model.MessageType == ContactType.EditorApplication ? "on" : "")" href="@Link(ContactType.EditorApplication, Model.MessageStatus)">Editör başvuruları @(Model.OpenApplications > 0 ? $"({Model.OpenApplications})" : "")</a>
+            @foreach (var t in Enum.GetValues<ContactType>().Where(t => t != ContactType.EditorApplication))
+            {
+                <a class="@(Model.MessageType == t ? "on" : "")" href="@Link(t, Model.MessageStatus)">@ContactDisplay.TypeName(t)</a>
+            }
+        </div>
+        <div class="es-range">
+            <a class="@(Model.MessageStatus == null ? "on" : "")" href="@Link(Model.MessageType, null)">Açık</a>
+            @foreach (var s in new[] { ContactStatus.Approved, ContactStatus.Rejected, ContactStatus.Closed })
+            {
+                <a class="@(Model.MessageStatus == s ? "on" : "")" href="@Link(Model.MessageType, s)">@ContactDisplay.StatusName(s)</a>
+            }
+        </div>
+    </div>
+
+    @if (Model.ContactMessages.Count == 0)
+    {
+        <div class="es-empty">Bu filtrede mesaj yok.</div>
+    }
+    @foreach (var m in Model.ContactMessages)
+    {
+        var isApp = m.Type == ContactType.EditorApplication;
+        <article class="cm-msg @(isApp ? "app" : "")" id="mesaj-@m.Id">
+            <header>
+                <span class="cm-badge">@ContactDisplay.TypeName(m.Type)</span>
+                <span class="cm-status s-@m.Status.ToString().ToLowerInvariant()">@ContactDisplay.StatusName(m.Status)</span>
+                <span class="es-muted">#@m.Id · @TimeZoneInfo.ConvertTimeFromUtc(m.CreatedAt, tz).ToString("dd.MM.yyyy HH:mm") · @CommunityDisplay.Ago(m.CreatedAt)</span>
+            </header>
+            <h3>@m.Subject</h3>
+            <div class="cm-msg-from">
+                <strong>@m.Name</strong> · <a href="mailto:@m.Email">@m.Email</a>
+                @if (!string.IsNullOrEmpty(m.Company)) { <span> · @m.Company</span> }
+                @if (m.User != null) { <span> · üye: <strong>@m.User.Username</strong> (@CommunityDisplay.RoleName(m.User.Role))</span> }
+            </div>
+            @if (isApp)
+            {
+                <dl class="cm-msg-fields">
+                    <dt>Oyunlar</dt><dd>@m.Games</dd>
+                    <dt>Deneyim</dt><dd>@m.Experience</dd>
+                    @if (!string.IsNullOrEmpty(m.SampleUrl)) { <dt>Örnek</dt><dd><a href="@m.SampleUrl" target="_blank" rel="noopener nofollow ugc">@m.SampleUrl</a></dd> }
+                    <dt>Neden</dt><dd>@m.Message</dd>
+                </dl>
+            }
+            else
+            {
+                <p class="cm-msg-body">@m.Message</p>
+            }
+            @if (m.ReviewedAt != null)
+            {
+                <div class="es-muted cm-msg-review">@(m.ReviewedBy?.Username ?? "—") · @TimeZoneInfo.ConvertTimeFromUtc(m.ReviewedAt.Value, tz).ToString("dd.MM.yyyy HH:mm")@(string.IsNullOrEmpty(m.ReviewNote) ? "" : ": " + m.ReviewNote)</div>
+            }
+            <form method="post" action="/Admin/Review" class="cm-row-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@m.Id" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <input name="note" class="form-control" maxlength="1000" placeholder="@(isApp ? "İç not (ret durumunda üyeye bildirilir)" : "İç not (yalnızca yönetim görür)")" />
+                @if (m.Status == ContactStatus.New) { <button class="cm-act" name="status" value="InReview">İncelemeye al</button> }
+                @if (isApp)
+                {
+                    @if (Model.User.IsSuperAdmin) { <button class="cm-act on" name="status" value="Approved">Onayla, Moderatör yap</button> }
+                    else { <span class="es-muted small">Onay süper admine ait</span> }
+                    <button class="cm-act mod" name="status" value="Rejected">Reddet</button>
+                }
+                else { <button class="cm-act on" name="status" value="Closed">Yanıtlandı, kapat</button> }
+            </form>
+        </article>
+    }
+</div>

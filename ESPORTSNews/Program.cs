@@ -7,6 +7,8 @@ using ESPORTSNews.Services.Esports.Streams;
 using ESPORTSNews.Services.Esports.Liquipedia;
 using ESPORTSNews.Services.Live;
 using ESPORTSNews.Services.Community;
+using ESPORTSNews.Services.Security;
+using ESPORTSNews.Services.Contact;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -71,6 +73,10 @@ builder.Services.AddSingleton<LiveNotifier>();
 builder.Services.AddScoped<MatchNotificationService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CurrentUser>();
+builder.Services.AddSingleton<RoleSigningKey>();
+builder.Services.AddScoped<RoleSecurity>();
+builder.Services.AddSingleton<AdminSetupState>();
+builder.Services.AddScoped<ContactService>();
 
 // Topluluk (Faz 5)
 builder.Services.Configure<CommunityOptions>(builder.Configuration.GetSection(CommunityOptions.SectionName));
@@ -97,8 +103,16 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
     await EsportsSeeder.SeedAsync(db);
     await EsportsSeeder.SyncGameCatalogAsync(db);
     await EsportsSeeder.RemoveSampleDataAsync(db);
-    // Varsayılan topluluklar ve Community:AdminUsernames'teki yöneticiler.
-    await CommunitySeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<CommunityOptions>>().Value);
+    await CommunitySeeder.SeedAsync(db);
+}
+
+// Rol güvenliği: imzası tutmayan rolleri düşür; süper admin yoksa tek kullanımlık kurulum kodu üret (konsola yazılır).
+using (var scope = app.Services.CreateScope())
+{
+    var roles = scope.ServiceProvider.GetRequiredService<RoleSecurity>();
+    await roles.RevokeInvalidAsync();
+    if (!await roles.HasSuperAdminAsync())
+        app.Services.GetRequiredService<AdminSetupState>().Open();
 }
 
 if (app.Environment.IsDevelopment())

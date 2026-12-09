@@ -1,0 +1,16 @@
+@model ESPORTSNews.Services.Live.SessionUser
+<div class="es-main es-section" style="max-width:560px">
+    <h1 class="es-heading" style="text-align:left">Süper admin kurulumu</h1>
+    <p class="es-muted">
+        Sitede henüz süper admin yok. Uygulama açılırken sunucu konsoluna tek kullanımlık bir <strong>kurulum kodu</strong> yazıldı.
+        Kodu girersen <strong>@Model.Username</strong> hesabı süper admin olur ve bu sayfa kapanır.
+    </p>
+    @if (ViewBag.Error is string err) { <div class="cm-alert error">@err</div> }
+    <form method="post" action="/Admin/Kurulum" class="cm-form">
+        @Html.AntiForgeryToken()
+        <label>Kurulum kodu
+            <input name="code" class="form-control" autocomplete="off" required maxlength="32" placeholder="Ör. 3FA9C21B07DE" />
+        </label>
+        <button class="es-button" type="submit">Süper admin ol</button>
+    </form>
+</div>

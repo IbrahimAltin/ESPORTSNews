@@ -43,6 +43,8 @@ namespace ESPORTSNews.Data
         public DbSet<PollOption> PollOptions => Set<PollOption>();
         public DbSet<PollVote> PollVotes => Set<PollVote>();
         public DbSet<Report> Reports => Set<Report>();
+        public DbSet<RoleAudit> RoleAudits => Set<RoleAudit>();
+        public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -237,6 +239,21 @@ namespace ESPORTSNews.Data
             {
                 e.HasIndex(r => new { r.ResolvedAt, r.CreatedAt });
                 e.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            b.Entity<RoleAudit>(e =>
+            {
+                e.HasIndex(a => new { a.UserId, a.CreatedAt });
+                e.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(a => a.ChangedBy).WithMany().HasForeignKey(a => a.ChangedById).OnDelete(DeleteBehavior.NoAction);
+            });
+
+            b.Entity<ContactMessage>(e =>
+            {
+                e.HasIndex(m => new { m.Status, m.CreatedAt });
+                e.HasIndex(m => new { m.SenderHash, m.CreatedAt });
+                e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.SetNull);
+                e.HasOne(m => m.ReviewedBy).WithMany().HasForeignKey(m => m.ReviewedById).OnDelete(DeleteBehavior.NoAction);
             });
         }
     }

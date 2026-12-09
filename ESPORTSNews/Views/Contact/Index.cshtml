@@ -1,0 +1,144 @@
+@model ESPORTSNews.Controllers.ContactViewModel
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Contact
+@{
+    var f = Model.Form;
+    var isApp = f.Type == ContactType.EditorApplication;
+    var canPost = Model.User?.CanPost == true;
+}
+
+<div class="es-main es-section ct-page">
+    <div class="ct-hero">
+        <h1 class="es-heading" style="text-align:left;margin:0 0 6px">İletişim</h1>
+        <p class="es-muted">Soru, öneri, iş birliği ya da veri düzeltmesi için bize yazın. Topluluğa konu açmak isterseniz editör başvurusu da buradan yapılır.</p>
+    </div>
+
+    <div class="ct-grid">
+        <aside class="ct-side">
+            <div class="ct-card">
+                <h2>Nasıl yardımcı olabiliriz?</h2>
+                <ul class="ct-list">
+                    <li><strong>Genel soru ve öneri:</strong> site, özellikler ve fikirleriniz.</li>
+                    <li><strong>Veri düzeltme:</strong> yanlış kadro, eksik takım ya da hatalı maç bilgisi.</li>
+                    <li><strong>İş birliği, reklam, medya:</strong> takımlar, organizatörler ve ajanslar için.</li>
+                    <li><strong>API ve veri erişimi:</strong> canlı izleyici ve maç verilerimiz hakkında.</li>
+                    <li><strong>Hata bildirimi:</strong> ya da <a href="https://github.com/IbrahimAltin/ESPORTSNews/issues" target="_blank" rel="noopener">GitHub'da issue açın</a>.</li>
+                </ul>
+                <p class="es-muted small">Mesajlara genellikle 2 iş günü içinde e-postayla dönüyoruz.</p>
+            </div>
+
+            <div class="ct-card ct-editor @(isApp ? "on" : "")" id="editor">
+                <h2>Topluluk editörü olun</h2>
+                <p>Editörler toplulukta konu ve anket açar; maç önü analizleri, transfer gündemi ve turnuva sohbetlerini başlatır. Üyeler katılır, yorum yapar ve oy verir.</p>
+                <ul class="ct-list">
+                    <li>Kayıtlı ve giriş yapmış bir üye olun.</li>
+                    <li>En az bir oyunu yakından takip edin.</li>
+                    <li>Saygılı, kaynak gösteren ve tartışmayı canlı tutan bir dil kullanın.</li>
+                </ul>
+                <p class="es-muted small">Başvurular yönetim ekibince incelenir; onaylanınca hesabınıza <strong>Moderatör</strong> rolü verilir ve bildirim gelir.</p>
+                @if (!isApp) { <a class="es-button" href="/Contact?type=EditorApplication#form">Başvuru formuna geç</a> }
+            </div>
+        </aside>
+
+        <section class="ct-card ct-form-card" id="form">
+            @if (!string.IsNullOrEmpty(Model.Success)) { <div class="cm-alert ct-ok" role="status">✓ @Model.Success</div> }
+            @if (!string.IsNullOrEmpty(Model.Error)) { <div class="cm-alert error" role="alert">@Model.Error</div> }
+
+            <form method="post" action="/Contact" class="cm-form ct-form" novalidate>
+                @Html.AntiForgeryToken()
+                <label>Konu
+                    <select name="Type" class="form-select" id="ct-type">
+                        @foreach (var t in Enum.GetValues<ContactType>())
+                        {
+                            <option value="@t" selected="@(t == f.Type)">@ContactDisplay.TypeName(t)</option>
+                        }
+                    </select>
+                </label>
+
+                <div class="ct-app-only" @(isApp ? "" : "hidden")>
+                    @if (Model.User == null)
+                    {
+                        <div class="cm-alert">Editör başvurusu için <a href="/Account/Login">giriş yapın</a> ya da <a href="/Account/Register">kayıt olun</a>.</div>
+                    }
+                    else if (canPost)
+                    {
+                        <div class="cm-alert">Zaten konu açabiliyorsunuz: <a href="/Community/New">yeni konu aç</a>.</div>
+                    }
+                    else if (Model.PendingApplication != null)
+                    {
+                        <div class="cm-alert">Başvurunuz @CommunityDisplay.Ago(Model.PendingApplication.CreatedAt) gönderildi, durumu: <strong>@ContactDisplay.StatusName(Model.PendingApplication.Status)</strong>. Sonuç bildirim olarak gelecek.</div>
+                    }
+                </div>
+
+                @{ var appBlocked = isApp && (Model.User == null || canPost || Model.PendingApplication != null); }
+                <fieldset class="ct-fields" @(appBlocked ? "disabled" : "")>
+                    <div class="cm-grid2">
+                        <label>Ad soyad *
+                            <input name="Name" class="form-control" value="@f.Name" maxlength="100" required autocomplete="name" />
+                        </label>
+                        <label>E-posta *
+                            <input name="Email" type="email" class="form-control" value="@f.Email" maxlength="200" required autocomplete="email" />
+                        </label>
+                    </div>
+
+                    <div class="ct-general-only" @(isApp ? "hidden" : "")>
+                        <div class="cm-grid2">
+                            <label>Konu başlığı *
+                                <input name="Subject" class="form-control" value="@f.Subject" maxlength="150" placeholder="Kısaca konu" />
+                            </label>
+                            <label>Şirket / organizasyon
+                                <input name="Company" class="form-control" value="@f.Company" maxlength="120" placeholder="İsteğe bağlı" />
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="ct-app-only" @(isApp ? "" : "hidden")>
+                        <label>Hangi oyunlar hakkında yazacaksınız? *
+                            <input name="Games" class="form-control" value="@f.Games" maxlength="200" placeholder="Ör. CS2, VALORANT" />
+                        </label>
+                        <label>Deneyiminiz *
+                            <textarea name="Experience" class="form-control" rows="4" maxlength="1500" placeholder="Takip ettiğiniz ligler, yazdığınız içerikler, moderatörlük ya da yayıncılık deneyimi...">@f.Experience</textarea>
+                        </label>
+                        <label>Örnek içerik bağlantısı
+                            <input name="SampleUrl" type="url" class="form-control" value="@f.SampleUrl" maxlength="300" placeholder="https://... (blog, X, Reddit, YouTube; isteğe bağlı)" />
+                        </label>
+                    </div>
+
+                    <label><span class="ct-general-only" @(isApp ? "hidden" : "")>Mesajınız *</span><span class="ct-app-only" @(isApp ? "" : "hidden")>Neden editör olmak istiyorsunuz? *</span>
+                        <textarea name="Message" class="form-control" rows="6" maxlength="3000" required id="ct-message">@f.Message</textarea>
+                        <span class="es-muted small" id="ct-count"></span>
+                    </label>
+
+                    <div class="ct-hp" aria-hidden="true">
+                        <label>Web siteniz <input name="Website" tabindex="-1" autocomplete="off" /></label>
+                    </div>
+
+                    <label class="ct-consent">
+                        <input type="checkbox" name="Consent" value="true" @(f.Consent ? "checked" : "") required />
+                        <span>Ad ve e-postamın yalnızca bu mesajı yanıtlamak için kullanılmasını kabul ediyorum (<a href="/Home/Privacy">Gizlilik</a>).</span>
+                    </label>
+
+                    <button class="es-button" type="submit">Gönder</button>
+                </fieldset>
+            </form>
+        </section>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var type = document.getElementById('ct-type');
+        var msg = document.getElementById('ct-message');
+        var count = document.getElementById('ct-count');
+        function sync() {
+            // Konu değişince sayfayı o konuyla yeniden aç: giriş ve başvuru durumu sunucuda hesaplanır.
+            var isApp = type.value === 'EditorApplication';
+            var wasApp = document.querySelector('.ct-editor').classList.contains('on');
+            if (isApp !== wasApp) { location.href = '/Contact' + (isApp ? '?type=EditorApplication' : '?type=' + type.value) + '#form'; return; }
+        }
+        function counter() { count.textContent = msg.value.length + ' / 3000'; }
+        type.addEventListener('change', sync);
+        msg.addEventListener('input', counter);
+        counter();
+    })();
+</script>

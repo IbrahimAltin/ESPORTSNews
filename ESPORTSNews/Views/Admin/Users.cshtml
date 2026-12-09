@@ -15,7 +15,7 @@
                     <tr>
                         <td><strong>@u.Username</strong><div class="es-muted">@u.FullName</div></td>
                         <td>
-                            @if (Model.User.IsAdmin)
+                            @if (Model.User.IsSuperAdmin)
                             {
                                 <form method="post" action="/Admin/SetRole" class="cm-inline-form">
                                     @Html.AntiForgeryToken()
@@ -58,5 +58,26 @@
             </tbody>
         </table>
     </div>
-    <p class="es-muted" style="margin-top:10px">Editörler konu ve anket açar; Moderatörler gizler, kilitler, susturur ve raporları kapatır; Adminler rol verir ve topluluk açar.</p>
+    <p class="es-muted" style="margin-top:10px">Moderatörler (editör seviyesi) konu ve anket açar. Adminler raporları, mesajları ve başvuruları inceler; içerik gizler, kilitler ve üye susturur. Süper Adminler ayrıca rol verir, başvuruları onaylar ve topluluk açar. Roller veritabanında imzalı tutulur; elle değiştirilen rol yetki vermez.</p>
+    @if (Model.User.IsSuperAdmin && Model.Audits.Count > 0)
+    {
+        <h2 class="es-heading" style="text-align:left;font-size:1.1rem;margin:24px 0 10px">Rol geçmişi</h2>
+        <div class="table-responsive">
+            <table class="es-history cm-table">
+                <thead><tr><th>Tarih</th><th>Üye</th><th>Değişiklik</th><th>Yapan</th><th>Not</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.Audits)
+                    {
+                        <tr>
+                            <td>@TimeZoneInfo.ConvertTimeFromUtc(a.CreatedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul")).ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@a.User.Username</td>
+                            <td>@CommunityDisplay.RoleName(a.OldRole) → <strong>@CommunityDisplay.RoleName(a.NewRole)</strong></td>
+                            <td>@(a.ChangedBy?.Username ?? "Sistem")</td>
+                            <td class="es-muted">@a.Reason</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>

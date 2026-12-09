@@ -58,7 +58,7 @@ a:hover { color: var(--es-green-2); }
 .es-nav { gap: 4px; justify-content: center; }
 .es-nav .nav-link {
     color: var(--es-text-2) !important; font-weight: 500; padding: 8px 14px !important;
-    border-radius: 8px; transition: background .15s, color .15s; position: relative;
+    border-radius: 8px; transition: background .15s, color .15s; position: relative; white-space: nowrap;
 }
 .es-nav .nav-link:hover { color: #fff !important; background: var(--es-surface-2); }
 .es-nav .nav-link.active { color: #fff !important; }
@@ -78,6 +78,7 @@ a:hover { color: var(--es-green-2); }
 .nav-search input:focus { outline: none; border-color: var(--es-green); width: 270px; }
 
 .auth { display: flex; align-items: center; gap: 8px; list-style: none; margin: 0; }
+.auth-links a { white-space: nowrap; }
 .auth-links a {
     display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
     text-decoration: none; transition: background .15s, color .15s, border-color .15s;
@@ -134,3 +135,13 @@ a:hover { color: var(--es-green-2); }
 }
 .es-toast.show { opacity: 1; transform: none; }
 .es-toast span { color: var(--es-muted); font-size: 13px; }
+
+/* Dar masaüstü: menü, arama ve giriş düğmeleri tek satıra sığsın */
+@media (min-width: 992px) and (max-width: 1240px) {
+    .es-nav { gap: 0; }
+    .es-nav .nav-link { padding: 8px 7px !important; font-size: 15px; }
+    .nav-search { margin: 0 8px; }
+    .nav-search input { width: 110px; }
+    .nav-search input:focus { width: 180px; }
+    .auth-links a { padding-left: 12px !important; padding-right: 12px !important; }
+}

@@ -2,6 +2,8 @@ using ESPORTSNews.Data;
 using ESPORTSNews.Models.Community;
 using ESPORTSNews.Models.Esports;
 using ESPORTSNews.Services.Community;
+using ESPORTSNews.Services.Contact;
+using ESPORTSNews.Services.Security;
 using ESPORTSNews.Services.Esports;
 using ESPORTSNews.Services.Live;
 using Microsoft.AspNetCore.Mvc;
@@ -11,28 +13,38 @@ using CommunityEntity = ESPORTSNews.Models.Community.Community;
 namespace ESPORTSNews.Controllers
 {
     /// <summary>
-    /// Yönetim paneli (Faz 5). Moderatörler raporları inceler ve üyeleri susturur;
-    /// Adminler ayrıca rol verir ve topluluk açar.
+    /// Yönetim paneli. Adminler raporları, iletişim mesajlarını ve editör başvurularını inceler, üyeleri susturur;
+    /// Süper Adminler ayrıca rol verir, başvuruları onaylar ve topluluk açar. Moderatörler (editör seviyesi)
+    /// yalnızca konu açar, panele erişemez.
     /// </summary>
     public class AdminController : Controller
     {
         private readonly AppDbContext _db;
         private readonly CurrentUser _current;
         private readonly CommunityService _community;
+        private readonly RoleSecurity _roles;
+        private readonly ContactService _contact;
+        private readonly AdminSetupState _setup;
 
-        public AdminController(AppDbContext db, CurrentUser current, CommunityService community)
+        public AdminController(AppDbContext db, CurrentUser current, CommunityService community,
+            RoleSecurity roles, ContactService contact, AdminSetupState setup)
         {
             _db = db;
             _current = current;
             _community = community;
+            _roles = roles;
+            _contact = contact;
+            _setup = setup;
         }
+
+        private const string StaffOnly = "Bu sayfa yöneticiler (Admin ve Süper Admin) içindir.";
 
         // GET /Admin  → raporlar
         public async Task<IActionResult> Index(CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            if (!user.IsModerator) return StatusCode(403, "Bu sayfa moderatörler içindir.");
+            if (!user.CanModerate) return StatusCode(403, StaffOnly);
             ViewData["Title"] = "Yönetim: Raporlar";
 
             var open = await _db.Reports.AsNoTracking().Include(r => r.Reporter)
@@ -64,7 +76,7 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> Resolve(ReportTarget target, int targetId, bool hide, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
-            if (user?.IsModerator != true) return StatusCode(403);
+            if (user?.CanModerate != true) return StatusCode(403);
             if (hide)
             {
                 if (target == ReportTarget.Post) await _community.SetPostFlagsAsync(targetId, true, null, null, ct);
@@ -83,44 +95,48 @@ namespace ESPORTSNews.Controllers
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            if (!user.IsModerator) return StatusCode(403, "Bu sayfa moderatörler içindir.");
+            if (!user.CanModerate) return StatusCode(403, StaffOnly);
             ViewData["Title"] = "Yönetim: Üyeler";
             var query = _db.Users.AsNoTracking().AsQueryable();
             if (!string.IsNullOrWhiteSpace(q)) query = query.Where(u => u.Username.Contains(q) || u.FullName.Contains(q));
-            var users = await query.OrderByDescending(u => u.Role).ThenBy(u => u.Username).Take(100)
-                .Select(u => new AdminUserRow
+            var rows = await query.OrderByDescending(u => u.Role).ThenBy(u => u.Username).Take(100)
+                .Select(u => new
                 {
-                    Id = u.Id, Username = u.Username, FullName = u.FullName, Role = u.Role, MutedUntil = u.MutedUntil,
-                    EnrollmentDate = u.EnrollmentDate,
-                    CommentCount = _db.Comments.Count(c => c.AuthorId == u.Id),
-                    PostCount = _db.Posts.Count(p => p.AuthorId == u.Id)
+                    Row = new AdminUserRow
+                    {
+                        Id = u.Id, Username = u.Username, FullName = u.FullName, Role = u.Role, MutedUntil = u.MutedUntil,
+                        EnrollmentDate = u.EnrollmentDate,
+                        CommentCount = _db.Comments.Count(c => c.AuthorId == u.Id),
+                        PostCount = _db.Posts.Count(p => p.AuthorId == u.Id)
+                    },
+                    u.RoleSignature
                 }).ToListAsync(ct);
-            return View(await BaseAsync(user, ct, vm => { vm.Users = users; vm.Query = q; }));
+            // Ekranda yalnızca imzası tutan rol gösterilir.
+            var users = rows.Select(r => { r.Row.Role = _roles.Effective(r.Row.Id, r.Row.Username, r.Row.Role, r.RoleSignature); return r.Row; })
+                .OrderByDescending(u => u.Role).ThenBy(u => u.Username).ToList();
+            var audits = user.IsSuperAdmin
+                ? await _db.RoleAudits.AsNoTracking().Include(a => a.User).Include(a => a.ChangedBy)
+                    .OrderByDescending(a => a.CreatedAt).Take(30).ToListAsync(ct)
+                : new List<RoleAudit>();
+            return View(await BaseAsync(user, ct, vm => { vm.Users = users; vm.Query = q; vm.Audits = audits; }));
         }
 
-        // POST /Admin/SetRole  (yalnızca Admin)
+        // POST /Admin/SetRole  (yalnızca Süper Admin)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SetRole(int userId, UserRole role, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
-            if (user?.IsAdmin != true) return StatusCode(403, "Rol vermek için Admin olmalısın.");
-            if (userId == user.Id && role != UserRole.Admin)
+            if (user?.IsSuperAdmin != true) return StatusCode(403, "Rol vermek yalnızca süper admine açıktır.");
+            if (!Enum.IsDefined(role)) return BadRequest();
+            if (userId == user.Id && role != UserRole.SuperAdmin)
             {
-                TempData["AdminMessage"] = "Kendi Admin rolünü kaldıramazsın.";
+                TempData["AdminMessage"] = "Kendi süper admin rolünü kaldıramazsın.";
                 return RedirectToAction(nameof(Users));
             }
             var target = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (target == null) return NotFound();
-            target.Role = role;
-            _db.Notifications.Add(new Notification
-            {
-                UserId = target.Id, Type = NotificationType.Moderation,
-                Title = $"Rolün güncellendi: {CommunityDisplay.RoleName(role)}",
-                Body = role >= UserRole.Editor ? "Artık toplulukta konu açabilirsin." : null,
-                Url = "/Community"
-            });
-            await _db.SaveChangesAsync(ct);
+            await _roles.SetRoleAsync(target, role, user.Id, $"{user.Username} tarafından atandı", ct);
             TempData["AdminMessage"] = $"{target.Username} artık {CommunityDisplay.RoleName(role)}.";
             return RedirectToAction(nameof(Users));
         }
@@ -131,10 +147,10 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> Mute(int userId, int hours, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
-            if (user?.IsModerator != true) return StatusCode(403);
+            if (user?.CanModerate != true) return StatusCode(403);
             var target = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (target == null) return NotFound();
-            if (target.Id == user.Id || target.Role >= user.Role)
+            if (target.Id == user.Id || _roles.Effective(target.Id, target.Username, target.Role, target.RoleSignature) >= user.Role)
             {
                 TempData["AdminMessage"] = "Kendi rolünde ya da üstündeki birini susturamazsın.";
                 return RedirectToAction(nameof(Users));
@@ -150,7 +166,7 @@ namespace ESPORTSNews.Controllers
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            if (!user.IsAdmin) return StatusCode(403, "Bu sayfa Adminler içindir.");
+            if (!user.IsSuperAdmin) return StatusCode(403, "Bu sayfa süper admin içindir.");
             ViewData["Title"] = "Yönetim: Topluluklar";
             var communities = await _community.GetCommunitiesAsync(ct);
             var games = await _db.Games.AsNoTracking().OrderBy(g => g.DisplayOrder).ToListAsync(ct);
@@ -162,7 +178,7 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> SaveCommunity(int? id, string name, string? slug, string? description, int? gameId, int displayOrder, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
-            if (user?.IsAdmin != true) return StatusCode(403);
+            if (user?.IsSuperAdmin != true) return StatusCode(403);
             name = (name ?? "").Trim();
             slug = Slug.From(string.IsNullOrWhiteSpace(slug) ? name : slug);
             if (name.Length < 2 || slug.Length < 2)
@@ -184,6 +200,63 @@ namespace ESPORTSNews.Controllers
             return RedirectToAction(nameof(Communities));
         }
 
+        // GET /Admin/Messages?type=&status=  (Admin ve üstü)
+        public async Task<IActionResult> Messages(ContactType? type, ContactStatus? status, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            if (!user.CanModerate) return StatusCode(403, StaffOnly);
+            ViewData["Title"] = "Yönetim: Mesajlar ve başvurular";
+            var query = _db.ContactMessages.AsNoTracking().Include(m => m.User).Include(m => m.ReviewedBy).AsQueryable();
+            if (type != null) query = query.Where(m => m.Type == type);
+            query = status != null ? query.Where(m => m.Status == status)
+                : query.Where(m => m.Status == ContactStatus.New || m.Status == ContactStatus.InReview);
+            var list = await query.OrderBy(m => m.Status).ThenByDescending(m => m.CreatedAt).Take(200).ToListAsync(ct);
+            return View(await BaseAsync(user, ct, vm => { vm.ContactMessages = list; vm.MessageType = type; vm.MessageStatus = status; }));
+        }
+
+        // POST /Admin/Review
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Review(int id, ContactStatus status, string? note, string? returnUrl, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user?.CanModerate != true) return StatusCode(403);
+            if (!Enum.IsDefined(status)) return BadRequest();
+            TempData["AdminMessage"] = await _contact.ReviewAsync(id, status, note, user, ct);
+            return Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl) : RedirectToAction(nameof(Messages));
+        }
+
+        // GET /Admin/Kurulum  → ilk süper admin (yalnızca hiç süper admin yokken açık)
+        [HttpGet("Admin/Kurulum")]
+        public async Task<IActionResult> Setup(CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            if (!_setup.IsOpen || await _roles.HasSuperAdminAsync(ct)) return NotFound();
+            ViewData["Title"] = "Süper admin kurulumu";
+            ViewBag.Error = TempData["SetupError"] as string;
+            return View("Setup", user);
+        }
+
+        [HttpPost("Admin/Kurulum")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Setup(string? code, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            if (!_setup.IsOpen || await _roles.HasSuperAdminAsync(ct)) return NotFound();
+            if (!_setup.TryConsume(code))
+            {
+                TempData["SetupError"] = "Kod hatalı. 5 hatalı denemede yeni kod üretilir (sunucu konsoluna bakın).";
+                return RedirectToAction(nameof(Setup));
+            }
+            var target = await _db.Users.FirstAsync(u => u.Id == user.Id, ct);
+            await _roles.SetRoleAsync(target, UserRole.SuperAdmin, null, "İlk kurulum kodu ile", ct);
+            TempData["AdminMessage"] = "Artık süper adminsin. Diğer rolleri Üyeler sekmesinden verebilirsin.";
+            return RedirectToAction(nameof(Users));
+        }
+
         private async Task<AdminViewModel> BaseAsync(SessionUser user, CancellationToken ct, Action<AdminViewModel> fill)
         {
             var vm = new AdminViewModel
@@ -193,6 +266,9 @@ namespace ESPORTSNews.Controllers
                 UserCount = await _db.Users.CountAsync(ct),
                 PostCount = await _db.Posts.CountAsync(ct),
                 CommentCount = await _db.Comments.CountAsync(ct),
+                OpenMessages = await _db.ContactMessages.CountAsync(m => m.Status == ContactStatus.New || m.Status == ContactStatus.InReview, ct),
+                OpenApplications = await _db.ContactMessages.CountAsync(m => m.Type == ContactType.EditorApplication
+                    && (m.Status == ContactStatus.New || m.Status == ContactStatus.InReview), ct),
                 Message = TempData["AdminMessage"] as string
             };
             fill(vm);

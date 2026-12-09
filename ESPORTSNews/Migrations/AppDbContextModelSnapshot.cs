@@ -67,7 +67,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("PostId", "CreatedAt");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.CommentLike", b =>
@@ -91,7 +91,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("CommentId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CommentLikes");
+                    b.ToTable("CommentLikes", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Community", b =>
@@ -132,7 +132,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Communities");
+                    b.ToTable("Communities", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.CommunityMember", b =>
@@ -159,7 +159,90 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("CommunityId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CommunityMembers");
+                    b.ToTable("CommunityMembers", (string)null);
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.ContactMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Company")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Experience")
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.Property<string>("Games")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("nvarchar(3000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SampleUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("SenderHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedById");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SenderHash", "CreatedAt");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ContactMessages", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Poll", b =>
@@ -188,7 +271,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("PostId");
 
-                    b.ToTable("Polls");
+                    b.ToTable("Polls", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PollOption", b =>
@@ -214,7 +297,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("PollId");
 
-                    b.ToTable("PollOptions");
+                    b.ToTable("PollOptions", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PollVote", b =>
@@ -246,7 +329,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("PollId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("PollVotes");
+                    b.ToTable("PollVotes", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Post", b =>
@@ -320,7 +403,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("CommunityId", "IsHidden", "LastActivityAt");
 
-                    b.ToTable("Posts");
+                    b.ToTable("Posts", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PostFollow", b =>
@@ -347,7 +430,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("PostId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("PostFollows");
+                    b.ToTable("PostFollows", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PostLike", b =>
@@ -374,7 +457,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("PostId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("PostLikes");
+                    b.ToTable("PostLikes", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Report", b =>
@@ -418,7 +501,44 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("ResolvedAt", "CreatedAt");
 
-                    b.ToTable("Reports");
+                    b.ToTable("Reports", (string)null);
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.RoleAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ChangedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("NewRole")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OldRole")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("RoleAudits", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.ExternalId", b =>
@@ -450,7 +570,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Provider", "EntityType", "ExternalKey")
                         .IsUnique();
 
-                    b.ToTable("ExternalIds");
+                    b.ToTable("ExternalIds", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.FavoriteTeam", b =>
@@ -477,7 +597,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("UserId", "TeamId")
                         .IsUnique();
 
-                    b.ToTable("FavoriteTeams");
+                    b.ToTable("FavoriteTeams", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Game", b =>
@@ -530,7 +650,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Games");
+                    b.ToTable("Games", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.GameViewerSnapshot", b =>
@@ -560,7 +680,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("GameId", "CapturedAt");
 
-                    b.ToTable("GameViewerSnapshots");
+                    b.ToTable("GameViewerSnapshots", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.LiveStream", b =>
@@ -692,7 +812,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Status", "ScheduledAt");
 
-                    b.ToTable("Matches");
+                    b.ToTable("Matches", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.MatchOpponent", b =>
@@ -722,7 +842,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("MatchId", "TeamId")
                         .IsUnique();
 
-                    b.ToTable("MatchOpponents");
+                    b.ToTable("MatchOpponents", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Notification", b =>
@@ -768,7 +888,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("UserId", "ReadAt", "CreatedAt");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Organization", b =>
@@ -804,7 +924,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Organizations");
+                    b.ToTable("Organizations", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Person", b =>
@@ -843,7 +963,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Nickname");
 
-                    b.ToTable("People");
+                    b.ToTable("People", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.RosterMembership", b =>
@@ -882,7 +1002,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("TeamId", "PersonId", "Role", "EndDate");
 
-                    b.ToTable("RosterMemberships");
+                    b.ToTable("RosterMemberships", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.StreamSnapshot", b =>
@@ -906,7 +1026,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("StreamId", "CapturedAt");
 
-                    b.ToTable("StreamSnapshots");
+                    b.ToTable("StreamSnapshots", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Team", b =>
@@ -967,7 +1087,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("GameId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("Teams");
+                    b.ToTable("Teams", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Tournament", b =>
@@ -1021,7 +1141,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("GameId", "Status");
 
-                    b.ToTable("Tournaments");
+                    b.ToTable("Tournaments", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.User", b =>
@@ -1059,6 +1179,10 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("Role")
                         .HasColumnType("int");
 
+                    b.Property<string>("RoleSignature")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -1072,7 +1196,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Comment", b =>
@@ -1145,6 +1269,23 @@ namespace ESPORTSNews.Migrations
                         .IsRequired();
 
                     b.Navigation("Community");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.ContactMessage", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.User", "ReviewedBy")
+                        .WithMany()
+                        .HasForeignKey("ReviewedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ReviewedBy");
 
                     b.Navigation("User");
                 });
@@ -1285,6 +1426,24 @@ namespace ESPORTSNews.Migrations
                         .IsRequired();
 
                     b.Navigation("Reporter");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.RoleAudit", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.User", "ChangedBy")
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChangedBy");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.FavoriteTeam", b =>

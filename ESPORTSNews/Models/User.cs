@@ -29,8 +29,15 @@ namespace ESPORTSNews.Models
 
         public DateTime EnrollmentDate { get; set; }
 
-        /// <summary>Topluluk rolü (Faz 5): Üye, Editör, Moderatör, Admin.</summary>
+        /// <summary>Topluluk rolü: Üye, Moderatör, Admin, Süper Admin. Yalnızca RoleSecurity üzerinden değiştirilir.</summary>
         public ESPORTSNews.Models.Community.UserRole Role { get; set; }
+
+        /// <summary>
+        /// Rolün HMAC-SHA256 imzası (kullanıcı kimliği + kullanıcı adı + rol, sunucudaki gizli anahtarla).
+        /// Veritabanında Role sütunu elle değiştirilirse imza tutmaz ve yetki verilmez.
+        /// </summary>
+        [System.ComponentModel.DataAnnotations.MaxLength(64)]
+        public string? RoleSignature { get; set; }
 
         /// <summary>Moderatör tarafından susturulduysa bu tarihe kadar yorum yazamaz.</summary>
         public DateTime? MutedUntil { get; set; }

@@ -5,13 +5,13 @@
     var vm = (PostDetailsViewModel)ViewData["Vm"]!;
     var user = vm.User;
     var c = Model;
-    var canSee = !c.IsHidden || user?.IsModerator == true;
+    var canSee = !c.IsHidden || user?.CanModerate == true;
     var isReply = c.ParentId != null;
 }
 <div class="cm-comment @(isReply ? "reply" : "") @(c.IsHidden ? "hidden-post" : "")" id="yorum-@c.Id">
     <div class="cm-comment-head">
         <strong>@c.Author.Username</strong>
-        @if (c.Author.Role >= UserRole.Editor) { <span class="cm-role">@CommunityDisplay.RoleName(c.Author.Role)</span> }
+        @if (c.Author.Role >= UserRole.Moderator) { <span class="cm-role">@CommunityDisplay.RoleName(c.Author.Role)</span> }
         @if (c.AuthorId == vm.Post.AuthorId) { <span class="cm-role op">Konu sahibi</span> }
         <span class="es-muted">@CommunityDisplay.Ago(c.CreatedAt)@(c.EditedAt != null ? " · düzenlendi" : "")</span>
         @if (c.IsHidden) { <span class="cm-flag warn">Gizlendi</span> }
@@ -30,7 +30,7 @@
                     @Html.AntiForgeryToken()
                     <button type="submit" class="cm-act @(vm.LikedComments.Contains(c.Id) ? "on" : "")">▲ <span>@c.LikeCount</span></button>
                 </form>
-                @if (!vm.Post.IsLocked || user.IsModerator)
+                @if (!vm.Post.IsLocked || user.CanModerate)
                 {
                     <button type="button" class="cm-act" data-reply="@(c.ParentId ?? c.Id)" data-name="@c.Author.Username">Yanıtla</button>
                 }
@@ -45,7 +45,7 @@
                         </form>
                     </details>
                 }
-                @if (c.AuthorId == user.Id || user.IsModerator)
+                @if (c.AuthorId == user.Id || user.CanModerate)
                 {
                     <form method="post" action="/Community/DeleteComment/@c.Id" onsubmit="return confirm('Yorum silinsin mi?')">
                         @Html.AntiForgeryToken()
@@ -64,7 +64,7 @@
                         </form>
                     </details>
                 }
-                @if (user.IsModerator)
+                @if (user.CanModerate)
                 {
                     <form method="post" action="/Community/ModerateComment/@c.Id">
                         @Html.AntiForgeryToken()

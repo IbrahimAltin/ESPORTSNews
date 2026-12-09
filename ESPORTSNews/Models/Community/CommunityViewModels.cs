@@ -35,7 +35,7 @@ namespace ESPORTSNews.Models.Community
         public bool IsMember { get; set; }
         public string? Error { get; set; }
 
-        public bool CanEdit => User != null && (User.IsModerator || (User.IsEditor && User.Id == Post.AuthorId));
+        public bool CanEdit => User != null && (User.CanModerate || (User.CanPost && User.Id == Post.AuthorId));
         public List<Comment> TopLevel => Comments.Where(c => c.ParentId == null).ToList();
         public List<Comment> RepliesOf(int id) => Comments.Where(c => c.ParentId == id).ToList();
     }
@@ -93,6 +93,12 @@ namespace ESPORTSNews.Models.Community
         public List<CommunityEntity> Communities { get; set; } = new();
         public List<Game> Games { get; set; } = new();
         public string? Query { get; set; }
+        public List<ContactMessage> ContactMessages { get; set; } = new();
+        public ContactType? MessageType { get; set; }
+        public ContactStatus? MessageStatus { get; set; }
+        public List<RoleAudit> Audits { get; set; } = new();
+        public int OpenMessages { get; set; }
+        public int OpenApplications { get; set; }
         public int OpenReports { get; set; }
         public int UserCount { get; set; }
         public int PostCount { get; set; }
@@ -104,9 +110,9 @@ namespace ESPORTSNews.Models.Community
     {
         public static string RoleName(UserRole r) => r switch
         {
-            UserRole.Editor => "Editör",
             UserRole.Moderator => "Moderatör",
             UserRole.Admin => "Admin",
+            UserRole.SuperAdmin => "Süper Admin",
             _ => "Üye"
         };
 

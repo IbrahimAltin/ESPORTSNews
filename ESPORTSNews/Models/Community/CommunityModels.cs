@@ -3,13 +3,18 @@ using ESPORTSNews.Models.Esports;
 
 namespace ESPORTSNews.Models.Community
 {
-    /// <summary>Kullanıcı rolü (Faz 5). Üye yorum yazar; Editör konu ve anket açar; Moderatör içerik gizler; Admin rol verir.</summary>
+    /// <summary>
+    /// Kullanıcı rolü. Üye yorum yazar; Moderatör (editör seviyesi) konu ve anket açar; Admin raporları,
+    /// başvuruları inceler ve içerik/üye moderasyonu yapar; Süper Admin ayrıca rol verir ve topluluk açar.
+    /// Rol, veritabanında <see cref="ESPORTSNews.Models.User.RoleSignature"/> HMAC imzasıyla korunur:
+    /// imzası tutmayan rol yok sayılır (Üye kabul edilir).
+    /// </summary>
     public enum UserRole
     {
         Member = 0,
-        Editor = 1,
-        Moderator = 2,
-        Admin = 3
+        Moderator = 1,
+        Admin = 2,
+        SuperAdmin = 3
     }
 
     /// <summary>Konuların toplandığı topluluk (Reddit'teki alt forumlar gibi), ör. "CS2" ya da "Genel".</summary>

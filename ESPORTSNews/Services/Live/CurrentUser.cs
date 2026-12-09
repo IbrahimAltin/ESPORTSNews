@@ -1,5 +1,6 @@
 using ESPORTSNews.Data;
 using ESPORTSNews.Models.Community;
+using ESPORTSNews.Services.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace ESPORTSNews.Services.Live
@@ -7,9 +8,9 @@ namespace ESPORTSNews.Services.Live
     /// <summary>Oturumdaki kullanıcının özeti.</summary>
     public record SessionUser(int Id, string Username, UserRole Role, DateTime? MutedUntil)
     {
-        public bool IsEditor => Role >= UserRole.Editor;
-        public bool IsModerator => Role >= UserRole.Moderator;
-        public bool IsAdmin => Role == UserRole.Admin;
+        public bool CanPost => Role >= UserRole.Moderator;
+        public bool CanModerate => Role >= UserRole.Admin;
+        public bool IsSuperAdmin => Role == UserRole.SuperAdmin;
         public bool IsMuted => MutedUntil != null && MutedUntil > DateTime.UtcNow;
     }
 
@@ -18,13 +19,15 @@ namespace ESPORTSNews.Services.Live
     {
         private readonly IHttpContextAccessor _http;
         private readonly AppDbContext _db;
+        private readonly RoleSecurity _roles;
         private bool _loaded;
         private SessionUser? _user;
 
-        public CurrentUser(IHttpContextAccessor http, AppDbContext db)
+        public CurrentUser(IHttpContextAccessor http, AppDbContext db, RoleSecurity roles)
         {
             _http = http;
             _db = db;
+            _roles = roles;
         }
 
         public string? Username => _http.HttpContext?.Session.GetString("Username");
@@ -37,9 +40,12 @@ namespace ESPORTSNews.Services.Live
             _loaded = true;
             var name = Username;
             if (string.IsNullOrEmpty(name)) return null;
-            _user = await _db.Users.AsNoTracking().Where(u => u.Username == name)
-                .Select(u => new SessionUser(u.Id, u.Username, u.Role, u.MutedUntil))
+            var row = await _db.Users.AsNoTracking().Where(u => u.Username == name)
+                .Select(u => new { u.Id, u.Username, u.Role, u.RoleSignature, u.MutedUntil })
                 .FirstOrDefaultAsync(ct);
+            // Rol yalnızca imzası tutuyorsa geçerlidir; veritabanında elle yazılmış rol yetki vermez.
+            _user = row == null ? null
+                : new SessionUser(row.Id, row.Username, _roles.Effective(row.Id, row.Username, row.Role, row.RoleSignature), row.MutedUntil);
             return _user;
         }
 

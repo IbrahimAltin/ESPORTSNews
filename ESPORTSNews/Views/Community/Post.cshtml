@@ -120,7 +120,7 @@
                         <button type="submit" class="cm-act">Sil</button>
                     </form>
                 }
-                @if (user.IsModerator)
+                @if (user.CanModerate)
                 {
                     foreach (var (action, label) in new[] { (p.IsPinned ? "unpin" : "pin", p.IsPinned ? "Sabitlemeyi kaldır" : "Sabitle"),
                                                             (p.IsLocked ? "unlock" : "lock", p.IsLocked ? "Yoruma aç" : "Kilitle"),
@@ -149,7 +149,7 @@
         {
             <div class="es-empty">Yorum yazmak için <a asp-controller="Account" asp-action="Login">giriş yap</a> ya da <a asp-controller="Account" asp-action="Register">kayıt ol</a>.</div>
         }
-        else if (p.IsLocked && !user.IsModerator)
+        else if (p.IsLocked && !user.CanModerate)
         {
             <div class="es-empty">Bu konu yoruma kapatıldı.</div>
         }

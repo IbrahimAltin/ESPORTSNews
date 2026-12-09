@@ -366,3 +366,6 @@ STRATEJI.md
 
 # Makineye özel ve gizli ayarlar (bağlantı cümlesi, API anahtarları)
 appsettings.Local.json
+
+# Rol imzalama anahtarı ve yerel uygulama verisi (asla commit edilmez)
+App_Data/
