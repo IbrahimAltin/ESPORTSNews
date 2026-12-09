@@ -183,16 +183,20 @@ namespace ESPORTSNews.Services.Esports.Providers
             }
 
             var opponents = new List<ProviderOpponent>();
+            var individual = false;
             if (m.TryGetProperty("opponents", out var opps) && opps.ValueKind == JsonValueKind.Array)
             {
                 foreach (var o in opps.EnumerateArray())
                 {
-                    if (Str(o, "type") is string type && type != "Team") continue; // Bireysel oyunlar şimdilik kapsam dışı
+                    if (Str(o, "type") is string type && type != "Team") { individual = true; continue; } // Bireysel maçlar (ör. EA FC) kapsam dışı
                     if (!o.TryGetProperty("opponent", out var team) || team.ValueKind != JsonValueKind.Object) continue;
                     var pt = ParseTeam(team, includeRoster: false);
                     if (pt != null) opponents.Add(new ProviderOpponent(pt, scores.GetValueOrDefault(pt.ExternalId)));
                 }
             }
+
+            // Oyuncu-oyuncu maçlarını (ör. EA SPORTS FC 1v1) takım maçı gibi "TBD vs TBD" göstermemek için atla.
+            if (individual && opponents.Count == 0) return null;
 
             var streams = new List<ProviderStream>();
             if (m.TryGetProperty("streams_list", out var sl) && sl.ValueKind == JsonValueKind.Array)

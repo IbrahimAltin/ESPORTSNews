@@ -15,22 +15,7 @@ namespace ESPORTSNews.Services.Esports
         {
             if (await db.Games.AnyAsync(ct)) return;
 
-            // PandaScoreSlug sadece ilk fazdaki oyunlarda dolu: ücretsiz planda istek limitini korumak için.
-            var games = new List<Game>
-            {
-                G(1, "cs2", "Counter-Strike 2", "Taktiksel Nişancı", "counter-strike2.png", "counter strike cs2 cs go csgo", "csgo"),
-                G(2, "valorant", "VALORANT", "Taktiksel Nişancı", "valorant.png", "valo vct", "valorant"),
-                G(3, "lol", "League of Legends", "MOBA", "league-of-legends.png", "lol league", "lol"),
-                G(4, "dota2", "Dota 2", "MOBA", "dota2.png", "dota", null),
-                G(5, "pubg-mobile", "PUBG MOBILE", "Battle Royale", "pubg-mobile.png", "pubg mobile pubgm", null),
-                G(6, "pubg", "PUBG", "Battle Royale", "pubg.png", "playerunknown's battlegrounds", null),
-                G(7, "cod-warzone", "COD Warzone", "Battle Royale", "cod-warzone.png", "call of duty cod", null),
-                G(8, "rainbow6", "Rainbow Six Siege", "Taktiksel Nişancı", "rainbow6.png", "r6 rainbow 6 siege", null),
-                G(9, "rocket-league", "Rocket League", "Spor", "rocket-league.png", "rl", null),
-                G(10, "apex-legends", "Apex Legends", "Battle Royale", "apex-legends.png", "apex", null),
-                G(11, "fortnite", "Fortnite", "Battle Royale", "fortnite.png", "fn", null),
-                G(12, "fc25", "EA SPORTS FC 25", "Spor", "fc25.png", "fifa fc 25", null),
-            };
+            var games = Catalog().ToList();
             db.Games.AddRange(games);
 
             var cs2 = games[0];
@@ -70,6 +55,54 @@ namespace ESPORTSNews.Services.Esports
             var wbg = T(lol, "Weibo Gaming", "weibo-gaming", "wbg.png", "wbg");
 
             // Turnuva ve maçlar artık başlangıç verisinde yok: hepsi gerçek veri kaynaklarından gelir.
+            await db.SaveChangesAsync(ct);
+        }
+
+        /// <summary>
+        /// E-sporda turnuvası olan oyunların güncel listesi. PandaScoreSlug dolu olan oyunların maç ve takım verisi
+        /// PandaScore'dan çekilir (ücretsiz plan, 10 oyun ≈ saatte 380 istek).
+        /// </summary>
+        public static IEnumerable<Game> Catalog() => new[]
+        {
+            G(1, "cs2", "Counter-Strike 2", "Taktiksel Nişancı", "counter-strike2.png", "counter strike cs2 cs go csgo", "csgo"),
+            G(2, "valorant", "VALORANT", "Taktiksel Nişancı", "valorant.png", "valo vct", "valorant"),
+            G(3, "lol", "League of Legends", "MOBA", "league-of-legends.png", "lol league lck lec lpl worlds", "lol"),
+            G(4, "dota2", "Dota 2", "MOBA", "dota2.png", "dota ti the international", "dota2"),
+            G(5, "mlbb", "Mobile Legends: Bang Bang", "Mobil MOBA", "mobile-legends.png", "mlbb mobile legends mpl", "mlbb"),
+            G(6, "rainbow6", "Rainbow Six Siege", "Taktiksel Nişancı", "rainbow6.png", "r6 rainbow 6 siege", "r6siege"),
+            G(7, "rocket-league", "Rocket League", "Spor", "rocket-league.png", "rl rlcs", "rl"),
+            G(8, "overwatch", "Overwatch 2", "Kahraman Nişancı", "overwatch2.png", "ow ow2 owcs", "ow"),
+            G(9, "call-of-duty", "Call of Duty", "Nişancı", "call-of-duty.png", "cod cdl call of duty league", "codmw"),
+            G(10, "ea-sports-fc", "EA SPORTS FC", "Spor", "ea-sports-fc.png", "fifa fc eafc", "fifa"),
+            G(11, "pubg-mobile", "PUBG MOBILE", "Battle Royale", "pubg-mobile.png", "pubg mobile pubgm pmgc", null),
+            G(12, "apex-legends", "Apex Legends", "Battle Royale", "apex-legends.png", "apex algs", null),
+        };
+
+        /// <summary>Kataloğu mevcut veritabanına uygular: yeni oyunları ekler, mevcutları günceller, listeden
+        /// çıkan ve hiç takımı/turnuvası olmayan oyunları siler.</summary>
+        public static async Task SyncGameCatalogAsync(AppDbContext db, CancellationToken ct = default)
+        {
+            var catalog = Catalog().ToList();
+            var existing = await db.Games.ToListAsync(ct);
+            foreach (var g in catalog)
+            {
+                var game = existing.FirstOrDefault(e => e.Slug == g.Slug);
+                if (game == null) { db.Games.Add(g); continue; }
+                game.Name = g.Name;
+                game.Genre = g.Genre;
+                game.ImageUrl = g.ImageUrl;
+                game.SearchAliases = g.SearchAliases;
+                game.PandaScoreSlug = g.PandaScoreSlug;
+                game.DisplayOrder = g.DisplayOrder;
+            }
+
+            var slugs = catalog.Select(g => g.Slug).ToHashSet();
+            foreach (var old in existing.Where(e => !slugs.Contains(e.Slug)))
+            {
+                var used = await db.Teams.AnyAsync(t => t.GameId == old.Id, ct) || await db.Tournaments.AnyAsync(t => t.GameId == old.Id, ct);
+                if (used) old.DisplayOrder = 100 + old.DisplayOrder; // veri varsa silme, listenin sonuna at
+                else db.Games.Remove(old);
+            }
             await db.SaveChangesAsync(ct);
         }
 

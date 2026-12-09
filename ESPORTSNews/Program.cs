@@ -81,6 +81,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     await EsportsSeeder.SeedAsync(db);
+    await EsportsSeeder.SyncGameCatalogAsync(db);
     await EsportsSeeder.RemoveSampleDataAsync(db);
 }
 

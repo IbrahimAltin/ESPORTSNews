@@ -172,3 +172,4 @@ a.es-result:hover { background: #262626; color: #fff; }
 .es-history td { padding: 6px 8px; border-bottom: 1px solid #1f1f1f; color: #ddd; }
 .es-history td.nick { color: #4caf50; font-weight: bold; }
 .es-match-reason { font-size: 12px; color: #8fd694; font-style: italic; margin-top: 4px; }
+img.placeholder { object-fit: contain !important; padding: 30% 18%; background: #151515; opacity: .6; }

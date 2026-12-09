@@ -2,6 +2,8 @@
 
 ## Yayınlanmamış
 
+- Oyun listesi e-spora göre yenilendi: Mobile Legends ve Overwatch 2 eklendi, Warzone yerine Call of Duty, FC 25 yerine EA SPORTS FC; Fortnite ve PUBG çıkarıldı. PandaScore verisi 3 yerine 10 oyun için çekiliyor. Mevcut veritabanları açılışta otomatik güncellenir.
+- Bireysel (oyuncu-oyuncu) maçlar takım maçı gibi gösterilmiyor.
 - Footer: yıl otomatik, "Gizlilik" bağlantısı, kaynak kodu bağlantısı ve veri kaynakları.
 - Proje Business Source License 1.1 (BUSL-1.1) ile lisanslandı (`LICENSE`): kaynak kodu görünür, canlı ve ticari kullanım izne bağlı.
 - Arama sonuçlarında sonucun neyle eşleştiği yazıyor (ör. "Oyuncu adıyla eşleşti: b1t", "Lig adıyla eşleşti").

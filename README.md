@@ -49,8 +49,9 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 
 **Mevcut (Faz 0, 1, 2 ve 3)**
 
-- 12 oyunluk katalog (CS2, VALORANT, League of Legends, Dota 2, PUBG, Rainbow Six Siege ve diğerleri).
-- CS2, VALORANT ve LoL için PandaScore'dan otomatik veri senkronu: canlı, yaklaşan ve biten maçlar, turnuvalar,
+- E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
+  Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
+- Bunlardan 10'u için (PUBG MOBILE ve Apex hariç) PandaScore'dan otomatik veri senkronu: canlı, yaklaşan ve biten maçlar, turnuvalar,
   takımlar ve güncel kadrolar.
 - Organizasyon bazlı görünüm: örneğin NAVI'nin CS2 ve VALORANT takımları aynı organizasyon altında birbirine bağlı.
 - Takım detay sayfası: oyuncular, koç ve teknik ekip, eski kadro, organizasyonun diğer oyunlardaki takımları, maç geçmişi.
@@ -58,7 +59,7 @@ Görüntüler örnek (test) verisiyle alınmıştır.
 - Arama ve filtreleme: takım adı, kısaltma, organizasyon ya da kadrodaki oyuncu takma adıyla arama; oyuna ve
   turnuva durumuna göre filtre.
 - Maçlara ait resmi ve co-stream yayın linkleri (Twitch, Kick, YouTube) veritabanında tutulur.
-- Twitch ve Kick canlı yayın toplayıcı: her dakika CS2, VALORANT ve LoL kategorilerindeki canlı yayınlar çekilir.
+- Twitch ve Kick canlı yayın toplayıcı: her dakika CS2, VALORANT, LoL, Dota 2, Rocket League ve Mobile Legends kategorilerindeki canlı yayınlar çekilir.
   Oyun başına ve maç başına anlık izleyici toplamı, platform kırılımıyla (Twitch / Kick) gösterilir.
 - Yayın ve maç eşleştirme: PandaScore'un verdiği resmi yayınlar doğrudan, co-stream'ler ise başlıkta iki takımın da
   adı geçiyorsa otomatik olarak maça bağlanır.
@@ -396,7 +397,7 @@ yaklaşan S/A seviye turnuvaların katılımcıları (`/tournaments/{id}/rosters
 bağlı olmayan yerel takımlar (ör. başlangıç verisi) `/{oyun}/teams?search[name]=` ile adıyla aranıp eşleştirilir ve
 kadroları çekilir.
 
-**İstek bütçesi:** 3 oyun × 3 istek × 12 tur ≈ saatte 108 istek + kadro yenilemeleri. Ücretsiz plan saatte 1.000
+**İstek bütçesi:** 10 oyun × 3 istek × 12 tur ≈ saatte 360 istek + kadro yenilemeleri + günde bir takım kataloğu. Ücretsiz plan saatte 1.000
 istek verdiği için oyun sayısını artırmak mümkündür. Limit aşılırsa (HTTP 429) o tur atlanır ve log'a yazılır.
 
 ## Canlı yayın toplayıcı nasıl çalışır?

@@ -15,7 +15,7 @@
         {
             <a asp-action="Details" asp-route-id="@g.Game.Slug" class="game-card"
                data-search="@($"{g.Game.Name} {g.Game.Slug} {g.Game.SearchAliases} {g.Game.Genre}".ToLowerInvariant())">
-                <img alt="@g.Game.Name kapak" src="@g.Game.ImageUrl" />
+                <img alt="@g.Game.Name kapak" src="@g.Game.ImageUrl" onerror="this.onerror=null;this.src='/images/logo/ESPORTSNews.png';this.classList.add('placeholder')" />
                 <div class="game-title">@g.Game.Name</div>
                 <div class="game-info">
                     @if (g.Viewers is { Total: > 0 } v)
