@@ -107,14 +107,21 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 - Eski izleyici geçmişi otomatik temizlenir (yayın bazlı 14 gün, oyun bazlı 90 gün; ayarlanabilir).
 
 - Topluluk (Faz 5, `/Community`): Reddit benzeri forum. Her oyun için bir topluluk ve "Genel".
-  - Konuları yalnızca **Editörler** açar (Markdown içerik, takım/turnuva/maç etiketi, isteğe bağlı anket ya da tahmin).
+  - Konuları yalnızca **Moderatörler** (editör seviyesi) açar (Markdown içerik, takım/turnuva/maç etiketi, isteğe bağlı anket ya da tahmin).
   - **Üyeler** topluluklara katılır, konuları takip eder, beğenir, yorum ve yanıt yazar, ankette oy verir.
     Üye olmayanlar sadece okur.
   - Bildirimler: üye olunan toplulukta yeni konu, takip edilen konuda yeni yorum, yoruma yanıt (zil ve anlık kutu).
-  - Moderasyon: "Bildir" ile raporlama, Moderatörlerin konu/yorum gizlemesi, kilitlemesi, sabitlemesi ve üye
+  - Moderasyon: "Bildir" ile raporlama, Adminlerin konu/yorum gizlemesi, kilitlemesi, sabitlemesi ve üye
     susturması; küfür filtresi (yıldızlama), dakikada yorum sınırı; Markdown güvenli HTML'e çevrilir (ham HTML ve
     `javascript:` bağlantıları kapalı).
-  - Yönetim paneli (`/Admin`): raporlar, üyeler ve roller (Üye, Editör, Moderatör, Admin), topluluk açma.
+  - Yönetim paneli (`/Admin`): raporlar, iletişim mesajları ve editör başvuruları, üyeler ve roller, topluluk açma.
+  - Roller: **Üye** < **Moderatör** (konu ve anket açar) < **Admin** (raporlar, mesajlar, başvurular, gizleme,
+    susturma) < **Süper Admin** (ayrıca rol verir, başvuru onaylar, topluluk açar). Roller veritabanında HMAC-SHA256
+    imzasıyla tutulur; veritabanında elle değiştirilen rol yetki vermez ve açılışta Üye'ye düşürülür. Her rol
+    değişikliği denetim kaydına (`RoleAudits`) yazılır.
+- İletişim (`/Contact`): genel soru, veri düzeltme, iş birliği, reklam, medya, API ve hata bildirimi formu;
+  giriş yapmış üyeler için **topluluk editörü başvurusu**. Mesajlar veritabanına kaydedilir ve yönetim panelinde
+  incelenir; bot tuzağı ve saatlik gönderim sınırı vardır.
 
 ## Teknolojiler
 
@@ -126,7 +133,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 | Canlı güncelleme | ASP.NET Core SignalR (`/hubs/live`), istemci `@microsoft/signalr` (MIT) |
 | API belgeleri | Swashbuckle (Swagger / OpenAPI) |
 | Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`), bağımlılıksız SVG izleyici grafikleri |
-| Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher`; roller: Üye, Editör, Moderatör, Admin |
+| Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher`; HMAC imzalı roller: Üye, Moderatör, Admin, Süper Admin |
 | İçerik | Markdig (Markdown), HtmlSanitizer (güvenli HTML) |
 | Dış veri | PandaScore, Twitch Helix, Kick Public API, LiquipediaDB |
 
@@ -318,6 +325,9 @@ ESPORTSNews/
    girdiyseniz birkaç saniye içinde konsolda `PandaScore: Counter-Strike 2 senkronlandı (...)` satırlarını görürsünüz.
    Twitch/Kick anahtarları girildiyse yaklaşık 15 saniye sonra `Twitch: N canlı yayın işlendi, M yayın maçlara bağlı.`
    satırları gelir ve ana sayfadaki "anlık izleyici" sayacı dolar.
+7. **Süper admin olun.** Sitede kayıt olup giriş yapın. Hiç süper admin yokken uygulama açılışta konsola
+   `Süper admin yok. Kurulum kodu: XXXXXXXXXXXX` yazar; `/Admin/Kurulum` sayfasında bu kodu girin. Diğer rolleri
+   (Admin, Moderatör) `/Admin/Users` sayfasından verirsiniz.
 
 ## Yapılandırma
 
@@ -352,7 +362,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `Liquipedia:MaxTeamsPerRun` | `60` | Saatlik turda en fazla güncellenecek takım |
 | `Liquipedia:RequestDelayMs` | `2500` | İki Liquipedia isteği arasındaki bekleme |
 | `Liquipedia:Wikis` | 12 oyun | Oyun slug'ı → Liquipedia wiki adı (`cs2` → `counterstrike`) |
-| `Community:AdminUsernames` | boş (`appsettings.Local.json`) | Açılışta Admin yapılacak kullanıcı adları; ilk yöneticiyi atamak için kendi kullanıcı adınızı yazın |
+| `Security:RoleSigningKey` | boş | Rol imzalama anahtarı (base64, en az 32 bayt). Boşsa ilk açılışta `App_Data/role-signing.key` üretilir (git'e girmez). Canlı ortamda ortam değişkeniyle verin; anahtar değişirse tüm roller geçersiz olur |
+| `Contact:MaxPerHour` | `3` | İletişim formundan saatte gönderilebilecek mesaj (üye başına ya da misafir bağlantısı başına) |
 | `Community:BannedWords` | kısa bir liste | Konu ve yorumlarda yıldızlanan kelimeler |
 | `Community:MaxCommentsPerMinute` | `5` | Bir üyenin dakikada yazabileceği yorum (moderatörler hariç) |
 | `Community:MaxReportsPerDay` | `20` | Bir üyenin günlük rapor sınırı |
@@ -373,8 +384,10 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
 | `/Community/{slug}` | Tek topluluk (ör. `/Community/cs2`), katıl/ayrıl |
 | `/Community/Post/{id}` | Konu, anket, yorumlar ve yanıtlar |
-| `/Community/New` | Yeni konu (Editör ve üstü) |
-| `/Admin` | Raporlar, üyeler ve roller, topluluklar (Moderatör ve üstü; rol ve topluluk işlemleri Admin) |
+| `/Community/New` | Yeni konu (Moderatör ve üstü) |
+| `/Contact` | İletişim formu; `?type=EditorApplication` editör başvurusu |
+| `/Admin` | Raporlar, mesajlar ve başvurular, üyeler (Admin ve üstü; rol verme, başvuru onayı ve topluluklar Süper Admin) |
+| `/Admin/Kurulum` | İlk süper admin kurulumu (yalnızca hiç süper admin yokken açılır, konsoldaki tek kullanımlık kodla) |
 | `/hubs/live` | SignalR kanalı: `liveUpdated` (herkese) ve `notification` (yalnızca ilgili kullanıcıya) olayları |
 
 ## API
@@ -547,7 +560,12 @@ repoya dahil edilmez (`.gitignore`).
 - Kullanıcı adı ve e-posta veritabanında benzersizdir.
 - Topluluk içeriği Markdown olarak saklanır; gösterilirken ham HTML kapalı Markdig ile çevrilip HtmlSanitizer'dan
   geçirilir (yalnızca `http`/`https` bağlantılar, `rel="nofollow ugc"`). Tüm form işlemleri anti-forgery token'lıdır.
-- Yetki kontrolleri sunucudadır: konu açma Editör, gizleme/kilitleme/susturma Moderatör, rol verme Admin ister.
+- Yetki kontrolleri sunucudadır: konu açma Moderatör, gizleme/kilitleme/susturma ve başvuru inceleme Admin, rol
+  verme Süper Admin ister.
+- Yönetici adları yapılandırma dosyasında tutulmaz. Rol, kullanıcı kimliği ve kullanıcı adıyla birlikte sunucudaki gizli
+  anahtarla HMAC-SHA256 imzalanır; imza tutmazsa yetki verilmez. İlk süper admin, açılışta sunucu konsoluna yazılan
+  tek kullanımlık kodla `/Admin/Kurulum` sayfasından atanır (5 hatalı denemede kod yenilenir).
+- İletişim formunda gönderenin IP adresi saklanmaz; hız sınırı için yalnızca anahtarlı özeti tutulur.
 
 ## Yol haritası
 

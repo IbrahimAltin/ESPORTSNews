@@ -1,17 +1,37 @@
 # Değişiklik Günlüğü
 
-## Yayınlanmamış
+## v2.5 (2026-12-09): Topluluk, güvenli roller ve iletişim (Faz 5)
+
+**Roller ve güvenlik**
+- Rol sırası: Üye < Moderatör (editör seviyesi, konu ve anket açar) < Admin (raporlar, mesajlar, başvurular,
+  gizleme, kilitleme, susturma) < Süper Admin (ayrıca rol verir, başvuru onaylar, topluluk açar).
+- Yönetici adları artık ayarlarda değil veritabanında. Roller HMAC-SHA256 ile imzalanır (`Security:RoleSigningKey`
+  ya da otomatik üretilen `App_Data/role-signing.key`); elle değiştirilen rol yetki vermez ve açılışta Üye'ye düşer.
+- İlk süper admin: açılışta konsola yazılan tek kullanımlık kodla `/Admin/Kurulum`. `Community:AdminUsernames` kaldırıldı.
+- Rol değişiklikleri denetim kaydına yazılır ve süper admine "Rol geçmişi" olarak gösterilir.
+
+**İletişim**
+- Yeni `/Contact` sayfası (Hakkında'daki çalışmayan form kaldırıldı): genel soru, veri düzeltme, iş birliği, reklam,
+  medya, API ve hata bildirimi. Mesajlar veritabanına kaydedilir.
+- Topluluk editörü başvurusu: giriş yapmış üyeler oyunlar, deneyim ve örnek bağlantıyla başvurur; Adminler inceler,
+  Süper Admin onaylayınca üye Moderatör olur ve bildirim alır. Ret notu üyeye bildirim olarak gider.
+- Yönetim panelinde "Mesajlar ve başvurular" sekmesi: türe ve duruma göre süzme, iç not, durum değiştirme.
+- Bot tuzağı, saatte 3 mesaj sınırı (`Contact:MaxPerHour`), IP yerine anahtarlı özet saklanır.
+
+**Diğer**
+- Hakkında sayfasında profil fotoğrafı GitHub avatarıyla değiştirildi; GitHub profil bağlantısı eklendi.
+- Üst menüye ve footer'a İletişim; dar masaüstü ekranlarda menü tek satıra sığıyor.
+- Migration: `RoleSecurityAndContact` (Users'a RoleSignature; RoleAudits ve ContactMessages tabloları).
 
 **Faz 5: Topluluk**
 - Reddit benzeri topluluk (`/Community`): "Genel" ve her oyun için bir topluluk; Aktif / Yeni / Popüler sıralama,
   "Üye olduklarım" akışı, konu arama.
-- Roller: Üye, Editör, Moderatör, Admin. Konuları yalnızca Editörler açar; üyeler katılır, takip eder, beğenir,
+- Konuları yalnızca Moderatörler (editör seviyesi) açar; üyeler katılır, takip eder, beğenir,
   yorum ve yanıt yazar, anket ve tahminlerde oy verir. Üye olmayanlar sadece okur.
 - Konular Markdown ile yazılır; takım, turnuva ya da maç etiketi ve isteğe bağlı anket (2-10 seçenek, kapanış zamanı).
 - Bildirimler: üye olunan toplulukta yeni konu, takip edilen konuda yeni yorum, yoruma yanıt, rol değişikliği.
 - Moderasyon: raporlama, konu/yorum gizleme, kilitleme, sabitleme, üye susturma; küfür filtresi; dakikada yorum sınırı.
 - Yönetim paneli (`/Admin`): raporlar, üyeler ve rol verme, topluluk açma/düzenleme.
-- İlk yönetici `Community:AdminUsernames` ayarıyla atanır (`appsettings.Local.json`).
 - Güvenlik: Markdig (ham HTML kapalı) + HtmlSanitizer; yalnızca http/https bağlantılar.
 - Migration: `Community` (Communities, CommunityMembers, Posts, PostFollows, PostLikes, Comments, CommentLikes, Polls,
   PollOptions, PollVotes, Reports; Users'a Role ve MutedUntil).
