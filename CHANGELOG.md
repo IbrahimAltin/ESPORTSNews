@@ -1,5 +1,22 @@
 # Değişiklik Günlüğü
 
+## Yayınlanmamış
+
+**Faz 5: Topluluk**
+- Reddit benzeri topluluk (`/Community`): "Genel" ve her oyun için bir topluluk; Aktif / Yeni / Popüler sıralama,
+  "Üye olduklarım" akışı, konu arama.
+- Roller: Üye, Editör, Moderatör, Admin. Konuları yalnızca Editörler açar; üyeler katılır, takip eder, beğenir,
+  yorum ve yanıt yazar, anket ve tahminlerde oy verir. Üye olmayanlar sadece okur.
+- Konular Markdown ile yazılır; takım, turnuva ya da maç etiketi ve isteğe bağlı anket (2-10 seçenek, kapanış zamanı).
+- Bildirimler: üye olunan toplulukta yeni konu, takip edilen konuda yeni yorum, yoruma yanıt, rol değişikliği.
+- Moderasyon: raporlama, konu/yorum gizleme, kilitleme, sabitleme, üye susturma; küfür filtresi; dakikada yorum sınırı.
+- Yönetim paneli (`/Admin`): raporlar, üyeler ve rol verme, topluluk açma/düzenleme.
+- İlk yönetici `Community:AdminUsernames` ayarıyla atanır (`appsettings.Local.json`).
+- Güvenlik: Markdig (ham HTML kapalı) + HtmlSanitizer; yalnızca http/https bağlantılar.
+- Migration: `Community` (Communities, CommunityMembers, Posts, PostFollows, PostLikes, Comments, CommentLikes, Polls,
+  PollOptions, PollVotes, Reports; Users'a Role ve MutedUntil).
+- 5 yeni ekran görüntüsü (`docs/screenshots/IMAGES.md`, 12-16).
+
 ## v2.4 (2026-12-09): Canlı güncelleme, izleyici grafikleri, favoriler ve bildirimler (Faz 4)
 
 **Faz 4: Canlılık**

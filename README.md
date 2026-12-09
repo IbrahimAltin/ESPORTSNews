@@ -49,6 +49,10 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 
 ![Bildirimler](docs/screenshots/bildirimler.png)
 
+**Topluluk: editör konuları, anketler ve yorumlar**
+
+![Topluluk konusu](docs/screenshots/topluluk-konu.png)
+
 ## İçindekiler
 
 - [Ekran görüntüleri](#ekran-görüntüleri)
@@ -71,7 +75,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 
 ## Özellikler
 
-**Mevcut (Faz 0, 1, 2, 3 ve 4)**
+**Mevcut (Faz 0-5)**
 
 - E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
   Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
@@ -102,9 +106,15 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   (zil simgesi ve anlık bildirim kutusu), `/Favorites` sayfasında takımların canlı, yaklaşan ve biten maçları.
 - Eski izleyici geçmişi otomatik temizlenir (yayın bazlı 14 gün, oyun bazlı 90 gün; ayarlanabilir).
 
-**Planlanan**
-
-- Topluluk (Faz 5): editörlerin açtığı konular, üyelerin takip ve yorumları, anketler ve oylamalar.
+- Topluluk (Faz 5, `/Community`): Reddit benzeri forum. Her oyun için bir topluluk ve "Genel".
+  - Konuları yalnızca **Editörler** açar (Markdown içerik, takım/turnuva/maç etiketi, isteğe bağlı anket ya da tahmin).
+  - **Üyeler** topluluklara katılır, konuları takip eder, beğenir, yorum ve yanıt yazar, ankette oy verir.
+    Üye olmayanlar sadece okur.
+  - Bildirimler: üye olunan toplulukta yeni konu, takip edilen konuda yeni yorum, yoruma yanıt (zil ve anlık kutu).
+  - Moderasyon: "Bildir" ile raporlama, Moderatörlerin konu/yorum gizlemesi, kilitlemesi, sabitlemesi ve üye
+    susturması; küfür filtresi (yıldızlama), dakikada yorum sınırı; Markdown güvenli HTML'e çevrilir (ham HTML ve
+    `javascript:` bağlantıları kapalı).
+  - Yönetim paneli (`/Admin`): raporlar, üyeler ve roller (Üye, Editör, Moderatör, Admin), topluluk açma.
 
 ## Teknolojiler
 
@@ -116,7 +126,8 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 | Canlı güncelleme | ASP.NET Core SignalR (`/hubs/live`), istemci `@microsoft/signalr` (MIT) |
 | API belgeleri | Swashbuckle (Swagger / OpenAPI) |
 | Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`), bağımlılıksız SVG izleyici grafikleri |
-| Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher` |
+| Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher`; roller: Üye, Editör, Moderatör, Admin |
+| İçerik | Markdig (Markdown), HtmlSanitizer (güvenli HTML) |
 | Dış veri | PandaScore, Twitch Helix, Kick Public API, LiquipediaDB |
 
 ## Mimari
@@ -341,6 +352,10 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `Liquipedia:MaxTeamsPerRun` | `60` | Saatlik turda en fazla güncellenecek takım |
 | `Liquipedia:RequestDelayMs` | `2500` | İki Liquipedia isteği arasındaki bekleme |
 | `Liquipedia:Wikis` | 12 oyun | Oyun slug'ı → Liquipedia wiki adı (`cs2` → `counterstrike`) |
+| `Community:AdminUsernames` | boş (`appsettings.Local.json`) | Açılışta Admin yapılacak kullanıcı adları; ilk yöneticiyi atamak için kendi kullanıcı adınızı yazın |
+| `Community:BannedWords` | kısa bir liste | Konu ve yorumlarda yıldızlanan kelimeler |
+| `Community:MaxCommentsPerMinute` | `5` | Bir üyenin dakikada yazabileceği yorum (moderatörler hariç) |
+| `Community:MaxReportsPerDay` | `20` | Bir üyenin günlük rapor sınırı |
 | `Database:MigrateOnStartup` | `false` | Production'da açılışta migration uygulamak için `true` yapın |
 
 ## Sayfalar
@@ -355,6 +370,11 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Tournament?game=&status=&q=` | Turnuvalar ve maçları; oyun, durum (`Upcoming`, `Running`, `Finished`) ve metin filtresi |
 | `/Favorites` | Favori takımlar ve maçları (giriş gerekir) |
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
+| `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
+| `/Community/{slug}` | Tek topluluk (ör. `/Community/cs2`), katıl/ayrıl |
+| `/Community/Post/{id}` | Konu, anket, yorumlar ve yanıtlar |
+| `/Community/New` | Yeni konu (Editör ve üstü) |
+| `/Admin` | Raporlar, üyeler ve roller, topluluklar (Moderatör ve üstü; rol ve topluluk işlemleri Admin) |
 | `/hubs/live` | SignalR kanalı: `liveUpdated` (herkese) ve `notification` (yalnızca ilgili kullanıcıya) olayları |
 
 ## API
@@ -525,6 +545,9 @@ repoya dahil edilmez (`.gitignore`).
   ortam değişkenleri (sunucu) ile verilir. Bu dosya `.gitignore`'dadır; `appsettings.json` içine gizli bilgi
   yazılmamalıdır.
 - Kullanıcı adı ve e-posta veritabanında benzersizdir.
+- Topluluk içeriği Markdown olarak saklanır; gösterilirken ham HTML kapalı Markdig ile çevrilip HtmlSanitizer'dan
+  geçirilir (yalnızca `http`/`https` bağlantılar, `rel="nofollow ugc"`). Tüm form işlemleri anti-forgery token'lıdır.
+- Yetki kontrolleri sunucudadır: konu açma Editör, gizleme/kilitleme/susturma Moderatör, rol verme Admin ister.
 
 ## Yol haritası
 
@@ -535,7 +558,7 @@ repoya dahil edilmez (`.gitignore`).
 | 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ✅ Tamamlandı |
 | 3 | Liquipedia ile koç/kadro geçmişi, birleşik arama sayfası ve API, örnek verinin temizlenmesi | ✅ Tamamlandı |
 | 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takımlar ve bildirimler | ✅ Tamamlandı |
-| 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar | 🔜 |
+| 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar, moderasyon | ✅ Tamamlandı |
 
 ## Sorun giderme
 
