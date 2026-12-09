@@ -16,6 +16,11 @@ geçmiş veriler de test için üretilmiştir.
 9. [Takım sayfası: favorilere ekleme](#takim-favori)
 10. [Arama: sonucun neyle eşleştiği](#arama-eslesme)
 11. [Bildirimler](#bildirimler)
+12. [Topluluk](#topluluk)
+13. [Topluluk konusu: anket ve yorumlar](#topluluk-konu)
+14. [Topluluk konusu (mobil)](#topluluk-konu-mobil)
+15. [Yeni konu (editör)](#topluluk-yeni-konu)
+16. [Yönetim: raporlar](#yonetim-raporlar)
 
 ---
 
@@ -144,5 +149,64 @@ Favori takımın maçı başlayınca ve bitince oluşan bildirimler, "Tümünü 
 bildirim kutusu.
 
 ![Bildirimler](bildirimler.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="topluluk"></a>
+## 12. Topluluk
+
+Dosya: `topluluk.png`
+
+Topluluk akışı: Aktif / Yeni / Popüler sıralama, "Üye olduklarım" filtresi, konu arama ve editörler için "Konu aç".
+Sağda topluluklar (üye olunanlar ✓ ile) ve kurallar. Konu kartlarında topluluk, anket, sabit ve kilitli işaretleri.
+
+![Topluluk](topluluk.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="topluluk-konu"></a>
+## 13. Topluluk konusu: anket ve yorumlar
+
+Dosya: `topluluk-konu.png`
+
+Editörün açtığı konu: Markdown içerik, takım etiketi, anket sonuçları (verilen oy ✓ ile), beğen / takip et / bildir
+düğmeleri; altında yorumlar ve tek seviye yanıtlar. Yorumdaki küfür yıldızlanmıştır.
+
+![Topluluk konusu](topluluk-konu.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="topluluk-konu-mobil"></a>
+## 14. Topluluk konusu (mobil)
+
+Dosya: `topluluk-konu-mobil.png`
+
+Aynı konunun telefon görünümü.
+
+<img src="topluluk-konu-mobil.png" alt="Topluluk konusu mobil" width="390">
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="topluluk-yeni-konu"></a>
+## 15. Yeni konu (editör)
+
+Dosya: `topluluk-yeni-konu.png`
+
+Yalnızca Editör ve üstü rollerin açabildiği form: topluluk, başlık, Markdown içerik, takım / turnuva / maç etiketleri
+ve isteğe bağlı anket (seçenekler ve kapanış zamanı).
+
+![Yeni konu](topluluk-yeni-konu.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="yonetim-raporlar"></a>
+## 16. Yönetim: raporlar
+
+Dosya: `yonetim-raporlar.png`
+
+Moderatör paneli: açık raporlar, bildiren üye ve neden; "Gizle ve kapat" ya da "Sorun yok, reddet". Üyeler sekmesinde
+rol verme ve susturma, Topluluklar sekmesinde yeni topluluk açma.
+
+![Yönetim raporlar](yonetim-raporlar.png)
 
 [↑ İçindekiler](#içindekiler)
