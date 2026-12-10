@@ -513,7 +513,7 @@ Senkron servisi kayıtlı ve yapılandırılmış tüm sağlayıcıları sırayl
 | Kaynak | Durum | Not |
 |---|---|---|
 | PandaScore | Kullanılıyor | Ücretsiz plan: fikstür, sonuç, takım ve oyuncu bilgisi, 1.000 istek/saat. Canlı skor ve detaylı istatistik ücretli. |
-| Liquipedia | Kullanılmıyor | Ücretsiz API erişimi, Liquipedia'nın temel özelliklerini (turnuva, maç, takım ve oyuncu bilgisi) sunan projelere verilmiyor; başvuru 2026-12'de reddedildi. Veri çekilmez. |
+| Liquipedia | Kullanılmıyor | Liquipedia kullanılmasından vazgeçildi (v2.6); entegrasyon kaldırıldı, veri çekilmez. |
 | Twitch Helix | Faz 2 | `Get Streams` ile oyun bazında canlı yayın ve izleyici sayısı. Uygulama kaydı gerekir. |
 | Kick Public API | Faz 2 | `/public/v2/livestreams` ile kategori bazında canlı yayınlar. Uygulama kaydı gerekir. |
 | HLTV | Kullanılmıyor | Resmi API'si yok ve kullanım koşulları veri çekmeyi (scraping) yasaklıyor. Sadece dış link verilebilir. |
