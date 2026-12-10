@@ -1,0 +1,63 @@
+@model ESPORTSNews.Controllers.NewsListViewModel
+@{
+    string Link(string? game, string? tag, int page = 1)
+    {
+        var qs = new List<string>();
+        if (!string.IsNullOrEmpty(game)) qs.Add("game=" + Uri.EscapeDataString(game));
+        if (!string.IsNullOrEmpty(tag)) qs.Add("tag=" + Uri.EscapeDataString(tag));
+        if (!string.IsNullOrEmpty(Model.Query)) qs.Add("q=" + Uri.EscapeDataString(Model.Query));
+        if (page > 1) qs.Add("page=" + page);
+        return "/News" + (qs.Count > 0 ? "?" + string.Join("&", qs) : "");
+    }
+}
+<div class="es-main es-section">
+    <div class="nw-head">
+        <div>
+            <h1 class="es-heading" style="text-align:left;margin:0">Haberler</h1>
+            <div class="es-muted">E-spor gündemi, kısa özet ve öne çıkanlarla. Her haber kaynağına bağlantı verir.</div>
+        </div>
+        <form method="get" action="/News" class="cm-search nw-search">
+            @if (!string.IsNullOrEmpty(Model.Game)) { <input type="hidden" name="game" value="@Model.Game" /> }
+            <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Haberlerde ara..." />
+        </form>
+    </div>
+
+    <div class="es-range nw-filter">
+        <a class="@(Model.Game == null ? "on" : "")" href="@Link(null, Model.Tag)">Tümü</a>
+        @foreach (var g in Model.Games) { <a class="@(Model.Game == g.Slug ? "on" : "")" href="@Link(g.Slug, Model.Tag)">@g.Name</a> }
+    </div>
+    @if (Model.PopularTags.Count > 0)
+    {
+        <div class="nw-tagcloud">
+            @foreach (var (t, c) in Model.PopularTags)
+            {
+                var on = string.Equals(t, Model.Tag, StringComparison.OrdinalIgnoreCase);
+                <a class="@(on ? "on" : "")" href="@Link(Model.Game, on ? null : t)">#@t</a>
+            }
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.Tag) || !string.IsNullOrEmpty(Model.Query))
+    {
+        <div class="es-muted" style="margin-bottom:10px">@Model.Total haber · @(Model.Tag != null ? "#" + Model.Tag : "") @(Model.Query != null ? "\"" + Model.Query + "\"" : "") · <a href="/News">filtreleri temizle</a></div>
+    }
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="es-empty">Henüz haber yok. Haberler yarım saatte bir otomatik olarak toplanır.</div>
+    }
+    else
+    {
+        <div class="nw-grid">
+            @foreach (var n in Model.Items) { <partial name="_NewsCard" model="n" /> }
+        </div>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="nw-pager">
+            @if (Model.Page > 1) { <a class="es-button" href="@Link(Model.Game, Model.Tag, Model.Page - 1)">‹ Yeni</a> }
+            <span class="es-muted">@Model.Page / @Model.TotalPages</span>
+            @if (Model.Page < Model.TotalPages) { <a class="es-button" href="@Link(Model.Game, Model.Tag, Model.Page + 1)">Eski ›</a> }
+        </nav>
+    }
+</div>

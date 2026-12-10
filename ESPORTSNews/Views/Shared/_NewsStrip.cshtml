@@ -1,0 +1,35 @@
+@model List<ESPORTSNews.Models.News.NewsArticle>
+@if (Model.Count > 0)
+{
+    <section class="nw-strip" aria-label="Son haberler">
+        <div class="nw-strip-head">
+            <h2>Son haberler</h2>
+            <div class="nw-strip-actions">
+                <a href="/News">Tüm haberler →</a>
+                <button type="button" class="nw-nav" data-dir="-1" aria-label="Önceki haberler">‹</button>
+                <button type="button" class="nw-nav" data-dir="1" aria-label="Sonraki haberler">›</button>
+            </div>
+        </div>
+        <div class="nw-track" tabindex="0">
+            @foreach (var n in Model) { <partial name="_NewsCard" model="n" /> }
+        </div>
+    </section>
+    <script>
+        (function () {
+            var strip = document.currentScript.previousElementSibling;
+            var track = strip.querySelector('.nw-track');
+            strip.querySelectorAll('.nw-nav').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    track.scrollBy({ left: Number(b.dataset.dir) * track.clientWidth * 0.9, behavior: 'smooth' });
+                });
+            });
+            function sync() {
+                strip.querySelector('[data-dir="-1"]').disabled = track.scrollLeft < 8;
+                strip.querySelector('[data-dir="1"]').disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+            }
+            track.addEventListener('scroll', sync, { passive: true });
+            window.addEventListener('resize', sync);
+            sync();
+        })();
+    </script>
+}

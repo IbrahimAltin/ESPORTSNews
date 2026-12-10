@@ -7,6 +7,7 @@ using ESPORTSNews.Services.Esports.Streams;
 using ESPORTSNews.Services.Live;
 using ESPORTSNews.Services.Community;
 using ESPORTSNews.Services.Security;
+using ESPORTSNews.Services.News;
 using ESPORTSNews.Services.Contact;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -59,6 +60,30 @@ builder.Services.AddSingleton<ILiveStreamSource, TwitchStreamSource>();
 builder.Services.AddSingleton<ILiveStreamSource, KickStreamSource>();
 builder.Services.AddScoped<LiveStreamCollector>();
 builder.Services.AddHostedService<LiveStreamWorker>();
+
+// Otomatik e-spor haberleri: RSS akışları + (anahtar varsa) Claude ile Türkçe özet
+builder.Services.Configure<NewsOptions>(builder.Configuration.GetSection(NewsOptions.SectionName));
+builder.Services.AddHttpClient<NewsFeedReader>(c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(20);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("ESPORTSNews/1.0 (+https://github.com/IbrahimAltin/ESPORTSNews)");
+});
+builder.Services.AddScoped<NewsService>();
+builder.Services.AddHostedService<NewsWorker>();
+var anthropicKey = builder.Configuration["Anthropic:ApiKey"];
+if (string.IsNullOrWhiteSpace(anthropicKey)) anthropicKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
+if (!string.IsNullOrWhiteSpace(anthropicKey) && builder.Configuration.GetValue("News:Ai:Enabled", true))
+{
+    var anthropicBaseUrl = builder.Configuration["Anthropic:BaseUrl"];
+    builder.Services.AddSingleton(_ => string.IsNullOrWhiteSpace(anthropicBaseUrl)
+        ? new Anthropic.AnthropicClient { ApiKey = anthropicKey }
+        : new Anthropic.AnthropicClient { ApiKey = anthropicKey, BaseUrl = anthropicBaseUrl });
+    builder.Services.AddScoped<INewsSummarizer, ClaudeNewsSummarizer>();
+}
+else
+{
+    builder.Services.AddScoped<INewsSummarizer, FeedSummarizer>();
+}
 
 // Canlı güncellemeler ve favori takım bildirimleri (SignalR)
 builder.Services.AddSignalR();

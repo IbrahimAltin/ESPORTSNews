@@ -45,6 +45,7 @@ namespace ESPORTSNews.Data
         public DbSet<Report> Reports => Set<Report>();
         public DbSet<RoleAudit> RoleAudits => Set<RoleAudit>();
         public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+        public DbSet<ESPORTSNews.Models.News.NewsArticle> NewsArticles => Set<ESPORTSNews.Models.News.NewsArticle>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -133,8 +134,17 @@ namespace ESPORTSNews.Data
 
             ConfigureCommunity(modelBuilder);
 
+            modelBuilder.Entity<ESPORTSNews.Models.News.NewsArticle>(e =>
+            {
+                e.HasIndex(n => n.SourceUrl).IsUnique();
+                e.HasIndex(n => new { n.IsHidden, n.PublishedAt });
+                e.HasIndex(n => new { n.GameId, n.PublishedAt });
+                e.HasOne(n => n.Game).WithMany().HasForeignKey(n => n.GameId).OnDelete(DeleteBehavior.SetNull);
+            });
+
             foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>
-                         t.ClrType.Namespace == typeof(Game).Namespace || t.ClrType.Namespace == typeof(Post).Namespace))
+                         t.ClrType.Namespace == typeof(Game).Namespace || t.ClrType.Namespace == typeof(Post).Namespace
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.News.NewsArticle).Namespace))
             {
                 foreach (var prop in entity.GetProperties())
                 {

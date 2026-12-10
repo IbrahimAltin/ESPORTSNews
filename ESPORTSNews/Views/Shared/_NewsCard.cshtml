@@ -1,0 +1,20 @@
+@model ESPORTSNews.Models.News.NewsArticle
+@using ESPORTSNews.Models.Community
+@{
+    var n = Model;
+    var img = n.Game?.ImageUrl;
+}
+<a class="nw-card" href="/News/@n.Id/@n.Slug">
+    <div class="nw-visual @(img == null ? "plain" : "")">
+        @if (img != null) { <img src="@img" alt="" loading="lazy" /> }
+        <span class="nw-game">@(n.Game?.Name ?? "E-spor")</span>
+    </div>
+    <div class="nw-body">
+        <h3>@n.Title</h3>
+        <p>@n.Summary</p>
+        <div class="nw-tags">
+            @foreach (var t in n.TagList.Where(t => !string.Equals(t, n.Game?.Name, StringComparison.OrdinalIgnoreCase)).Take(3)) { <span>#@t</span> }
+        </div>
+        <div class="nw-meta">@n.SourceName · @CommunityDisplay.Ago(n.PublishedAt)</div>
+    </div>
+</a>

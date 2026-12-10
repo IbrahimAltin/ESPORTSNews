@@ -33,6 +33,7 @@
                 <div class="navbar-collapse collapse" id="es-nav">
                     <ul class="navbar-nav es-nav flex-grow-1">
                         <li class="nav-item"><a class="nav-link @Active("Home")" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="canli"><span class="live-dot"></span>Canlı</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("News")" href="/News">Haberler</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Games")" asp-area="" asp-controller="Games" asp-action="Index">Oyunlar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Teams")" asp-area="" asp-controller="Teams" asp-action="Index">Takımlar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Tournament")" asp-area="" asp-controller="Tournament" asp-action="Index">Turnuvalar</a></li>
@@ -42,7 +43,7 @@
                     </ul>
                     <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                        <input type="search" name="q" placeholder="Takım, oyuncu, koç ara..." aria-label="Ara" />
+                        <input type="search" name="q" placeholder="Takım, oyuncu ara..." aria-label="Ara" />
                     </form>
                     <ul class="auth navbar-nav">
                         @if (!string.IsNullOrEmpty(username))

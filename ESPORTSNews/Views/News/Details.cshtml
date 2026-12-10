@@ -1,0 +1,45 @@
+@model ESPORTSNews.Controllers.NewsDetailsViewModel
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Models.News
+@{
+    var n = Model.Article;
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+}
+<div class="es-main es-section nw-article">
+    <div class="es-muted cm-crumbs"><a href="/News">Haberler</a>@if (n.Game != null) { <text> / <a href="/News?game=@n.Game.Slug">@n.Game.Name</a></text> }</div>
+    <article>
+        <h1>@n.Title</h1>
+        <div class="nw-meta big">
+            <span>@TimeZoneInfo.ConvertTimeFromUtc(n.PublishedAt, tz).ToString("dd.MM.yyyy HH:mm")</span>
+            <span>Kaynak: <a href="@n.SourceUrl" target="_blank" rel="noopener nofollow">@n.SourceName</a></span>
+        </div>
+        <p class="nw-lead">@n.Summary</p>
+        @if (n.KeyPointList.Any())
+        {
+            <div class="nw-points">
+                <h2>Öne çıkanlar</h2>
+                <ul>@foreach (var k in n.KeyPointList) { <li>@k</li> }</ul>
+            </div>
+        }
+        <div class="nw-tagcloud">
+            @foreach (var t in n.TagList) { <a href="/News?tag=@Uri.EscapeDataString(t)">#@t</a> }
+        </div>
+        <div class="nw-source">
+            <a class="es-button primary" href="@n.SourceUrl" target="_blank" rel="noopener nofollow">Haberin tamamını @n.SourceName'da oku ↗</a>
+            <div class="es-muted small">
+                @(n.SummarySource == NewsSummarySource.Ai
+                    ? "Bu özet, kaynaktaki haberden yapay zekâ yardımıyla Türkçe hazırlandı; ayrıntılar ve doğruluk için kaynağa bakın."
+                    : "Başlık ve kısa metin kaynağın yayın akışından alındı.")
+                @if (n.SummarySource == NewsSummarySource.Ai && n.OriginalTitle != n.Title) { <br /><span>Özgün başlık: @n.OriginalTitle</span> }
+            </div>
+        </div>
+    </article>
+
+    @if (Model.Related.Count > 0)
+    {
+        <h2 class="es-subheading" style="text-align:left">İlgili haberler</h2>
+        <div class="nw-grid">
+            @foreach (var r in Model.Related) { <partial name="_NewsCard" model="r" /> }
+        </div>
+    }
+</div>

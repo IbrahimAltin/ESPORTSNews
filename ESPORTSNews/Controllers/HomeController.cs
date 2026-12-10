@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using ESPORTSNews.Data;
 using ESPORTSNews.Models;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ESPORTSNews.Controllers
@@ -7,14 +9,19 @@ namespace ESPORTSNews.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly AppDbContext _db;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, AppDbContext db)
         {
             _logger = logger;
+            _db = db;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
+            // Ana sayfanın en üstündeki kaydırmalı haber şeridi
+            ViewBag.News = await _db.NewsArticles.AsNoTracking().Include(n => n.Game).Where(n => !n.IsHidden)
+                .OrderByDescending(n => n.PublishedAt).Take(12).ToListAsync(ct);
             return View();
         }
 
