@@ -30,7 +30,7 @@ namespace ESPORTSNews.Services.News
     public class NewsAiOptions
     {
         public bool Enabled { get; set; } = true;
-        public string Model { get; set; } = "claude-opus-5-5";
+        public string Model { get; set; } = "claude-haiku-5-5";
         /// <summary>low / medium / high. Özetleme için low yeterli.</summary>
         public string Effort { get; set; } = "low";
     }

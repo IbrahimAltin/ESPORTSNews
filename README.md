@@ -364,7 +364,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `News:IntervalMinutes` | `30` | Haber toplama aralığı |
 | `News:MaxNewPerRun` | `15` | Bir turda özetlenecek en fazla yeni haber (yapay zekâ maliyetini sınırlar) |
 | `News:MaxAgeHours` / `News:RetentionDays` | `72` / `90` | Akıştan alınacak en eski haber / veritabanında tutma süresi |
-| `News:Ai:Model` | `claude-opus-5-5` | Özet modeli. Daha ucuzu için `claude-haiku-5-5` yazılabilir |
+| `News:Ai:Model` | `claude-haiku-5-5` | Özet modeli (hızlı ve düşük maliyetli; daha güçlü model için `claude-opus-5-5`) |
 | `News:Ai:Effort` | `low` | Özetleme için düşünme seviyesi (`low`, `medium`, `high`) |
 | `Anthropic:ApiKey` | boş (`appsettings.Local.json`) | Claude API anahtarı. Boşsa haber özetleri akıştaki metinden yapılır |
 | `Contact:MaxPerHour` | `3` | İletişim formundan saatte gönderilebilecek mesaj (üye başına ya da misafir bağlantısı başına) |
