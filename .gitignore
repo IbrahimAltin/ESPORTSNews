@@ -369,3 +369,6 @@ appsettings.Local.json
 
 # Rol imzalama anahtarı ve yerel uygulama verisi (asla commit edilmez)
 App_Data/
+
+# React adacıkları (ClientApp)
+ClientApp/node_modules/

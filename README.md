@@ -128,6 +128,10 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 - Hareket ve geçişler: sayfalar arası yumuşak geçiş (View Transitions API), kaydırınca sırayla beliren kartlar,
   veri yüklenirken iskelet kartlar, artarak gelen sayaçlar, canlı skor değişince kısa vurgu ve üstte yükleme çubuğu.
   Hareket azaltma tercihi (`prefers-reduced-motion`) açık olan kullanıcılarda tüm animasyonlar kapanır.
+- Canlı maç panosu (`/Canli`): React ile yazılmış etkileşimli pano. Oyun filtresi (adres çubuğunda saklanır,
+  paylaşılabilir), izleyiciye ya da başlama saatine göre sıralama, toplam izleyici sayacı, maç başına Twitch/Kick
+  dağılım çubuğu, açılır izleyici grafiği ve "Birazdan başlıyor" listesinde canlı geri sayım. SignalR bildirimiyle
+  kendini yeniler; skor değişen kart kısa süre vurgulanır.
 
 ## Teknolojiler
 
@@ -138,7 +142,8 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 | Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`, `LiveStreamWorker`, `NewsWorker`) |
 | Canlı güncelleme | ASP.NET Core SignalR (`/hubs/live`), istemci `@microsoft/signalr` (MIT) |
 | API belgeleri | Swashbuckle (Swagger / OpenAPI) |
-| Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`), bağımlılıksız SVG izleyici grafikleri |
+| Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`, `motion.css`), bağımlılıksız SVG izleyici grafikleri |
+| Etkileşimli bileşenler | React 19 + Vite "adacıkları" (`ClientApp/`); derlenen dosyalar `wwwroot/islands/` altında |
 | Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher`; HMAC imzalı roller: Üye, Moderatör, Admin, Süper Admin |
 | İçerik | Markdig (Markdown), HtmlSanitizer (güvenli HTML) |
 | Dış veri | PandaScore, Twitch Helix, Kick Public API, e-spor haber RSS akışları, Claude API (haber özeti) |
@@ -236,9 +241,14 @@ ESPORTSNews/
 │  └─ UserService.cs
 ├─ Views/                             Razor sayfaları (_MatchRow ortak maç satırı)
 ├─ wwwroot/                           CSS, JS, görseller
+│  └─ islands/                        derlenmiş React adacıkları (ClientApp'ten üretilir, elle düzenlenmez)
 ├─ appsettings.json                  ortak ayarlar
 ├─ appsettings.Local.example.json    gizli/yerel ayar şablonu (asıl dosya .gitignore'da)
 └─ Program.cs                         servis kayıtları ve uygulama başlangıcı
+
+ClientApp/                            React + Vite kaynakları (npm run build -> ESPORTSNews/wwwroot/islands)
+├─ src/shared/                        API yardımcıları ve ortak hook'lar (canlı yenileme, sayaç, geri sayım)
+└─ src/live-board/                    canlı maç panosu adacığı
 ```
 
 ## Kurulum
@@ -334,6 +344,18 @@ ESPORTSNews/
    `Süper admin yok. Kurulum kodu: XXXXXXXXXXXX` yazar; `/Admin/Kurulum` sayfasında bu kodu girin. Diğer rolleri
    (Admin, Moderatör) `/Admin/Users` sayfasından verirsiniz.
 
+### Arayüz adacıkları (isteğe bağlı)
+
+Derlenmiş React dosyaları depoda olduğu için uygulamayı çalıştırmak için Node.js gerekmez.
+Sadece `ClientApp/src` altındaki React kodunu değiştirdiğinde yeniden derle (Node.js 20+):
+
+```bash
+cd ClientApp
+npm install
+npm run build     # ESPORTSNews/wwwroot/islands altına yazar
+npm run dev       # değişiklikleri izleyip her kayıtta yeniden derler
+```
+
 ## Yapılandırma
 
 Ayarlar şu sırayla okunur, sonraki öncekini ezer: `appsettings.json` → `appsettings.{Ortam}.json` → user-secrets →
@@ -380,6 +402,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 
 | Adres | İçerik |
 |---|---|
+| `/Canli` (`/Live`) | Canlı maç panosu (React): oyun filtresi, sıralama, izleyici dağılımı, grafik, geri sayım |
 | `/Games` | Oyun kataloğu; canlı/yaklaşan maç sayısı, anlık istemci tarafı arama |
 | `/Games/Details/{slug}` | Oyunun canlı ve yaklaşan maçları, müsabakadaki takımlar ve kadroları (örn. `/Games/Details/cs2`) |
 | `/Teams?game=&q=&page=` | Takım arama ve oyuna göre filtre (örn. `/Teams?game=valorant&q=navi`) |
@@ -574,7 +597,7 @@ repoya dahil edilmez (`.gitignore`).
 | 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takımlar ve bildirimler | ✅ Tamamlandı |
 | 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar, moderasyon | ✅ Tamamlandı |
 | 6 | Animasyon ve UX cilası: sayfa geçişleri, beliren kartlar, iskelet yükleyiciler, sayaçlar | ✅ Tamamlandı |
-| 7 | React + Vite adacıkları: canlı maç panosu, izleyici grafikleri | Planlandı |
+| 7 | React + Vite adacıkları: canlı maç panosu (`/Canli`) | ✅ Tamamlandı |
 | 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | Planlandı |
 | 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | Planlandı |
 | 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |

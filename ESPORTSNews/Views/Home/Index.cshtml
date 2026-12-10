@@ -13,7 +13,7 @@
         <h1 class="es-heading">E-spor dünyası tek ekranda</h1>
         <p>CS2, VALORANT, LoL, Dota 2 ve daha fazlasının maçlarını canlı takip et, takımların kadrolarını incele, yayınlara tek tıkla geç.</p>
         <div class="es-chips">
-            <a class="es-button" href="#canli">Canlı maçlar</a>
+            <a class="es-button" href="/Canli">Canlı maç panosu</a>
             <a class="es-button" asp-controller="Tournament" asp-action="Index">Turnuvalar</a>
             <a class="es-button" asp-controller="Teams" asp-action="Index">Takımlar</a>
         </div>
@@ -28,7 +28,7 @@
 
     <section class="es-section">
         <h2 class="es-subheading" id="canli"><span class="es-live">●</span> Şu an canlı</h2>
-        <div class="es-muted" style="text-align:center">Yeni veri gelince kendiliğinden yenilenir · <span id="updated-at"></span></div>
+        <div class="es-muted" style="text-align:center">Yeni veri gelince kendiliğinden yenilenir · <span id="updated-at"></span> · <a href="/Canli">Canlı panoyu aç →</a></div>
         <div id="live-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(2))</div>
 
         <h2 class="es-subheading">Yaklaşan maçlar</h2>

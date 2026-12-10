@@ -2,6 +2,14 @@
 
 ## Yayınlanmamış
 
+**Canlı maç panosu, React adacıkları (Faz 7)**
+- Yeni `/Canli` (ve `/Live`) sayfası: React 19 ile yazılmış canlı maç panosu. Üst menüdeki "Canlı" artık buraya gider.
+- Oyun filtresi (adres çubuğunda `?game=` olarak saklanır), izleyiciye ya da başlama saatine göre sıralama,
+  artarak değişen toplam izleyici, maç başına Twitch/Kick dağılım çubuğu, açılır izleyici grafiği,
+  "Birazdan başlıyor" listesinde saniye saniye geri sayım. SignalR bildirimiyle yenilenir, skor değişince kart vurgulanır.
+- `ClientApp/` (React + Vite) eklendi; derlenen dosya `wwwroot/islands/live-board.js` depoda tutulur,
+  uygulamayı çalıştırmak için Node.js gerekmez. Sayfanın geri kalanı sunucuda oluşur (SEO korunur).
+
 **Animasyon ve UX (Faz 6)**
 - Yeni `wwwroot/css/motion.css` ve `wwwroot/js/motion.js` (bağımlılık yok), tüm sayfalarda yüklenir.
 - Sayfalar arası yumuşak geçiş (View Transitions API; destekleyen tarayıcılarda), üst menü geçişte sabit kalır.
