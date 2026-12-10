@@ -120,6 +120,11 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 - İletişim (`/Contact`): genel soru, veri düzeltme, iş birliği, reklam, medya, API ve hata bildirimi formu;
   giriş yapmış üyeler için **topluluk editörü başvurusu**. Mesajlar veritabanına kaydedilir ve yönetim panelinde
   incelenir; bot tuzağı ve saatlik gönderim sınırı vardır.
+- Haberler (`/News`): e-spor haber sitelerinin RSS akışlarından 30 dakikada bir otomatik toplanır. Claude ile Türkçe
+  başlık, 2-3 cümlelik özet, "Öne çıkanlar" maddeleri, etiketler ve oyun belirlenir; e-sporla ilgisiz haberler
+  (indirim, rehber vb.) ayıklanır. Anthropic anahtarı yoksa akıştaki başlık ve kısa metin kullanılır. Ana sayfanın en
+  üstünde yana kaydırmalı "Son haberler" şeridi; haber sayfasında oyun, etiket ve arama filtresi; her haber kaynağına
+  bağlantı verir (haberin tam metni saklanmaz).
 
 ## Teknolojiler
 
@@ -127,13 +132,13 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 |---|---|
 | Uygulama | ASP.NET Core 8 MVC (Razor views) |
 | Veritabanı | SQL Server, Entity Framework Core 9 (code-first migration) |
-| Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`, `LiveStreamWorker`) |
+| Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`, `LiveStreamWorker`, `NewsWorker`) |
 | Canlı güncelleme | ASP.NET Core SignalR (`/hubs/live`), istemci `@microsoft/signalr` (MIT) |
 | API belgeleri | Swashbuckle (Swagger / OpenAPI) |
 | Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`), bağımlılıksız SVG izleyici grafikleri |
 | Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher`; HMAC imzalı roller: Üye, Moderatör, Admin, Süper Admin |
 | İçerik | Markdig (Markdown), HtmlSanitizer (güvenli HTML) |
-| Dış veri | PandaScore, Twitch Helix, Kick Public API |
+| Dış veri | PandaScore, Twitch Helix, Kick Public API, e-spor haber RSS akışları, Claude API (haber özeti) |
 
 ## Mimari
 
@@ -265,7 +270,8 @@ ESPORTSNews/
        "ApiKey": "PANDASCORE_TOKEN"
      },
      "Twitch": { "ClientId": "TWITCH_CLIENT_ID", "ClientSecret": "TWITCH_CLIENT_SECRET" },
-     "Kick": { "ClientId": "KICK_CLIENT_ID", "ClientSecret": "KICK_CLIENT_SECRET" }
+     "Kick": { "ClientId": "KICK_CLIENT_ID", "ClientSecret": "KICK_CLIENT_SECRET" },
+     "Anthropic": { "ApiKey": "" }
    }
    ```
 
@@ -295,6 +301,10 @@ ESPORTSNews/
 
    İkisi de sadece "app access token" (client credentials) kullanır; kullanıcı girişi gerekmez. Anahtar girilmeyen
    platform atlanır ve konsola bir uyarı düşer.
+
+   **Anthropic API anahtarı (isteğe bağlı, Türkçe haber özetleri için).** https://platform.claude.com adresinde
+   hesap açıp bir API anahtarı oluşturun ve `Anthropic:ApiKey` alanına (ya da `ANTHROPIC_API_KEY` ortam değişkenine)
+   yazın. Anahtar yoksa haberler yine toplanır ama akıştaki İngilizce başlık ve kısa metinle gösterilir.
 
 4. **Uygulamayı çalıştırın.**
 
@@ -350,6 +360,13 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `LiveStreams:MatchByTitle` | `true` | Başlığında iki takımın da adı geçen yayınları canlı maça bağlar |
 | `LiveStreams:Categories` | cs2, valorant, lol | Oyun slug'ı → Twitch oyun adı / Kick kategori adı |
 | `Security:RoleSigningKey` | boş | Rol imzalama anahtarı (base64, en az 32 bayt). Boşsa ilk açılışta `App_Data/role-signing.key` üretilir (git'e girmez). Canlı ortamda ortam değişkeniyle verin; anahtar değişirse tüm roller geçersiz olur |
+| `News:Feeds` | 4 akış | Haber kaynakları (`Name`, `Url`, isteğe bağlı varsayılan oyun `Game`). RSS 2.0 ve Atom |
+| `News:IntervalMinutes` | `30` | Haber toplama aralığı |
+| `News:MaxNewPerRun` | `15` | Bir turda özetlenecek en fazla yeni haber (yapay zekâ maliyetini sınırlar) |
+| `News:MaxAgeHours` / `News:RetentionDays` | `72` / `90` | Akıştan alınacak en eski haber / veritabanında tutma süresi |
+| `News:Ai:Model` | `claude-opus-5-5` | Özet modeli. Daha ucuzu için `claude-haiku-5-5` yazılabilir |
+| `News:Ai:Effort` | `low` | Özetleme için düşünme seviyesi (`low`, `medium`, `high`) |
+| `Anthropic:ApiKey` | boş (`appsettings.Local.json`) | Claude API anahtarı. Boşsa haber özetleri akıştaki metinden yapılır |
 | `Contact:MaxPerHour` | `3` | İletişim formundan saatte gönderilebilecek mesaj (üye başına ya da misafir bağlantısı başına) |
 | `Community:BannedWords` | kısa bir liste | Konu ve yorumlarda yıldızlanan kelimeler |
 | `Community:MaxCommentsPerMinute` | `5` | Bir üyenin dakikada yazabileceği yorum (moderatörler hariç) |
@@ -373,6 +390,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Community/Post/{id}` | Konu, anket, yorumlar ve yanıtlar |
 | `/Community/New` | Yeni konu (Moderatör ve üstü) |
 | `/Contact` | İletişim formu; `?type=EditorApplication` editör başvurusu |
+| `/News?game=&tag=&q=` | Haberler: oyun, etiket ve arama filtresi |
+| `/News/{id}/{slug}` | Haber: özet, öne çıkanlar, etiketler, kaynak bağlantısı ve ilgili haberler |
 | `/Admin` | Raporlar, mesajlar ve başvurular, üyeler (Admin ve üstü; rol verme, başvuru onayı ve topluluklar Süper Admin) |
 | `/Admin/Kurulum` | İlk süper admin kurulumu (yalnızca hiç süper admin yokken açılır, konsoldaki tek kullanımlık kodla) |
 | `/hubs/live` | SignalR kanalı: `liveUpdated` (herkese) ve `notification` (yalnızca ilgili kullanıcıya) olayları |
@@ -383,6 +402,7 @@ Development ortamında etkileşimli belgeler `/swagger` adresindedir. Tüm uçla
 
 | Uç | Parametreler | Açıklama |
 |---|---|---|
+| `/api/v1/news` | `game`, `tag`, `q`, `take` | Son haberler: Türkçe başlık, özet, öne çıkanlar, etiketler, kaynak |
 | `/api/v1/search` | `q`, `type`, `game`, `take` | Takım, oyuncu, koç, turnuva ve organizasyonlarda ortak arama |
 | `/api/v1/games` | | Oyunlar, takım ve maç sayılarıyla |
 | `/api/v1/games/{slug}/teams` | | Oyunda müsabakadaki takımlar + güncel kadrolar |
@@ -516,6 +536,8 @@ Senkron servisi kayıtlı ve yapılandırılmış tüm sağlayıcıları sırayl
 | Liquipedia | Kullanılmıyor | Liquipedia kullanılmasından vazgeçildi (v2.6); entegrasyon kaldırıldı, veri çekilmez. |
 | Twitch Helix | Faz 2 | `Get Streams` ile oyun bazında canlı yayın ve izleyici sayısı. Uygulama kaydı gerekir. |
 | Kick Public API | Faz 2 | `/public/v2/livestreams` ile kategori bazında canlı yayınlar. Uygulama kaydı gerekir. |
+| E-spor haber RSS akışları | Kullanılıyor | Dot Esports, Esports Insider, Dexerto, Esports.gg (ayardan değiştirilebilir). Yalnızca başlık, kısa metin ve bağlantı okunur; tam metin saklanmaz, her haber kaynağına bağlanır. |
+| Claude API (Anthropic) | İsteğe bağlı | Haberlerin Türkçe özeti ve etiketleri. Kullanım başına ücretli. |
 | HLTV | Kullanılmıyor | Resmi API'si yok ve kullanım koşulları veri çekmeyi (scraping) yasaklıyor. Sadece dış link verilebilir. |
 
 Ayrıntılı değerlendirme proje sahibindeki strateji dokümanında (`STRATEJI.md`) yer alır; bu dosya bilinçli olarak

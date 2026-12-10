@@ -2,6 +2,16 @@
 
 ## Yayınlanmamış
 
+**Haberler**
+- Yeni `/News` sayfası ve haber detayı: e-spor haber sitelerinin RSS akışlarından 30 dakikada bir otomatik toplanır.
+- Claude (Anthropic API) ile Türkçe başlık, kısa özet, "Öne çıkanlar" maddeleri, etiketler ve oyun; e-sporla ilgisiz
+  haberler ayıklanır. Anahtar yoksa akıştaki başlık ve metin kullanılır.
+- Ana sayfanın en üstünde yana kaydırmalı "Son haberler" şeridi; üst menüye "Haberler".
+- Oyun, etiket ve arama filtresi, ilgili haberler; yeni uç: `GET /api/v1/news`.
+- Haberin tam metni saklanmaz; her haber kaynağına bağlanır, özetin yapay zekâyla hazırlandığı belirtilir.
+- Migration: `News` (NewsArticles tablosu).
+- Üst menü dar masaüstü ekranlarda tek satıra sığacak şekilde sıkıştırıldı.
+
 - Liquipedia kullanılmasından vazgeçildi ve entegrasyon kaldırıldı. Kadro senkronu, istemci, saatlik iş, ayarlar, takım sayfasındaki
   kaynak notu ve footer'daki kaynak adı çıkarıldı. Kadrolar yalnızca PandaScore'dan gelir.
 - Migration: `RemoveLiquipedia` (Teams.LiquipediaSyncedAt kaldırıldı; Liquipedia'dan gelmiş kadro kayıtları,
