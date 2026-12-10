@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## Yayınlanmamış
+
+- Liquipedia entegrasyonu kaldırıldı: Liquipedia ücretsiz API erişimini, kendi temel özelliklerini (turnuva, maç,
+  takım ve oyuncu bilgisi) sunan projelere vermiyor. Kadro senkronu, istemci, saatlik iş, ayarlar, takım sayfasındaki
+  kaynak notu ve footer'daki kaynak adı çıkarıldı. Kadrolar yalnızca PandaScore'dan gelir.
+- Migration: `RemoveLiquipedia` (Teams.LiquipediaSyncedAt kaldırıldı; Liquipedia'dan gelmiş kadro kayıtları,
+  eşleştirmeler ve yalnızca Liquipedia'dan gelmiş kişiler silinir).
+
 ## v2.5 (2026-12-09): Topluluk, güvenli roller ve iletişim (Faz 5)
 
 **Roller ve güvenlik**
