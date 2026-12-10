@@ -36,8 +36,6 @@ namespace ESPORTSNews.Models.Esports
         /// <summary>Kadronun sağlayıcıdan en son ne zaman yenilendiği.</summary>
         public DateTime? RosterSyncedAt { get; set; }
 
-        /// <summary>Kadronun Liquipedia'dan en son kontrol edildiği zaman.</summary>
-        public DateTime? LiquipediaSyncedAt { get; set; }
 
         public ICollection<RosterMembership> Roster { get; set; } = new List<RosterMembership>();
         public ICollection<MatchOpponent> MatchOpponents { get; set; } = new List<MatchOpponent>();

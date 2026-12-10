@@ -33,8 +33,6 @@ namespace ESPORTSNews.Models.Esports
     {
         public Team Team { get; set; } = null!;
         public List<Match> Matches { get; set; } = new();
-        /// <summary>Kadro Liquipedia'dan geliyorsa takımın Liquipedia sayfası (CC-BY-SA kaynak gösterimi için).</summary>
-        public string? LiquipediaUrl { get; set; }
         /// <summary>Giriş yapmış kullanıcı bu takımı favorilere eklemiş mi (Faz 4).</summary>
         public bool IsFavorite { get; set; }
         public bool IsSignedIn { get; set; }

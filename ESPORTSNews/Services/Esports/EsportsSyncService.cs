@@ -281,7 +281,7 @@ namespace ESPORTSNews.Services.Esports
 
         private async Task<Organization> FindOrCreateOrganizationAsync(string name, string? logoUrl, CancellationToken ct)
         {
-            // Basit yaklaşım: aynı isimli takımlar aynı organizasyon sayılır. Faz 3'te Liquipedia ile iyileştirilecek.
+            // Basit yaklaşım: aynı isimli takımlar aynı organizasyon sayılır.
             var slug = Slug.From(name);
             var org = _db.Organizations.Local.FirstOrDefault(o => o.Slug == slug)
                       ?? await _db.Organizations.FirstOrDefaultAsync(o => o.Slug == slug, ct);
@@ -364,14 +364,6 @@ namespace ESPORTSNews.Services.Esports
 
         private async Task SyncRosterAsync(DataProvider provider, Team team, IReadOnlyList<ProviderPerson> roster, CancellationToken ct)
         {
-            // Kadrosu Liquipedia'dan gelen takımlarda (koç ve geçmiş dahil daha eksiksiz) kadroya dokunma.
-            if (provider != DataProvider.Liquipedia &&
-                await _db.RosterMemberships.AnyAsync(r => r.TeamId == team.Id && r.Source == DataProvider.Liquipedia, ct))
-            {
-                team.RosterSyncedAt = DateTime.UtcNow;
-                return;
-            }
-
             var current = await _db.RosterMemberships
                 .Where(r => r.TeamId == team.Id && r.EndDate == null && r.Source == provider)
                 .ToListAsync(ct);

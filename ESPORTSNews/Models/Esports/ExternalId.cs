@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace ESPORTSNews.Models.Esports
 {
     /// <summary>
-    /// Yerel kaydın harici sağlayıcıdaki karşılığı. Aynı takımın PandaScore ve Liquipedia
+    /// Yerel kaydın harici sağlayıcıdaki karşılığı. Aynı takımın farklı sağlayıcılardaki
     /// kayıtlarını tek bir yerel kayıtta birleştirmek için kullanılır.
     /// </summary>
     public class ExternalId

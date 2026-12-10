@@ -49,7 +49,7 @@ namespace ESPORTSNews.Models.Esports
     {
         Seed = 0,
         PandaScore = 1,
-        Liquipedia = 2,
+        // 2: eskiden Liquipedia, kullanılmıyor
         Twitch = 3,
         Kick = 4
     }

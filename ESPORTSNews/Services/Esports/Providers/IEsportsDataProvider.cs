@@ -10,7 +10,7 @@ namespace ESPORTSNews.Services.Esports.Providers
     }
 
     /// <summary>
-    /// E-spor veri kaynağı soyutlaması. PandaScore bugünkü uygulama; ileride Liquipedia, GRID
+    /// E-spor veri kaynağı soyutlaması. PandaScore bugünkü uygulama; ileride GRID
     /// ya da ücretli bir sağlayıcı aynı arayüzle eklenebilir ve senkron servisi değişmez.
     /// </summary>
     public interface IEsportsDataProvider

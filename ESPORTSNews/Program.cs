@@ -4,7 +4,6 @@ using ESPORTSNews.Services;
 using ESPORTSNews.Services.Esports;
 using ESPORTSNews.Services.Esports.Providers;
 using ESPORTSNews.Services.Esports.Streams;
-using ESPORTSNews.Services.Esports.Liquipedia;
 using ESPORTSNews.Services.Live;
 using ESPORTSNews.Services.Community;
 using ESPORTSNews.Services.Security;
@@ -49,12 +48,6 @@ builder.Services.AddScoped<EsportsQueryService>();
 builder.Services.AddHostedService<EsportsSyncWorker>();
 builder.Services.AddScoped<EsportsSearchService>();
 
-// Liquipedia: koç, analist ve kadro geçmişi
-builder.Services.Configure<LiquipediaOptions>(builder.Configuration.GetSection(LiquipediaOptions.SectionName));
-builder.Services.AddHttpClient<LiquipediaClient>(c => c.Timeout = TimeSpan.FromSeconds(30))
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.GZip });
-builder.Services.AddScoped<LiquipediaRosterSync>();
-builder.Services.AddHostedService<LiquipediaWorker>();
 
 // Canlı yayınlar ve izleyici sayıları (Twitch, Kick): platformlar değiştirilebilir (ILiveStreamSource)
 builder.Services.Configure<LiveStreamOptions>(builder.Configuration.GetSection(LiveStreamOptions.SectionName));

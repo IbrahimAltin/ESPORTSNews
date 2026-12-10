@@ -67,7 +67,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("PostId", "CreatedAt");
 
-                    b.ToTable("Comments", (string)null);
+                    b.ToTable("Comments");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.CommentLike", b =>
@@ -91,7 +91,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("CommentId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CommentLikes", (string)null);
+                    b.ToTable("CommentLikes");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Community", b =>
@@ -132,7 +132,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Communities", (string)null);
+                    b.ToTable("Communities");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.CommunityMember", b =>
@@ -159,7 +159,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("CommunityId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("CommunityMembers", (string)null);
+                    b.ToTable("CommunityMembers");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.ContactMessage", b =>
@@ -242,7 +242,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Status", "CreatedAt");
 
-                    b.ToTable("ContactMessages", (string)null);
+                    b.ToTable("ContactMessages");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Poll", b =>
@@ -271,7 +271,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("PostId");
 
-                    b.ToTable("Polls", (string)null);
+                    b.ToTable("Polls");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PollOption", b =>
@@ -297,7 +297,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("PollId");
 
-                    b.ToTable("PollOptions", (string)null);
+                    b.ToTable("PollOptions");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PollVote", b =>
@@ -329,7 +329,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("PollId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("PollVotes", (string)null);
+                    b.ToTable("PollVotes");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Post", b =>
@@ -403,7 +403,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("CommunityId", "IsHidden", "LastActivityAt");
 
-                    b.ToTable("Posts", (string)null);
+                    b.ToTable("Posts");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PostFollow", b =>
@@ -430,7 +430,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("PostId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("PostFollows", (string)null);
+                    b.ToTable("PostFollows");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.PostLike", b =>
@@ -457,7 +457,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("PostId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("PostLikes", (string)null);
+                    b.ToTable("PostLikes");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Report", b =>
@@ -501,7 +501,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("ResolvedAt", "CreatedAt");
 
-                    b.ToTable("Reports", (string)null);
+                    b.ToTable("Reports");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.RoleAudit", b =>
@@ -538,7 +538,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("UserId", "CreatedAt");
 
-                    b.ToTable("RoleAudits", (string)null);
+                    b.ToTable("RoleAudits");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.ExternalId", b =>
@@ -570,7 +570,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Provider", "EntityType", "ExternalKey")
                         .IsUnique();
 
-                    b.ToTable("ExternalIds", (string)null);
+                    b.ToTable("ExternalIds");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.FavoriteTeam", b =>
@@ -597,7 +597,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("UserId", "TeamId")
                         .IsUnique();
 
-                    b.ToTable("FavoriteTeams", (string)null);
+                    b.ToTable("FavoriteTeams");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Game", b =>
@@ -650,7 +650,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Games", (string)null);
+                    b.ToTable("Games");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.GameViewerSnapshot", b =>
@@ -680,7 +680,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("GameId", "CapturedAt");
 
-                    b.ToTable("GameViewerSnapshots", (string)null);
+                    b.ToTable("GameViewerSnapshots");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.LiveStream", b =>
@@ -812,7 +812,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Status", "ScheduledAt");
 
-                    b.ToTable("Matches", (string)null);
+                    b.ToTable("Matches");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.MatchOpponent", b =>
@@ -842,7 +842,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("MatchId", "TeamId")
                         .IsUnique();
 
-                    b.ToTable("MatchOpponents", (string)null);
+                    b.ToTable("MatchOpponents");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Notification", b =>
@@ -888,7 +888,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("UserId", "ReadAt", "CreatedAt");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Organization", b =>
@@ -924,7 +924,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Organizations", (string)null);
+                    b.ToTable("Organizations");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Person", b =>
@@ -963,7 +963,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Nickname");
 
-                    b.ToTable("People", (string)null);
+                    b.ToTable("People");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.RosterMembership", b =>
@@ -1002,7 +1002,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("TeamId", "PersonId", "Role", "EndDate");
 
-                    b.ToTable("RosterMemberships", (string)null);
+                    b.ToTable("RosterMemberships");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.StreamSnapshot", b =>
@@ -1026,7 +1026,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("StreamId", "CapturedAt");
 
-                    b.ToTable("StreamSnapshots", (string)null);
+                    b.ToTable("StreamSnapshots");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Team", b =>
@@ -1043,9 +1043,6 @@ namespace ESPORTSNews.Migrations
 
                     b.Property<int>("GameId")
                         .HasColumnType("int");
-
-                    b.Property<DateTime?>("LiquipediaSyncedAt")
-                        .HasColumnType("datetime2");
 
                     b.Property<string>("LogoUrl")
                         .HasMaxLength(512)
@@ -1087,7 +1084,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("GameId", "Slug")
                         .IsUnique();
 
-                    b.ToTable("Teams", (string)null);
+                    b.ToTable("Teams");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Tournament", b =>
@@ -1141,7 +1138,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("GameId", "Status");
 
-                    b.ToTable("Tournaments", (string)null);
+                    b.ToTable("Tournaments");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.User", b =>
@@ -1196,7 +1193,7 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Comment", b =>
