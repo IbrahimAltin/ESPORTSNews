@@ -1,0 +1,122 @@
+/* ---------- Sol kenar çubuğu (Faz 9b) ----------
+   html[data-sidebar="open"]  : geniş (logolar + isimler)
+   html[data-sidebar="mini"]  : dar (yalnızca simgeler ve logolar)
+   992px altında çekmece olarak açılır (html.sb-drawer). */
+:root { --es-header-h: 58px; --sb-w: 244px; --sb-mini: 72px; }
+
+.es-header-inner { padding-left: 14px; padding-right: 18px; }
+.es-sb-open {
+    display: none; align-items: center; justify-content: center; width: 38px; height: 38px; margin-right: 6px;
+    border-radius: 10px; border: 1px solid var(--es-border-strong); background: transparent; color: var(--es-text-2);
+}
+.es-sb-open:hover { color: #fff; border-color: var(--es-green); }
+.es-sb-open svg { width: 20px; height: 20px; }
+
+.es-shell { display: flex; flex: 1 0 auto; align-items: stretch; min-height: 0; }
+.es-content { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.es-content > .container { flex: 1 0 auto; max-width: 1200px; }
+
+.es-sidebar {
+    position: sticky; top: var(--es-header-h); align-self: flex-start;
+    width: var(--sb-w); flex: 0 0 auto; height: calc(100vh - var(--es-header-h));
+    overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+    background: var(--es-bg-2); border-right: 1px solid var(--es-border);
+    transition: width .22s ease;
+}
+.es-sidebar::-webkit-scrollbar { width: 6px; }
+.sb-inner { padding: 8px 10px 24px; display: flex; flex-direction: column; gap: 4px; }
+
+.sb-toggle {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; margin-bottom: 2px;
+    background: none; border: 0; border-radius: 8px; color: var(--es-muted); font-size: 12.5px; text-align: left;
+}
+.sb-toggle:hover { background: var(--es-surface-2); color: #fff; }
+.sb-toggle svg { width: 18px; height: 18px; flex: 0 0 auto; transition: transform .22s; }
+
+.sb-sec { padding: 6px 0 8px; border-top: 1px solid var(--es-border); }
+.sb-sec:first-of-type { border-top: 0; }
+.sb-head {
+    display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px;
+    color: var(--es-text); text-decoration: none; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+.sb-head:hover, .sb-head.active { background: var(--es-surface-2); color: #fff; }
+.sb-head.active .sb-ico { color: var(--es-green); }
+.sb-ico { width: 22px; height: 22px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; color: var(--es-text-2); }
+.sb-ico svg { width: 20px; height: 20px; }
+.sb-ico .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--es-red); animation: es-pulse 1.6s infinite; }
+.sb-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--es-red); color: #fff; font-size: 11px; line-height: 18px; text-align: center; letter-spacing: 0; }
+
+.sb-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.sb-empty { padding: 4px 10px 2px 42px; color: var(--es-muted); font-size: 12.5px; }
+
+/* Canlı maç: iki logo karşılıklı */
+.sb-match { display: block; padding: 7px 8px; border-radius: 10px; text-decoration: none; color: var(--es-text); transition: background .15s; }
+.sb-match:hover { background: var(--es-surface-2); color: #fff; }
+.sb-pair { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.sb-side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sb-side img { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; background: var(--es-surface); padding: 2px; }
+.sb-side small { max-width: 100%; font-size: 11px; color: var(--es-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-score { flex: 0 0 auto; align-self: center; margin-top: -14px; font-size: 13px; color: #fff; font-variant-numeric: tabular-nums; }
+.sb-score b { font-weight: 700; }
+.sb-score i { display: none; font-style: normal; color: var(--es-muted); }
+.sb-sub { display: block; margin-top: 3px; text-align: center; font-size: 11px; color: var(--es-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-more { display: block; padding: 4px 10px; font-size: 12px; color: var(--es-text-2); text-decoration: none; text-align: center; }
+.sb-more:hover { color: var(--es-green); }
+
+/* Takım / oyun / turnuva satırı */
+.sb-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; text-decoration: none; color: var(--es-text); transition: background .15s; }
+.sb-item:hover, .sb-item.active { background: var(--es-surface-2); color: #fff; }
+.sb-thumb { position: relative; flex: 0 0 auto; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; }
+.sb-thumb img { width: 30px; height: 30px; object-fit: contain; border-radius: 50%; background: var(--es-surface); padding: 2px; }
+.sb-thumb-sq img { border-radius: 7px; object-fit: cover; padding: 0; }
+.sb-initials { width: 30px; height: 30px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; background: var(--es-surface-3); color: var(--es-text-2); font-size: 11px; font-weight: 700; }
+.sb-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--es-red); border: 2px solid var(--es-bg-2); }
+.sb-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.sb-text b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-text small { font-size: 11.5px; color: var(--es-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-tier { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 700; line-height: 15px; background: var(--es-surface-3); color: var(--es-text-2); }
+.sb-tier-s { background: rgba(255, 196, 0, .16); color: #ffcf40; }
+.sb-tier-a { background: var(--es-green-bg); color: var(--es-green); }
+.sb-all { display: block; padding: 5px 10px 0 50px; font-size: 12.5px; color: var(--es-text-2); text-decoration: none; }
+.sb-all:hover { color: var(--es-green); }
+
+/* Dar mod (masaüstü) */
+@media (min-width: 992px) {
+    html[data-sidebar="mini"] .es-sidebar { width: var(--sb-mini); }
+    html[data-sidebar="mini"] .sb-inner { padding-left: 6px; padding-right: 6px; }
+    html[data-sidebar="mini"] .sb-label,
+    html[data-sidebar="mini"] .sb-text,
+    html[data-sidebar="mini"] .sb-sub,
+    html[data-sidebar="mini"] .sb-all,
+    html[data-sidebar="mini"] .sb-empty,
+    html[data-sidebar="mini"] .sb-side small,
+    html[data-sidebar="mini"] .sb-score b { display: none; }
+    html[data-sidebar="mini"] .sb-toggle { justify-content: center; padding: 8px 0; }
+    html[data-sidebar="mini"] .sb-toggle svg { transform: rotate(180deg); }
+    html[data-sidebar="mini"] .sb-head { justify-content: center; padding: 8px 0; position: relative; }
+    html[data-sidebar="mini"] .sb-count { position: absolute; top: 0; right: 2px; min-width: 16px; padding: 0 4px; line-height: 15px; font-size: 10px; }
+    html[data-sidebar="mini"] .sb-match { padding: 6px 2px; }
+    html[data-sidebar="mini"] .sb-pair { gap: 1px; align-items: center; }
+    html[data-sidebar="mini"] .sb-side img { width: 24px; height: 24px; padding: 1px; }
+    html[data-sidebar="mini"] .sb-score { margin-top: 0; font-size: 11px; }
+    html[data-sidebar="mini"] .sb-score i { display: inline; }
+    html[data-sidebar="mini"] .sb-item { justify-content: center; padding: 6px 0; }
+    html[data-sidebar="mini"] .sb-more { padding: 2px 0; font-size: 11px; }
+}
+
+/* Mobil: çekmece */
+@media (max-width: 991.98px) {
+    .es-sb-open { display: inline-flex; }
+    .es-sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0; height: 100vh; z-index: 1100; width: min(290px, 86vw);
+        transform: translateX(-102%); transition: transform .25s ease; box-shadow: var(--es-shadow);
+    }
+    html.sb-drawer .es-sidebar { transform: none; }
+    html.sb-drawer { overflow: hidden; }
+    .es-sb-backdrop { position: fixed; inset: 0; z-index: 1090; background: rgba(0, 0, 0, .55); }
+    .sb-toggle svg { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .es-sidebar, .sb-toggle svg { transition: none; }
+}
+.es-sidebar { view-transition-name: es-sidebar; }

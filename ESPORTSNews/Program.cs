@@ -96,6 +96,8 @@ builder.Services.AddScoped<ESPORTSNews.Services.Pickem.PickemService>();
 builder.Services.Configure<ESPORTSNews.Services.Community.AutoPostOptions>(builder.Configuration.GetSection(ESPORTSNews.Services.Community.AutoPostOptions.SectionName));
 builder.Services.AddScoped<ESPORTSNews.Services.Community.AutoPostService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Reports.StreamReportService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ESPORTSNews.Services.Layout.SidebarService>();
 builder.Services.AddSingleton<ESPORTSNews.Services.Push.VapidKeys>();
 builder.Services.AddHttpClient("webpush", c => c.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddSingleton<ESPORTSNews.Services.Push.WebPushService>();

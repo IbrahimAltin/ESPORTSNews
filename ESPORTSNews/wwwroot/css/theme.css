@@ -144,11 +144,4 @@ a:hover { color: var(--es-green-2); }
     .nav-search input { width: 150px; }
     .nav-search input:focus { width: 190px; }
 }
-@media (min-width: 992px) and (max-width: 1200px) {
-    .es-nav .nav-link { padding: 8px 6px !important; font-size: 14.5px; }
-    .nav-search input { width: 40px; padding-right: 6px; cursor: pointer; }
-    .nav-search input::placeholder { color: transparent; }
-    .nav-search input:focus { width: 170px; cursor: text; }
-    .nav-search input:focus::placeholder { color: var(--es-muted); }
-    .auth-links a { padding-left: 11px !important; padding-right: 11px !important; font-size: 13.5px; }
-}
+

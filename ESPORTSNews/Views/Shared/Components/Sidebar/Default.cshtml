@@ -1,0 +1,146 @@
+@model ESPORTSNews.Services.Layout.SidebarModel
+@using ESPORTSNews.Services.Layout
+@using ESPORTSNews.Models.Esports
+@{
+    const string Placeholder = "/images/logo/favicon.ico";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    string Compact(int n) => n >= 1_000_000 ? (n / 1_000_000d).ToString("0.#", tr) + " Mn"
+        : n >= 1000 ? (n / 1000d).ToString("0.#", tr) + " B" : n.ToString(tr);
+    string Short(SidebarTeam? t) => t == null ? "TBD" : (!string.IsNullOrWhiteSpace(t.Acronym) ? t.Acronym! : t.Name);
+    string Initials(string s) => string.Concat(s.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    var istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+}
+<div class="sb-inner" data-sidebar-content>
+    <button type="button" class="sb-toggle" data-sidebar-toggle aria-controls="es-sidebar" title="Kenar çubuğunu daralt / genişlet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span class="sb-label">Daralt</span>
+    </button>
+
+    <section class="sb-sec" aria-label="Canlı maçlar">
+        <a class="sb-head" href="/Canli" title="Canlı maçlar">
+            <span class="sb-ico sb-ico-live"><span class="live-dot"></span></span>
+            <span class="sb-label">Canlı</span>
+            @if (Model.LiveTotal > 0) { <span class="sb-count">@Model.LiveTotal</span> }
+        </a>
+        @if (Model.Live.Count == 0)
+        {
+            <div class="sb-empty">Şu an canlı maç yok</div>
+        }
+        else
+        {
+            <ul class="sb-list">
+                @foreach (var m in Model.Live)
+                {
+                    var score = m.ScoreA != null || m.ScoreB != null ? $"{m.ScoreA ?? 0} : {m.ScoreB ?? 0}" : "vs";
+                    var tip = $"{m.A?.Name ?? "TBD"} {score} {m.B?.Name ?? "TBD"} · {m.Tournament}" + (m.Viewers > 0 ? $" · {m.Viewers.ToString("N0", tr)} izleyici" : "");
+                    <li>
+                        <a class="sb-match" href="/Canli?game=@m.GameSlug" title="@tip" data-flash-key="sb-m-@m.Id" data-flash-value="@score">
+                            <span class="sb-pair">
+                                <span class="sb-side">
+                                    <img src="@(m.A?.LogoUrl ?? Placeholder)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                                    <small>@Short(m.A)</small>
+                                </span>
+                                <span class="sb-score"><b>@score</b><i>–</i></span>
+                                <span class="sb-side">
+                                    <img src="@(m.B?.LogoUrl ?? Placeholder)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                                    <small>@Short(m.B)</small>
+                                </span>
+                            </span>
+                            <span class="sb-sub">@m.GameName@(m.Viewers > 0 ? " · 👁 " + Compact(m.Viewers) : "")</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+            @if (Model.LiveTotal > Model.Live.Count)
+            {
+                <a class="sb-more" href="/Canli" title="Tüm canlı maçlar">+@(Model.LiveTotal - Model.Live.Count) <span class="sb-label">maç daha</span></a>
+            }
+        }
+    </section>
+
+    <section class="sb-sec" aria-label="Takımlar">
+        <a class="sb-head" href="/Teams" title="Takımlar">
+            <span class="sb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg></span>
+            <span class="sb-label">Takımlar</span>
+        </a>
+        <ul class="sb-list">
+            @foreach (var t in Model.Teams)
+            {
+                <li>
+                    <a class="sb-item" href="/Teams/Details/@t.Team.Id" title="@t.Team.Name · @t.GameName@(t.Wins > 0 ? $" · son 90 günde {t.Wins} galibiyet" : "")">
+                        <span class="sb-thumb">
+                            <img src="@(t.Team.LogoUrl ?? Placeholder)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                            @if (t.IsLive) { <span class="sb-dot" title="Şu an maçta"></span> }
+                        </span>
+                        <span class="sb-text"><b>@t.Team.Name</b><small>@t.GameName</small></span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <a class="sb-all" href="/Teams">Tümünü göster</a>
+    </section>
+
+    <section class="sb-sec" aria-label="Oyunlar">
+        <a class="sb-head" href="/Games" title="Oyunlar">
+            <span class="sb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9h4M8 7v4M15 10h.01M18 8h.01M7.5 5h9A4.5 4.5 0 0 1 21 9.5v3.7a2.8 2.8 0 0 1-5 1.7L14.8 13H9.2L8 14.9a2.8 2.8 0 0 1-5-1.7V9.5A4.5 4.5 0 0 1 7.5 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <span class="sb-label">Oyunlar</span>
+        </a>
+        <ul class="sb-list">
+            @foreach (var g in Model.Games)
+            {
+                <li>
+                    <a class="sb-item" href="/Games/Details/@g.Slug" title="@g.Name@(g.Viewers > 0 ? $" · {g.Viewers.ToString("N0", tr)} izleyici" : "")">
+                        <span class="sb-thumb sb-thumb-sq">
+                            <img src="@(g.ImageUrl ?? Placeholder)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                            @if (g.LiveMatches > 0) { <span class="sb-dot"></span> }
+                        </span>
+                        <span class="sb-text">
+                            <b>@g.Name</b>
+                            <small>@(g.Viewers > 0 ? "👁 " + Compact(g.Viewers) : "Yayın yok")@(g.LiveMatches > 0 ? $" · {g.LiveMatches} canlı" : "")</small>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <a class="sb-all" href="/Games">Tümünü göster</a>
+    </section>
+
+    <section class="sb-sec" aria-label="Turnuvalar">
+        <a class="sb-head" href="/Tournament" title="Turnuvalar">
+            <span class="sb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+            <span class="sb-label">Turnuvalar</span>
+        </a>
+        @if (Model.Tournaments.Count == 0)
+        {
+            <div class="sb-empty">Devam eden turnuva yok</div>
+        }
+        <ul class="sb-list">
+            @foreach (var t in Model.Tournaments)
+            {
+                var when = t.Status == TournamentStatus.Running
+                    ? (t.LiveMatches > 0 ? "Canlı" : "Devam ediyor")
+                    : t.BeginAt is DateTime b ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(b, DateTimeKind.Utc), istanbul).ToString("d MMM", tr) + "'de başlıyor" : "Yakında";
+                <li>
+                    <a class="sb-item" href="/Tournament?game=@t.GameSlug&amp;q=@Uri.EscapeDataString(t.Query)" title="@t.Name · @t.GameName@(t.Tier != null ? $" · {t.Tier.ToUpperInvariant()} seviye" : "") · @when">
+                        <span class="sb-thumb sb-thumb-sq">
+                            @if (!string.IsNullOrEmpty(t.ImageUrl))
+                            {
+                                <img src="@t.ImageUrl" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                            }
+                            else
+                            {
+                                <span class="sb-initials">@Initials(t.Name)</span>
+                            }
+                            @if (t.LiveMatches > 0) { <span class="sb-dot"></span> }
+                        </span>
+                        <span class="sb-text">
+                            <b>@t.Name</b>
+                            <small>@if (t.Tier != null) { <span class="sb-tier sb-tier-@t.Tier.ToLowerInvariant()">@t.Tier.ToUpperInvariant()</span> }@t.GameName · @when</small>
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+        <a class="sb-all" href="/Tournament">Tümünü göster</a>
+    </section>
+</div>
