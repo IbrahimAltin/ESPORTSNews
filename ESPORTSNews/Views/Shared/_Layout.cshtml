@@ -40,7 +40,7 @@
                         <li class="nav-item"><a class="nav-link @Active("Teams")" asp-area="" asp-controller="Teams" asp-action="Index">Takımlar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Tournament")" asp-area="" asp-controller="Tournament" asp-action="Index">Turnuvalar</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Community")" href="/Community">Topluluk</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("About")" asp-area="" asp-controller="About" asp-action="Index">Hakkında</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Pickem")" href="/Tahmin">Tahmin</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Contact")" href="/Contact">İletişim</a></li>
                     </ul>
                     <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
@@ -60,6 +60,7 @@
                                 <a class="username-display nav-link dropdown-toggle" href="#" id="usernameDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">@username</a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="usernameDropdown">
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">★ Favorilerim</a></li>
+                                    <li><a class="dropdown-item" href="/Tahmin/Tahminlerim">🎯 Tahminlerim ve puanlarım</a></li>
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">Bildirimler</a></li>
                                     <li><a class="dropdown-item" href="/Community?feed=joined">Topluluklarım</a></li>
                                     @if (sessionUser?.CanPost == true)

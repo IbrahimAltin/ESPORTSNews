@@ -50,6 +50,8 @@ namespace ESPORTSNews.Services.Esports
                     var sync = scope.ServiceProvider.GetRequiredService<EsportsSyncService>();
                     await sync.SyncAllAsync(stoppingToken);
                     await scope.ServiceProvider.GetRequiredService<MatchNotificationService>().ProcessAsync(stoppingToken);
+                    // Biten maçların Pick'em tahminlerini sonuçlandır (Faz 8).
+                    await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Pickem.PickemService>().SettleAsync(stoppingToken);
                     await scope.ServiceProvider.GetRequiredService<LiveNotifier>().LiveUpdatedAsync("matches", stoppingToken);
 
                     if (DateTime.UtcNow >= nextCatalog)

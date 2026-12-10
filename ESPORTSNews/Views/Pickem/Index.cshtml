@@ -1,0 +1,184 @@
+@using ESPORTSNews.Services.Pickem
+@model ESPORTSNews.Models.Pickem.PickemIndexViewModel
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string Local(DateTime? d) => d == null ? "" : TimeZoneInfo.ConvertTimeFromUtc(d.Value, tz).ToString("dd.MM HH:mm");
+    var focus = TempData["PickemMatch"] as int?;
+    var message = TempData["PickemMessage"] as string;
+    var error = TempData["PickemError"] as string;
+    const string placeholder = "/images/logo/favicon.ico";
+}
+
+<div class="es-main">
+    <section class="pk-hero">
+        <div>
+            <h1 class="es-heading" style="text-align:left;margin:0">Tahmin Ligi</h1>
+            <p class="es-muted">Maç başlamadan kazananı seç, istersen seri skorunu da tahmin et. Doğru tahminler sadakat puanı kazandırır.</p>
+        </div>
+        <partial name="_PickemNav" />
+    </section>
+
+    <div class="pk-layout">
+        <div>
+            <div class="es-chips" style="justify-content:flex-start;margin:0 0 14px">
+                <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" href="/Tahmin">Tümü</a>
+                @foreach (var g in Model.Games)
+                {
+                    <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" href="/Tahmin?game=@g.Slug">@g.Name</a>
+                }
+            </div>
+
+            @if (!Model.SignedIn)
+            {
+                <div class="cm-alert">Tahmin yapmak için <a href="/Account/Login">giriş yap</a> ya da <a href="/Account/Register">ücretsiz kayıt ol</a>.</div>
+            }
+            else if (Model.Banned)
+            {
+                <div class="cm-alert error">Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan <a href="/Contact">bize yaz</a>.</div>
+            }
+
+            @if ((message ?? error) != null && !Model.Matches.Any(m => m.Id == focus))
+            {
+                <div class="cm-alert @(error != null ? "error" : "")" role="status">@(error ?? message)</div>
+            }
+
+            @if (Model.Matches.Count == 0)
+            {
+                <div class="es-empty">Önümüzdeki @Model.Options.OpenDaysAhead gün için tahmine açık maç yok.</div>
+            }
+
+            <div class="pk-list">
+                @foreach (var m in Model.Matches)
+                {
+                    var sides = m.Opponents.OrderBy(o => o.Position).ToList();
+                    Model.MyPredictions.TryGetValue(m.Id, out var mine);
+                    var scores = PickemService.ValidScores(m.BestOf).ToList();
+                    int? myLoser = mine?.PredictedScoreA == null ? null : Math.Min(mine.PredictedScoreA!.Value, mine.PredictedScoreB!.Value);
+                    <article class="pk-match @(mine != null ? "picked" : "")" id="mac-@m.Id">
+                        <header>
+                            <span class="es-muted">@m.Tournament.Game.Name · @m.Tournament.DisplayName</span>
+                            <span class="pk-time" data-countdown="@m.ScheduledAt!.Value.ToString("o")" title="@Local(m.ScheduledAt)">@Local(m.ScheduledAt)</span>
+                        </header>
+
+                        @if (focus == m.Id && (message ?? error) != null)
+                        {
+                            <div class="cm-alert @(error != null ? "error" : "")" role="status">@(error ?? message)</div>
+                        }
+
+                        <form method="post" action="/Tahmin/Kaydet" class="pk-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="matchId" value="@m.Id" />
+                            <input type="hidden" name="game" value="@Model.Game" />
+                            <fieldset class="pk-sides" disabled="@(!Model.SignedIn || Model.Banned)">
+                                <legend class="visually-hidden">Kazananı seç</legend>
+                                @foreach (var o in sides)
+                                {
+                                    <label class="pk-side">
+                                        <input type="radio" name="winnerTeamId" value="@o.TeamId" required checked="@(mine?.PredictedWinnerTeamId == o.TeamId)" />
+                                        <img src="@(o.Team.LogoUrl ?? placeholder)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@placeholder'" />
+                                        <span>@o.Team.Name</span>
+                                    </label>
+                                    @if (o.Position == sides[0].Position) { <span class="pk-vs">@(m.BestOf != null ? "Bo" + m.BestOf : "VS")</span> }
+                                }
+                            </fieldset>
+                            @if (Model.SignedIn && !Model.Banned)
+                            {
+                                <div class="pk-actions">
+                                    @if (scores.Count > 0)
+                                    {
+                                        <label class="pk-score">
+                                            <span>Seri skoru <small>(+@Model.Options.ExactScorePoints)</small></span>
+                                            <select name="loserScore" class="form-select form-select-sm">
+                                                <option value="">Tahmin yok</option>
+                                                @foreach (var s in scores)
+                                                {
+                                                    <option value="@s.Lose" selected="@(myLoser == s.Lose)">Kazanan @s.Win-@s.Lose</option>
+                                                }
+                                            </select>
+                                        </label>
+                                    }
+                                    <button type="submit" class="es-button pk-save">@(mine != null ? "Güncelle" : "Tahmin et")</button>
+                                </div>
+                            }
+                        </form>
+                        @if (mine != null)
+                        {
+                            <form method="post" action="/Tahmin/Sil" class="pk-remove">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@m.Id" />
+                                <input type="hidden" name="game" value="@Model.Game" />
+                                <span class="es-muted">✓ Tahminin kayıtlı</span>
+                                <button type="submit" class="btn btn-link btn-sm">Sil</button>
+                            </form>
+                        }
+                    </article>
+                }
+            </div>
+        </div>
+
+        <aside class="pk-side-panel">
+            @if (Model.Me != null)
+            {
+                <div class="pk-box pk-me">
+                    <div class="pk-points"><strong data-countup="@Model.Me.LoyaltyPoints">@Model.Me.LoyaltyPoints</strong><span>sadakat puanı</span></div>
+                    <div class="pk-level">@Model.Level!.Name</div>
+                    @if (Model.Level.NextAt != null)
+                    {
+                        var pct = (int)Math.Round(100.0 * (Model.Me.LoyaltyPoints - Model.Level.MinPoints) / (Model.Level.NextAt.Value - Model.Level.MinPoints));
+                        <div class="pk-progress" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"><span style="width:@pct%"></span></div>
+                        <div class="es-muted pk-small">Sonraki seviyeye @(Model.Level.NextAt - Model.Me.LoyaltyPoints) puan</div>
+                    }
+                    <div class="pk-mini">
+                        <span>🔥 Seri <strong>@Model.Me.PredictionStreak</strong></span>
+                        <span>🏆 Bu hafta <strong>@(Model.WeekRank != null ? "#" + Model.WeekRank : "—")</strong></span>
+                    </div>
+                    <a href="/Tahmin/Tahminlerim">Tahminlerim ve rozetlerim →</a>
+                </div>
+            }
+
+            <div class="pk-box">
+                <h2>Bu haftanın liderleri</h2>
+                @if (Model.WeekTop.Count == 0) { <div class="es-muted">Henüz puan kazanan yok. İlk sen ol!</div> }
+                <ol class="pk-top">
+                    @foreach (var r in Model.WeekTop)
+                    {
+                        <li><span class="pk-rank">@r.Rank</span><span class="pk-name">@r.Username</span><strong>@r.Points</strong></li>
+                    }
+                </ol>
+                <a href="/Tahmin/Liderlik">Tüm liderlik tablosu →</a>
+            </div>
+
+            <details class="pk-box pk-rules" open>
+                <summary><h2>Kurallar</h2></summary>
+                <ul>
+                    <li>Kazananı doğru bilmek: <strong>+@Model.Options.CorrectWinnerPoints</strong> puan.</li>
+                    <li>Seri skorunu da tam bilmek (Bo3 ve üstü): <strong>+@Model.Options.ExactScorePoints</strong>.</li>
+                    <li>Art arda 3 doğru tahminde seri bonusu: <strong>+@Model.Options.StreakBonusStep</strong> (en fazla +@Model.Options.StreakBonusMax).</li>
+                    <li>Toplulukta yorum: <strong>+@Model.Options.CommentPoints</strong> (günde en fazla @Model.Options.CommentDailyCap).</li>
+                    <li>Tahminler maç başlayınca kilitlenir. İptal edilen maçlar puan vermez, seriyi bozmaz.</li>
+                    <li><strong>Puanlar yalnızca katılımla kazanılır.</strong> Sitede para yatırma, puan satın alma ya da bahis yoktur; puanların parasal değeri yoktur ve paraya çevrilemez.</li>
+                </ul>
+            </details>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tahmin kapanışına kalan süre (dakikalık).
+        (function () {
+            const els = document.querySelectorAll('[data-countdown]');
+            function tick() {
+                const now = Date.now();
+                els.forEach(el => {
+                    const ms = new Date(el.dataset.countdown).getTime() - now;
+                    if (ms <= 0) { el.textContent = 'Kapandı'; el.closest('.pk-match')?.classList.add('closed'); return; }
+                    const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+                    el.textContent = 'Kapanış: ' + (d ? `${d} gün ${h} sa` : h ? `${h} sa ${mm} dk` : `${mm} dk`);
+                    el.classList.toggle('soon', ms < 3600000);
+                });
+            }
+            tick(); setInterval(tick, 30000);
+        })();
+    </script>
+}

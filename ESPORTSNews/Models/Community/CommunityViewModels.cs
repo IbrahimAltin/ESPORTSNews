@@ -104,6 +104,22 @@ namespace ESPORTSNews.Models.Community
         public int PostCount { get; set; }
         public int CommentCount { get; set; }
         public string? Message { get; set; }
+
+        // Pick'em puan yönetimi (Faz 8)
+        public List<AdminPointsRow> PointUsers { get; set; } = new();
+        public List<ESPORTSNews.Models.Pickem.PointTransaction> PointTransactions { get; set; } = new();
+    }
+
+    public class AdminPointsRow
+    {
+        public int Id { get; set; }
+        public string Username { get; set; } = "";
+        public int Points { get; set; }
+        public int Predictions { get; set; }
+        public int Correct { get; set; }
+        public int BestStreak { get; set; }
+        public bool Banned { get; set; }
+        public DateTime EnrollmentDate { get; set; }
     }
 
     public static class CommunityDisplay

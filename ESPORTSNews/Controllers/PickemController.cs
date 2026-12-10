@@ -1,0 +1,124 @@
+using ESPORTSNews.Data;
+using ESPORTSNews.Models.Pickem;
+using ESPORTSNews.Services.Live;
+using ESPORTSNews.Services.Pickem;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ESPORTSNews.Controllers
+{
+    /// <summary>
+    /// Pick'em tahmin ligi (Faz 8): üyeler maç başlamadan kazananı (isteğe bağlı seri skorunu) tahmin eder,
+    /// doğru tahminler sadakat puanı kazandırır. Para yatırma, puan satın alma ya da bahis yoktur.
+    /// </summary>
+    [Route("Tahmin")]
+    public class PickemController : Controller
+    {
+        private readonly AppDbContext _db;
+        private readonly CurrentUser _current;
+        private readonly PickemService _pickem;
+
+        public PickemController(AppDbContext db, CurrentUser current, PickemService pickem)
+        {
+            _db = db;
+            _current = current;
+            _pickem = pickem;
+        }
+
+        // GET /Tahmin?game=cs2
+        [HttpGet("")]
+        [HttpGet("/Pickem")]
+        public async Task<IActionResult> Index(string? game, CancellationToken ct)
+        {
+            ViewData["Title"] = "Tahmin Ligi";
+            var now = DateTime.UtcNow;
+            var user = await _current.GetAsync(ct);
+            var vm = new PickemIndexViewModel { Game = game, SignedIn = user != null, Options = _pickem.Options };
+
+            vm.Matches = await _pickem.OpenMatchesQuery(now, game).Take(60).AsSplitQuery().ToListAsync(ct);
+            vm.Games = await _pickem.OpenMatchesQuery(now, null).Select(m => m.Tournament.Game).Distinct()
+                .OrderBy(g => g.DisplayOrder).ThenBy(g => g.Name).ToListAsync(ct);
+
+            if (user != null)
+            {
+                var ids = vm.Matches.Select(m => m.Id).ToList();
+                vm.MyPredictions = await _db.Predictions.AsNoTracking()
+                    .Where(p => p.UserId == user.Id && ids.Contains(p.MatchId)).ToDictionaryAsync(p => p.MatchId, ct);
+                vm.Me = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == user.Id, ct);
+                vm.Banned = vm.Me?.PickemBanned == true;
+                vm.Level = PickemService.LevelFor(vm.Me?.LoyaltyPoints ?? 0);
+            }
+            var week = await _pickem.LeaderboardAsync(LeaderboardPeriod.Week, 500, ct);
+            vm.WeekTop = week.Take(5).ToList();
+            if (user != null) vm.WeekRank = week.FirstOrDefault(r => r.UserId == user.Id)?.Rank;
+            return View(vm);
+        }
+
+        // POST /Tahmin/Kaydet
+        [HttpPost("Kaydet")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Submit(int matchId, int winnerTeamId, int? loserScore, string? game, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            var error = await _pickem.SubmitAsync(user.Id, matchId, winnerTeamId, loserScore, ct);
+            TempData[error == null ? "PickemMessage" : "PickemError"] = error ?? "Tahminin kaydedildi. Maç başlayana kadar değiştirebilirsin.";
+            TempData["PickemMatch"] = matchId;
+            return Redirect($"/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
+        }
+
+        // POST /Tahmin/Sil
+        [HttpPost("Sil")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int matchId, string? game, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            var ok = await _pickem.RemoveAsync(user.Id, matchId, ct);
+            TempData[ok ? "PickemMessage" : "PickemError"] = ok ? "Tahminin silindi." : "Bu tahmin artık değiştirilemez.";
+            TempData["PickemMatch"] = matchId;
+            return Redirect($"/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
+        }
+
+        // GET /Tahmin/Tahminlerim
+        [HttpGet("Tahminlerim")]
+        public async Task<IActionResult> Mine(CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            ViewData["Title"] = "Tahminlerim ve puanlarım";
+            var profile = await _pickem.ProfileAsync(user.Id, ct);
+            return profile == null ? NotFound() : View(profile);
+        }
+
+        // GET /Tahmin/Liderlik?period=week|month|all
+        [HttpGet("Liderlik")]
+        public async Task<IActionResult> Leaderboard(string? period, CancellationToken ct)
+        {
+            var p = ParsePeriod(period);
+            ViewData["Title"] = "Liderlik tablosu";
+            var rows = await _pickem.LeaderboardAsync(p, 500, ct);
+            var userId = await _current.GetIdAsync(ct);
+            return View(new PickemLeaderboardViewModel
+            {
+                Period = p, Rows = rows.Take(100).ToList(), MyUserId = userId,
+                MyRow = userId == null ? null : rows.FirstOrDefault(r => r.UserId == userId)
+            });
+        }
+
+        // GET /api/v1/pickem/leaderboard?period=week&take=20
+        [HttpGet("/api/v1/pickem/leaderboard")]
+        public async Task<IActionResult> LeaderboardApi(string? period, int take = 20, CancellationToken ct = default)
+        {
+            var rows = await _pickem.LeaderboardAsync(ParsePeriod(period), Math.Clamp(take, 1, 100), ct);
+            return Json(rows.Select(r => new { r.Rank, r.Username, r.Points, r.Level }));
+        }
+
+        private static LeaderboardPeriod ParsePeriod(string? period) => period?.ToLowerInvariant() switch
+        {
+            "month" or "ay" => LeaderboardPeriod.Month,
+            "all" or "tum" or "tumu" => LeaderboardPeriod.All,
+            _ => LeaderboardPeriod.Week
+        };
+    }
+}

@@ -161,6 +161,58 @@ namespace ESPORTSNews.Controllers
             return RedirectToAction(nameof(Users));
         }
 
+        // GET /Admin/Puanlar?q=  → Pick'em puanları, düzeltme ve hile önlemi (Admin ve üstü)
+        [HttpGet("Admin/Puanlar")]
+        public async Task<IActionResult> Points(string? q, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            if (!user.CanModerate) return StatusCode(403, StaffOnly);
+            ViewData["Title"] = "Yönetim: Puanlar";
+            var query = _db.Users.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(q)) query = query.Where(u => u.Username.Contains(q));
+            var rows = await query.OrderByDescending(u => u.LoyaltyPoints).ThenBy(u => u.Username).Take(100)
+                .Select(u => new AdminPointsRow
+                {
+                    Id = u.Id, Username = u.Username, Points = u.LoyaltyPoints, BestStreak = u.BestPredictionStreak,
+                    Banned = u.PickemBanned, EnrollmentDate = u.EnrollmentDate,
+                    Predictions = _db.Predictions.Count(p => p.UserId == u.Id),
+                    Correct = _db.Predictions.Count(p => p.UserId == u.Id && p.Status == ESPORTSNews.Models.Pickem.PredictionStatus.Correct)
+                }).ToListAsync(ct);
+            var tx = await _db.PointTransactions.AsNoTracking().Include(t => t.User)
+                .Where(t => string.IsNullOrWhiteSpace(q) || t.User.Username.Contains(q!))
+                .OrderByDescending(t => t.CreatedAt).Take(50).ToListAsync(ct);
+            return View(await BaseAsync(user, ct, vm => { vm.PointUsers = rows; vm.PointTransactions = tx; vm.Query = q; }));
+        }
+
+        // POST /Admin/AdjustPoints  (Admin ve üstü; açıklama zorunlu, deftere yazılır)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdjustPoints(int userId, int amount, string? note, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user?.CanModerate != true) return StatusCode(403);
+            var pickem = HttpContext.RequestServices.GetRequiredService<ESPORTSNews.Services.Pickem.PickemService>();
+            var error = await pickem.AdjustAsync(userId, amount, note ?? "", user.Id, ct);
+            TempData["AdminMessage"] = error ?? $"Puan düzeltmesi kaydedildi ({(amount > 0 ? "+" : "")}{amount}).";
+            return Redirect("/Admin/Puanlar");
+        }
+
+        // POST /Admin/PickemBan  (Admin ve üstü): tahmin liginden çıkar / geri al
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PickemBan(int userId, bool banned, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user?.CanModerate != true) return StatusCode(403);
+            var target = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
+            if (target == null) return NotFound();
+            target.PickemBanned = banned;
+            await _db.SaveChangesAsync(ct);
+            TempData["AdminMessage"] = banned ? $"{target.Username} tahmin liginden çıkarıldı." : $"{target.Username} tahmin ligine geri alındı.";
+            return Redirect("/Admin/Puanlar");
+        }
+
         // GET /Admin/Communities  (yalnızca Admin)
         public async Task<IActionResult> Communities(CancellationToken ct)
         {

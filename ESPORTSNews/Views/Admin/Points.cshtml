@@ -1,0 +1,56 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+@using ESPORTSNews.Services.Pickem
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string Local(DateTime d) => TimeZoneInfo.ConvertTimeFromUtc(d, tz).ToString("dd.MM.yyyy HH:mm");
+}
+<div class="es-main es-section">
+    <partial name="_AdminNav" model="Model" />
+    <p class="es-muted">Tahmin ligi puanları. Düzeltmeler açıklamasıyla birlikte deftere yazılır. Liginden çıkarılan üye tahmin yapamaz ve liderlik tablosunda görünmez.
+        Kısa sürede açılmış, çok yüksek isabetli çok sayıda yeni hesap çoklu hesap belirtisi olabilir.</p>
+    <form method="get" action="/Admin/Puanlar" class="cm-search" style="max-width:360px;margin-bottom:14px">
+        <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Kullanıcı adı ara..." />
+    </form>
+    <div class="table-responsive">
+        <table class="es-history cm-table">
+            <thead><tr><th>Kullanıcı</th><th>Puan</th><th>Tahmin (doğru)</th><th>En iyi seri</th><th>Kayıt</th><th>Düzeltme</th><th>Durum</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model.PointUsers)
+                {
+                    <tr>
+                        <td><strong>@u.Username</strong></td>
+                        <td>@u.Points</td>
+                        <td>@u.Predictions (@u.Correct)</td>
+                        <td>@u.BestStreak</td>
+                        <td>@Local(u.EnrollmentDate)</td>
+                        <td>
+                            <form method="post" action="/Admin/AdjustPoints" class="cm-inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <input type="number" name="amount" class="form-control form-control-sm" style="width:80px" placeholder="±" required />
+                                <input type="text" name="note" class="form-control form-control-sm" style="width:160px" placeholder="Açıklama" maxlength="200" required />
+                                <button class="btn btn-sm btn-outline-light" type="submit">Uygula</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form method="post" action="/Admin/PickemBan" class="cm-inline-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@u.Id" />
+                                <input type="hidden" name="banned" value="@(u.Banned ? "false" : "true")" />
+                                <button class="btn btn-sm @(u.Banned ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(u.Banned ? "Lige geri al" : "Ligden çıkar")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="es-subheading">Son puan hareketleri</h2>
+    <ul class="pk-ledger">
+        @foreach (var t in Model.PointTransactions)
+        {
+            <li><span class="amt @(t.Amount < 0 ? "neg" : "")">@(t.Amount > 0 ? "+" : "")@t.Amount</span><span><strong>@t.User.Username</strong> · @PickemService.ReasonName(t.Reason)@(string.IsNullOrEmpty(t.Note) ? "" : " · " + t.Note)</span><span class="es-muted">@Local(t.CreatedAt)</span></li>
+        }
+    </ul>
+</div>

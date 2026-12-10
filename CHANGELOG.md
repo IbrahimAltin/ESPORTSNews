@@ -2,6 +2,20 @@
 
 ## Yayınlanmamış
 
+**Tahmin Ligi ve sadakat puanları (Faz 8)**
+- Yeni `/Tahmin` sayfası: tahmine açık maçlar (7 gün), takım seçimi ve isteğe bağlı seri skoru (Bo3/Bo5), kapanışa kalan süre.
+  Tahmin maç başlayana kadar değiştirilebilir ya da silinebilir; sunucu kapanmış maça ve geçersiz takıma tahmini reddeder.
+- Puanlama (`Pickem` ayarları): doğru kazanan +10, skor tam isabet +15, her 3'lü seride +5 (en fazla +20); iptal
+  edilen maç puan vermez ve seriyi bozmaz. Topluluk yorumu +2 (24 saatte en fazla 10).
+- Sonuçlandırma veri senkronundan sonra otomatik çalışır; üyeye "Tahminin tuttu / tutmadı" bildirimi gider.
+- Puan defteri (`PointTransactions`): her hareket nedeniyle saklanır, aynı olay iki kez puan vermez.
+- Liderlik tablosu (haftalık, aylık, tüm zamanlar), seviyeler, 7 rozet, `/Tahmin/Tahminlerim` sayfası,
+  `GET /api/v1/pickem/leaderboard`.
+- Yönetim: `/Admin/Puanlar` (açıklamalı puan düzeltme, ligden çıkarma/geri alma).
+- Puanların parasal değeri yoktur: para yatırma, puan satın alma, bahis ya da paraya çevirme yoktur (sayfalarda yazılı).
+- Üst menüde "Hakkında" yerine "Tahmin" (Hakkında alt bilgide duruyor); kullanıcı menüsüne "Tahminlerim ve puanlarım".
+- Migration: `Pickem` (Predictions, PointTransactions; Users'a LoyaltyPoints, PredictionStreak, BestPredictionStreak, PickemBanned).
+
 **Canlı maç panosu, React adacıkları (Faz 7)**
 - Yeni `/Canli` (ve `/Live`) sayfası: React 19 ile yazılmış canlı maç panosu. Üst menüdeki "Canlı" artık buraya gider.
 - Oyun filtresi (adres çubuğunda `?game=` olarak saklanır), izleyiciye ya da başlama saatine göre sıralama,

@@ -47,6 +47,10 @@ namespace ESPORTSNews.Data
         public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
         public DbSet<ESPORTSNews.Models.News.NewsArticle> NewsArticles => Set<ESPORTSNews.Models.News.NewsArticle>();
 
+        // Pick'em ve sadakat puanları (Faz 8)
+        public DbSet<ESPORTSNews.Models.Pickem.Prediction> Predictions => Set<ESPORTSNews.Models.Pickem.Prediction>();
+        public DbSet<ESPORTSNews.Models.Pickem.PointTransaction> PointTransactions => Set<ESPORTSNews.Models.Pickem.PointTransaction>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -142,9 +146,24 @@ namespace ESPORTSNews.Data
                 e.HasOne(n => n.Game).WithMany().HasForeignKey(n => n.GameId).OnDelete(DeleteBehavior.SetNull);
             });
 
+            modelBuilder.Entity<ESPORTSNews.Models.Pickem.Prediction>(e =>
+            {
+                e.HasIndex(p => new { p.UserId, p.MatchId }).IsUnique();
+                e.HasIndex(p => new { p.Status, p.MatchId });
+                e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Pickem.PointTransaction>(e =>
+            {
+                e.HasIndex(t => new { t.UserId, t.Reason, t.RefId }).IsUnique();
+                e.HasIndex(t => t.CreatedAt);
+                e.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+
             foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>
                          t.ClrType.Namespace == typeof(Game).Namespace || t.ClrType.Namespace == typeof(Post).Namespace
-                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.News.NewsArticle).Namespace))
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.News.NewsArticle).Namespace
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Pickem.Prediction).Namespace))
             {
                 foreach (var prop in entity.GetProperties())
                 {

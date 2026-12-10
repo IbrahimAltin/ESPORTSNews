@@ -41,5 +41,15 @@ namespace ESPORTSNews.Models
 
         /// <summary>Moderatör tarafından susturulduysa bu tarihe kadar yorum yazamaz.</summary>
         public DateTime? MutedUntil { get; set; }
+
+        /// <summary>Sadakat puanı toplamı (PointTransactions'ın önbelleği, Faz 8). Gerçek para karşılığı yoktur.</summary>
+        public int LoyaltyPoints { get; set; }
+
+        /// <summary>Art arda doğru Pick'em tahmini sayısı ve en iyi seri.</summary>
+        public int PredictionStreak { get; set; }
+        public int BestPredictionStreak { get; set; }
+
+        /// <summary>Hile şüphesiyle Pick'em'den çıkarıldı: tahmin yapamaz, liderlik tablosunda görünmez.</summary>
+        public bool PickemBanned { get; set; }
     }
 }

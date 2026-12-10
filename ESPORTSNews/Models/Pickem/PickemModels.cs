@@ -1,0 +1,76 @@
+using System.ComponentModel.DataAnnotations;
+using ESPORTSNews.Models.Esports;
+
+namespace ESPORTSNews.Models.Pickem
+{
+    public enum PredictionStatus
+    {
+        Pending = 0,
+        Correct = 1,
+        Wrong = 2,
+        /// <summary>Maç iptal edildi ya da kazanan belirsiz: puan yok, seri bozulmaz.</summary>
+        Void = 3
+    }
+
+    /// <summary>Pick'em tahmini (Faz 8). Her üye her maç için bir tahmin yapar; maç başlayana kadar değiştirebilir.</summary>
+    public class Prediction
+    {
+        public int Id { get; set; }
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+
+        public int MatchId { get; set; }
+        public Match Match { get; set; } = null!;
+
+        public int PredictedWinnerTeamId { get; set; }
+
+        /// <summary>İsteğe bağlı seri skoru tahmini (Bo3/Bo5). Sol taraf (Position 0) ve sağ taraf.</summary>
+        public int? PredictedScoreA { get; set; }
+        public int? PredictedScoreB { get; set; }
+
+        public PredictionStatus Status { get; set; }
+        public int PointsAwarded { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? SettledAt { get; set; }
+    }
+
+    public enum PointReason
+    {
+        CorrectWinner = 0,
+        ExactScore = 1,
+        StreakBonus = 2,
+        CommunityComment = 3,
+        AdminAdjustment = 4
+    }
+
+    /// <summary>
+    /// Sadakat puanı hareketi (defter). Kullanıcının toplam puanı bu kayıtların toplamıdır; User.LoyaltyPoints önbellektir.
+    /// Puanlar yalnızca katılımla kazanılır: satın alınamaz, paraya çevrilemez, bahis değildir.
+    /// (UserId, Reason, RefId) benzersizdir; aynı olay iki kez puan vermez.
+    /// </summary>
+    public class PointTransaction
+    {
+        public long Id { get; set; }
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+
+        public int Amount { get; set; }
+        public PointReason Reason { get; set; }
+
+        /// <summary>Kaynağın kimliği, ör. "prediction:12" ya da "comment:40".</summary>
+        [MaxLength(64)]
+        public string RefId { get; set; } = "";
+
+        [MaxLength(200)]
+        public string? Note { get; set; }
+
+        /// <summary>Elle düzeltmeyi yapan yönetici.</summary>
+        public int? CreatedById { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+}

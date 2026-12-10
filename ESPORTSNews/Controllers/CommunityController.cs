@@ -268,7 +268,10 @@ namespace ESPORTSNews.Controllers
                 TempData["CommunityError"] = error;
                 return Redirect($"/Community/Post/{postId}#yorum-yaz");
             }
-            return Redirect($"/Community/Post/{postId}#yorum-{comment!.Id}");
+            // Topluluk katkısı sadakat puanı kazandırır (günlük üst sınırlı, Faz 8).
+            await HttpContext.RequestServices.GetRequiredService<ESPORTSNews.Services.Pickem.PickemService>()
+                .AwardCommentAsync(user.Id, comment!.Id, ct);
+            return Redirect($"/Community/Post/{postId}#yorum-{comment.Id}");
         }
 
         [HttpPost("EditComment/{id:int}")]

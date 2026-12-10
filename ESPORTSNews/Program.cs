@@ -89,6 +89,9 @@ else
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<LiveNotifier>();
 builder.Services.AddScoped<MatchNotificationService>();
+// Pick'em tahmin ligi ve sadakat puanları (Faz 8)
+builder.Services.Configure<ESPORTSNews.Services.Pickem.PickemOptions>(builder.Configuration.GetSection("Pickem"));
+builder.Services.AddScoped<ESPORTSNews.Services.Pickem.PickemService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddSingleton<RoleSigningKey>();

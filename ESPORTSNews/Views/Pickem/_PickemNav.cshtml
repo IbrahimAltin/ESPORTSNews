@@ -1,0 +1,6 @@
+@{ var action = ViewContext.RouteData.Values["action"]?.ToString(); }
+<div class="es-range pk-nav" role="navigation" aria-label="Tahmin ligi">
+    <a class="@(action == "Index" ? "on" : "")" href="/Tahmin">Maçlar</a>
+    <a class="@(action == "Leaderboard" ? "on" : "")" href="/Tahmin/Liderlik">Liderlik</a>
+    <a class="@(action == "Mine" ? "on" : "")" href="/Tahmin/Tahminlerim">Tahminlerim</a>
+</div>

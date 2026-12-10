@@ -23,7 +23,8 @@ namespace ESPORTSNews.Models.Esports
         NewPost = 2,
         NewComment = 3,
         Reply = 4,
-        Moderation = 5
+        Moderation = 5,
+        PickemResult = 6
     }
 
     /// <summary>Site içi bildirim (ör. favori takımın maçı başladı).</summary>

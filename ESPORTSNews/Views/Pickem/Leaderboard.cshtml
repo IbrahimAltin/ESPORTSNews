@@ -1,0 +1,65 @@
+@using ESPORTSNews.Services.Pickem
+@model ESPORTSNews.Models.Pickem.PickemLeaderboardViewModel
+@{
+    string Tab(LeaderboardPeriod p) => Model.Period == p ? "on" : "";
+    var periodName = Model.Period switch { LeaderboardPeriod.Week => "Bu hafta", LeaderboardPeriod.Month => "Bu ay", _ => "Tüm zamanlar" };
+}
+<div class="es-main">
+    <section class="pk-hero">
+        <div>
+            <h1 class="es-heading" style="text-align:left;margin:0">Liderlik tablosu</h1>
+            <p class="es-muted">@periodName · haftalık tablo her pazartesi 00:00'da (TSİ) sıfırlanır.</p>
+        </div>
+        <partial name="_PickemNav" />
+    </section>
+
+    <div class="es-range" style="margin-bottom:14px">
+        <a class="@Tab(LeaderboardPeriod.Week)" href="/Tahmin/Liderlik?period=week">Bu hafta</a>
+        <a class="@Tab(LeaderboardPeriod.Month)" href="/Tahmin/Liderlik?period=month">Bu ay</a>
+        <a class="@Tab(LeaderboardPeriod.All)" href="/Tahmin/Liderlik?period=all">Tüm zamanlar</a>
+    </div>
+
+    @if (Model.MyRow != null && !Model.Rows.Any(r => r.UserId == Model.MyUserId))
+    {
+        <div class="cm-alert">Senin sıran: #@Model.MyRow.Rank · @Model.MyRow.Points puan</div>
+    }
+
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="es-empty">Bu dönemde henüz puan kazanan yok. <a href="/Tahmin">İlk tahmini sen yap →</a></div>
+    }
+    else
+    {
+        @if (Model.Rows.Count >= 3)
+        {
+            <div class="pk-podium">
+                @foreach (var (r, cls) in new[] { (Model.Rows[1], "second"), (Model.Rows[0], "first"), (Model.Rows[2], "third") })
+                {
+                    <div class="pk-podium-step @cls">
+                        <span class="medal" aria-hidden="true">@(cls == "first" ? "🥇" : cls == "second" ? "🥈" : "🥉")</span>
+                        <strong>@r.Username</strong>
+                        <span>@r.Points puan</span>
+                        <small>@r.Level</small>
+                    </div>
+                }
+            </div>
+        }
+        <div class="table-responsive">
+            <table class="es-history pk-table">
+                <thead><tr><th>#</th><th>Üye</th><th>Seviye</th><th style="text-align:right">Puan</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr class="@(r.UserId == Model.MyUserId ? "me" : "")">
+                            <td>@r.Rank</td>
+                            <td><strong>@r.Username</strong>@(r.UserId == Model.MyUserId ? " (sen)" : "")</td>
+                            <td>@r.Level</td>
+                            <td style="text-align:right;font-variant-numeric:tabular-nums"><strong>@r.Points</strong></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p class="es-muted pk-small" style="margin:18px 0 30px">Puanlar yalnızca tahmin ve topluluk katkısıyla kazanılır. Para yatırma, puan satın alma ya da bahis yoktur.</p>
+</div>

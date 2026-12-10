@@ -132,6 +132,12 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   paylaşılabilir), izleyiciye ya da başlama saatine göre sıralama, toplam izleyici sayacı, maç başına Twitch/Kick
   dağılım çubuğu, açılır izleyici grafiği ve "Birazdan başlıyor" listesinde canlı geri sayım. SignalR bildirimiyle
   kendini yeniler; skor değişen kart kısa süre vurgulanır.
+- Tahmin Ligi (`/Tahmin`, Pick'em): üyeler maç başlamadan kazananı ve isteğe bağlı seri skorunu tahmin eder, maç
+  başlayınca tahmin kilitlenir. Sonuç gelince puanlar otomatik dağıtılır: doğru kazanan +10, skor tam isabet +15,
+  her 3'lü seride bonus. Topluluk yorumları da puan kazandırır (günlük sınırlı). Haftalık, aylık ve tüm zamanlar liderlik
+  tablosu, seviyeler (Çaylak → Efsane), rozetler, "Tahminlerim" sayfası ve sonuç bildirimleri. Yönetim panelinde puan
+  düzeltme (açıklamalı, deftere yazılır) ve hile şüphesinde ligden çıkarma. **Puanların parasal değeri yoktur:** para
+  yatırma, puan satın alma, bahis ya da puanı paraya çevirme yoktur.
 
 ## Teknolojiler
 
@@ -396,6 +402,10 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `Community:BannedWords` | kısa bir liste | Konu ve yorumlarda yıldızlanan kelimeler |
 | `Community:MaxCommentsPerMinute` | `5` | Bir üyenin dakikada yazabileceği yorum (moderatörler hariç) |
 | `Community:MaxReportsPerDay` | `20` | Bir üyenin günlük rapor sınırı |
+| `Pickem:CorrectWinnerPoints` / `Pickem:ExactScorePoints` | `10` / `15` | Kazananı bilme / seri skorunu tam bilme puanı |
+| `Pickem:StreakBonusStep` / `Pickem:StreakBonusMax` | `5` / `20` | Her 3'lü doğru tahmin serisinde bonus ve üst sınırı |
+| `Pickem:CommentPoints` / `Pickem:CommentDailyCap` | `2` / `10` | Topluluk yorumu puanı ve 24 saatlik üst sınır |
+| `Pickem:OpenDaysAhead` | `7` | Tahmine açık maçların en uzak tarihi (gün) |
 | `Database:MigrateOnStartup` | `false` | Production'da açılışta migration uygulamak için `true` yapın |
 
 ## Sayfalar
@@ -403,6 +413,10 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | Adres | İçerik |
 |---|---|
 | `/Canli` (`/Live`) | Canlı maç panosu (React): oyun filtresi, sıralama, izleyici dağılımı, grafik, geri sayım |
+| `/Tahmin?game=` | Tahmin Ligi: tahmine açık maçlar, puan özeti, haftanın liderleri ve kurallar |
+| `/Tahmin/Liderlik?period=week\|month\|all` | Liderlik tablosu (haftalık tablo pazartesi 00:00 TSİ'de sıfırlanır) |
+| `/Tahmin/Tahminlerim` | Üyenin tahminleri, isabet oranı, seri, rozetler ve puan hareketleri |
+| `/Admin/Puanlar` | Yönetim: puan düzeltme, tahmin liginden çıkarma, son puan hareketleri |
 | `/Games` | Oyun kataloğu; canlı/yaklaşan maç sayısı, anlık istemci tarafı arama |
 | `/Games/Details/{slug}` | Oyunun canlı ve yaklaşan maçları, müsabakadaki takımlar ve kadroları (örn. `/Games/Details/cs2`) |
 | `/Teams?game=&q=&page=` | Takım arama ve oyuna göre filtre (örn. `/Teams?game=valorant&q=navi`) |
@@ -598,7 +612,7 @@ repoya dahil edilmez (`.gitignore`).
 | 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar, moderasyon | ✅ Tamamlandı |
 | 6 | Animasyon ve UX cilası: sayfa geçişleri, beliren kartlar, iskelet yükleyiciler, sayaçlar | ✅ Tamamlandı |
 | 7 | React + Vite adacıkları: canlı maç panosu (`/Canli`) | ✅ Tamamlandı |
-| 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | Planlandı |
+| 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | ✅ Tamamlandı |
 | 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | Planlandı |
 | 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
