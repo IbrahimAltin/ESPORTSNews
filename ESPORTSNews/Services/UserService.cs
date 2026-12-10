@@ -42,10 +42,19 @@ namespace ESPORTSNews.Services
             return user;
         }
 
+        /// <summary>Sistem ve yönetim için ayrılmış kullanıcı adları (taklit edilmesin).</summary>
+        private static readonly string[] ReservedNames = { "esportsnews", "esportsnews-sistem", "admin", "administrator", "yonetim", "yönetim", "sistem", "moderator", "moderatör" };
+
         public async Task<string> Register(User user, string plainPassword)
         {
+            if (ReservedNames.Contains(user.Username.Trim().ToLowerInvariant()))
+                return "Bu kullanıcı adı ayrılmış, başka bir ad seç.";
+
             if (await _context.Users.AnyAsync(u => u.Username == user.Username))
                 return "Kullanıcı adı zaten kullanılıyor.";
+
+            if (user.Email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
+                return "Geçerli bir e-posta adresi gir.";
 
             if (await _context.Users.AnyAsync(u => u.Email == user.Email))
                 return "E-posta zaten kullanılıyor.";

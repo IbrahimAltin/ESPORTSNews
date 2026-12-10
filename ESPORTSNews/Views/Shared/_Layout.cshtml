@@ -1,4 +1,5 @@
 @inject ESPORTSNews.Services.Live.CurrentUser CurrentUser
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -6,6 +7,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ESPORTSNews</title>
     <link rel="icon" type="image/x-icon" href="~/ESPORTSNews.ico" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ESPORTSNews" />
+    @if (CurrentUser.IsSignedIn)
+    {
+        <meta name="es-antiforgery" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    }
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ESPORTSNews.styles.css" asp-append-version="true" />
@@ -14,6 +24,7 @@
     <link rel="stylesheet" href="~/css/esports.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
     <script src="~/js/motion.js" asp-append-version="true" defer></script>
+    <script src="~/js/pwa.js" asp-append-version="true" defer></script>
 </head>
 
 <body>
@@ -117,6 +128,7 @@
                 <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                 <a asp-area="" asp-controller="About" asp-action="Index">Hakkında</a>
                 <a href="/Contact">İletişim</a>
+                <a href="/Rapor">Yayıncı raporu</a>
                 <a href="/Contact?type=EditorApplication">Editör ol</a>
                 <a href="https://github.com/IbrahimAltin/ESPORTSNews" target="_blank" rel="noopener">Kaynak kodu (BUSL-1.1)</a>
                 <span>Veriler: PandaScore, Twitch, Kick</span>

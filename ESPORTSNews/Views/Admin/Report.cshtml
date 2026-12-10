@@ -1,0 +1,43 @@
+@model ESPORTSNews.Models.Community.AdminViewModel
+@using ESPORTSNews.Services.Reports
+@{
+    var r = Model.Report!;
+    string Num(long n) => n.ToString("N0", new System.Globalization.CultureInfo("tr-TR"));
+    var maxVh = r.Languages.Count == 0 ? 1 : Math.Max(1, r.Languages.Max(l => l.ViewerHours));
+}
+<div class="es-main es-section">
+    <partial name="_AdminNav" model="Model" />
+    <p class="es-muted">Tüm diller · @r.From.ToString("dd.MM.yyyy") – @r.To.ToString("dd.MM.yyyy") · @r.Streamers yayıncı · @Num(r.ViewerHours) izleyici-saat · tepe @Num(r.PeakViewers)</p>
+
+    <h2 class="es-subheading">Dillere göre</h2>
+    @if (r.Languages.Count == 0) { <div class="es-empty">Henüz veri yok. Canlı yayın toplayıcı çalıştıkça günlük özetler birikir.</div> }
+    <ol class="rp-list">
+        @foreach (var l in r.Languages)
+        {
+            <li>
+                <span class="pk-rank">@l.Code.ToUpperInvariant()</span>
+                <div class="rp-main">
+                    <a class="rp-name" href="/Rapor?lang=@l.Code">@l.Name</a>
+                    <span class="es-muted">@l.Streamers yayıncı · @l.Hours.ToString("N0") yayın saati · tepe @Num(l.PeakViewers)</span>
+                    <div class="rp-bar"><span style="width:@((int)Math.Round(100.0 * l.ViewerHours / maxVh))%"></span></div>
+                </div>
+                <strong class="rp-vh">@Num(l.ViewerHours)<small> izl.-saat</small></strong>
+            </li>
+        }
+    </ol>
+
+    <h2 class="es-subheading">Tüm dillerde en çok izlenenler</h2>
+    <div class="table-responsive">
+        <table class="es-history">
+            <thead><tr><th>#</th><th>Yayıncı</th><th>Oyun</th><th style="text-align:right">Ort.</th><th style="text-align:right">Tepe</th><th style="text-align:right">Saat</th><th style="text-align:right">İzleyici-saat</th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < r.Top.Count; i++)
+                {
+                    var s = r.Top[i];
+                    <tr><td>@(i + 1)</td><td><a href="@s.Url" target="_blank" rel="noopener">@s.Name</a> <span class="es-muted">@s.Platform</span></td><td>@s.Game</td>
+                        <td style="text-align:right">@Num(s.AvgViewers)</td><td style="text-align:right">@Num(s.PeakViewers)</td><td style="text-align:right">@s.Hours.ToString("0.#")</td><td style="text-align:right">@Num(s.ViewerHours)</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

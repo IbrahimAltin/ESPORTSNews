@@ -92,6 +92,13 @@ builder.Services.AddScoped<MatchNotificationService>();
 // Pick'em tahmin ligi ve sadakat puanları (Faz 8)
 builder.Services.Configure<ESPORTSNews.Services.Pickem.PickemOptions>(builder.Configuration.GetSection("Pickem"));
 builder.Services.AddScoped<ESPORTSNews.Services.Pickem.PickemService>();
+// Otomatik maç konuları, yayıncı raporu ve anlık bildirimler (Faz 9)
+builder.Services.Configure<ESPORTSNews.Services.Community.AutoPostOptions>(builder.Configuration.GetSection(ESPORTSNews.Services.Community.AutoPostOptions.SectionName));
+builder.Services.AddScoped<ESPORTSNews.Services.Community.AutoPostService>();
+builder.Services.AddScoped<ESPORTSNews.Services.Reports.StreamReportService>();
+builder.Services.AddSingleton<ESPORTSNews.Services.Push.VapidKeys>();
+builder.Services.AddHttpClient("webpush", c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddSingleton<ESPORTSNews.Services.Push.WebPushService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddSingleton<RoleSigningKey>();
@@ -132,6 +139,8 @@ using (var scope = app.Services.CreateScope())
 {
     var roles = scope.ServiceProvider.GetRequiredService<RoleSecurity>();
     await roles.RevokeInvalidAsync();
+    // Otomatik konuların yazarı olan sistem hesabı (kayıtla alınamaz).
+    await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.AutoPostService>().SystemUserAsync(CancellationToken.None);
     if (!await roles.HasSuperAdminAsync())
         app.Services.GetRequiredService<AdminSetupState>().Open();
 }

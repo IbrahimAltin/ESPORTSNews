@@ -108,6 +108,9 @@ namespace ESPORTSNews.Models.Community
         // Pick'em puan yönetimi (Faz 8)
         public List<AdminPointsRow> PointUsers { get; set; } = new();
         public List<ESPORTSNews.Models.Pickem.PointTransaction> PointTransactions { get; set; } = new();
+
+        // Yayıncı raporu, tüm diller (Faz 9)
+        public ESPORTSNews.Services.Reports.StreamReport? Report { get; set; }
     }
 
     public class AdminPointsRow

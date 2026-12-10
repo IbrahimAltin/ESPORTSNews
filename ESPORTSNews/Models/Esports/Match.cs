@@ -31,6 +31,9 @@ namespace ESPORTSNews.Models.Esports
         /// <summary>Favori takım bildirimi: "maç bitti" bildiriminin gönderildiği an (Faz 4).</summary>
         public DateTime? FinishedNotifiedAt { get; set; }
 
+        /// <summary>Favori takım sahiplerine "tahmin kapanıyor" hatırlatmasının gönderildiği an (Faz 9).</summary>
+        public DateTime? PickemRemindedAt { get; set; }
+
         public ICollection<MatchOpponent> Opponents { get; set; } = new List<MatchOpponent>();
         public ICollection<LiveStream> Streams { get; set; } = new List<LiveStream>();
     }

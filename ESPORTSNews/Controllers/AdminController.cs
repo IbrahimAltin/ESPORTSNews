@@ -213,6 +213,20 @@ namespace ESPORTSNews.Controllers
             return Redirect("/Admin/Puanlar");
         }
 
+        // GET /Admin/Rapor  → tüm dillerin haftalık yayıncı raporu (Admin ve üstü)
+        [HttpGet("Admin/Rapor")]
+        public async Task<IActionResult> Report(CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            if (!user.CanModerate) return StatusCode(403, StaffOnly);
+            ViewData["Title"] = "Yönetim: Yayıncı raporu";
+            var reports = HttpContext.RequestServices.GetRequiredService<ESPORTSNews.Services.Reports.StreamReportService>();
+            var (from, to) = ESPORTSNews.Services.Reports.StreamReportService.LastWeek(DateTime.UtcNow);
+            var report = await reports.BuildAsync(null, from, to, 30, ct);
+            return View(await BaseAsync(user, ct, vm => vm.Report = report));
+        }
+
         // GET /Admin/Communities  (yalnızca Admin)
         public async Task<IActionResult> Communities(CancellationToken ct)
         {

@@ -32,6 +32,9 @@ namespace ESPORTSNews.Services.Esports.Streams
 
         /// <summary>Oyun bazlı izleyici geçmişi (oyun grafikleri) kaç gün saklanır.</summary>
         public int GameSnapshotRetentionDays { get; set; } = 90;
+
+        /// <summary>Yayıncı raporu için günlük yayın özetleri kaç gün saklanır (Faz 9).</summary>
+        public int DailyStatRetentionDays { get; set; } = 180;
     }
 
     public class PlatformCategoryNames
@@ -170,7 +173,44 @@ namespace ESPORTSNews.Services.Esports.Streams
                 _db.StreamSnapshots.Add(new StreamSnapshot { StreamId = ms.Id, CapturedAt = now, ViewerCount = ms.ViewerCount ?? 0 });
 
             await _db.SaveChangesAsync(ct);
+            await UpdateDailyStatsAsync(platform, now, ct);
             _logger.LogInformation("{Platform}: {Count} canlı yayın işlendi, {Matched} yayın maçlara bağlı.", platform, seen.Count, matchStreams.Count);
+        }
+
+        /// <summary>
+        /// Haftalık yayıncı raporu için bu turda canlı görülen her yayının günlük özetini günceller (Faz 9).
+        /// Ham anlık kayıt tutulmaz; yayın başına günde tek satır.
+        /// </summary>
+        private async Task UpdateDailyStatsAsync(StreamPlatform platform, DateTime now, CancellationToken ct)
+        {
+            var live = await _db.Streams.AsNoTracking()
+                .Where(s => s.Platform == platform && s.IsLive && s.LastSeenAt == now)
+                .Select(s => new { s.Id, s.ViewerCount, s.Language, s.GameId })
+                .ToListAsync(ct);
+            if (live.Count == 0) return;
+
+            var day = DateOnly.FromDateTime(now);
+            var ids = live.Select(l => l.Id).ToList();
+            var existing = await _db.StreamDailyStats.Where(d => d.Day == day && ids.Contains(d.StreamId))
+                .ToDictionaryAsync(d => d.StreamId, ct);
+            var seconds = Math.Max(30, _options.IntervalSeconds);
+            foreach (var l in live)
+            {
+                var viewers = l.ViewerCount ?? 0;
+                if (!existing.TryGetValue(l.Id, out var stat))
+                {
+                    stat = new ESPORTSNews.Models.Reports.StreamDailyStat { StreamId = l.Id, Day = day };
+                    _db.StreamDailyStats.Add(stat);
+                }
+                stat.Language = string.IsNullOrWhiteSpace(l.Language) ? stat.Language : l.Language.Trim().ToLowerInvariant();
+                stat.GameId = l.GameId ?? stat.GameId;
+                stat.PeakViewers = Math.Max(stat.PeakViewers, viewers);
+                stat.ViewerSum += viewers;
+                stat.Samples++;
+                stat.LiveSeconds += seconds;
+                stat.UpdatedAt = now;
+            }
+            await _db.SaveChangesAsync(ct);
         }
 
         private static void Apply(LiveStream stream, SourceStream s, DateTime now)

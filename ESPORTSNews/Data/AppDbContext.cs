@@ -51,6 +51,10 @@ namespace ESPORTSNews.Data
         public DbSet<ESPORTSNews.Models.Pickem.Prediction> Predictions => Set<ESPORTSNews.Models.Pickem.Prediction>();
         public DbSet<ESPORTSNews.Models.Pickem.PointTransaction> PointTransactions => Set<ESPORTSNews.Models.Pickem.PointTransaction>();
 
+        // Yayıncı raporu ve Web Push (Faz 9)
+        public DbSet<ESPORTSNews.Models.Reports.StreamDailyStat> StreamDailyStats => Set<ESPORTSNews.Models.Reports.StreamDailyStat>();
+        public DbSet<ESPORTSNews.Models.Reports.PushSubscriptionEntity> PushSubscriptions => Set<ESPORTSNews.Models.Reports.PushSubscriptionEntity>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -160,10 +164,25 @@ namespace ESPORTSNews.Data
                 e.HasOne(t => t.User).WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
             });
 
+            modelBuilder.Entity<ESPORTSNews.Models.Reports.StreamDailyStat>(e =>
+            {
+                e.HasIndex(d => new { d.StreamId, d.Day }).IsUnique();
+                e.HasIndex(d => new { d.Day, d.Language });
+                e.HasOne(d => d.Stream).WithMany().HasForeignKey(d => d.StreamId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Reports.PushSubscriptionEntity>(e =>
+            {
+                e.ToTable("PushSubscriptions");
+                e.HasIndex(p => p.Endpoint).IsUnique();
+                e.HasIndex(p => p.UserId);
+                e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+
             foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>
                          t.ClrType.Namespace == typeof(Game).Namespace || t.ClrType.Namespace == typeof(Post).Namespace
                          || t.ClrType.Namespace == typeof(ESPORTSNews.Models.News.NewsArticle).Namespace
-                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Pickem.Prediction).Namespace))
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Pickem.Prediction).Namespace
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Reports.StreamDailyStat).Namespace))
             {
                 foreach (var prop in entity.GetProperties())
                 {

@@ -2,6 +2,19 @@
 
 ## Yayınlanmamış
 
+**Maç konuları, yayıncı raporu, uygulama ve anlık bildirimler (Faz 9)**
+- Otomatik maç konuları (`AutoPosts`): S/A/B seviye maçlar için başlamadan 3 saat önce ya da canlıya geçince oyunun
+  topluluğunda konu açılır, maç bitince sonuç eklenir. Yazar sistem hesabı "ESPORTSNews" (açılışta oluşturulur).
+  Ayrılmış kullanıcı adları (ESPORTSNews, admin, sistem...) ve `.invalid` e-postaları artık kayıtla alınamaz.
+- Haftalık yayıncı raporu: `/Rapor` (dil otomatik: konum izni → ülke → dil, yoksa tarayıcı dili; elle seçim çerezde),
+  `/Admin/Rapor` (tüm diller), `GET /api/v1/reports/streamers`. Her pazartesi Türkçe rapor "Genel"de konu olur.
+  Toplayıcı her turda yayın başına günlük özet yazar (`StreamDailyStats`), ham kayıt tutulmaz.
+- PWA: `manifest.webmanifest`, `sw.js` (statik önbellek, çevrimdışı sayfası; API ve SignalR önbelleğe alınmaz), uygulama ikonları.
+- Web Push: Bildirimler sayfasında "Telefona bildirim al" ve "Uygulamayı yükle". Site içi her bildirim, izin verilen
+  tarayıcılara da gider. VAPID anahtarları ayardan ya da `App_Data/vapid.json`. Paket: Lib.Net.Http.WebPush (MIT).
+- Tahmin hatırlatması: favori takımının maçı ~45 dk sonra başlayan ve tahmin yapmamış üyelere bildirim.
+- Migration: `MatchThreadsReportsPush` (StreamDailyStats, PushSubscriptions, Matches.PickemRemindedAt).
+
 **Tahmin Ligi ve sadakat puanları (Faz 8)**
 - Yeni `/Tahmin` sayfası: tahmine açık maçlar (7 gün), takım seçimi ve isteğe bağlı seri skoru (Bo3/Bo5), kapanışa kalan süre.
   Tahmin maç başlayana kadar değiştirilebilir ya da silinebilir; sunucu kapanmış maça ve geçersiz takıma tahmini reddeder.

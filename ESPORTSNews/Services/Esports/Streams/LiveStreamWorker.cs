@@ -73,6 +73,8 @@ namespace ESPORTSNews.Services.Esports.Streams
             var gameCutoff = DateTime.UtcNow.AddDays(-Math.Max(1, _options.GameSnapshotRetentionDays));
             var a = await db.StreamSnapshots.Where(s => s.CapturedAt < streamCutoff).ExecuteDeleteAsync(ct);
             var b = await db.GameViewerSnapshots.Where(s => s.CapturedAt < gameCutoff).ExecuteDeleteAsync(ct);
+            var dayCutoff = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-Math.Max(14, _options.DailyStatRetentionDays)));
+            b += await db.StreamDailyStats.Where(d => d.Day < dayCutoff).ExecuteDeleteAsync(ct);
             if (a + b > 0) _logger.LogInformation("Eski izleyici geçmişi temizlendi: {Streams} yayın, {Games} oyun kaydı.", a, b);
         }
     }

@@ -138,6 +138,17 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   tablosu, seviyeler (Çaylak → Efsane), rozetler, "Tahminlerim" sayfası ve sonuç bildirimleri. Yönetim panelinde puan
   düzeltme (açıklamalı, deftere yazılır) ve hile şüphesinde ligden çıkarma. **Puanların parasal değeri yoktur:** para
   yatırma, puan satın alma, bahis ya da puanı paraya çevirme yoktur.
+- Otomatik maç konuları: S/A/B seviye turnuvalardaki her maç için başlamadan 3 saat önce (ya da canlıya geçince)
+  ilgili oyunun topluluğunda tartışma konusu açılır; maç bitince sonuç konuya eklenir. Konular sistem hesabı
+  ("ESPORTSNews") adına açılır; bu ad ve `.invalid` e-postaları kayıtla alınamaz.
+- Haftalık yayıncı raporu (`/Rapor`): son 7 günde Twitch/Kick yayıncılarının izleyici-saat, ortalama ve tepe izleyici
+  sıralaması, oyun dağılımı. Kullanıcının bölgesi otomatik seçilir: konum izni daha önce verildiyse ülke (koordinat
+  tarayıcıda ülkeye çevrilir, sunucuya gönderilmez), yoksa tarayıcı dili; "Konumumu kullan" düğmesi ve dil seçimi de var.
+  Platformlar yayın ülkesi değil dili verdiği için rapor yayın diline göredir. Yöneticiler `/Admin/Rapor`'da tüm dilleri
+  karşılaştırır. Her pazartesi Türkçe rapor "Genel" topluluğunda konu olarak paylaşılır.
+- Uygulama (PWA) ve anlık bildirimler: site telefona/bilgisayara uygulama olarak yüklenebilir (manifest, service worker,
+  çevrimdışı sayfası). Bildirimler sayfasından izin veren üyeye site kapalıyken de Web Push bildirimi gider: favori takım
+  maçı başladı/bitti, tahmin sonucu, maçtan ~45 dk önce "tahmin kapanıyor" hatırlatması, konulara yanıt.
 
 ## Teknolojiler
 
@@ -406,6 +417,10 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `Pickem:StreakBonusStep` / `Pickem:StreakBonusMax` | `5` / `20` | Her 3'lü doğru tahmin serisinde bonus ve üst sınırı |
 | `Pickem:CommentPoints` / `Pickem:CommentDailyCap` | `2` / `10` | Topluluk yorumu puanı ve 24 saatlik üst sınır |
 | `Pickem:OpenDaysAhead` | `7` | Tahmine açık maçların en uzak tarihi (gün) |
+| `AutoPosts:MatchThreads` / `AutoPosts:MinTier` / `AutoPosts:HoursBefore` | `true` / `b` / `3` | Otomatik maç konuları, en düşük turnuva seviyesi, kaç saat önce açılacağı |
+| `AutoPosts:WeeklyReportLanguages` | `["tr"]` | Her pazartesi "Genel" topluluğunda paylaşılan rapor dilleri |
+| `WebPush:PublicKey` / `WebPush:PrivateKey` / `WebPush:Subject` | boş | VAPID anahtarları. Boşsa `App_Data/vapid.json` otomatik üretilir (gitignore'da); canlıda ayarlayın, değişirse abonelikler geçersiz olur. Subject: `mailto:` adresi |
+| `LiveStreams:DailyStatRetentionDays` | `180` | Yayıncı raporu için günlük yayın özetlerinin saklanma süresi |
 | `Database:MigrateOnStartup` | `false` | Production'da açılışta migration uygulamak için `true` yapın |
 
 ## Sayfalar
@@ -417,6 +432,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Tahmin/Liderlik?period=week\|month\|all` | Liderlik tablosu (haftalık tablo pazartesi 00:00 TSİ'de sıfırlanır) |
 | `/Tahmin/Tahminlerim` | Üyenin tahminleri, isabet oranı, seri, rozetler ve puan hareketleri |
 | `/Admin/Puanlar` | Yönetim: puan düzeltme, tahmin liginden çıkarma, son puan hareketleri |
+| `/Rapor?lang=` (`/Report`) | Haftalık yayıncı raporu; dil otomatik (konum izni / tarayıcı dili) ya da elle (`?country=TR` de olur) |
+| `/Admin/Rapor` | Yönetim: tüm dillerin haftalık yayıncı karşılaştırması |
 | `/Games` | Oyun kataloğu; canlı/yaklaşan maç sayısı, anlık istemci tarafı arama |
 | `/Games/Details/{slug}` | Oyunun canlı ve yaklaşan maçları, müsabakadaki takımlar ve kadroları (örn. `/Games/Details/cs2`) |
 | `/Teams?game=&q=&page=` | Takım arama ve oyuna göre filtre (örn. `/Teams?game=valorant&q=navi`) |
@@ -613,7 +630,8 @@ repoya dahil edilmez (`.gitignore`).
 | 6 | Animasyon ve UX cilası: sayfa geçişleri, beliren kartlar, iskelet yükleyiciler, sayaçlar | ✅ Tamamlandı |
 | 7 | React + Vite adacıkları: canlı maç panosu (`/Canli`) | ✅ Tamamlandı |
 | 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | ✅ Tamamlandı |
-| 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | Planlandı |
+| 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | ✅ Tamamlandı |
+| 9b | Sol kenar çubuğu: canlı maç logoları, takımlar, oyunlar, turnuvalar (aç/kapa) | Planlandı |
 | 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
 ## Sorun giderme

@@ -208,6 +208,56 @@ namespace ESPORTSNews.Services.Pickem
             return pending.Count;
         }
 
+        /// <summary>
+        /// Maç başlamadan ~45 dk önce, favori takımı oynayan ve henüz tahmin yapmamış üyelere "tahmin kapanıyor" hatırlatması (Faz 9).
+        /// Her maç için bir kez (Match.PickemRemindedAt).
+        /// </summary>
+        public async Task<int> RemindAsync(CancellationToken ct)
+        {
+            if (!_options.Enabled) return 0;
+            var now = DateTime.UtcNow;
+            var soon = now.AddMinutes(45);
+            var matches = await _db.Matches
+                .Include(m => m.Opponents).ThenInclude(o => o.Team)
+                .Where(m => m.Status == MatchStatus.Upcoming && m.PickemRemindedAt == null
+                            && m.ScheduledAt > now.AddMinutes(5) && m.ScheduledAt <= soon && m.Opponents.Count == 2)
+                .ToListAsync(ct);
+            if (matches.Count == 0) return 0;
+
+            var created = new List<Notification>();
+            foreach (var m in matches)
+            {
+                m.PickemRemindedAt = now;
+                var teamIds = m.Opponents.Select(o => o.TeamId).ToList();
+                var users = await _db.FavoriteTeams.Where(f => teamIds.Contains(f.TeamId))
+                    .Select(f => f.UserId).Distinct()
+                    .Where(u => !_db.Predictions.Any(p => p.UserId == u && p.MatchId == m.Id)
+                                && !_db.Users.Any(x => x.Id == u && x.PickemBanned))
+                    .ToListAsync(ct);
+                var sides = m.Opponents.OrderBy(o => o.Position).ToList();
+                var vs = string.Join(" vs ", sides.Select(o => o.Team.Acronym ?? o.Team.Name));
+                var minutes = (int)Math.Round((m.ScheduledAt!.Value - now).TotalMinutes);
+                foreach (var u in users)
+                {
+                    var n = new Notification
+                    {
+                        UserId = u, Type = NotificationType.PickemReminder, MatchId = m.Id,
+                        Title = $"Tahmin kapanıyor: {vs}", Body = $"Maç yaklaşık {minutes} dakika sonra başlıyor. Kazananı seç, puan kazan.",
+                        Url = $"/Tahmin#mac-{m.Id}"
+                    };
+                    _db.Notifications.Add(n);
+                    created.Add(n);
+                }
+            }
+            await _db.SaveChangesAsync(ct);
+            foreach (var n in created)
+            {
+                var unread = await _db.Notifications.CountAsync(x => x.UserId == n.UserId && x.ReadAt == null, ct);
+                await _notifier.NotifyUserAsync(n.UserId, new { n.Id, n.Title, n.Body, n.Url, type = n.Type.ToString(), unread }, ct);
+            }
+            return created.Count;
+        }
+
         private static Notification Note(Prediction p, string title, string? body) => new()
         {
             UserId = p.UserId, Type = NotificationType.PickemResult, MatchId = p.MatchId,

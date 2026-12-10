@@ -695,3 +695,33 @@ a.es-result:hover { background: var(--es-surface-2); border-color: var(--es-bord
     .pk-ledger li { grid-template-columns: 50px 1fr; }
     .pk-ledger li > :last-child { grid-column: 2; }
 }
+
+/* ---------- Haftalık yayıncı raporu (Faz 9) ---------- */
+.rp-lang { display: flex; align-items: center; gap: 8px; margin: 0; flex-wrap: wrap; }
+.rp-lang label { color: var(--es-muted); font-size: 13px; }
+.rp-lang select { width: auto; background-color: var(--es-surface); color: var(--es-text); border-color: var(--es-border); }
+.rp-lang .es-chip { cursor: pointer; }
+.rp-how { font-size: 13px; margin: -6px 0 16px; }
+.rp-list { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 8px; }
+.rp-list li { display: flex; align-items: center; gap: 12px; background: var(--es-surface); border: 1px solid var(--es-border); border-radius: var(--es-radius); padding: 10px 14px; }
+.rp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rp-main .es-muted { font-size: 12px; }
+.rp-name { color: #fff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.rp-name:hover { color: var(--es-green-2); }
+.rp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--es-muted); flex-shrink: 0; }
+.rp-dot.twitch { background: #9146ff; }
+.rp-dot.kick { background: #34b00f; }
+.rp-bar { height: 5px; background: var(--es-surface-3); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+.rp-bar span { display: block; height: 100%; background: var(--es-gradient); border-radius: 3px; }
+.rp-vh { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-vh small { color: var(--es-muted); font-weight: 400; font-size: 11px; }
+@media (max-width: 767.98px) {
+    .rp-list li { flex-wrap: wrap; }
+    .rp-vh { margin-left: 34px; }
+}
+
+/* ---------- Anlık bildirim kutusu (Faz 9) ---------- */
+.es-push-box { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--es-surface); border: 1px solid var(--es-border); border-radius: var(--es-radius); padding: 14px 16px; margin: 0 0 16px; }
+.es-push-box .es-muted { font-size: 13px; max-width: 640px; margin-top: 2px; }
+.es-push-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.es-push-actions button:disabled { opacity: .6; cursor: default; }
