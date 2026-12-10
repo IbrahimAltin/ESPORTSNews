@@ -2,6 +2,15 @@
 
 ## Yayınlanmamış
 
+**Animasyon ve UX (Faz 6)**
+- Yeni `wwwroot/css/motion.css` ve `wwwroot/js/motion.js` (bağımlılık yok), tüm sayfalarda yüklenir.
+- Sayfalar arası yumuşak geçiş (View Transitions API; destekleyen tarayıcılarda), üst menü geçişte sabit kalır.
+- Kartlar, maçlar, haberler ve sonuçlar kaydırınca sırayla belirir; canlı yenilemede aynı maç tekrar canlanmaz.
+- Ana sayfada ve oyun grafiğinde "Yükleniyor..." yerine iskelet kartlar; istatistik sayıları artarak gelir.
+- Canlı maçta skor ya da durum değişince kart kısa bir yeşil vurgu yapar.
+- İç bağlantıya tıklanınca üstte ince yükleme çubuğu; düğmelerde basma efekti; ana sayfa vitrininde yavaş hareket eden ışık.
+- `prefers-reduced-motion` açık olan kullanıcılarda tüm animasyonlar kapalıdır.
+
 **Haberler**
 - Yeni `/News` sayfası ve haber detayı: e-spor haber sitelerinin RSS akışlarından 30 dakikada bir otomatik toplanır.
 - Claude (Anthropic API) ile Türkçe başlık, kısa özet, "Öne çıkanlar" maddeleri, etiketler ve oyun; e-sporla ilgisiz

@@ -1,5 +1,9 @@
 @{
     ViewData["Title"] = "Ana Sayfa";
+    // Veri gelene kadar maç kartı biçiminde iskelet gösterilir.
+    static string SkeletonMatches(int n) => "<div role=\"status\" aria-label=\"Yükleniyor\">" + string.Concat(Enumerable.Repeat(
+        "<div class=\"es-skel-match\" aria-hidden=\"true\"><div class=\"team\"><div class=\"es-skel logo\"></div><div class=\"es-skel name\"></div></div>"
+        + "<div class=\"es-skel mid\"></div><div class=\"team right\"><div class=\"es-skel logo\"></div><div class=\"es-skel name\"></div></div></div>", n)) + "</div>";
 }
 
 <div class="es-main">
@@ -25,13 +29,13 @@
     <section class="es-section">
         <h2 class="es-subheading" id="canli"><span class="es-live">●</span> Şu an canlı</h2>
         <div class="es-muted" style="text-align:center">Yeni veri gelince kendiliğinden yenilenir · <span id="updated-at"></span></div>
-        <div id="live-list" class="home-list"><div class="es-empty">Yükleniyor...</div></div>
+        <div id="live-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(2))</div>
 
         <h2 class="es-subheading">Yaklaşan maçlar</h2>
-        <div id="upcoming-list" class="home-list"><div class="es-empty">Yükleniyor...</div></div>
+        <div id="upcoming-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(3))</div>
 
         <h2 class="es-subheading">Son sonuçlar</h2>
-        <div id="finished-list" class="home-list"><div class="es-empty">Yükleniyor...</div></div>
+        <div id="finished-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(2))</div>
 
         <h2 class="es-subheading">Oyunlar</h2>
         <div id="game-chips" class="es-chips" style="margin-bottom:30px"></div>
@@ -84,7 +88,7 @@
             return `
                 <div class="home-match">
                     <div class="es-muted home-match-title">${esc(item.tournament.displayName)}</div>
-                    <div class="es-match">
+                    <div class="es-match" data-flash-key="m${m.id}" data-flash-value="${esc(status)}|${a?.score ?? ''}:${b?.score ?? ''}">
                         ${teamHtml(a, false)}
                         <div class="center">
                             ${showScore ? `<div class="score">${a?.score ?? 0} : ${b?.score ?? 0}</div>` : '<div class="versus">VS</div>'}
@@ -122,6 +126,7 @@
                 let items = await getJson(`/api/v1/matches?status=${status}&take=${take}`);
                 if (status === 'Live') items = items.sort((x, y) => y.totalViewers - x.totalViewers);
                 el.innerHTML = items.length ? items.map(matchHtml).join('') : `<div class="es-empty">${emptyText}</div>`;
+                el.removeAttribute('aria-busy');
                 el.querySelectorAll('details.es-match-chart[open]').forEach(loadChart);
             } catch {
                 el.innerHTML = '<div class="es-empty">Veriler şu an alınamıyor.</div>';
@@ -132,10 +137,14 @@
             try {
                 const games = await getJson('/api/v1/games');
                 const sum = key => games.reduce((t, g) => t + g[key], 0);
-                document.getElementById('stat-live').textContent = sum('liveMatchCount');
-                document.getElementById('stat-upcoming').textContent = sum('upcomingMatchCount');
-                document.getElementById('stat-teams').textContent = sum('teamCount');
-                document.getElementById('stat-viewers').textContent = num(sum('liveViewers'));
+                const setStat = (id, n) => {
+                    const el = document.getElementById(id);
+                    if (window.EsMotion) EsMotion.countTo(el, n); else el.textContent = num(n);
+                };
+                setStat('stat-live', sum('liveMatchCount'));
+                setStat('stat-upcoming', sum('upcomingMatchCount'));
+                setStat('stat-teams', sum('teamCount'));
+                setStat('stat-viewers', sum('liveViewers'));
                 document.getElementById('game-chips').innerHTML = games.map(g =>
                     `<a class="es-chip" href="/Games/Details/${esc(g.slug)}">${esc(g.name)}${g.liveMatchCount ? ` <span class="es-live">● ${g.liveMatchCount}</span>` : ''}${g.liveViewers ? ` <span class="es-muted">👁 ${num(g.liveViewers)}</span>` : ''}</a>`
                 ).join('');

@@ -125,6 +125,9 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   (indirim, rehber vb.) ayıklanır. Anthropic anahtarı yoksa akıştaki başlık ve kısa metin kullanılır. Ana sayfanın en
   üstünde yana kaydırmalı "Son haberler" şeridi; haber sayfasında oyun, etiket ve arama filtresi; her haber kaynağına
   bağlantı verir (haberin tam metni saklanmaz).
+- Hareket ve geçişler: sayfalar arası yumuşak geçiş (View Transitions API), kaydırınca sırayla beliren kartlar,
+  veri yüklenirken iskelet kartlar, artarak gelen sayaçlar, canlı skor değişince kısa vurgu ve üstte yükleme çubuğu.
+  Hareket azaltma tercihi (`prefers-reduced-motion`) açık olan kullanıcılarda tüm animasyonlar kapanır.
 
 ## Teknolojiler
 
@@ -570,6 +573,11 @@ repoya dahil edilmez (`.gitignore`).
 | 3 | Birleşik arama sayfası ve API, örnek verinin temizlenmesi (Liquipedia entegrasyonu v2.6'da kaldırıldı) | ✅ Tamamlandı |
 | 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takımlar ve bildirimler | ✅ Tamamlandı |
 | 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar, moderasyon | ✅ Tamamlandı |
+| 6 | Animasyon ve UX cilası: sayfa geçişleri, beliren kartlar, iskelet yükleyiciler, sayaçlar | ✅ Tamamlandı |
+| 7 | React + Vite adacıkları: canlı maç panosu, izleyici grafikleri | Planlandı |
+| 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | Planlandı |
+| 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | Planlandı |
+| 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
 ## Sorun giderme
 

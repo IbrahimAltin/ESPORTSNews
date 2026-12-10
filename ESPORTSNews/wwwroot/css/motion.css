@@ -1,0 +1,96 @@
+/* ESPORTSNews hareket katmanı (Faz 6): sayfa geçişleri, beliren kartlar, iskelet yükleyiciler,
+   sayaçlar ve canlı skor vurgusu. Hareket istemeyen kullanıcılarda (prefers-reduced-motion) tamamen kapalıdır. */
+
+/* ---------- Sayfa geçişleri (View Transitions API, destekleyen tarayıcılarda) ---------- */
+@view-transition { navigation: auto; }
+.es-header { view-transition-name: es-header; }
+::view-transition-old(root) { animation: es-vt-out .16s ease-in both; }
+::view-transition-new(root) { animation: es-vt-in .28s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes es-vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes es-vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- Üstte yükleme çubuğu ---------- */
+#es-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0; z-index: 2000; pointer-events: none;
+    background: var(--es-gradient); box-shadow: 0 0 10px rgba(76, 175, 80, .6); opacity: 0;
+}
+#es-progress.run { opacity: 1; width: 85%; transition: width 6s cubic-bezier(.1, .8, .2, 1); }
+
+/* ---------- Kaydırınca beliren öğeler ---------- */
+.es-motion .es-reveal { opacity: 0; transform: translateY(14px); }
+.es-motion .es-reveal.is-in {
+    opacity: 1; transform: none;
+    transition: opacity .5s ease, transform .55s cubic-bezier(.2, .7, .2, 1);
+    transition-delay: calc(var(--es-i, 0) * 45ms);
+}
+/* Hover efektleri, belirme bittikten sonra eski hızına döner. */
+.es-motion .es-reveal.is-in.is-done {
+    transition: border-color .15s, background .15s, color .15s, transform .18s ease, box-shadow .18s;
+    transition-delay: 0s;
+}
+
+/* ---------- Dokunma/basma geri bildirimi ---------- */
+.es-button, .es-chip, .btn { transition: transform .12s ease, background .15s, color .15s, border-color .15s; }
+.es-button:active, .es-chip:active, .btn:active { transform: scale(.97); }
+.es-match { transition: border-color .15s, background .15s, transform .18s; }
+.es-match:hover { transform: translateY(-1px); }
+.es-match .side img { transition: transform .2s ease; }
+.es-match .side:hover img { transform: scale(1.08); }
+
+/* ---------- Ana sayfa vitrini: yavaş hareket eden ışık ---------- */
+.home-hero::before {
+    content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none;
+    background:
+        radial-gradient(30% 30% at 30% 40%, rgba(76, 175, 80, .16), transparent 70%),
+        radial-gradient(30% 30% at 70% 60%, rgba(74, 144, 226, .14), transparent 70%);
+    animation: es-hero-drift 18s ease-in-out infinite alternate;
+}
+.home-hero > * { position: relative; z-index: 1; }
+@keyframes es-hero-drift {
+    from { transform: translate3d(-6%, -4%, 0) rotate(0deg); }
+    to { transform: translate3d(6%, 4%, 0) rotate(8deg); }
+}
+
+/* ---------- İskelet yükleyiciler ---------- */
+.es-skel {
+    position: relative; overflow: hidden; background: var(--es-surface-2); border-radius: 6px;
+}
+.es-skel::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .06), transparent);
+    animation: es-shimmer 1.3s infinite;
+}
+@keyframes es-shimmer { to { transform: translateX(100%); } }
+.es-skel-match {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
+    background: var(--es-surface); border: 1px solid var(--es-border); border-radius: var(--es-radius);
+    padding: 14px 18px; margin: 12px 0;
+}
+.es-skel-match .team { display: flex; align-items: center; gap: 12px; }
+.es-skel-match .team.right { flex-direction: row-reverse; }
+.es-skel-match .logo { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; }
+.es-skel-match .name { height: 14px; width: 55%; }
+.es-skel-match .mid { width: 64px; height: 26px; }
+.es-skel-line { height: 12px; margin: 8px 0; }
+
+/* ---------- Canlı skor değişimi ---------- */
+.es-flash { animation: es-flash 1.6s ease-out; }
+@keyframes es-flash {
+    0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, .0); border-color: var(--es-green); }
+    20% { box-shadow: 0 0 0 4px rgba(76, 175, 80, .35); }
+    100% { box-shadow: 0 0 0 14px rgba(76, 175, 80, 0); }
+}
+.es-flash .score { animation: es-score-pop .6s cubic-bezier(.3, 1.6, .5, 1); color: var(--es-green-2); }
+@keyframes es-score-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* Canlı rozeti ve noktalar için yumuşak nefes efekti */
+.es-live { animation: es-breathe 2s ease-in-out infinite; }
+@keyframes es-breathe { 50% { opacity: .55; } }
+
+/* ---------- Hareket istemeyen kullanıcılar ---------- */
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .es-motion .es-reveal { opacity: 1; transform: none; }
+    #es-progress { display: none; }
+}
