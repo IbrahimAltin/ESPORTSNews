@@ -27,6 +27,13 @@ namespace ESPORTSNews.Controllers
         private IActionResult GoBack(string? returnUrl) =>
             SafeReturn(returnUrl) is { } r ? LocalRedirect(r) : Redirect(Request.PathBase + "/");
 
+        /// <summary>Form, sayfadaki giriş penceresinden (fetch) gönderildi mi?</summary>
+        private bool FromModal => Request.Headers.XRequestedWith == "fetch";
+
+        /// <summary>Başarılı giriş/kayıt: pencereden geldiyse gidilecek adres JSON ile döner (sayfa kendisi yönlenir).</summary>
+        private IActionResult Done(string? returnUrl) =>
+            FromModal ? Json(new { redirect = SafeReturn(returnUrl) ?? Request.PathBase + "/" }) : GoBack(returnUrl);
+
         [HttpGet]
         public IActionResult Login(string? returnUrl)
         {
@@ -61,7 +68,7 @@ namespace ESPORTSNews.Controllers
             HttpContext.Session.Clear();
             HttpContext.Session.SetString("Username", user.Username);
             TempData["SuccessMessage"] = L.T("Başarıyla hesaba giriş yapıldı!");
-            return GoBack(form.ReturnUrl);
+            return Done(form.ReturnUrl);
         }
 
         [HttpGet]
@@ -90,7 +97,7 @@ namespace ESPORTSNews.Controllers
             HttpContext.Session.Clear();
             HttpContext.Session.SetString("Username", user.Username);
             TempData["SuccessMessage"] = L.T("Hoş geldin, {0}! Hesabın oluşturuldu.", user.Username);
-            return GoBack(form.ReturnUrl);
+            return Done(form.ReturnUrl);
         }
 
         [HttpPost]

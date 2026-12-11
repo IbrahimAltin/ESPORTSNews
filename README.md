@@ -117,7 +117,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 - Birleşik arama (`/Search` ve üst menüdeki arama kutusu): takım, oyuncu, koç, turnuva ve organizasyonlarda tek
   seferde arama; türe ve oyuna göre filtre. Eski oyuncular "Eski: takım" bilgisiyle bulunur.
 - JSON REST API ve Swagger arayüzü.
-- Kullanıcı kaydı ve girişi: e-posta, kullanıcı adı ya da telefonla giriş; alan alan doğrulama, şifre göster/gizle,
+- Kullanıcı kaydı ve girişi: sayfanın önünde ortalanmış, arkası bulanık pencere; e-posta, kullanıcı adı ya da telefonla giriş; alan alan doğrulama, şifre göster/gizle,
   şifre gücü göstergesi, hatalı deneme sınırı, girişten sonra aynı sayfaya dönüş. Şifre ve telefon numarası yalnızca
   geri çevrilemez özet olarak saklanır.
 - Canlı güncelleme (SignalR): yeni maç ya da izleyici verisi geldiğinde açık sayfalar kendiliğinden yenilenir.

@@ -377,7 +377,7 @@ Dosya: `coklu-dil-japonca.png`
 
 Dosya: `giris.png`
 
-E-posta, kullanıcı adı ya da telefonla giriş. Solda üyelik avantajları; hatalı denemeler sınırlıdır.
+Menüden açılan giriş penceresi: bulunulan sayfanın önünde, tam ortada; arka plan bulanık. E-posta, kullanıcı adı ya da telefonla giriş.
 
 ![Giriş sayfası](giris.png)
 

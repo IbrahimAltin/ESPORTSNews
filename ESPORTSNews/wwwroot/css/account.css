@@ -1,11 +1,42 @@
-/* Giriş ve kayıt sayfaları: solda üyelik avantajları, sağda form. Dar ekranda yalnızca form. */
+/* Giriş ve kayıt: sayfanın önünde, tam ortada açılan pencere; arkası bulanık. Solda üyelik avantajları, sağda form. */
+.acc-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000; /* üst menü, kenar çubuğu ve Bootstrap açılır menülerinin önünde */
+    display: flex;
+    padding: 24px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(6, 6, 9, .55);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(12px) saturate(120%);
+    animation: acc-fade .18s ease-out;
+}
+.acc-overlay > .acc { margin: auto; animation: acc-pop .22s cubic-bezier(.2, .8, .2, 1); }
+html.acc-open, html.acc-open body { overflow: hidden; }
+@keyframes acc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes acc-pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .acc-overlay, .acc-overlay > .acc { animation: none; } }
+
+.acc-close {
+    position: absolute; top: 12px; right: 12px; z-index: 1;
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+    font-size: 1.5rem; line-height: 1; text-decoration: none; color: var(--es-muted);
+    background: rgba(255, 255, 255, .04); border: 1px solid var(--es-border);
+}
+.acc-close:hover, .acc-close:focus-visible { color: var(--es-text); background: rgba(255, 255, 255, .1); outline: none; }
+.acc-card { position: static; }
+.acc-card h1 { padding-right: 40px; }
+.acc.is-busy .acc-submit { opacity: .7; pointer-events: none; }
 .acc {
     display: grid;
     grid-template-columns: 380px minmax(0, 1fr);
     align-items: stretch;
     gap: 0;
+    position: relative;
+    width: 100%;
     max-width: 880px;
-    margin: 40px auto 56px;
+    margin: 0 auto;
     border: 1px solid var(--es-border);
     border-radius: 18px;
     overflow: hidden;
@@ -107,11 +138,12 @@
 .acc-switch a { font-weight: 600; }
 
 @media (max-width: 860px) {
-    .acc, .acc-register { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 20px auto 40px; }
+    .acc, .acc-register { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
     .acc-aside { display: none; }
 }
 @media (max-width: 560px) {
-    .acc, .acc-register { margin: 12px 12px 32px; border-radius: 14px; }
+    .acc-overlay { padding: 12px 10px; }
+    .acc, .acc-register { border-radius: 14px; }
     .acc-card { padding: 26px 18px 22px; }
     .acc-row { grid-template-columns: 1fr; }
     .acc-card h1 { font-size: 1.4rem; }

@@ -1,10 +1,13 @@
 @model ESPORTSNews.Models.LoginForm
-@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 
+@* Sayfanın önünde, tam ortada açılan pencere; arkası bulanık. Menüden açılınca account.js aynı pencereyi
+   bulunulan sayfanın üzerine getirir (sayfadan çıkılmaz). *@
+<div class="acc-overlay" role="dialog" aria-modal="true" aria-labelledby="acc-title">
 <div class="acc">
+    <a class="acc-close" href="@(Model.ReturnUrl ?? Url.Content("~/"))" aria-label="@T["Kapat"]" title="@T["Kapat"]">×</a>
     <partial name="_AuthAside" />
     <section class="acc-card">
-        <h1>@T["Tekrar hoş geldin"]</h1>
+        <h1 id="acc-title">@T["Tekrar hoş geldin"]</h1>
         <p class="acc-sub">@T["Maçları, tahminlerini ve topluluğunu kaldığın yerden takip et."]</p>
 
         @if (Model.Error != null)
@@ -34,5 +37,4 @@
         <p class="acc-switch">@T["Hesabın yok mu?"] <a href="@Url.Action("Register", "Account", new { returnUrl = Model.ReturnUrl })">@T["Kayıt Ol"]</a></p>
     </section>
 </div>
-
-@section Scripts { <script src="~/js/account.js" asp-append-version="true"></script> }
+</div>

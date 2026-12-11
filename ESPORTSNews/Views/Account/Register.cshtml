@@ -1,14 +1,17 @@
 @model ESPORTSNews.Models.RegisterForm
-@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 @{
     string? Err(string field) => Model.Errors.TryGetValue(field, out var e) ? e : null;
     string Invalid(string field) => Model.Errors.ContainsKey(field) ? "true" : "false";
 }
 
+@* Sayfanın önünde, tam ortada açılan pencere; arkası bulanık. Menüden açılınca account.js aynı pencereyi
+   bulunulan sayfanın üzerine getirir (sayfadan çıkılmaz). *@
+<div class="acc-overlay" role="dialog" aria-modal="true" aria-labelledby="acc-title">
 <div class="acc acc-register">
+    <a class="acc-close" href="@(Model.ReturnUrl ?? Url.Content("~/"))" aria-label="@T["Kapat"]" title="@T["Kapat"]">×</a>
     <partial name="_AuthAside" />
     <section class="acc-card">
-        <h1>@T["Yeni Hesap Oluştur"]</h1>
+        <h1 id="acc-title">@T["Yeni Hesap Oluştur"]</h1>
         <p class="acc-sub">@T["Ücretsiz; bir dakikadan kısa sürer."]</p>
 
         @if (Model.Errors.Count > 0)
@@ -92,5 +95,4 @@
         <p class="acc-switch">@T["Zaten hesabın var mı?"] <a href="@Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl })">@T["Giriş Yap"]</a></p>
     </section>
 </div>
-
-@section Scripts { <script src="~/js/account.js" asp-append-version="true"></script> }
+</div>

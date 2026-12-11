@@ -3,7 +3,10 @@
 ## Yayınlanmamış
 
 **Giriş ve kayıt yenilendi, telefon numaraları özetleniyor**
-- Giriş ve kayıt sayfaları baştan tasarlandı: solda üyelik avantajları, sağda form; etiketli alanlar, alan alan hata
+- Giriş ve kayıt bulunulan sayfadan çıkmadan, her şeyin önünde ve ekranın tam ortasında açılan bir pencerede; arka plan
+  bulanıklaşır. Esc, × ya da pencere dışına tıklama kapatır; form hatalarında pencere açık kalır. Adres doğrudan
+  açılırsa da aynı pencere görünür.
+- Giriş ve kayıt baştan tasarlandı: solda üyelik avantajları, sağda form; etiketli alanlar, alan alan hata
   mesajları, şifre göster/gizle, şifre gücü göstergesi, şifre eşleşme uyarısı, telefonda tek sütun.
 - E-posta, kullanıcı adı ya da telefonla giriş (telefon farklı biçimlerde yazılabilir: 0532..., +90 532...).
 - Kayıttan sonra otomatik giriş; giriş ve kayıttan sonra gelinen sayfaya dönülür.
