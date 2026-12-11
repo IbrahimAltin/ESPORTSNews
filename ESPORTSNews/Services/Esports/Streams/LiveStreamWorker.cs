@@ -76,6 +76,15 @@ namespace ESPORTSNews.Services.Esports.Streams
             var dayCutoff = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-Math.Max(14, _options.DailyStatRetentionDays)));
             b += await db.StreamDailyStats.Where(d => d.Day < dayCutoff).ExecuteDeleteAsync(ct);
             if (a + b > 0) _logger.LogInformation("Eski izleyici geçmişi temizlendi: {Streams} yayın, {Games} oyun kaydı.", a, b);
+
+            // Gizlilik politikası: sonuçlanan iletişim mesajları ve başvurular en fazla 1 yıl saklanır.
+            var contactCutoff = DateTime.UtcNow.AddDays(-365);
+            var c = await db.ContactMessages
+                .Where(m => m.Status != ESPORTSNews.Models.Community.ContactStatus.New
+                            && m.Status != ESPORTSNews.Models.Community.ContactStatus.InReview
+                            && (m.ReviewedAt ?? m.CreatedAt) < contactCutoff)
+                .ExecuteDeleteAsync(ct);
+            if (c > 0) _logger.LogInformation("Süresi dolan {Count} iletişim mesajı silindi.", c);
         }
     }
 }

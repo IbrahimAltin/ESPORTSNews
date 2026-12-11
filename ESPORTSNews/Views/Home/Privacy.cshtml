@@ -1,99 +1,113 @@
 ﻿@{
     ViewData["Title"] = T["Gizlilik Politikası"];
+    ViewData["Description"] = T["ESPORTSNews hangi kişisel verileri neden işler, ne kadar saklar ve haklarınızı nasıl kullanırsınız."];
+    var contact = Url.Content("~/Contact");
 }
 
 <style>
-    .privacy {
-        font-family: Arial, sans-serif;
-        line-height: 1.6;
-        margin: 0;
-        padding: 0;
-        color: #BFBFCB;
-    }
-
-    .container {
-        max-width: 800px;
-        margin: 20px auto;
-        padding: 20px;
-        border-radius: 5px;
-    }
-
-    .container h1 {
-        text-align: center;
-        color: #fff;
-    }
-
-    .container h2 {
-        color: #fff;
-        margin-top: 20px;
-    }
-
-    .container p {
-        margin: 10px 0;
-    }
-
-    .container ul {
-        margin: 10px 0;
-        padding-left: 20px;
-    }
-
-        .container ul li {
-            margin-bottom: 5px;
-        }
-
-        .container .contact {
-        margin-top: 20px;
-        text-align: center;
-    }
-
-            .container .contact a {
-            color: #007BFF;
-            text-decoration: none;
-        }
-
-                .container .contact a:hover {
-                text-decoration: underline;
-            }
-
+    .pv { max-width: 820px; margin: 0 auto 56px; line-height: 1.7; color: var(--es-text-2, #bfbfcb); }
+    .pv h1 { color: #fff; margin: 8px 0 4px; }
+    .pv h2 { color: #fff; font-size: 1.2rem; margin: 30px 0 8px; }
+    .pv p, .pv li { margin: 6px 0; }
+    .pv ul { padding-left: 20px; }
+    .pv .pv-table { overflow-x: auto; }
+    .pv table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .93rem; }
+    .pv th, .pv td { border: 1px solid var(--es-border, #2a2a31); padding: 8px 10px; vertical-align: top; text-align: left; }
+    .pv th { color: #fff; background: var(--es-surface-2, #19191d); }
+    .pv code { color: #fff; }
+    .pv .pv-note { border-left: 3px solid var(--es-accent, #3fb950); padding: 8px 14px; background: var(--es-surface-2, #19191d); border-radius: 6px; }
 </style>
-<div class="privacy">
-    <div class="container">
-        <h1>Gizlilik Politikası</h1>
-        <p><strong>Son güncellenme:</strong> 25/12/2024</p>
 
-        <p>Güvenliğiniz bizim için önemli. Bu sebeple bizimle paylaşacağınız kişisel verileriz hassasiyetle korunmaktadır.</p>
+<div class="es-main es-section pv">
+    <h1>@T["Gizlilik Politikası"]</h1>
+    <p class="es-muted">@T["Son güncelleme: 11 Aralık 2026"]</p>
 
-        <p>Biz, <strong>Şirket Adı</strong>, veri sorumlusu olarak, bu gizlilik ve kişisel verilerin korunması politikası ile, hangi kişisel verilerinizin hangi amaçla işleneceği, işlenen verilerin kimlerle ve neden paylaşılabileceği, veri işleme yöntemimiz ve hukuki sebeplerimiz ile; işlenen verilerinize ilişkin haklarınızın neler olduğu hususunda sizleri aydınlatmayı amaçlıyoruz.</p>
+    <p class="pv-note">@T["Kısaca: Yalnızca siteyi çalıştırmak için gereken verileri tutuyoruz. Reklam ya da izleme çerezi kullanmıyoruz, verilerinizi satmıyoruz. Konumunuz ve IP adresiniz kaydedilmez."]</p>
 
-        <h2>Toplanan Kişisel Verileriniz, Toplanma Yöntemi ve Hukuki Sebebi</h2>
-        <p>IP adresiniz ve kullanıcı aracısı bilgileriniz, sadece analiz yapmak amacıyla ve çerezler (cookies) vb. teknolojiler vasıtasıyla, otomatik veya otomatik olmayan yöntemlerle ve bazen de analitik sağlayıcılar, reklam ağları, arama bilgi sağlayıcıları, teknoloji sağlayıcıları gibi üçüncü taraflardan elde edilerek, kaydedilerek, depolanarak ve güncellenerek, aramızdaki hizmet ve sözleşme ilişkisi çerçevesinde ve süresince, meşru menfaat işleme şartına dayanılarak işlenecektir.</p>
+    <h2>@T["1. Veri sorumlusu"]</h2>
+    <p>@T.Html("ESPORTSNews, İbrahim Altın tarafından geliştirilen ve yönetilen bağımsız bir e-spor platformudur. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu İbrahim Altın'dır. Bu politikayla ilgili her türlü soru ve talep için <a href=\"{0}\">iletişim formunu</a> kullanabilirsiniz.", contact)</p>
 
-        <h2>Kişisel Verilerinizin İşlenme Amacı</h2>
-        <p>Bizimle paylaştığınız kişisel verileriniz sadece analiz yapmak suretiyle; sunduğumuz hizmetlerin gerekliliklerini en iyi şekilde yerine getirebilmek, bu hizmetlere sizin tarafınızdan ulaşılabilmesini ve maksimum düzeyde faydalanılabilmesini sağlamak, hizmetlerimizi, ihtiyaçlarınız doğrultusunda geliştirebilmek ve sizleri daha geniş kapsamlı hizmet sağlayıcıları ile yasal çerçeveler içerisinde buluşturabilmek ve kanundan doğan zorunlulukların (kişisel verilerin talep halinde adli ve idari makamlarla paylaşılması) yerine getirilebilmesi amacıyla, sözleşme ve hizmet süresince, amacına uygun ve ölçülü bir şekilde işlenecek ve güncellenecektir.</p>
+    <h2>@T["2. Hangi verileri işliyoruz?"]</h2>
+    <div class="pv-table">
+    <table>
+        <thead><tr><th>@T["Veri"]</th><th>@T["Ne zaman"]</th><th>@T["Neden"]</th></tr></thead>
+        <tbody>
+            <tr><td>@T["Kullanıcı adı, ad soyad, e-posta, telefon numarası, şifre (yalnızca geri çevrilemez özeti), kayıt tarihi"]</td><td>@T["Üye olduğunuzda"]</td><td>@T["Hesabınızı oluşturmak, giriş yapmanızı sağlamak, hesabı korumak"]</td></tr>
+            <tr><td>@T["Site dili tercihi"]</td><td>@T["Giriş yaptığınızda ya da dil menüsünden seçtiğinizde"]</td><td>@T["Siteyi ve bildirimleri sizin dilinizde göstermek"]</td></tr>
+            <tr><td>@T["Favori takımlar, tahminler, sadakat puanı hareketleri, rozetler"]</td><td>@T["Bu özellikleri kullandığınızda"]</td><td>@T["Bildirim göndermek, tahmin ligini ve liderlik tablosunu çalıştırmak"]</td></tr>
+            <tr><td>@T["Topluluk konuları, yorumlar, beğeniler, anket oyları, takip edilen konular, şikâyetler"]</td><td>@T["Toplulukta paylaşım yaptığınızda"]</td><td>@T["İçeriği yayınlamak, moderasyon ve kötüye kullanımı önlemek"]</td></tr>
+            <tr><td>@T["Site içi bildirimler"]</td><td>@T["Favori takımınızın maçı başladığında, tahmininiz sonuçlandığında, konunuza yanıt geldiğinde"]</td><td>@T["Size haber vermek"]</td></tr>
+            <tr><td>@T["Anlık bildirim (push) aboneliği: tarayıcının verdiği adres ve şifreleme anahtarları"]</td><td>@T["Yalnızca bildirim iznini açtığınızda"]</td><td>@T["Site kapalıyken telefonunuza ya da bilgisayarınıza bildirim göndermek"]</td></tr>
+            <tr><td>@T["İletişim formu: ad, e-posta, varsa şirket, konu, mesaj; editör başvurusunda oyunlar, deneyim ve örnek bağlantı"]</td><td>@T["Formu gönderdiğinizde"]</td><td>@T["Mesajınızı yanıtlamak, başvurunuzu değerlendirmek"]</td></tr>
+            <tr><td>@T["IP adresinin anahtarlı, geri çevrilemez özeti"]</td><td>@T["İletişim formunu gönderdiğinizde"]</td><td>@T["Kısa sürede çok fazla mesaj gönderilmesini (spam) engellemek. IP adresinin kendisi saklanmaz."]</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p>@T["Ad soyad ve telefon numarası kimseye gösterilmez. Toplulukta yalnızca kullanıcı adınız ve rolünüz görünür."]</p>
 
-        <h2>Toplanan Kişisel Verilerin Kimlere ve Hangi Amaçlarla Aktarılabileceği</h2>
-        <p>Bizimle paylaştığınız kişisel verileriniz; faaliyetlerimizi yürütmek üzere hizmet aldığımız ve/veya verdiğimiz, sözleşmesel ilişki içerisinde bulunduğumuz, iş birliği yaptığımız, yurt içi ve yurt dışındaki 3. şahıslar ile kurum ve kuruluşlara ve talep halinde adli ve idari makamlara, gerekli teknik ve idari önlemler alınması koşulu ile aktarılabilecektir.</p>
+    <h2>@T["3. Konum"]</h2>
+    <p>@T["Haftalık yayıncı raporunda \"Konumumu kullan\" düğmesine basarsanız tarayıcınız konum izni ister. Konum yalnızca tarayıcınızda ülkeye çevrilir ve rapor o ülkenin diliyle açılır; konumunuz sunucuya gönderilmez ve hiçbir yerde saklanmaz. İzin vermezseniz rapor tarayıcı dilinize göre seçilir."]</p>
 
-        <h2>Kişisel Verileri İşlenen Kişi Olarak Haklarınız</h2>
-        <p>KVKK madde 11 uyarınca herkes, veri sorumlusuna başvurarak aşağıdaki haklarını kullanabilir:</p>
-        <ul>
-            <li>Kişisel veri işlenip işlenmediğini öğrenme,</li>
-            <li>Kişisel verileri işlenmişse buna ilişkin bilgi talep etme,</li>
-            <li>Kişisel verilerin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
-            <li>Yurt içinde veya yurt dışında kişisel verilerin aktarıldığı üçüncü kişileri bilme,</li>
-            <li>Kişisel verilerin eksik veya yanlış işlenmiş olması hâlinde bunların düzeltilmesini isteme,</li>
-            <li>Kişisel verilerin silinmesini veya yok edilmesini isteme,</li>
-            <li>(e) ve (f) bentleri uyarınca yapılan işlemlerin, kişisel verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
-            <li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle kişinin kendisi aleyhine bir sonucun ortaya çıkmasına itiraz etme,</li>
-            <li>Kişisel verilerin kanuna aykırı olarak işlenmesi sebebiyle zarara uğraması hâlinde zararın giderilmesini talep etme,</li>
-        </ul>
-        <p>Yukarıda sayılan haklarınızı kullanmak üzere <a href="mailto:email@site.com">email@site.com</a> üzerinden bizimle iletişime geçebilirsiniz.</p>
+    <h2>@T["4. Çerezler ve tarayıcı depolaması"]</h2>
+    <p>@T["Reklam, analiz ya da üçüncü taraf izleme çerezi kullanmıyoruz. Kullandıklarımız sitenin çalışması için gereklidir:"]</p>
+    <div class="pv-table">
+    <table>
+        <thead><tr><th>@T["Ad"]</th><th>@T["Amaç"]</th><th>@T["Süre"]</th></tr></thead>
+        <tbody>
+            <tr><td><code>.AspNetCore.Session</code></td><td>@T["Giriş yaptığınızı hatırlamak (oturum)"]</td><td>@T["Tarayıcı kapanınca ya da 30 dakika hareketsizlikte biter"]</td></tr>
+            <tr><td><code>.AspNetCore.Antiforgery.*</code></td><td>@T["Formları sahte isteklere (CSRF) karşı korumak"]</td><td>@T["Tarayıcı kapanana kadar"]</td></tr>
+            <tr><td><code>.AspNetCore.Mvc.CookieTempDataProvider</code></td><td>@T["İşlemden sonra gösterilen kısa mesajlar (ör. \"Tahminin kaydedildi\")"]</td><td>@T["Mesaj gösterilince silinir"]</td></tr>
+            <tr><td><code>es-lang</code></td><td>@T["Dil menüsünden seçtiğiniz dil"]</td><td>@T["1 yıl"]</td></tr>
+            <tr><td><code>es-report-lang</code></td><td>@T["Yayıncı raporunda seçtiğiniz dil"]</td><td>@T["1 yıl"]</td></tr>
+            <tr><td><code>es-sidebar</code> (localStorage)</td><td>@T["Kenar çubuğunun açık ya da dar olması"]</td><td>@T["Siz silene kadar"]</td></tr>
+        </tbody>
+    </table>
+    </div>
+    <p>@T["Uygulamayı yüklerseniz tarayıcınız sitenin dosyalarını çevrimdışı kullanım için önbelleğe alır; bu önbellekte kişisel veri tutulmaz."]</p>
 
-        <h2>İletişim</h2>
-        <p>Sizlere hizmet sunabilmek amaçlı analizler yapabilmek için, sadece gerekli olan kişisel verilerinizin, işbu gizlilik ve kişisel verilerin işlenmesi politikası uyarınca işlenmesini, kabul edip etmemek hususunda tamamen özgürsünüz. Siteyi kullanmaya devam ettiğiniz takdirde kabul etmiş olduğunuz tarafımızca varsayılacak olup, daha ayrıntılı bilgi için bizimle <a href="mailto:email@site.com">email@site.com</a> e-mail adresi üzerinden iletişime geçmekten lütfen çekinmeyiniz.</p>
+    <h2>@T["5. İşlemenin hukuki sebepleri"]</h2>
+    <ul>
+        <li>@T["Üyelik ve sitenin özelliklerinin sunulması: sözleşmenin kurulması ve ifası (KVKK m. 5/2-c)."]</li>
+        <li>@T["Hesap güvenliği, spam ve kötüye kullanımın önlenmesi, moderasyon: meşru menfaat (KVKK m. 5/2-f)."]</li>
+        <li>@T["Anlık bildirimler ve konum: açık rızanız; izni tarayıcı ayarlarından ya da Bildirimler sayfasından istediğiniz an geri alabilirsiniz."]</li>
+        <li>@T["Yetkili kurumların yasal talepleri: hukuki yükümlülük (KVKK m. 5/2-ç)."]</li>
+    </ul>
 
-        <div class="footer">
-            <p>Bu gizlilik politikası, <a href="https://sartlar.com" target="_blank">https://sartlar.com</a> aracılığıyla oluşturulmuştur.</p>
-        </div>
-	</div>
+    <h2>@T["6. Verileri kimlerle paylaşıyoruz?"]</h2>
+    <p>@T["Verilerinizi satmıyor, reklam amacıyla kimseyle paylaşmıyoruz. Yalnızca şu durumlarda veri başka bir yere gider:"]</p>
+    <ul>
+        <li>@T["Anlık bildirimler: bildirim metni, tarayıcınızın bildirim servisine (ör. Google, Apple, Mozilla) şifreli olarak iletilir. Bu servisler yurt dışında olabilir; bildirimi açtığınızda bu aktarıma rıza vermiş olursunuz."]</li>
+        <li>@T["Barındırma: site ve veritabanı bir sunucu sağlayıcısında çalışır. Sağlayıcı veriler üzerinde kendi amacıyla işlem yapmaz."]</li>
+        <li>@T["Yasal zorunluluk: mahkeme ya da yetkili kurumların usulüne uygun talepleri."]</li>
+    </ul>
+    <p>@T["Maç, takım ve yayın verileri PandaScore, Twitch ve Kick'ten; haberler e-spor haber sitelerinin RSS akışlarından alınır. Haber özetleri için yalnızca haberin başlığı ve kısa metni yapay zekâ servisine (Anthropic Claude) gönderilir. Bu servislerin hiçbirine sizin kişisel verileriniz gönderilmez. Site dışındaki bağlantılara (Twitch, Kick, haber kaynakları, GitHub) tıkladığınızda o sitelerin kendi gizlilik politikaları geçerlidir."]</p>
+
+    <h2>@T["7. Ne kadar saklıyoruz?"]</h2>
+    <ul>
+        <li>@T["Hesap bilgileri ve hesaba bağlı içerik (tahminler, puanlar, favoriler, bildirimler): hesabınız açık olduğu sürece."]</li>
+        <li>@T["Topluluk içeriği: siz ya da moderatörler silene kadar. Hesap silindiğinde içerikler silinir ya da adınız kaldırılarak anonimleştirilir."]</li>
+        <li>@T["İletişim mesajları ve başvurular: talebiniz sonuçlandıktan sonra en fazla 1 yıl."]</li>
+        <li>@T["Anlık bildirim aboneliği: izni kapatana kadar; tarayıcı aboneliği geçersiz sayarsa otomatik silinir."]</li>
+    </ul>
+
+    <h2>@T["8. Güvenlik"]</h2>
+    <p>@T["Şifreler yalnızca geri çevrilemez özet (PBKDF2) olarak saklanır. Yönetici yetkileri sunucudaki gizli anahtarla imzalanır, formlar sahte isteklere karşı korunur, topluluk içeriği zararlı kodlardan temizlenerek gösterilir. Hiçbir sistem kusursuz değildir; bir veri ihlali olursa ilgili kişilere ve Kişisel Verileri Koruma Kurulu'na kanunun öngördüğü şekilde bildirilir."]</p>
+
+    <h2>@T["9. Çocuklar"]</h2>
+    <p>@T["Site 13 yaşından küçükler için tasarlanmamıştır. 18 yaşından küçükseniz üye olmadan önce velinizin onayını alın. Tahmin liginde para yatırma, puan satın alma ya da bahis yoktur."]</p>
+
+    <h2>@T["10. Haklarınız"]</h2>
+    <p>@T["KVKK'nın 11. maddesi uyarınca şunları isteyebilirsiniz:"]</p>
+    <ul>
+        <li>@T["Kişisel verilerinizin işlenip işlenmediğini öğrenmek ve işlendiyse bilgi istemek,"]</li>
+        <li>@T["İşleme amacını ve verilerin amacına uygun kullanılıp kullanılmadığını öğrenmek,"]</li>
+        <li>@T["Verilerin aktarıldığı üçüncü kişileri bilmek,"]</li>
+        <li>@T["Eksik ya da yanlış verilerin düzeltilmesini, verilerin silinmesini ya da yok edilmesini istemek ve bu işlemlerin aktarılan kişilere bildirilmesini talep etmek,"]</li>
+        <li>@T["Yalnızca otomatik sistemlerle yapılan bir analiz sonucunda aleyhinize bir sonuç çıkmasına itiraz etmek,"]</li>
+        <li>@T["Kanuna aykırı işleme nedeniyle zarara uğradıysanız zararın giderilmesini istemek."]</li>
+    </ul>
+    <p>@T.Html("Hesabınızın ve verilerinizin silinmesi dahil tüm talepleriniz için <a href=\"{0}\">iletişim formundan</a> \"Genel soru ve öneri\" konusuyla yazın. Talepler en geç 30 gün içinde ücretsiz yanıtlanır. Yanıtımızı yeterli bulmazsanız Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz.", contact)</p>
+
+    <h2>@T["11. Değişiklikler"]</h2>
+    <p>@T["Siteye analiz, hata takibi ya da e-posta gibi yeni bir hizmet eklendiğinde bu politika güncellenir ve gerekiyorsa önce izniniz istenir. Güncelleme tarihi sayfanın başında yazar."]</p>
 </div>

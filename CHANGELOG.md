@@ -2,6 +2,11 @@
 
 ## Yayınlanmamış
 
+**Gizlilik politikası yenilendi**
+- Şablon metin (yer tutucu şirket adı ve e-posta) kaldırıldı; sitenin gerçekte işlediği veriler, çerezler, saklama
+  süreleri, paylaşılan servisler ve KVKK hakları anlatılıyor. Türkçe ve İngilizce.
+- Sonuçlanan iletişim mesajları ve editör başvuruları 1 yıl sonra otomatik silinir (politikadaki saklama süresi).
+
 **Çok dilli site (Faz 9c, Türkçe ve İngilizce)**
 - İngilizce eklendi. Türkçe kök adreste, İngilizce `/en/` önekiyle; tüm bağlantılar dili korur.
 - Dil otomatik seçilir: dil menüsündeki seçim (çerez), yoksa tarayıcı dili, o dil yoksa İngilizce. Üst menüde dil
