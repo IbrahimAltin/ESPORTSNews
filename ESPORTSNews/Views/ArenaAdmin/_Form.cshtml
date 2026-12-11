@@ -1,0 +1,77 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.ArenaAdminEditViewModel
+@{
+    var f = Model.Form;
+    var action = ViewData["FormAction"] as string ?? "~/Admin/Turnuvalar/Yeni";
+    var started = Model.Tournament != null && Model.Tournament.Status >= ArenaTournamentStatus.Running;
+    string Dt(DateTime? d) => d?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+}
+@if (Model.Error != null) { <div class="cm-alert error">@Model.Error</div> }
+<form method="post" action="@Url.Content(action)" enctype="multipart/form-data" class="ar-card ar-form" id="ar-tform">
+    @Html.AntiForgeryToken()
+    <label>Başlık <input name="Title" class="form-control" maxlength="80" required value="@f.Title" placeholder="ör. ESN Kış Kupası: CS2 5v5" /></label>
+    <div class="ar-row">
+        <label>Oyun
+            <select name="GameId" class="form-select" id="ar-tgame" required disabled="@(started ? "disabled" : null)">
+                @foreach (var g in Model.Games)
+                {
+                    var r = SquadService.RuleFor(g.Slug);
+                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                }
+            </select>
+            @if (started) { <input type="hidden" name="GameId" value="@f.GameId" /> }
+        </label>
+        <label>Tür
+            <select name="Kind" class="form-select">
+                <option value="0" selected="@(f.Kind == ArenaTournamentKind.Open ? "selected" : null)">Açık (her kaptan kaydolabilir)</option>
+                <option value="1" selected="@(f.Kind == ArenaTournamentKind.InviteOnly ? "selected" : null)">Davetli (yalnızca davet edilen takımlar)</option>
+            </select>
+        </label>
+    </div>
+    <div class="ar-row">
+        <label>Başlangıç (TSİ) <input type="datetime-local" name="StartsAtLocal" class="form-control" required value="@Dt(f.StartsAtLocal)" /></label>
+        <label>Kayıt kapanışı (TSİ, isteğe bağlı) <input type="datetime-local" name="RegistrationClosesAtLocal" class="form-control" value="@Dt(f.RegistrationClosesAtLocal)" /></label>
+    </div>
+    <div class="ar-row">
+        <label>Takım sınırı (2-64) <input type="number" name="MaxTeams" min="2" max="64" class="form-control" value="@f.MaxTeams" readonly="@(started ? "readonly" : null)" /></label>
+        <label>Sunucu / bölge <input name="Region" class="form-control" maxlength="40" value="@f.Region" placeholder="ör. Avrupa (İstanbul)" /></label>
+    </div>
+    <div class="ar-row">
+        <label>Asıl oyuncu <input type="number" name="TeamSize" id="ar-tsize" min="1" max="11" class="form-control" value="@f.TeamSize" readonly="@(started ? "readonly" : null)" /></label>
+        <label>En fazla yedek <input type="number" name="MaxSubstitutes" id="ar-tsubs" min="0" max="5" class="form-control" value="@f.MaxSubstitutes" readonly="@(started ? "readonly" : null)" /></label>
+    </div>
+    <div class="ar-row" style="grid-template-columns:repeat(3,1fr)">
+        @foreach (var (name, label, val) in new[] { ("BestOf", "Turlar", f.BestOf), ("SemiFinalBestOf", "Yarı final", f.SemiFinalBestOf), ("FinalBestOf", "Final", f.FinalBestOf) })
+        {
+            <label>@label
+                <select name="@name" class="form-select">
+                    @foreach (var b in new[] { 1, 3, 5 }) { <option value="@b" selected="@(b == val ? "selected" : null)">Bo@(b)</option> }
+                </select>
+            </label>
+        }
+    </div>
+    <label><span><input type="checkbox" name="HasPrize" value="true" checked="@(f.HasPrize ? "checked" : null)" /> Ödüllü turnuva</span>
+        <span class="es-muted">Ödülsüz turnuvada da sadakat puanı verilir. Katılım ücreti, para yatırma ya da bahis yoktur.</span></label>
+    <label>Ödül açıklaması <span class="es-muted">(her satır bir ödül, ör. "1. Oyun faresi ×5")</span>
+        <textarea name="PrizeText" class="form-control" rows="3" maxlength="600">@f.PrizeText</textarea></label>
+    <label>Ödül görseli <span class="es-muted">(PNG, JPEG ya da WebP, en fazla 3 MB)</span>
+        <input type="file" name="prizeImage" accept="image/png,image/jpeg,image/webp" class="form-control" /></label>
+    @if (!string.IsNullOrEmpty(Model.Tournament?.PrizeImage))
+    {
+        <div class="ar-inline" style="align-items:center">
+            <img src="~/Arena/Dosya/@Model.Tournament.PrizeImage" alt="" style="height:64px;border-radius:8px" />
+            <label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="RemovePrizeImage" value="true" /> Görseli kaldır</label>
+        </div>
+    }
+    <label>Kurallar <span class="es-muted">(Markdown; harita havuzu, gecikme kuralları, iletişim...)</span>
+        <textarea name="Rules" class="form-control" rows="8" maxlength="8000">@f.Rules</textarea></label>
+    <div class="ar-inline"><button class="es-button primary" type="submit">Kaydet</button></div>
+</form>
+<script>
+(function () {
+    var g = document.getElementById('ar-tgame'), s = document.getElementById('ar-tsize'), b = document.getElementById('ar-tsubs');
+    if (!g || g.disabled) return;
+    g.addEventListener('change', function () { var o = g.selectedOptions[0]; if (!o) return; s.value = o.dataset.size; b.value = o.dataset.subs; });
+})();
+</script>

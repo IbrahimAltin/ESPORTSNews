@@ -1,0 +1,28 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaTournament
+@{
+    var count = ViewData["TeamCount"] is int c ? c : Model.Entries.Count(e => e.Status == ArenaEntryStatus.Registered);
+    var statusClass = Model.Status switch { ArenaTournamentStatus.Registration => "open", ArenaTournamentStatus.Running => "live", ArenaTournamentStatus.Finished => "done", ArenaTournamentStatus.Cancelled => "done", _ => "" };
+}
+<a class="ar-tcard" href="~/Arena/Turnuva/@Model.Id/@Model.Slug">
+    <span class="ar-tcard-top">
+        <span class="ar-game-chip">@if (!string.IsNullOrEmpty(Model.Game.ImageUrl)) {<img src="@Url.Content(Model.Game.ImageUrl)" alt="" />}@Model.Game.Name</span>
+        <span class="ar-tstatus @statusClass">@TournamentService.StatusName(Model.Status)</span>
+    </span>
+    <span class="ar-tcard-title">@Model.Title</span>
+    <span class="ar-tcard-meta">
+        <span>📅 @TournamentService.WhenShort(Model.StartsAt)</span>
+        <span>👥 @T["{0}/{1} takım", count, Model.MaxTeams]</span>
+        <span>⚔️ @(Model.TeamSize)v@(Model.TeamSize)</span>
+        @if (Model.Kind == ArenaTournamentKind.InviteOnly) { <span>🔒 @T["Davetli"]</span> }
+    </span>
+    @if (Model.HasPrize)
+    {
+        <span class="ar-prize-line">🏆 @(Model.PrizeText?.Split('\n').FirstOrDefault()?.Trim())</span>
+    }
+    else
+    {
+        <span class="ar-prize-line muted">⭐ @T["Ödülsüz · sadakat puanı"]</span>
+    }
+</a>

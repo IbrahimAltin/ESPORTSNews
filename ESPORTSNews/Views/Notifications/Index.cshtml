@@ -38,7 +38,7 @@
         @foreach (var n in Model)
         {
             <a class="es-notification @(n.ReadAt == null ? "unread" : "")" asp-action="Open" asp-route-id="@n.Id">
-                <span class="icon">@(n.Type switch { NotificationType.MatchStarted => "🔴", NotificationType.MatchFinished => "🏁", NotificationType.NewPost => "📝", NotificationType.NewComment => "💬", NotificationType.Reply => "↩️", NotificationType.PickemResult => "🎯", NotificationType.PickemReminder => "⏰", NotificationType.SquadInvite => "✉️", NotificationType.Squad => "👥", _ => "🛡" })</span>
+                <span class="icon">@(n.Type switch { NotificationType.MatchStarted => "🔴", NotificationType.MatchFinished => "🏁", NotificationType.NewPost => "📝", NotificationType.NewComment => "💬", NotificationType.Reply => "↩️", NotificationType.PickemResult => "🎯", NotificationType.PickemReminder => "⏰", NotificationType.SquadInvite => "✉️", NotificationType.Squad => "👥", NotificationType.ArenaTournament => "🏆", NotificationType.ArenaMatch => "⚔️", _ => "🛡" })</span>
                 <span class="text">
                     <strong>@n.Title</strong>
                     @if (!string.IsNullOrEmpty(n.Body)) { <span class="es-muted">@n.Body</span> }

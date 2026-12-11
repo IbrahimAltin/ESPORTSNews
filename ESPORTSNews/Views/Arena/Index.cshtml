@@ -14,15 +14,34 @@
     </section>
     <partial name="_ArenaAlerts" />
 
-    <section class="ar-banner">
-        <span class="ar-soon">🏆 @T["Topluluk turnuvaları yakında"]</span>
-        <h2>@T["Takımınla sahneye çık"]</h2>
-        <p>@T["Arena'da turnuvalara takım olarak katılırsın. Şimdiden takımını kur, arkadaşlarını davet et ya da takım bul panosundan kadronu tamamla. Turnuvalar açıldığında kaydın tek tıkla hazır olur."]</p>
-        <div class="ar-actions">
-            <a class="es-button primary" href="~/Arena/Takim/Yeni">@T["Takım kur"]</a>
-            <a class="es-button" href="~/Arena/TakimBul">@T["Takım bul"]</a>
-        </div>
-    </section>
+    @if (Model.ActiveTournaments.Count > 0)
+    {
+        <section class="ar-section" style="margin-top:0;margin-bottom:18px">
+            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+                <h2 class="es-subheading" style="margin:0">🏆 @T["Topluluk turnuvaları"]</h2>
+                <a href="~/Arena/Turnuvalar" class="es-muted">@T["Tüm turnuvalar →"]</a>
+            </div>
+            <div class="ar-tgrid" style="margin-top:12px">
+                @foreach (var t in Model.ActiveTournaments)
+                {
+                    ViewData["TeamCount"] = Model.TournamentTeamCounts.TryGetValue(t.Id, out var c) ? c : 0;
+                    <partial name="_TournamentCard" model="t" view-data="ViewData" />
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="ar-banner">
+            <span class="ar-soon">🏆 @T["Topluluk turnuvaları yakında"]</span>
+            <h2>@T["Takımınla sahneye çık"]</h2>
+            <p>@T["Arena'da turnuvalara takım olarak katılırsın. Şimdiden takımını kur, arkadaşlarını davet et ya da takım bul panosundan kadronu tamamla. Turnuvalar açıldığında kaydın tek tıkla hazır olur."]</p>
+            <div class="ar-actions">
+                <a class="es-button primary" href="~/Arena/Takim/Yeni">@T["Takım kur"]</a>
+                <a class="es-button" href="~/Arena/TakimBul">@T["Takım bul"]</a>
+            </div>
+        </section>
+    }
 
     <section class="ar-stats home-stats">
         <div class="home-stat accent"><span class="value" data-countup="@Model.SquadCount">@Model.SquadCount</span><span class="label">@T["takım"]</span></div>

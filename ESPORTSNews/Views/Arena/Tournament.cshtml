@@ -1,0 +1,220 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaTournamentViewModel
+@{
+    ViewData["ArenaTab"] = "tournaments";
+    var t = Model.Tournament;
+    var registeredCount = Model.Registered.Count;
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div><a class="es-muted" href="~/Arena/Turnuvalar">← @T["Turnuvalar"]</a></div>
+        <partial name="~/Views/Arena/_ArenaNav.cshtml" />
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    @if (t.Status == ArenaTournamentStatus.Draft)
+    {
+        <div class="cm-alert">@T["Bu turnuva taslak; yalnızca yöneticiler görüyor."]</div>
+    }
+
+    <section class="ar-thead">
+        <div class="ar-thead-main">
+            <div class="ar-tcard-top" style="justify-content:flex-start;gap:8px">
+                <span class="ar-game-chip">@if (!string.IsNullOrEmpty(t.Game.ImageUrl)) {<img src="@Url.Content(t.Game.ImageUrl)" alt="" />}@t.Game.Name</span>
+                <span class="ar-tstatus @(t.Status == ArenaTournamentStatus.Registration ? "open" : t.Status == ArenaTournamentStatus.Running ? "live" : "")">@TournamentService.StatusName(t.Status)</span>
+                @if (t.Kind == ArenaTournamentKind.InviteOnly) { <span class="ar-tstatus">🔒 @T["Davetli"]</span> }
+            </div>
+            <h1>@t.Title</h1>
+            <dl class="ar-facts">
+                <div><dt>@T["Başlangıç"]</dt><dd>@TournamentService.When(t.StartsAt)</dd></div>
+                @if (t.RegistrationClosesAt != null) { <div><dt>@T["Kayıt kapanışı"]</dt><dd>@TournamentService.When(t.RegistrationClosesAt.Value)</dd></div> }
+                <div><dt>@T["Takımlar"]</dt><dd>@registeredCount / @t.MaxTeams</dd></div>
+                <div><dt>@T["Kadro"]</dt><dd>@T["{0} asıl + en fazla {1} yedek", t.TeamSize, t.MaxSubstitutes]</dd></div>
+                <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · Bo@(t.BestOf) · @T["yarı final"] Bo@(t.SemiFinalBestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
+                @if (!string.IsNullOrEmpty(t.Region)) { <div><dt>@T["Sunucu / bölge"]</dt><dd>@t.Region</dd></div> }
+            </dl>
+        </div>
+        <aside class="ar-prize @(t.HasPrize ? "" : "none")">
+            @if (t.HasPrize)
+            {
+                <span class="ar-soon">🏆 @T["Ödüllü turnuva"]</span>
+                @if (!string.IsNullOrEmpty(t.PrizeImage)) { <img src="~/Arena/Dosya/@t.PrizeImage" alt="@T["Ödül"]" loading="lazy" /> }
+                <div class="ar-prize-text">@foreach (var line in (t.PrizeText ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <div>@line.Trim()</div> }</div>
+            }
+            else
+            {
+                <span class="ar-soon">⭐ @T["Ödülsüz turnuva"]</span>
+                <p class="es-muted" style="margin:0">@T["Ödül yok ama her galibiyet sadakat puanı kazandırır."]</p>
+            }
+            <p class="es-muted small" style="margin:8px 0 0">@T["Katılım ücretsizdir. Para yatırma, bahis ya da puan satın alma yoktur."]</p>
+        </aside>
+    </section>
+
+    @if (Model.Champion != null)
+    {
+        <section class="ar-champion">
+            <span class="ar-avatar lg" style="--h:@(Model.Champion.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360))">@Model.Champion.Tag</span>
+            <div>
+                <span class="ar-soon">🏆 @T["Şampiyon"]</span>
+                <h2>@Model.Champion.Name</h2>
+                <div class="es-muted">@string.Join(" · ", Model.Champion.Players.Where(p => !p.IsSubstitute).Select(p => p.InGameName))</div>
+            </div>
+        </section>
+    }
+
+    @* Kullanıcının durumu ve kayıt *@
+    <section class="ar-two" style="margin-bottom:18px">
+        <div class="ar-card @(Model.MyEntry != null ? "accent" : "")">
+            <h2>@T["Senin durumun"]</h2>
+            @if (Model.MeId == null)
+            {
+                <p class="es-muted">@T.Html("Kaydolmak için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">kayıt ol</a>.", Url.Content("~/Account/Login?returnUrl=" + Uri.EscapeDataString(Context.Request.PathBase + Context.Request.Path)), Url.Content("~/Account/Register"))</p>
+            }
+            else if (Model.MyEntry != null)
+            {
+                <p>@(Model.MyEntry.Status == ArenaEntryStatus.Waitlist ? T["{0} takımıyla yedek listesindesin.", Model.MyEntry.Name] : T["{0} takımıyla bu turnuvadasın.", Model.MyEntry.Name])</p>
+                @if (Model.MyNextMatch != null)
+                {
+                    <a class="es-button primary" href="~/Arena/Mac/@Model.MyNextMatch.Id">⚔️ @T["Sıradaki maçın"] →</a>
+                }
+            }
+            else
+            {
+                <p class="es-muted">@T["Bu turnuvada kayıtlı bir takımda değilsin."]</p>
+            }
+
+            @if (Model.MeId != null && t.Status < ArenaTournamentStatus.Running && t.Status != ArenaTournamentStatus.Draft)
+            {
+                @if (Model.MyCaptainSquads.Count == 0)
+                {
+                    <p class="es-muted" style="margin-top:10px">@T["Kayıt için {0} oyununda kaptanı olduğun bir takım gerekir.", t.Game.Name]</p>
+                    <a class="es-button" href="~/Arena/Takim/Yeni">@T["Takım kur"]</a>
+                    <a class="es-button" href="~/Arena/TakimBul">@T["Takım bul"]</a>
+                }
+                else
+                {
+                    <div class="ar-members" style="margin-top:10px">
+                        @foreach (var (sq, en) in Model.MyCaptainSquads)
+                        {
+                            var active = en != null && en.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Waitlist;
+                            <div class="ar-member">
+                                <partial name="~/Views/Arena/_SquadAvatar.cshtml" model="sq" />
+                                <div class="who">
+                                    <strong>@sq.Name</strong>
+                                    <small>@(en?.Status switch {
+                                        ArenaEntryStatus.Registered => T["Kayıtlı"],
+                                        ArenaEntryStatus.Waitlist => T["Yedek listesinde"],
+                                        ArenaEntryStatus.Invited => T["Davet edildi: kadroyu seç ve onayla"],
+                                        ArenaEntryStatus.Disqualified => T["Turnuvadan çıkarıldı"],
+                                        _ => T["{0} oyuncu", sq.Members.Count] })</small>
+                                </div>
+                                @if (en?.Status != ArenaEntryStatus.Disqualified && (Model.RegistrationOpen || active || en?.Status == ArenaEntryStatus.Invited)
+                                     && (t.Kind == ArenaTournamentKind.Open || en != null))
+                                {
+                                    <a class="ar-mini ok" href="~/Arena/Turnuva/@t.Id/Kayit?squad=@sq.Id">@(active ? T["Kadroyu düzenle"] : T["Kaydol"])</a>
+                                }
+                                @if (active)
+                                {
+                                    <form method="post" action="~/Arena/Turnuva/@t.Id/Cekil" onsubmit="return confirm('@T["Takımın turnuvadan çekilsin mi?"]')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="squadId" value="@sq.Id" />
+                                        <button class="ar-mini danger">@T["Çekil"]</button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </div>
+                    @if (t.Kind == ArenaTournamentKind.InviteOnly)
+                    {
+                        <p class="es-muted small" style="margin-top:8px">🔒 @T["Davetli turnuva: yalnızca yöneticinin davet ettiği takımlar kaydolabilir."]</p>
+                    }
+                    else if (!Model.RegistrationOpen)
+                    {
+                        <p class="es-muted small" style="margin-top:8px">@T["Kayıt şu an kapalı."]</p>
+                    }
+                }
+            }
+        </div>
+        <div class="ar-card">
+            <h2>@T["Nasıl işler?"]</h2>
+            <ol class="ar-steps">
+                <li>@T["Kaptan takımını kaydeder ve oynayacak kadroyu seçer."]</li>
+                <li>@T["Turnuva başlayınca ağaç oluşur; her maçın kendi sayfası vardır."]</li>
+                <li>@T["Ev sahibi takım (üstteki) oyunda lobi kurar ve bilgisini maç sayfasına yazar."]</li>
+                <li>@T["Maçtan sonra iki kaptan da skoru bildirir; uyuşmazsa yönetici karar verir."]</li>
+            </ol>
+        </div>
+    </section>
+
+    <nav class="ar-anchors">
+        <a href="#agac">@T["Turnuva ağacı"]</a>
+        <a href="#takimlar">@T["Takımlar"] (@registeredCount)</a>
+        @if (Model.RulesHtml != null) { <a href="#kurallar">@T["Kurallar"]</a> }
+    </nav>
+
+    <section id="agac" class="ar-section">
+        <h2 class="es-subheading">@T["Turnuva ağacı"]</h2>
+        @if (Model.Rounds.Count == 0)
+        {
+            <div class="es-empty">@T["Ağaç, turnuva başlayınca kayıtlı takımlarla oluşturulur."]</div>
+        }
+        else
+        {
+            <partial name="~/Views/Arena/_Bracket.cshtml" model="Model" />
+        }
+    </section>
+
+    <section id="takimlar" class="ar-section">
+        <h2 class="es-subheading">@T["Takımlar"]</h2>
+        @if (Model.Registered.Count == 0)
+        {
+            <div class="es-empty">@T["Henüz kayıtlı takım yok."]</div>
+        }
+        else
+        {
+            <div class="ar-entries">
+                @foreach (var e in Model.Registered)
+                {
+                    <details class="ar-entry @(Model.MyEntry?.Id == e.Id ? "mine" : "")">
+                        <summary>
+                            <span class="ar-avatar" style="--h:@(e.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360))">@e.Tag</span>
+                            <span class="who"><strong>@e.Name</strong><small>@(e.Seed != null ? T["{0}. tohum", e.Seed] + " · " : "")@T["{0} oyuncu", e.Players.Count]</small></span>
+                        </summary>
+                        <ul>
+                            @foreach (var p in e.Players.OrderBy(p => p.IsSubstitute).ThenByDescending(p => p.IsCaptain))
+                            {
+                                <li><strong>@p.InGameName</strong> <span class="es-muted">@@@p.User.Username</span>
+                                    @if (p.IsCaptain) { <span class="ar-role">@T["Kaptan"]</span> }
+                                    @if (p.IsSubstitute) { <span class="ar-role sub">@T["Yedek"]</span> }
+                                </li>
+                            }
+                        </ul>
+                    </details>
+                }
+            </div>
+        }
+        @if (Model.Waitlist.Count > 0)
+        {
+            <h3 class="ar-h3">@T["Yedek listesi"]</h3>
+            <p class="es-muted">@string.Join(" · ", Model.Waitlist.Select(e => e.Name))</p>
+        }
+        @if (Model.Invited.Count > 0)
+        {
+            <h3 class="ar-h3">@T["Davet edilen takımlar"]</h3>
+            <p class="es-muted">@string.Join(" · ", Model.Invited.Select(e => e.Name))</p>
+        }
+    </section>
+
+    @if (Model.RulesHtml != null)
+    {
+        <section id="kurallar" class="ar-section">
+            <h2 class="es-subheading">@T["Kurallar"]</h2>
+            <div class="ar-card cm-body">@Model.RulesHtml</div>
+        </section>
+    }
+    @if (Model.IsStaff)
+    {
+        <p style="margin-top:18px"><a class="es-button" href="~/Admin/Turnuvalar/@t.Id">🛠 @T["Yönet"]</a></p>
+    }
+</div>

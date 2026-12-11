@@ -1,0 +1,128 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@using ESPORTSNews.Models.Community
+@model ESPORTSNews.Controllers.ArenaAdminEditViewModel
+@{
+    var t = Model.Tournament!;
+    var byId = t.Entries.ToDictionary(e => e.Id);
+    string N(int? id) => id != null && byId.TryGetValue(id.Value, out var e) ? e.Name : "—";
+    var registered = t.Entries.Count(e => e.Status == ArenaEntryStatus.Registered);
+    var matches = t.Matches.Where(m => !m.IsBye).OrderBy(m => m.Status == ArenaMatchStatus.Disputed ? 0 : m.Status == ArenaMatchStatus.Completed ? 3 : 1)
+        .ThenBy(m => m.Round).ThenBy(m => m.Position).ToList();
+    ViewData["FormAction"] = $"~/Admin/Turnuvalar/{t.Id}";
+}
+<div class="es-main es-section ar-page">
+    <partial name="_Head" />
+    <div class="ar-head" style="justify-content:space-between">
+        <div>
+            <h2 style="margin:0;color:#fff">@t.Title</h2>
+            <div class="es-muted">@t.Game.Name · @TournamentService.StatusName(t.Status) · @registered/@t.MaxTeams takım · @TournamentService.When(t.StartsAt)
+                · @(t.Kind == ArenaTournamentKind.InviteOnly ? "Davetli" : "Açık") · @(t.HasPrize ? "Ödüllü" : "Ödülsüz")</div>
+        </div>
+        <a class="es-button" href="~/Arena/Turnuva/@t.Id/@t.Slug">Turnuva sayfası →</a>
+    </div>
+
+    <div class="ar-card" style="margin-top:14px">
+        <h3>Durum</h3>
+        <div class="ar-inline">
+            @foreach (var (act, label, show, danger) in new[] {
+                ("open", "Kaydı aç", t.Status is ArenaTournamentStatus.Draft or ArenaTournamentStatus.RegistrationClosed, false),
+                ("close", "Kaydı kapat", t.Status == ArenaTournamentStatus.Registration, false),
+                ("draft", "Taslağa al (gizle)", t.Status is ArenaTournamentStatus.Registration or ArenaTournamentStatus.RegistrationClosed, false),
+                ("cancel", "Turnuvayı iptal et", t.Status is not (ArenaTournamentStatus.Finished or ArenaTournamentStatus.Cancelled), true) })
+            {
+                if (!show) { continue; }
+                <form method="post" action="~/Admin/Turnuvalar/@t.Id/Durum" data-confirm="@(danger ? "Turnuva iptal edilsin mi? Oyunculara bildirim gider." : null)" onsubmit="return !this.dataset.confirm || confirm(this.dataset.confirm)">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="action" value="@act" />
+                    <button class="es-button @(danger ? "" : "primary")" type="submit">@label</button>
+                </form>
+            }
+        </div>
+        @if (t.Status is ArenaTournamentStatus.Registration or ArenaTournamentStatus.RegistrationClosed)
+        {
+            <form method="post" action="~/Admin/Turnuvalar/@t.Id/Baslat" class="ar-inline" style="margin-top:12px" onsubmit="return confirm('Turnuva başlasın mı? Ağaç oluşturulur, kadrolar kilitlenir; davetli ve yedekteki takımlar oynamaz.')">
+                @Html.AntiForgeryToken()
+                <select name="seeding" class="form-select" style="max-width:280px">
+                    <option value="random">Tohumlama: rastgele</option>
+                    <option value="order">Tohumlama: kayıt sırası</option>
+                </select>
+                <button class="es-button primary" type="submit">▶ Turnuvayı başlat (@registered takım)</button>
+            </form>
+        }
+    </div>
+
+    <div class="ar-two" style="margin-top:14px">
+        <div id="maclar">
+            @if (matches.Count > 0)
+            {
+                <h3 class="ar-h3">Maçlar</h3>
+                <div class="ar-members">
+                    @foreach (var m in matches)
+                    {
+                        var need = TournamentService.WinsNeeded(m.BestOf);
+                        <div class="ar-card" id="mac-@m.Id" style="margin:0;@(m.Status == ArenaMatchStatus.Disputed ? "border-color:var(--es-red)" : "")">
+                            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                                <strong style="color:#fff">@TournamentService.RoundName(m.Round, Model.TotalRounds) · @N(m.Entry1Id) – @N(m.Entry2Id)</strong>
+                                <span class="es-muted small">Bo@(m.BestOf) · @TournamentService.MatchStatusName(m.Status)@(m.Status == ArenaMatchStatus.Completed ? $" · {m.Score1}-{m.Score2}" : "")</span>
+                            </div>
+                            @if (m.Status == ArenaMatchStatus.Disputed) { <div class="cm-alert error small" style="margin:8px 0">İtiraz: @(m.DisputeNote ?? "Bildirilen skorlar uyuşmuyor.")</div> }
+                            @foreach (var r in m.Reports.OrderByDescending(r => r.CreatedAt).Take(4))
+                            {
+                                <div class="small es-muted">@N(r.EntryId) bildirdi: <strong>@r.Score1-@r.Score2</strong> · @CommunityDisplay.Ago(r.CreatedAt)
+                                    @if (r.Screenshot != null) { <a href="~/Arena/Mac/@m.Id/Kanit/@r.Screenshot" target="_blank" rel="noopener">ekran görüntüsü</a> }
+                                    @if (r.Note != null) { <span>· “@r.Note”</span> }</div>
+                            }
+                            @if (m.Entry1Id != null && m.Entry2Id != null)
+                            {
+                                <form method="post" action="~/Admin/Turnuvalar/@t.Id/Karar" class="ar-inline" style="margin-top:8px">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="matchId" value="@m.Id" />
+                                    <input type="number" name="score1" min="0" max="@need" class="form-control" style="max-width:70px" value="@m.Score1" required aria-label="@N(m.Entry1Id)" />
+                                    <input type="number" name="score2" min="0" max="@need" class="form-control" style="max-width:70px" value="@m.Score2" required aria-label="@N(m.Entry2Id)" />
+                                    <label style="display:flex;gap:4px;align-items:center;font-size:13px"><input type="checkbox" name="forfeit" value="true" /> hükmen</label>
+                                    <input type="text" name="note" maxlength="500" class="form-control" placeholder="Karar notu (iki takım görür)" />
+                                    <button class="ar-mini ok" type="submit">Sonucu kaydet</button>
+                                </form>
+                            }
+                            <a class="small" href="~/Arena/Mac/@m.Id">Maç sayfası →</a>
+                        </div>
+                    }
+                </div>
+            }
+            <h3 class="ar-h3" id="duzenle">Turnuva bilgileri</h3>
+            <partial name="_Form" model="Model" />
+        </div>
+        <aside id="takimlar">
+            <div class="ar-card">
+                <h3>Takımlar</h3>
+                @if (t.Kind == ArenaTournamentKind.InviteOnly && t.Status < ArenaTournamentStatus.Running)
+                {
+                    <form method="post" action="~/Admin/Turnuvalar/@t.Id/Davet" class="ar-inline" style="margin-bottom:12px">
+                        @Html.AntiForgeryToken()
+                        <input name="squad" class="form-control" placeholder="Takım adı ya da etiketi" required />
+                        <button class="es-button" type="submit">Davet et</button>
+                    </form>
+                }
+                @if (t.Entries.Count == 0) { <p class="es-muted">Henüz kayıt yok.</p> }
+                <div class="ar-members">
+                    @foreach (var e in t.Entries.OrderBy(e => e.Status).ThenBy(e => e.Seed ?? 999).ThenBy(e => e.CreatedAt))
+                    {
+                        <div class="ar-member">
+                            <div class="who"><strong>@e.Name</strong>
+                                <small>@(e.Status switch { ArenaEntryStatus.Registered => "Kayıtlı", ArenaEntryStatus.Waitlist => "Yedek listesi", ArenaEntryStatus.Invited => "Davetli", ArenaEntryStatus.Withdrawn => "Çekildi", _ => "Diskalifiye" })@(e.Seed != null ? $" · {e.Seed}. tohum" : "") · @string.Join(", ", e.Players.Select(p => p.InGameName))</small></div>
+                            @if (e.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Waitlist or ArenaEntryStatus.Invited && t.Status != ArenaTournamentStatus.Finished)
+                            {
+                                <form method="post" action="~/Admin/Turnuvalar/@t.Id/Diskalifiye" onsubmit="return confirm('@e.Name diskalifiye edilsin mi? Turnuva sürüyorsa maçı hükmen rakibe verilir.')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="entryId" value="@e.Id" />
+                                    <button class="ar-mini danger" type="submit">Diskalifiye</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>

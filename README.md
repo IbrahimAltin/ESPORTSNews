@@ -176,7 +176,19 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   "Oyun hesaplarım" sayfasında her oyun için oyun içi ad bir kez kaydedilir ve formlara kendiliğinden gelir (şimdilik
   doğrulama yok). **Takım bul** panosunda oyuncular "takım arıyorum", kaptanlar "oyuncu arıyoruz" ilanı verir; ilandan
   tek tıkla davet ya da katılma isteği gönderilir. İlanlar 14 gün açık kalır. Davet ve istekler bildirim ve push olarak
-  gider. Turnuvalar sonraki adımda (Faz 10b) gelecek.
+  gider.
+
+- Arena turnuvaları (Faz 10b). Yöneticiler ve moderatörler turnuva açar: oyun, başlık, kurallar (Markdown), açık ya da
+  sadece davetli, takım sayısı (en fazla 64), oyuncu ve yedek sayısı, maç biçimi (Bo1/Bo3/Bo5; yarı final ve final
+  için ayrı), başlangıç ve kayıt kapanış saati, isteğe bağlı ödül metni ve görseli. Giriş ücreti, para ya da bahis
+  yoktur. Kaptan takımıyla kayıt olur, kadrodan asıl ve yedek oyuncuları seçer; bir oyuncu aynı turnuvada iki takımda
+  oynayamaz. Kontenjan dolunca yedek listeye alınır, çekilen takımın yerine sıradaki geçer. Yönetici turnuvayı
+  başlatınca tek eleme ağacı kurulur (rastgele ya da kayıt sırasıyla yerleştirme, eksik yerler bay geçer). Maç
+  sayfasında ev sahibi kaptan lobi bilgisini yazar, iki kaptan skoru (isteğe bağlı ekran görüntüsüyle) bildirir;
+  skorlar uyuşursa maç biter ve kazanan bir sonraki tura geçer, uyuşmazsa ya da kaptan itiraz ederse yönetici karar
+  verir. Kanıt görselleri yalnızca maçtaki oyunculara ve yöneticilere açıktır. Final bitince şampiyon ilan edilir.
+  Tüm adımlar bildirim ve push olarak gider. Yüklenen görseller `App_Data/arena-uploads` altında durur (git'e girmez;
+  canlıda yedekleyin).
 
 ## Teknolojiler
 
@@ -367,6 +379,8 @@ User                                                       → site kullanıcıl
 | `Predictions`, `PointTransactions` | Tahmin ligi tahminleri ve puan defteri (her puan hareketi nedeniyle). |
 | `Squads`, `SquadMembers`, `SquadInvites` | Arena takımları, oyuncular (oyun içi adla) ve davet / katılma istekleri. |
 | `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
+| `ArenaTournaments`, `ArenaEntries`, `ArenaEntryPlayers` | Arena turnuvaları, kayıtlı takımlar (yedek liste dahil) ve turnuva kadroları. |
+| `ArenaMatches`, `ArenaScoreReports` | Turnuva ağacındaki maçlar (tur, sıra, skor, itiraz, yönetici kararı) ve kaptanların skor bildirimleri. |
 
 Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** çevrilerek gösterilir.
 
@@ -615,6 +629,11 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Arena/Davet/{token}` | E-postayla gönderilen takım davetinin bağlantısı |
 | `/Arena/Hesaplarim` | Oyun hesapları (oyun içi adlar) |
 | `/Arena/TakimBul?kind=&game=` | Takım bul panosu: takım arayan oyuncular ve oyuncu arayan takımlar |
+| `/Arena/Turnuvalar?game=&prize=&status=` | Arena turnuvaları listesi (oyun, ödül ve duruma göre süzme) |
+| `/Arena/Turnuva/{id}/{slug}` | Turnuva sayfası: bilgiler, kurallar, ödül, kayıtlı takımlar, turnuva ağacı, şampiyon |
+| `/Arena/Turnuva/{id}/Kayit` | Kaptanın takımıyla kayıt olması ve kadro seçimi (giriş gerekir) |
+| `/Arena/Mac/{id}` | Maç sayfası: lobi bilgisi, skor bildirme ve onay, itiraz, kadrolar |
+| `/Admin/Turnuvalar` | Yönetim: turnuva açma/düzenleme, kaydı açma/kapama, davet, diskalifiye, başlatma, itiraz kararı |
 | `/Favorites` | Favori takımlar ve maçları (giriş gerekir) |
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
 | `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
@@ -869,7 +888,8 @@ repoya dahil edilmez (`.gitignore`).
 | 9c-2 | Diğer diller: Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince | ✅ Tamamlandı |
 | 9c-3 | Çok dilli haber özetleri (Claude API anahtarı girilince) | Sırada |
 | 10a | Arena (v0.9'a dahil): site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
-| 10b-e | Topluluk turnuvaları: kayıt, turnuva ağacı, maç sayfası, check-in, harita seçimi, sadakat puanı | Sırada |
+| 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
+| 10c-e | Check-in, harita seçimi, canlı güncelleme, sadakat puanı, çift eleme / gruplar, Discord | Sırada |
 | 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

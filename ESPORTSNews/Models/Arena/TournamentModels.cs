@@ -1,0 +1,249 @@
+using System.ComponentModel.DataAnnotations;
+using ESPORTSNews.Models.Esports;
+
+namespace ESPORTSNews.Models.Arena
+{
+    // Faz 10b: topluluk turnuvaları. Profesyonel turnuvalardan (Tournament) ayrıdır: yönetici açar,
+    // site takımları (Squad) kaptanları aracılığıyla kaydolur. Katılım ücreti, para yatırma ya da bahis yoktur.
+
+    public enum ArenaTournamentKind
+    {
+        /// <summary>Herkese açık: oyundaki her site takımının kaptanı kaydolabilir.</summary>
+        Open = 0,
+        /// <summary>Davetli: yalnızca yöneticinin davet ettiği takımlar katılır.</summary>
+        InviteOnly = 1
+    }
+
+    public enum ArenaTournamentStatus
+    {
+        /// <summary>Taslak: yalnızca yöneticiler görür.</summary>
+        Draft = 0,
+        Registration = 1,
+        /// <summary>Kayıt kapandı, ağaç henüz oluşturulmadı.</summary>
+        RegistrationClosed = 2,
+        Running = 3,
+        Finished = 4,
+        Cancelled = 5
+    }
+
+    public enum ArenaFormat
+    {
+        SingleElimination = 0
+    }
+
+    /// <summary>Topluluk turnuvası (Arena).</summary>
+    public class ArenaTournament
+    {
+        public int Id { get; set; }
+
+        public int GameId { get; set; }
+        public Game Game { get; set; } = null!;
+
+        [Required, MaxLength(80)]
+        public string Title { get; set; } = "";
+
+        [Required, MaxLength(90)]
+        public string Slug { get; set; } = "";
+
+        /// <summary>Kurallar ve açıklama (Markdown).</summary>
+        [MaxLength(8000)]
+        public string? Rules { get; set; }
+
+        public ArenaTournamentKind Kind { get; set; }
+        public ArenaTournamentStatus Status { get; set; }
+        public ArenaFormat Format { get; set; }
+
+        /// <summary>Ödüllü mü? Ödülsüz turnuvada da sadakat puanı verilir (Faz 10d).</summary>
+        public bool HasPrize { get; set; }
+
+        /// <summary>Ödül açıklaması (sıralamaya göre birden fazla satır olabilir).</summary>
+        [MaxLength(600)]
+        public string? PrizeText { get; set; }
+
+        /// <summary>Ödül görselinin dosya adı (App_Data/arena-uploads/public).</summary>
+        [MaxLength(80)]
+        public string? PrizeImage { get; set; }
+
+        /// <summary>Takım sayısı sınırı (2-64). Dolunca yeni kayıtlar yedek listesine düşer.</summary>
+        public int MaxTeams { get; set; } = 16;
+
+        /// <summary>Asıl oyuncu sayısı (ör. 5) ve en fazla yedek sayısı.</summary>
+        public int TeamSize { get; set; } = 5;
+        public int MaxSubstitutes { get; set; } = 2;
+
+        /// <summary>Seri uzunluğu: normal turlar, yarı final ve final (1, 3 ya da 5).</summary>
+        public int BestOf { get; set; } = 1;
+        public int SemiFinalBestOf { get; set; } = 3;
+        public int FinalBestOf { get; set; } = 3;
+
+        [MaxLength(40)]
+        public string? Region { get; set; }
+
+        public DateTime StartsAt { get; set; }
+        public DateTime? RegistrationClosesAt { get; set; }
+
+        public int CreatedById { get; set; }
+        public User CreatedBy { get; set; } = null!;
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? StartedAt { get; set; }
+        public DateTime? FinishedAt { get; set; }
+
+        public int? ChampionEntryId { get; set; }
+
+        public List<ArenaEntry> Entries { get; set; } = new();
+        public List<ArenaMatch> Matches { get; set; } = new();
+    }
+
+    public enum ArenaEntryStatus
+    {
+        Registered = 0,
+        /// <summary>Kontenjan dolu: biri çekilirse sırayla kayda alınır.</summary>
+        Waitlist = 1,
+        /// <summary>Davetli turnuvada davet edildi, kaptan henüz kadroyu seçip onaylamadı.</summary>
+        Invited = 2,
+        Withdrawn = 3,
+        Disqualified = 4
+    }
+
+    /// <summary>Bir takımın turnuva kaydı. Takım adı ve etiketi kayıt anındaki haliyle saklanır.</summary>
+    public class ArenaEntry
+    {
+        public int Id { get; set; }
+
+        public int TournamentId { get; set; }
+        public ArenaTournament Tournament { get; set; } = null!;
+
+        public int SquadId { get; set; }
+        public Squad Squad { get; set; } = null!;
+
+        [Required, MaxLength(32)]
+        public string Name { get; set; } = "";
+
+        [Required, MaxLength(6)]
+        public string Tag { get; set; } = "";
+
+        public ArenaEntryStatus Status { get; set; }
+
+        /// <summary>Tohum (1 = en yüksek). Ağaç oluşturulunca verilir.</summary>
+        public int? Seed { get; set; }
+
+        public int? RegisteredById { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? UpdatedAt { get; set; }
+
+        public List<ArenaEntryPlayer> Players { get; set; } = new();
+    }
+
+    /// <summary>Kayıttaki oyuncu. Bir oyuncu aynı turnuvada yalnızca bir takımda oynayabilir.</summary>
+    public class ArenaEntryPlayer
+    {
+        public int Id { get; set; }
+
+        public int EntryId { get; set; }
+        public ArenaEntry Entry { get; set; } = null!;
+
+        /// <summary>Tekillik için turnuva kimliği de tutulur (bir oyuncu bir turnuvada tek kayıtta).</summary>
+        public int TournamentId { get; set; }
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+
+        [Required, MaxLength(64)]
+        public string InGameName { get; set; } = "";
+
+        public bool IsSubstitute { get; set; }
+        public bool IsCaptain { get; set; }
+    }
+
+    public enum ArenaMatchStatus
+    {
+        /// <summary>Rakipler henüz belli değil.</summary>
+        Waiting = 0,
+        /// <summary>İki takım da belli; oynanabilir.</summary>
+        Ready = 1,
+        /// <summary>Bir kaptan skoru bildirdi, diğerinin onayı bekleniyor.</summary>
+        Reported = 2,
+        /// <summary>Bildirilen skorlar uyuşmuyor ya da itiraz edildi; yönetici karar verecek.</summary>
+        Disputed = 3,
+        Completed = 4
+    }
+
+    /// <summary>Turnuva ağacındaki maç. Tur 1'den başlar; (Round, Position) kazananı (Round+1, Position/2)'ye çıkar.</summary>
+    public class ArenaMatch
+    {
+        public int Id { get; set; }
+
+        public int TournamentId { get; set; }
+        public ArenaTournament Tournament { get; set; } = null!;
+
+        public int Round { get; set; }
+        public int Position { get; set; }
+
+        /// <summary>Üstteki takım (ev sahibi: lobiyi kurar).</summary>
+        public int? Entry1Id { get; set; }
+        public ArenaEntry? Entry1 { get; set; }
+
+        public int? Entry2Id { get; set; }
+        public ArenaEntry? Entry2 { get; set; }
+
+        public int BestOf { get; set; } = 1;
+        public ArenaMatchStatus Status { get; set; }
+
+        public int? Score1 { get; set; }
+        public int? Score2 { get; set; }
+
+        public int? WinnerEntryId { get; set; }
+
+        /// <summary>Rakipsiz geçiş (bay).</summary>
+        public bool IsBye { get; set; }
+
+        /// <summary>Hükmen sonuç (çekilme, diskalifiye ya da yönetici kararı).</summary>
+        public bool IsForfeit { get; set; }
+
+        /// <summary>Ev sahibinin girdiği lobi bilgisi; yalnızca iki takım ve yöneticiler görür.</summary>
+        [MaxLength(200)]
+        public string? LobbyInfo { get; set; }
+
+        public DateTime? ReadyAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+
+        [MaxLength(500)]
+        public string? DisputeNote { get; set; }
+        public DateTime? DisputedAt { get; set; }
+
+        /// <summary>Yöneticinin karar notu (itiraz ya da skor düzeltme).</summary>
+        [MaxLength(500)]
+        public string? AdminNote { get; set; }
+        public int? ResolvedById { get; set; }
+
+        public List<ArenaScoreReport> Reports { get; set; } = new();
+    }
+
+    /// <summary>Bir takımın kaptanının bildirdiği skor (her takım için en son bildirim geçerlidir).</summary>
+    public class ArenaScoreReport
+    {
+        public int Id { get; set; }
+
+        public int MatchId { get; set; }
+        public ArenaMatch Match { get; set; } = null!;
+
+        public int EntryId { get; set; }
+
+        public int ReportedById { get; set; }
+        public User ReportedBy { get; set; } = null!;
+
+        /// <summary>Skor her zaman maçın sırasıyla: Score1 = Entry1, Score2 = Entry2.</summary>
+        public int Score1 { get; set; }
+        public int Score2 { get; set; }
+
+        /// <summary>Ekran görüntüsü dosya adı (App_Data/arena-uploads/private).</summary>
+        [MaxLength(80)]
+        public string? Screenshot { get; set; }
+
+        [MaxLength(300)]
+        public string? Note { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+}

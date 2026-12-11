@@ -28,7 +28,9 @@ namespace ESPORTSNews.Models.Esports
         PickemReminder = 7,
         WeeklyReport = 8,
         SquadInvite = 9,
-        Squad = 10
+        Squad = 10,
+        ArenaTournament = 11,
+        ArenaMatch = 12
     }
 
     /// <summary>Site içi bildirim (ör. favori takımın maçı başladı).</summary>

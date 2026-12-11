@@ -1,0 +1,32 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.ArenaAdminListViewModel
+<div class="es-main es-section ar-page">
+    <partial name="_Head" />
+    @if (Model.Tournaments.Count == 0)
+    {
+        <div class="es-empty">Henüz turnuva yok. <a href="~/Admin/Turnuvalar/Yeni">İlk turnuvayı oluştur →</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="es-history cm-table">
+                <thead><tr><th>Turnuva</th><th>Oyun</th><th>Durum</th><th>Başlangıç</th><th>Takım</th><th>Tür</th><th>İtiraz</th></tr></thead>
+                <tbody>
+                    @foreach (var t in Model.Tournaments)
+                    {
+                        <tr>
+                            <td><a href="~/Admin/Turnuvalar/@t.Id"><strong>@t.Title</strong></a></td>
+                            <td>@t.Game.Name</td>
+                            <td>@TournamentService.StatusName(t.Status)</td>
+                            <td>@TournamentService.WhenShort(t.StartsAt)</td>
+                            <td>@(Model.TeamCounts.TryGetValue(t.Id, out var c) ? c : 0)/@t.MaxTeams</td>
+                            <td>@(t.Kind == ArenaTournamentKind.InviteOnly ? "Davetli" : "Açık") · @(t.HasPrize ? "Ödüllü" : "Ödülsüz")</td>
+                            <td>@if (Model.Disputes.TryGetValue(t.Id, out var d)) { <span class="cm-flag warn">@d</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

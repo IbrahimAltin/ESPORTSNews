@@ -1,0 +1,202 @@
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaMatchViewModel
+@{
+    ViewData["ArenaTab"] = "tournaments";
+    var m = Model.Match;
+    var t = m.Tournament;
+    var done = m.Status == ArenaMatchStatus.Completed;
+    var need = TournamentService.WinsNeeded(m.BestOf);
+    int Hue(string s) => s.Aggregate(0, (a, c) => (a * 31 + c) % 360);
+    var mySide = Model.CaptainSide;
+    var myReport = mySide == 1 ? Model.Report1 : mySide == 2 ? Model.Report2 : null;
+    var theirReport = mySide == 1 ? Model.Report2 : mySide == 2 ? Model.Report1 : null;
+    var canReport = mySide > 0 && m.Status is ArenaMatchStatus.Ready or ArenaMatchStatus.Reported;
+    var steps = new[] { (ArenaMatchStatus.Ready, T["Hazır"]), (ArenaMatchStatus.Reported, T["Skor bildirildi"]), (ArenaMatchStatus.Completed, T["Bitti"]) };
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <a class="es-muted" href="~/Arena/Turnuva/@t.Id/@t.Slug#mac-@m.Id">← @t.Title</a>
+            <div class="es-muted small">@TournamentService.RoundName(m.Round, Model.TotalRounds) · Bo@(m.BestOf) · @t.Game.Name</div>
+        </div>
+        <partial name="~/Views/Arena/_ArenaNav.cshtml" />
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    <section class="ar-versus @(m.Status == ArenaMatchStatus.Disputed ? "disputed" : "")">
+        @foreach (var (e, side) in new[] { (m.Entry1, 1), (m.Entry2, 2) })
+        {
+            var win = done && e != null && m.WinnerEntryId == e.Id;
+            <div class="ar-vs-team side-@side @(win ? "win" : done ? "lose" : "")">
+                @if (e != null)
+                {
+                    <span class="ar-avatar lg" style="--h:@Hue(e.Name)">@e.Tag</span>
+                    <strong>@e.Name</strong>
+                    <small class="es-muted">@(side == 1 ? T["Ev sahibi (lobiyi kurar)"] : T["Deplasman"])</small>
+                }
+                else
+                {
+                    <span class="ar-avatar lg" style="--h:0;opacity:.35">?</span>
+                    <strong class="es-muted">@T["Belli olacak"]</strong>
+                }
+            </div>
+            @if (side == 1)
+            {
+                <div class="ar-vs-score">
+                    @if (done && !m.IsBye)
+                    {
+                        <span>@m.Score1</span><i>:</i><span>@m.Score2</span>
+                    }
+                    else
+                    {
+                        <span class="vs">VS</span>
+                    }
+                    <small>@TournamentService.MatchStatusName(m.Status)@(m.IsForfeit ? " · " + T["hükmen"] : "")</small>
+                </div>
+            }
+        }
+    </section>
+
+    @if (!m.IsBye && m.Status != ArenaMatchStatus.Waiting)
+    {
+        <ol class="ar-timeline">
+            @foreach (var (st, label) in steps)
+            {
+                var reached = m.Status >= st || (st == ArenaMatchStatus.Reported && m.Status == ArenaMatchStatus.Disputed);
+                <li class="@(reached ? "on" : "")">@label</li>
+            }
+            @if (m.Status == ArenaMatchStatus.Disputed || m.DisputedAt != null)
+            {
+                <li class="warn">⚠️ @T["İtiraz"]</li>
+            }
+        </ol>
+    }
+
+    @if (m.Status == ArenaMatchStatus.Disputed)
+    {
+        <div class="cm-alert error">⚠️ @T["Bu maçta itiraz var; yönetici skorları ve ekran görüntülerini inceleyip karar verecek."]
+            @if (!string.IsNullOrEmpty(m.DisputeNote)) { <div class="small" style="margin-top:4px">“@m.DisputeNote”</div> }
+            else { <div class="small" style="margin-top:4px">@T["Bildirilen skorlar uyuşmuyor."]</div> }
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(m.AdminNote))
+    {
+        <div class="cm-alert">🛡 @T["Yönetici notu"]: @m.AdminNote</div>
+    }
+
+    <div class="ar-two">
+        <div>
+            @if (canReport)
+            {
+                <div class="ar-card accent">
+                    <h2>@T["Skoru bildir"]</h2>
+                    @if (theirReport != null && myReport == null)
+                    {
+                        <p>@T["Rakip kaptan skoru {0} – {1} olarak bildirdi.", theirReport.Score1, theirReport.Score2]</p>
+                        <form method="post" action="~/Arena/Mac/@m.Id/Skor" class="ar-inline" style="margin-bottom:12px">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="score1" value="@theirReport.Score1" />
+                            <input type="hidden" name="score2" value="@theirReport.Score2" />
+                            <button class="es-button primary">✓ @T["Onayla"]</button>
+                        </form>
+                        <p class="es-muted small">@T["Skor yanlışsa doğrusunu aşağıdan bildir ya da itiraz et."]</p>
+                    }
+                    else if (myReport != null)
+                    {
+                        <p class="es-muted">@T["Bildirdiğin skor: {0} – {1}. Rakibin onayı bekleniyor.", myReport.Score1, myReport.Score2]</p>
+                    }
+                    <form method="post" action="~/Arena/Mac/@m.Id/Skor" enctype="multipart/form-data" class="ar-form">
+                        @Html.AntiForgeryToken()
+                        <div class="ar-score-inputs">
+                            <label>@m.Entry1!.Name<input type="number" name="score1" min="0" max="@need" class="form-control" required value="@(myReport?.Score1)" /></label>
+                            <span>–</span>
+                            <label>@m.Entry2!.Name<input type="number" name="score2" min="0" max="@need" class="form-control" required value="@(myReport?.Score2)" /></label>
+                        </div>
+                        <p class="es-muted small" style="margin:0">@T["Kazanılan harita sayısını yaz (Bo{0}: kazanan {1} harita alır).", m.BestOf, need]</p>
+                        <label>@T["Ekran görüntüsü"] <span class="es-muted">@T["(isteğe bağlı; PNG, JPEG ya da WebP, en fazla 3 MB)"]</span>
+                            <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp" class="form-control" /></label>
+                        <label>@T["Not"] <span class="es-muted">@T["(isteğe bağlı, en fazla 300 karakter)"]</span>
+                            <input type="text" name="note" maxlength="300" class="form-control" /></label>
+                        <button class="es-button primary" type="submit">@(myReport != null ? T["Skoru güncelle"] : T["Skoru gönder"])</button>
+                    </form>
+                    <details class="ar-dispute">
+                        <summary>@T["İtiraz et"]</summary>
+                        <form method="post" action="~/Arena/Mac/@m.Id/Itiraz" class="ar-form" style="margin-top:10px">
+                            @Html.AntiForgeryToken()
+                            <textarea name="note" class="form-control" rows="3" minlength="10" maxlength="500" required placeholder="@T["Ne oldu? Örn. rakip kadroda olmayan bir oyuncuyla oynadı."]"></textarea>
+                            <button class="es-button" type="submit">@T["İtirazı gönder"]</button>
+                        </form>
+                    </details>
+                </div>
+            }
+
+            @if (Model.IsParticipant || Model.IsStaff)
+            {
+                <div class="ar-card">
+                    <h2>🔑 @T["Lobi"]</h2>
+                    @if (!string.IsNullOrEmpty(m.LobbyInfo))
+                    {
+                        <div class="ar-lobby">@m.LobbyInfo</div>
+                    }
+                    else
+                    {
+                        <p class="es-muted">@T["Ev sahibi takım lobi bilgisini henüz paylaşmadı."]</p>
+                    }
+                    @if (mySide == 1 && !done)
+                    {
+                        <form method="post" action="~/Arena/Mac/@m.Id/Lobi" class="ar-inline" style="margin-top:10px">
+                            @Html.AntiForgeryToken()
+                            <input type="text" name="lobby" maxlength="200" class="form-control" value="@m.LobbyInfo" placeholder="@T["ör. Lobi: ESN-Cup · Şifre: 4821"]" />
+                            <button class="es-button" type="submit">@T["Kaydet"]</button>
+                        </form>
+                    }
+                    <p class="es-muted small" style="margin:8px 0 0">@T["Lobi bilgisini yalnızca iki takımın oyuncuları ve yöneticiler görür."]</p>
+                </div>
+            }
+
+            @if ((Model.IsParticipant || Model.IsStaff) && m.Reports.Count > 0)
+            {
+                <div class="ar-card">
+                    <h2>@T["Skor bildirimleri"]</h2>
+                    <ul class="ar-reports">
+                        @foreach (var r in m.Reports.OrderByDescending(r => r.CreatedAt))
+                        {
+                            <li>
+                                <strong>@(r.EntryId == m.Entry1Id ? m.Entry1?.Name : m.Entry2?.Name)</strong>: @r.Score1 – @r.Score2
+                                <span class="es-muted small">@@@r.ReportedBy.Username · @CommunityDisplay.Ago(r.CreatedAt)</span>
+                                @if (!string.IsNullOrEmpty(r.Screenshot)) { <a href="~/Arena/Mac/@m.Id/Kanit/@r.Screenshot" target="_blank" rel="noopener">🖼 @T["Ekran görüntüsü"]</a> }
+                                @if (!string.IsNullOrEmpty(r.Note)) { <div class="es-muted small">“@r.Note”</div> }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+
+        <div class="ar-rosters">
+            @foreach (var e in new[] { m.Entry1, m.Entry2 })
+            {
+                if (e == null) { continue; }
+                <div class="ar-card">
+                    <h3>@e.Name <span class="es-muted">[@e.Tag]</span></h3>
+                    <div class="ar-members">
+                        @foreach (var p in e.Players.OrderBy(p => p.IsSubstitute).ThenByDescending(p => p.IsCaptain))
+                        {
+                            <div class="ar-member">
+                                <div class="who"><strong>@p.InGameName</strong><small>@@@p.User.Username</small></div>
+                                @if (p.IsCaptain) { <span class="ar-role">@T["Kaptan"]</span> }
+                                @if (p.IsSubstitute) { <span class="ar-role sub">@T["Yedek"]</span> }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    @if (Model.IsStaff)
+    {
+        <p style="margin-top:18px"><a class="es-button" href="~/Admin/Turnuvalar/@t.Id#mac-@m.Id">🛠 @T["Yönet"]</a></p>
+    }
+</div>

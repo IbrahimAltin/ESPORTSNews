@@ -1,0 +1,85 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaRegisterViewModel
+@{
+    ViewData["ArenaTab"] = "tournaments";
+    var t = Model.Tournament;
+    var s = Model.Squad;
+    var members = s.Members.OrderByDescending(m => m.UserId == s.CaptainId).ThenBy(m => m.JoinedAt).ToList();
+    var existing = Model.Entry?.Players.Count > 0 ? Model.Entry.Players.ToDictionary(p => p.UserId) : null;
+    var defaultStarters = members.Take(t.TeamSize).Select(m => m.UserId).ToHashSet();
+}
+<div class="es-main ar-page" style="max-width:760px">
+    <section class="ar-hero">
+        <div>
+            <a class="es-muted" href="~/Arena/Turnuva/@t.Id/@t.Slug">← @t.Title</a>
+            <h1 class="es-heading">@T["Turnuvaya kaydol"]</h1>
+            <p class="es-muted">@T["{0} takımı için oynayacak kadroyu seç: {1} asıl oyuncu ve en fazla {2} yedek.", s.Name, t.TeamSize, t.MaxSubstitutes]</p>
+        </div>
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    @if (members.Count < t.TeamSize)
+    {
+        <div class="cm-alert error">@T["Takımında {0} oyuncu var; bu turnuva için en az {1} gerekli. Önce takım arkadaşlarını davet et.", members.Count, t.TeamSize]
+            <a href="~/Arena/Takim/@s.Id">@T["Takım sayfası →"]</a></div>
+    }
+
+    <form method="post" action="~/Arena/Turnuva/@t.Id/Kayit" class="ar-card ar-form" id="ar-roster" data-size="@t.TeamSize" data-subs="@t.MaxSubstitutes">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="squadId" value="@s.Id" />
+        <div class="ar-roster-head"><span>@T["Oyuncu"]</span><span>@T["Kadroda"]</span><span>@T["Yedek"]</span></div>
+        @foreach (var m in members)
+        {
+            var isCap = m.UserId == s.CaptainId;
+            var inRoster = existing != null ? existing.ContainsKey(m.UserId) : defaultStarters.Contains(m.UserId);
+            var isSub = existing != null && existing.TryGetValue(m.UserId, out var ep) && ep.IsSubstitute;
+            <div class="ar-roster-row">
+                <span class="who"><strong>@m.InGameName</strong> <small class="es-muted">@@@m.User.Username</small>
+                    @if (isCap) { <span class="ar-role">@T["Kaptan"]</span> }</span>
+                <span>
+                    @if (isCap)
+                    {
+                        <input type="hidden" name="players" value="@m.UserId" />
+                        <input type="checkbox" checked disabled aria-label="@T["Kadroda"]" />
+                    }
+                    else
+                    {
+                        <input type="checkbox" name="players" value="@m.UserId" checked="@(inRoster ? "checked" : null)" aria-label="@T["Kadroda"]" />
+                    }
+                </span>
+                <span>
+                    @if (!isCap && t.MaxSubstitutes > 0)
+                    {
+                        <input type="checkbox" name="subs" value="@m.UserId" checked="@(isSub ? "checked" : null)" aria-label="@T["Yedek"]" />
+                    }
+                </span>
+            </div>
+        }
+        <div class="ar-roster-count es-muted" aria-live="polite"></div>
+        <p class="es-muted small" style="margin:0">@T["Oyun içi adlar takım sayfasındaki adlardır. Bir oyuncu aynı turnuvada yalnızca bir takımda oynayabilir. Turnuva başlayınca kadro kilitlenir."]</p>
+        <div class="ar-inline">
+            <button class="es-button primary" type="submit">@(Model.Entry?.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Waitlist ? T["Kadroyu kaydet"] : T["Kaydı tamamla"])</button>
+            <a class="es-button" href="~/Arena/Turnuva/@t.Id/@t.Slug">@T["Vazgeç"]</a>
+        </div>
+    </form>
+</div>
+<script>
+(function () {
+    var f = document.getElementById('ar-roster'); if (!f) return;
+    var size = +f.dataset.size, maxSubs = +f.dataset.subs, out = f.querySelector('.ar-roster-count');
+    function upd() {
+        var rows = f.querySelectorAll('.ar-roster-row'), st = 0, sb = 0;
+        rows.forEach(function (r) {
+            var p = r.querySelector('input[name=players][type=checkbox]') || r.querySelector('input[type=checkbox][disabled]');
+            var s = r.querySelector('input[name=subs]');
+            var inR = p && (p.checked || p.disabled);
+            if (s) { s.disabled = !inR; if (!inR) s.checked = false; }
+            if (inR) { if (s && s.checked) sb++; else st++; }
+        });
+        out.textContent = esT('Asıl: {0}/{1} · Yedek: {2}/{3}').replace('{0}', st).replace('{1}', size).replace('{2}', sb).replace('{3}', maxSubs);
+        out.style.color = st === size && sb <= maxSubs ? 'var(--es-green-2)' : '';
+    }
+    f.addEventListener('change', upd); upd();
+})();
+</script>

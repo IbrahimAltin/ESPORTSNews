@@ -19,6 +19,24 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Yeni tablolar: `Squads`, `SquadMembers`, `SquadInvites`, `GameAccounts`, `LfgPosts` (migration `Arena`).
 - 190 yeni metin 11 dile çevrildi (916/916).
 
+**Arena turnuvaları (Faz 10b)**
+- Yönetim > Turnuvalar: turnuva açma ve düzenleme (oyun, kurallar, açık ya da sadece davetli, takım sayısı, oyuncu ve
+  yedek sayısı, Bo1/Bo3/Bo5 ve yarı final/final için ayrı biçim, başlangıç ve kayıt kapanışı, isteğe bağlı ödül metni
+  ve görseli). Taslak, kayıt açık, kayıt kapalı, başladı, bitti, iptal durumları. Giriş ücreti, para ya da bahis yok.
+- Kayıt: kaptan takımını ve kadrosunu seçer (asıl sayısı tam, yedek sınırı); bir oyuncu aynı turnuvada tek takımda.
+  Kontenjan dolunca yedek liste; çekilen takımın yerine sıradaki otomatik geçer. Davetli turnuvaya yönetici takım davet eder.
+- Başlatma: tek eleme ağacı (rastgele ya da kayıt sırası), eksik yerler bay geçer; tur adları Final, Yarı final,
+  Çeyrek final, Son 16...
+- Maç sayfası: ev sahibi kaptan lobi bilgisini yazar; iki kaptan skoru bildirir (isteğe bağlı ekran görüntüsü, en fazla
+  3 MB). Skorlar uyuşursa maç biter, kazanan üst tura geçer; uyuşmazsa ya da itiraz edilirse yönetici karar verir
+  (hükmen galibiyet dahil). Kanıt görselleri yalnızca maçtaki oyunculara ve yöneticilere açık.
+- Final bitince şampiyon turnuva sayfasında gösterilir. Kayıt, yer açılması, başlangıç, maç hazır, skor, itiraz ve
+  sonuç bildirimleri üyenin dilinde, push ile de gider.
+- Yüklenen görseller `App_Data/arena-uploads` altında saklanır (git'e girmez); canlıda yedeklenmeli.
+- Yeni tablolar: `ArenaTournaments`, `ArenaEntries`, `ArenaEntryPlayers`, `ArenaMatches`, `ArenaScoreReports`
+  (migration `ArenaTournaments`).
+- 154 yeni metin 11 dile çevrildi (1070/1070).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

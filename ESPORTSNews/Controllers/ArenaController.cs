@@ -57,6 +57,12 @@ namespace ESPORTSNews.Controllers
             vm.NewestSquads = await _squads.Active().Include(s => s.Game).Include(s => s.Members)
                 .OrderByDescending(s => s.CreatedAt).Take(6).AsNoTracking().AsSplitQuery().ToListAsync(ct);
             vm.SquadCount = await _squads.Active().CountAsync(ct);
+            vm.ActiveTournaments = await _db.ArenaTournaments.AsNoTracking().Include(t => t.Game)
+                .Where(t => t.Status == ArenaTournamentStatus.Registration || t.Status == ArenaTournamentStatus.RegistrationClosed || t.Status == ArenaTournamentStatus.Running)
+                .OrderBy(t => t.Status == ArenaTournamentStatus.Running ? 0 : 1).ThenBy(t => t.StartsAt).Take(3).ToListAsync(ct);
+            var tids = vm.ActiveTournaments.Select(t => t.Id).ToList();
+            vm.TournamentTeamCounts = await _db.ArenaEntries.Where(e => tids.Contains(e.TournamentId) && e.Status == ArenaEntryStatus.Registered)
+                .GroupBy(e => e.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
             vm.PlayerCount = await _db.SquadMembers.Where(m => m.Squad.DisbandedAt == null).Select(m => m.UserId).Distinct().CountAsync(ct);
             vm.OpenPostCount = await _squads.OpenPosts().CountAsync(ct);
             return View(vm);

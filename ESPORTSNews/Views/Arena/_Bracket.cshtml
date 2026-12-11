@@ -1,0 +1,48 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaTournamentViewModel
+@{
+    string Name(int? id) => id != null && Model.EntriesById.TryGetValue(id.Value, out var e) ? e.Name : "";
+    string Tag(int? id) => id != null && Model.EntriesById.TryGetValue(id.Value, out var e) ? e.Tag : "";
+    bool Mine(int? id) => id != null && Model.MyEntry?.Id == id;
+}
+<div class="ar-bracket" role="list">
+    @foreach (var r in Model.Rounds)
+    {
+        <div class="ar-round" role="listitem">
+            <div class="ar-round-head">@r.Name <span>Bo@(r.BestOf)</span></div>
+            <div class="ar-round-matches">
+                @foreach (var m in r.Matches)
+                {
+                    var done = m.Status == ArenaMatchStatus.Completed;
+                    <div class="ar-bm-wrap">
+                        <a class="ar-bm @(m.Status == ArenaMatchStatus.Disputed ? "disputed" : "") @(m.IsBye ? "bye" : "") @(Mine(m.Entry1Id) || Mine(m.Entry2Id) ? "mine" : "")"
+                           href="@(m.IsBye ? "#" : Url.Content($"~/Arena/Mac/{m.Id}"))" id="mac-@m.Id">
+                            @foreach (var (eid, score) in new[] { (m.Entry1Id, m.Score1), (m.Entry2Id, m.Score2) })
+                            {
+                                var win = done && m.WinnerEntryId != null && m.WinnerEntryId == eid;
+                                var lose = done && eid != null && m.WinnerEntryId != eid;
+                                <span class="ar-bm-row @(win ? "win" : "") @(lose ? "lose" : "")">
+                                    @if (eid != null)
+                                    {
+                                        <span class="ar-bm-tag">@Tag(eid)</span>
+                                        <span class="ar-bm-name">@Name(eid)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ar-bm-name tbd">@(m.IsBye || (done && m.Round == 1) ? T["— boş —"] : T["Belli olacak"])</span>
+                                    }
+                                    <span class="ar-bm-score">@(done && !m.IsBye ? (m.IsForfeit && score == 0 ? "✕" : score?.ToString()) : "")</span>
+                                </span>
+                            }
+                            @if (!done && m.Status != ArenaMatchStatus.Waiting)
+                            {
+                                <span class="ar-bm-state">@TournamentService.MatchStatusName(m.Status)</span>
+                            }
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

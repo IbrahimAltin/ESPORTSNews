@@ -1,0 +1,193 @@
+using ESPORTSNews.Data;
+using ESPORTSNews.Models.Arena;
+using ESPORTSNews.Services.Arena;
+using ESPORTSNews.Services.Live;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ESPORTSNews.Controllers
+{
+    public class ArenaAdminListViewModel
+    {
+        public List<ArenaTournament> Tournaments { get; set; } = new();
+        public Dictionary<int, int> TeamCounts { get; set; } = new();
+        public Dictionary<int, int> Disputes { get; set; } = new();
+    }
+
+    public class ArenaAdminEditViewModel
+    {
+        public ArenaTournament? Tournament { get; set; }
+        public ArenaTournamentForm Form { get; set; } = new();
+        public List<Models.Esports.Game> Games { get; set; } = new();
+        public string? Error { get; set; }
+        public int TotalRounds { get; set; }
+    }
+
+    /// <summary>Yönetim: topluluk turnuvaları (Faz 10b). Admin ve üstü. Yönetim paneli Türkçedir.</summary>
+    [Route("Admin/Turnuvalar")]
+    public class ArenaAdminController : Controller
+    {
+        private readonly AppDbContext _db;
+        private readonly CurrentUser _current;
+        private readonly TournamentService _tournaments;
+
+        public ArenaAdminController(AppDbContext db, CurrentUser current, TournamentService tournaments)
+        {
+            _db = db;
+            _current = current;
+            _tournaments = tournaments;
+        }
+
+        private async Task<(IActionResult? Deny, SessionUser? User)> StaffAsync(CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return (Redirect($"{Request.PathBase}/Account/Login?returnUrl={Uri.EscapeDataString(Request.PathBase + Request.Path)}"), null);
+            if (!user.CanModerate) return (StatusCode(403, "Bu sayfa yöneticiler (Admin ve Süper Admin) içindir."), null);
+            return (null, user);
+        }
+
+        private IActionResult Back(int id, string? error, string? ok, string? anchor = null)
+        {
+            if (error != null) TempData["ArenaError"] = error;
+            else if (ok != null) TempData["ArenaMessage"] = ok;
+            return Redirect($"{Request.PathBase}/Admin/Turnuvalar/{id}{anchor}");
+        }
+
+        private Task<List<Models.Esports.Game>> GamesAsync(CancellationToken ct) =>
+            _db.Games.AsNoTracking().OrderBy(g => g.DisplayOrder).ToListAsync(ct);
+
+        [HttpGet("")]
+        public async Task<IActionResult> Index(CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            ViewData["Title"] = "Yönetim: Turnuvalar";
+            var list = await _db.ArenaTournaments.AsNoTracking().Include(t => t.Game)
+                .OrderBy(t => t.Status == ArenaTournamentStatus.Finished || t.Status == ArenaTournamentStatus.Cancelled ? 1 : 0)
+                .ThenByDescending(t => t.StartsAt).Take(200).ToListAsync(ct);
+            var counts = await _db.ArenaEntries.Where(e => e.Status == ArenaEntryStatus.Registered)
+                .GroupBy(e => e.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
+            var disputes = await _db.ArenaMatches.Where(m => m.Status == ArenaMatchStatus.Disputed)
+                .GroupBy(m => m.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
+            return View("~/Views/ArenaAdmin/Index.cshtml", new ArenaAdminListViewModel { Tournaments = list, TeamCounts = counts, Disputes = disputes });
+        }
+
+        [HttpGet("Yeni")]
+        public async Task<IActionResult> New(CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            ViewData["Title"] = "Yönetim: Yeni turnuva";
+            var start = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TournamentService.Tz).Date.AddDays(7).AddHours(20);
+            return View("~/Views/ArenaAdmin/Edit.cshtml", new ArenaAdminEditViewModel
+            {
+                Games = await GamesAsync(ct),
+                Form = new ArenaTournamentForm { StartsAtLocal = start, RegistrationClosesAtLocal = start.AddHours(-1) }
+            });
+        }
+
+        [HttpPost("Yeni")]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(4 * 1024 * 1024)]
+        public async Task<IActionResult> Create(ArenaTournamentForm form, IFormFile? prizeImage, CancellationToken ct)
+        {
+            var (deny, user) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var (err, t) = await _tournaments.SaveAsync(null, form, prizeImage, user!.Id, ct);
+            if (err != null)
+            {
+                ViewData["Title"] = "Yönetim: Yeni turnuva";
+                return View("~/Views/ArenaAdmin/Edit.cshtml", new ArenaAdminEditViewModel { Games = await GamesAsync(ct), Form = form, Error = err });
+            }
+            return Back(t!.Id, null, "Turnuva taslak olarak oluşturuldu. Hazır olunca kaydı aç.");
+        }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> Manage(int id, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var t = await _tournaments.LoadAsync(id, ct);
+            if (t == null) return NotFound();
+            ViewData["Title"] = "Yönetim: " + t.Title;
+            return View("~/Views/ArenaAdmin/Manage.cshtml", new ArenaAdminEditViewModel
+            {
+                Tournament = t,
+                Games = await GamesAsync(ct),
+                TotalRounds = TournamentService.RoundCount(t.Matches.Count),
+                Form = FormOf(t)
+            });
+        }
+
+        private static ArenaTournamentForm FormOf(ArenaTournament t) => new()
+        {
+            GameId = t.GameId, Title = t.Title, Rules = t.Rules, Kind = t.Kind, HasPrize = t.HasPrize, PrizeText = t.PrizeText,
+            MaxTeams = t.MaxTeams, TeamSize = t.TeamSize, MaxSubstitutes = t.MaxSubstitutes, BestOf = t.BestOf,
+            SemiFinalBestOf = t.SemiFinalBestOf, FinalBestOf = t.FinalBestOf, Region = t.Region,
+            StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
+            RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
+        };
+
+        [HttpPost("{id:int}")]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(4 * 1024 * 1024)]
+        public async Task<IActionResult> Save(int id, ArenaTournamentForm form, IFormFile? prizeImage, CancellationToken ct)
+        {
+            var (deny, user) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            if (!await _db.ArenaTournaments.AnyAsync(t => t.Id == id, ct)) return NotFound();
+            var (err, _) = await _tournaments.SaveAsync(id, form, prizeImage, user!.Id, ct);
+            return Back(id, err, "Turnuva kaydedildi.", err != null ? "#duzenle" : null);
+        }
+
+        [HttpPost("{id:int}/Durum")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Status(int id, string action, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.SetStatusAsync(id, action, ct);
+            return Back(id, err, action switch { "open" => "Kayıt açıldı; turnuva artık herkese görünüyor.", "close" => "Kayıt kapatıldı.", "draft" => "Turnuva taslağa alındı.", _ => "Turnuva iptal edildi." });
+        }
+
+        [HttpPost("{id:int}/Davet")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Invite(int id, string squad, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.InviteSquadAsync(id, squad, ct);
+            return Back(id, err, "Takım davet edildi; kaptan kadroyu seçince kayıt tamamlanır.", "#takimlar");
+        }
+
+        [HttpPost("{id:int}/Baslat")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Start(int id, string seeding, CancellationToken ct)
+        {
+            var (deny, user) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.StartAsync(id, seeding == "order" ? "order" : "random", user!.Id, ct);
+            return Back(id, err, "Turnuva başladı; ağaç oluşturuldu ve oyunculara bildirim gitti.", "#agac");
+        }
+
+        [HttpPost("{id:int}/Diskalifiye")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Disqualify(int id, int entryId, CancellationToken ct)
+        {
+            var (deny, user) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.DisqualifyAsync(entryId, user!.Id, ct);
+            return Back(id, err, "Takım diskalifiye edildi.", "#takimlar");
+        }
+
+        [HttpPost("{id:int}/Karar")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Resolve(int id, int matchId, int score1, int score2, bool forfeit, string? note, CancellationToken ct)
+        {
+            var (deny, user) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.ResolveAsync(matchId, score1, score2, forfeit, note, user!.Id, ct);
+            return Back(id, err, "Maç sonucu kaydedildi.", $"#mac-{matchId}");
+        }
+    }
+}

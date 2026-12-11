@@ -13,6 +13,8 @@ namespace ESPORTSNews.Models.Arena
         public int SquadCount { get; set; }
         public int PlayerCount { get; set; }
         public int OpenPostCount { get; set; }
+        public List<ArenaTournament> ActiveTournaments { get; set; } = new();
+        public Dictionary<int, int> TournamentTeamCounts { get; set; } = new();
     }
 
     public class MySquadsViewModel

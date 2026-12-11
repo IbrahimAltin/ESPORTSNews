@@ -1,0 +1,67 @@
+@using ESPORTSNews.Models.Arena
+@model ArenaTournamentListViewModel
+@{
+    ViewData["ArenaTab"] = "tournaments";
+    ViewData["Description"] = T["Arena topluluk turnuvaları: takımınla kaydol, turnuva ağacını takip et."].ToString();
+    string Link(string? game, string? prize, string? status)
+    {
+        var q = new List<string>();
+        if (!string.IsNullOrEmpty(game)) q.Add("game=" + Uri.EscapeDataString(game));
+        if (!string.IsNullOrEmpty(prize)) q.Add("prize=" + prize);
+        if (!string.IsNullOrEmpty(status)) q.Add("status=" + status);
+        return Url.Content("~/Arena/Turnuvalar") + (q.Count > 0 ? "?" + string.Join("&", q) : "");
+    }
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Turnuvalar"]</h1>
+            <p class="es-muted">@T["Topluluk turnuvalarına takımınla katıl. Katılım ücretsizdir; her turnuvada sadakat puanı, ödüllü turnuvalarda ayrıca ödül var."]</p>
+        </div>
+        <partial name="~/Views/Arena/_ArenaNav.cshtml" />
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    <div class="ar-filters">
+        <div class="es-range">
+            <a class="@(Model.Status == null ? "on" : "")" href="@Link(Model.Game, Model.Prize, null)">@T["Tümü"]</a>
+            <a class="@(Model.Status == "open" ? "on" : "")" href="@Link(Model.Game, Model.Prize, "open")">@T["Kayıt açık"]</a>
+            <a class="@(Model.Status == "running" ? "on" : "")" href="@Link(Model.Game, Model.Prize, "running")">@T["Devam ediyor"]</a>
+            <a class="@(Model.Status == "finished" ? "on" : "")" href="@Link(Model.Game, Model.Prize, "finished")">@T["Bitenler"]</a>
+        </div>
+        <div class="es-range">
+            <a class="@(Model.Prize == null ? "on" : "")" href="@Link(Model.Game, null, Model.Status)">@T["Hepsi"]</a>
+            <a class="@(Model.Prize == "prize" ? "on" : "")" href="@Link(Model.Game, "prize", Model.Status)">🏆 @T["Ödüllü"]</a>
+            <a class="@(Model.Prize == "noprize" ? "on" : "")" href="@Link(Model.Game, "noprize", Model.Status)">⭐ @T["Ödülsüz"]</a>
+        </div>
+        <form method="get" action="~/Arena/Turnuvalar" class="ar-inline" style="flex:0 1 240px">
+            @if (Model.Prize != null) { <input type="hidden" name="prize" value="@Model.Prize" /> }
+            @if (Model.Status != null) { <input type="hidden" name="status" value="@Model.Status" /> }
+            <select name="game" class="form-select" onchange="this.form.submit()" aria-label="@T["Oyun"]">
+                <option value="">@T["Tüm oyunlar"]</option>
+                @foreach (var g in Model.Games)
+                {
+                    <option value="@g.Slug" selected="@(g.Slug == Model.Game ? "selected" : null)">@g.Name</option>
+                }
+            </select>
+        </form>
+    </div>
+
+    @if (Model.Tournaments.Count == 0)
+    {
+        <div class="es-empty">
+            <p>@T["Şu an bu filtreye uyan turnuva yok."]</p>
+            <p>@T["Yeni turnuvalar açıldığında burada görünecek. Bu sırada takımını kur ve kadronu tamamla."] <a href="~/Arena/Takim/Yeni">@T["Takım kur"]</a></p>
+        </div>
+    }
+    else
+    {
+        <div class="ar-tgrid">
+            @foreach (var t in Model.Tournaments)
+            {
+                ViewData["TeamCount"] = Model.TeamCounts.TryGetValue(t.Id, out var c) ? c : 0;
+                <partial name="~/Views/Arena/_TournamentCard.cshtml" model="t" view-data="ViewData" />
+            }
+        </div>
+    }
+</div>

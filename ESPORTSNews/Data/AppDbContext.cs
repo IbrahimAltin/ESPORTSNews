@@ -61,6 +61,11 @@ namespace ESPORTSNews.Data
         public DbSet<ESPORTSNews.Models.Arena.SquadInvite> SquadInvites => Set<ESPORTSNews.Models.Arena.SquadInvite>();
         public DbSet<ESPORTSNews.Models.Arena.GameAccount> GameAccounts => Set<ESPORTSNews.Models.Arena.GameAccount>();
         public DbSet<ESPORTSNews.Models.Arena.LfgPost> LfgPosts => Set<ESPORTSNews.Models.Arena.LfgPost>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaTournament> ArenaTournaments => Set<ESPORTSNews.Models.Arena.ArenaTournament>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaEntry> ArenaEntries => Set<ESPORTSNews.Models.Arena.ArenaEntry>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaEntryPlayer> ArenaEntryPlayers => Set<ESPORTSNews.Models.Arena.ArenaEntryPlayer>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaMatch> ArenaMatches => Set<ESPORTSNews.Models.Arena.ArenaMatch>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaScoreReport> ArenaScoreReports => Set<ESPORTSNews.Models.Arena.ArenaScoreReport>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -223,6 +228,41 @@ namespace ESPORTSNews.Data
                 e.HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(l => l.Game).WithMany().HasForeignKey(l => l.GameId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(l => l.Squad).WithMany().HasForeignKey(l => l.SquadId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaTournament>(e =>
+            {
+                e.HasIndex(t => new { t.Status, t.StartsAt });
+                e.HasIndex(t => t.GameId);
+                e.HasOne(t => t.Game).WithMany().HasForeignKey(t => t.GameId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(t => t.CreatedBy).WithMany().HasForeignKey(t => t.CreatedById).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaEntry>(e =>
+            {
+                e.HasIndex(x => new { x.TournamentId, x.SquadId }).IsUnique();
+                e.HasIndex(x => new { x.TournamentId, x.Status });
+                e.HasOne(x => x.Tournament).WithMany(t => t.Entries).HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.Squad).WithMany().HasForeignKey(x => x.SquadId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaEntryPlayer>(e =>
+            {
+                e.HasIndex(x => new { x.TournamentId, x.UserId }).IsUnique();
+                e.HasIndex(x => x.UserId);
+                e.HasOne(x => x.Entry).WithMany(y => y.Players).HasForeignKey(x => x.EntryId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaMatch>(e =>
+            {
+                e.HasIndex(x => new { x.TournamentId, x.Round, x.Position }).IsUnique();
+                e.HasIndex(x => x.Status);
+                e.HasOne(x => x.Tournament).WithMany(t => t.Matches).HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.Entry1).WithMany().HasForeignKey(x => x.Entry1Id).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(x => x.Entry2).WithMany().HasForeignKey(x => x.Entry2Id).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaScoreReport>(e =>
+            {
+                e.HasIndex(x => new { x.MatchId, x.EntryId });
+                e.HasOne(x => x.Match).WithMany(m => m.Reports).HasForeignKey(x => x.MatchId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.ReportedBy).WithMany().HasForeignKey(x => x.ReportedById).OnDelete(DeleteBehavior.NoAction);
             });
 
             foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>

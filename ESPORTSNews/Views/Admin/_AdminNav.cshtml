@@ -13,6 +13,7 @@
         <a class="@(action == "Messages" ? "on" : "")" href="~/Admin/Messages">Mesajlar ve başvurular @(Model.OpenMessages > 0 ? $"({Model.OpenMessages})" : "")</a>
         <a class="@(action == "Users" ? "on" : "")" href="~/Admin/Users">Üyeler</a>
         <a class="@(action == "Points" ? "on" : "")" href="~/Admin/Puanlar">Puanlar</a>
+        <a href="~/Admin/Turnuvalar">Turnuvalar</a>
         <a class="@(action == "Report" ? "on" : "")" href="~/Admin/Rapor">Yayıncı raporu</a>
         @if (Model.User.IsSuperAdmin) { <a class="@(action == "Communities" ? "on" : "")" href="~/Admin/Communities">Topluluklar</a> }
     </div>
