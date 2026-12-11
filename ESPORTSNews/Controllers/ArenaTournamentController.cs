@@ -147,6 +147,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return ToLogin();
             var (err, entry) = await _tournaments.RegisterAsync(id, squadId, user.Id, players ?? Array.Empty<int>(), subs ?? Array.Empty<int>(), ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             var t = await _db.ArenaTournaments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
             if (t == null) return NotFound();
             if (err != null) return Back($"/Arena/Turnuva/{id}/Kayit?squad={squadId}", err);
@@ -165,6 +166,7 @@ namespace ESPORTSNews.Controllers
             var t = await _db.ArenaTournaments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
             if (t == null) return NotFound();
             var err = await _tournaments.WithdrawAsync(id, squadId, user.Id, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             return Back(TournamentService.TournamentUrl(t), err, L.T("Takımın turnuvadan çekildi."));
         }
 
@@ -201,6 +203,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return ToLogin();
             var err = await _tournaments.SetLobbyAsync(id, user.Id, lobby, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(null, id, ct);
             return Back($"/Arena/Mac/{id}", err, L.T("Lobi bilgisi kaydedildi."));
         }
 
@@ -212,6 +215,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return ToLogin();
             var err = await _tournaments.ReportAsync(id, user.Id, score1, score2, screenshot, note, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(null, id, ct);
             return Back($"/Arena/Mac/{id}", err, L.T("Skor bildirildi."));
         }
 
@@ -222,10 +226,31 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return ToLogin();
             var err = await _tournaments.DisputeAsync(id, user.Id, note, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(null, id, ct);
             return Back($"/Arena/Mac/{id}", err, L.T("İtirazın iletildi. Yöneticiler inceleyip karar verecek."));
         }
 
         // GET /Arena/Dosya/{name}: ödül görselleri (herkese açık)
+        [HttpPost("Mac/{id:int}/Hazir")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CheckIn(int id, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return ToLogin();
+            var err = await _tournaments.CheckInAsync(id, user.Id, ct);
+            return Back($"/Arena/Mac/{id}", err, L.T("Check-in yapıldı. Rakip bekleniyor."));
+        }
+
+        [HttpPost("Mac/{id:int}/Veto")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Veto(int id, string? map, string? side, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return ToLogin();
+            var err = await _tournaments.VetoAsync(id, user.Id, map, side, ct);
+            return Back($"/Arena/Mac/{id}", err, null);
+        }
+
         [HttpGet("Dosya/{name}")]
         [ResponseCache(Duration = 86400)]
         public IActionResult PublicFile(string name)

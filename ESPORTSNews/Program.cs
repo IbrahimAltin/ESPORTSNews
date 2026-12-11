@@ -95,6 +95,7 @@ builder.Services.AddScoped<ESPORTSNews.Services.Pickem.PickemService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Arena.SquadService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Arena.TournamentService>();
 builder.Services.AddSingleton<ESPORTSNews.Services.Arena.ArenaUploads>();
+builder.Services.AddHostedService<ESPORTSNews.Services.Arena.ArenaTimerWorker>();
 // Otomatik maç konuları, yayıncı raporu ve anlık bildirimler (Faz 9)
 builder.Services.Configure<ESPORTSNews.Services.Community.AutoPostOptions>(builder.Configuration.GetSection(ESPORTSNews.Services.Community.AutoPostOptions.SectionName));
 builder.Services.AddScoped<ESPORTSNews.Services.Community.AutoPostService>();

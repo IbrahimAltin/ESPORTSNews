@@ -17,7 +17,8 @@
                 @foreach (var g in Model.Games)
                 {
                     var r = SquadService.RuleFor(g.Slug);
-                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                    TournamentService.DefaultMapPools.TryGetValue(g.Slug, out var defPool);
+                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" data-pool="@(defPool == null ? "" : string.Join("|", defPool))" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
                 }
             </select>
             @if (started) { <input type="hidden" name="GameId" value="@f.GameId" /> }
@@ -51,6 +52,24 @@
             </label>
         }
     </div>
+    <div class="ar-row">
+        <label>Check-in süresi
+            <select name="CheckInMinutes" class="form-select">
+                @foreach (var c in TournamentService.AllowedCheckInMinutes)
+                {
+                    <option value="@c" selected="@(c == f.CheckInMinutes ? "selected" : null)">@(c == 0 ? "Check-in yok" : c + " dakika")</option>
+                }
+            </select>
+            <span class="es-muted small">Maç hazır olunca iki takım bu süre içinde "Hazırız" der. Gelmeyen takım hükmen kaybeder; iki takım da gelmezse maç itiraz kuyruğuna düşer.</span>
+        </label>
+        <label>Veto sırası süresi (saniye) <input type="number" name="VetoTurnSeconds" min="20" max="300" class="form-control" value="@f.VetoTurnSeconds" />
+            <span class="es-muted small">Süre dolunca sistem rastgele seçer.</span></label>
+    </div>
+    <label><span><input type="checkbox" name="MapVeto" id="ar-tveto" value="true" checked="@(f.MapVeto ? "checked" : null)" disabled="@(started ? "disabled" : null)" /> Harita seçimi (veto)</span>
+        <span class="es-muted">Kaptanlar sırayla harita yasaklar ve seçer; seçilen haritada rakip başlangıç tarafını seçer. Bo1: son kalan harita oynanır.</span></label>
+    @if (started) { <input type="hidden" name="MapVeto" value="@(f.MapVeto ? "true" : "false")" /> }
+    <label>Harita havuzu <span class="es-muted">(satır başına bir harita, en fazla 12; CS2 ve VALORANT için boş bırakılırsa güncel havuz gelir, havuz değişirse güncelleyin)</span>
+        <textarea name="MapPool" id="ar-tpool" class="form-control" rows="4" maxlength="400" readonly="@(started ? "readonly" : null)">@f.MapPool</textarea></label>
     <label><span><input type="checkbox" name="HasPrize" value="true" checked="@(f.HasPrize ? "checked" : null)" /> Ödüllü turnuva</span>
         <span class="es-muted">Ödülsüz turnuvada da sadakat puanı verilir. Katılım ücreti, para yatırma ya da bahis yoktur.</span></label>
     <label>Ödül açıklaması <span class="es-muted">(her satır bir ödül, ör. "1. Oyun faresi ×5")</span>
@@ -72,6 +91,9 @@
 (function () {
     var g = document.getElementById('ar-tgame'), s = document.getElementById('ar-tsize'), b = document.getElementById('ar-tsubs');
     if (!g || g.disabled) return;
-    g.addEventListener('change', function () { var o = g.selectedOptions[0]; if (!o) return; s.value = o.dataset.size; b.value = o.dataset.subs; });
+    var p = document.getElementById('ar-tpool'), v = document.getElementById('ar-tveto');
+    function fillPool() { var o = g.selectedOptions[0]; if (o && v.checked && !p.value.trim() && o.dataset.pool) p.value = o.dataset.pool.split("|").join("\n"); }
+    g.addEventListener('change', function () { var o = g.selectedOptions[0]; if (!o) return; s.value = o.dataset.size; b.value = o.dataset.subs; p.value = ''; fillPool(); });
+    v.addEventListener('change', fillPool);
 })();
 </script>

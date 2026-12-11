@@ -12,10 +12,21 @@
     var mySide = Model.CaptainSide;
     var myReport = mySide == 1 ? Model.Report1 : mySide == 2 ? Model.Report2 : null;
     var theirReport = mySide == 1 ? Model.Report2 : mySide == 2 ? Model.Report1 : null;
-    var canReport = mySide > 0 && m.Status is ArenaMatchStatus.Ready or ArenaMatchStatus.Reported;
-    var steps = new[] { (ArenaMatchStatus.Ready, T["Hazır"]), (ArenaMatchStatus.Reported, T["Skor bildirildi"]), (ArenaMatchStatus.Completed, T["Bitti"]) };
+    var phase = TournamentService.Phase(m);
+    var canReport = mySide > 0 && phase == ArenaMatchPhase.Play && m.Status is ArenaMatchStatus.Ready or ArenaMatchStatus.Reported;
+    var myTeam = Model.MeId == null ? 0 : m.Entry1?.Players.Any(p => p.UserId == Model.MeId) == true ? 1 : m.Entry2?.Players.Any(p => p.UserId == Model.MeId) == true ? 2 : mySide;
+    string Iso(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o");
+    string NameOf(int? entryId) => entryId == m.Entry1Id ? m.Entry1?.Name ?? "?" : entryId == m.Entry2Id ? m.Entry2?.Name ?? "?" : "";
+    var pool = TournamentService.PoolOf(t);
+    var turn = TournamentService.NextVetoTurn(m);
+    var steps = new List<(bool On, string Label)>();
+    var started = m.Status != ArenaMatchStatus.Waiting;
+    if (m.CheckInDeadline != null) { steps.Add((phase != ArenaMatchPhase.CheckIn, T["Check-in"])); }
+    if (t.MapVeto) { steps.Add((m.VetoDone, T["Harita seçimi"])); }
+    steps.Add((m.Status is ArenaMatchStatus.Reported or ArenaMatchStatus.Disputed or ArenaMatchStatus.Completed, T["Skor bildirildi"]));
+    steps.Add((m.Status == ArenaMatchStatus.Completed, T["Bitti"]));
 }
-<div class="es-main ar-page">
+<div class="es-main ar-page" data-arena-watch data-t="@t.Id" data-m="@m.Id">
     <section class="ar-hero">
         <div>
             <a class="es-muted" href="~/Arena/Turnuva/@t.Id/@t.Slug#mac-@m.Id">← @t.Title</a>
@@ -24,6 +35,8 @@
         <partial name="~/Views/Arena/_ArenaNav.cshtml" />
     </section>
     <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    <div id="ar-m-live" data-arena-live>
 
     <section class="ar-versus @(m.Status == ArenaMatchStatus.Disputed ? "disputed" : "")">
         @foreach (var (e, side) in new[] { (m.Entry1, 1), (m.Entry2, 2) })
@@ -53,7 +66,7 @@
                     {
                         <span class="vs">VS</span>
                     }
-                    <small>@TournamentService.MatchStatusName(m.Status)@(m.IsForfeit ? " · " + T["hükmen"] : "")</small>
+                    <small>@TournamentService.PhaseLabel(m)@(m.IsForfeit ? " · " + T["hükmen"] : "")</small>
                 </div>
             }
         }
@@ -62,10 +75,10 @@
     @if (!m.IsBye && m.Status != ArenaMatchStatus.Waiting)
     {
         <ol class="ar-timeline">
-            @foreach (var (st, label) in steps)
+            <li class="on">@T["Hazır"]</li>
+            @foreach (var (on, label) in steps)
             {
-                var reached = m.Status >= st || (st == ArenaMatchStatus.Reported && m.Status == ArenaMatchStatus.Disputed);
-                <li class="@(reached ? "on" : "")">@label</li>
+                <li class="@(on ? "on" : "")">@label</li>
             }
             @if (m.Status == ArenaMatchStatus.Disputed || m.DisputedAt != null)
             {
@@ -77,13 +90,130 @@
     @if (m.Status == ArenaMatchStatus.Disputed)
     {
         <div class="cm-alert error">⚠️ @T["Bu maçta itiraz var; yönetici skorları ve ekran görüntülerini inceleyip karar verecek."]
-            @if (!string.IsNullOrEmpty(m.DisputeNote)) { <div class="small" style="margin-top:4px">“@m.DisputeNote”</div> }
+            @if (!string.IsNullOrEmpty(m.DisputeNote)) { <div class="small" style="margin-top:4px">“@T[m.DisputeNote]”</div> }
             else { <div class="small" style="margin-top:4px">@T["Bildirilen skorlar uyuşmuyor."]</div> }
         </div>
     }
     @if (!string.IsNullOrEmpty(m.AdminNote))
     {
-        <div class="cm-alert">🛡 @T["Yönetici notu"]: @m.AdminNote</div>
+        <div class="cm-alert">🛡 @T["Yönetici notu"]: @T[m.AdminNote]</div>
+    }
+
+    @if (phase == ArenaMatchPhase.CheckIn)
+    {
+        var mine = myTeam == 1 ? m.CheckIn1At : myTeam == 2 ? m.CheckIn2At : null;
+        <section class="ar-card accent ar-checkin">
+            <div class="ar-phase-head">
+                <h2>✅ @T["Check-in"]</h2>
+                <span class="ar-countdown" title="@T["Kalan süre"]">⏱ <span data-deadline="@Iso(m.CheckInDeadline!.Value)">--:--</span></span>
+            </div>
+            <p class="es-muted">@T["Maç başlamadan önce iki takım da “Hazırız” demeli. Süre dolduğunda gelmeyen takım hükmen kaybeder."]</p>
+            <div class="ar-checkin-teams">
+                @foreach (var (e, at) in new[] { (m.Entry1!, m.CheckIn1At), (m.Entry2!, m.CheckIn2At) })
+                {
+                    <div class="ar-checkin-team @(at != null ? "ok" : "")">
+                        <strong>@e.Name</strong>
+                        <span>@(at != null ? "✓ " + T["Hazır"] : "⏳ " + T["Bekleniyor"])</span>
+                    </div>
+                }
+            </div>
+            @if (myTeam > 0 && mine == null)
+            {
+                <form method="post" action="~/Arena/Mac/@m.Id/Hazir" style="margin-top:12px">
+                    @Html.AntiForgeryToken()
+                    <button class="es-button primary lg" type="submit">✓ @T["Hazırız"]</button>
+                </form>
+            }
+            else if (myTeam > 0)
+            {
+                <p style="margin:12px 0 0">@T["Takımın hazır. Rakip bekleniyor."]</p>
+            }
+        </section>
+    }
+
+    @if (t.MapVeto && (phase == ArenaMatchPhase.Veto || (phase is ArenaMatchPhase.Play or ArenaMatchPhase.Done && m.Vetoes.Count > 0)))
+    {
+        var byMap = m.Vetoes.Where(v => v.Kind != ArenaVetoKind.Side).ToDictionary(v => v.Map, StringComparer.OrdinalIgnoreCase);
+        var myTurn = turn != null && turn.Value.Team == mySide;
+        var lastPick = m.Vetoes.Where(v => v.Kind == ArenaVetoKind.Pick).OrderBy(v => v.Step).LastOrDefault();
+        <section class="ar-card ar-veto @(myTurn ? "accent" : "")">
+            <div class="ar-phase-head">
+                <h2>🗺 @T["Harita seçimi"]</h2>
+                @if (phase == ArenaMatchPhase.Veto && m.VetoDeadline != null)
+                {
+                    <span class="ar-countdown" title="@T["Kalan süre"]">⏱ <span data-deadline="@Iso(m.VetoDeadline.Value)">--:--</span></span>
+                }
+            </div>
+            @if (phase == ArenaMatchPhase.Veto && turn != null)
+            {
+                var who = turn.Value.Team == 1 ? m.Entry1!.Name : m.Entry2!.Name;
+                var what = turn.Value.Kind switch { ArenaVetoKind.Ban => T["harita yasaklıyor"], ArenaVetoKind.Pick => T["harita seçiyor"], _ => T["{0} için başlangıç tarafını seçiyor", lastPick?.Map ?? ""] };
+                <p class="ar-veto-turn @(myTurn ? "mine" : "")">@(myTurn ? T["Sıra sende"] : T["Sıra rakipte"]): <strong>@who</strong> @what</p>
+                @if (myTurn && turn.Value.Kind == ArenaVetoKind.Side && lastPick != null)
+                {
+                    <form method="post" action="~/Arena/Mac/@m.Id/Veto" class="ar-inline">
+                        @Html.AntiForgeryToken()
+                        @foreach (var code in TournamentService.SideCodes(t.Game.Slug))
+                        {
+                            <button class="es-button primary" name="side" value="@code">@TournamentService.SideName(code)</button>
+                        }
+                    </form>
+                }
+            }
+            <form method="post" action="~/Arena/Mac/@m.Id/Veto" class="ar-maps">
+                @Html.AntiForgeryToken()
+                @foreach (var map in pool)
+                {
+                    byMap.TryGetValue(map, out var v);
+                    var side = v?.Kind == ArenaVetoKind.Pick ? m.Vetoes.FirstOrDefault(x => x.Kind == ArenaVetoKind.Side && x.Step == v.Step + 1) : null;
+                    var cls = v == null ? "open" : v.Kind switch { ArenaVetoKind.Ban => "ban", ArenaVetoKind.Pick => "pick", _ => "decider" };
+                    var canClick = v == null && myTurn && turn!.Value.Kind is ArenaVetoKind.Ban or ArenaVetoKind.Pick;
+                    <div class="ar-map @cls">
+                        @if (canClick)
+                        {
+                            <button type="submit" name="map" value="@map" class="ar-map-btn">
+                                <strong>@map</strong>
+                                <small>@(turn!.Value.Kind == ArenaVetoKind.Ban ? "✕ " + T["Yasakla"] : "✓ " + T["Seç"])</small>
+                            </button>
+                        }
+                        else
+                        {
+                            <strong>@map</strong>
+                            <small>
+                                @(v == null ? T["Açık"] : v.Kind == ArenaVetoKind.Ban ? T["{0} yasakladı", NameOf(v.EntryId)] : v.Kind == ArenaVetoKind.Pick ? T["{0} seçti", NameOf(v.EntryId)] : T["Son harita"])
+                                @if (v?.IsAuto == true) { <span title="@T["Süre dolduğu için sistem seçti"]"> ⏱</span> }
+                            </small>
+                            @if (side?.Side != null) { <small class="ar-side">@T["{0} {1} başlar", NameOf(side.EntryId), TournamentService.SideName(side.Side)]</small> }
+                        }
+                    </div>
+                }
+            </form>
+            @if (m.VetoDone)
+            {
+                var order = m.Vetoes.Where(v => v.Kind is ArenaVetoKind.Pick or ArenaVetoKind.Decider).OrderBy(v => v.Step).ToList();
+                <ol class="ar-maplist">
+                    @for (var i = 0; i < order.Count; i++)
+                    {
+                        var v = order[i];
+                        var side = m.Vetoes.FirstOrDefault(x => x.Kind == ArenaVetoKind.Side && x.Step == v.Step + 1);
+                        <li>
+                            <span class="n">@T["Harita {0}", i + 1]</span> <strong>@v.Map</strong>
+                            <span class="es-muted small">
+                                @if (v.Kind == ArenaVetoKind.Pick)
+                                {
+                                    <span>@T["{0} seçti", NameOf(v.EntryId)]</span>
+                                    if (side?.Side != null) { <span> · @T["{0} {1} başlar", NameOf(side.EntryId), TournamentService.SideName(side.Side)]</span> }
+                                }
+                                else
+                                {
+                                    <span>@T["Son harita: taraf oyunda belirlenir (ör. bıçak raundu)."]</span>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
     }
 
     <div class="ar-two">
@@ -195,8 +325,12 @@
             }
         </div>
     </div>
+    </div>
     @if (Model.IsStaff)
     {
         <p style="margin-top:18px"><a class="es-button" href="~/Admin/Turnuvalar/@t.Id#mac-@m.Id">🛠 @T["Yönet"]</a></p>
     }
 </div>
+@section Scripts {
+    <script src="~/js/arena-live.js" asp-append-version="true"></script>
+}

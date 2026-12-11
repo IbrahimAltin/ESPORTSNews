@@ -190,6 +190,15 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   Tüm adımlar bildirim ve push olarak gider. Yüklenen görseller `App_Data/arena-uploads` altında durur (git'e girmez;
   canlıda yedekleyin).
 
+- Check-in, harita seçimi ve canlı maç sayfası (Faz 10c). Maç hazır olunca iki takıma check-in süresi başlar
+  (yönetici 5-30 dakika seçer ya da kapatır); oyunculardan biri "Hazırız" der. Süre dolduğunda gelmeyen takım hükmen
+  kaybeder, iki takım da gelmezse maç yöneticiye düşer. Harita seçimi açıksa kaptanlar süre sayacıyla sırayla harita
+  yasaklar ve seçer: Bo1'de son kalan harita oynanır; Bo3/Bo5'te önce iki yasak, sonra seçimler (her seçimde rakip
+  başlangıç tarafını seçer: CS2'de CT/T, diğerlerinde saldırı/savunma), kalan yasaklar ve son harita. Süresi dolan
+  sıra için sistem rastgele seçer. CS2 ve VALORANT için güncel harita havuzu hazır gelir, yönetici değiştirebilir.
+  Maç ve turnuva sayfaları SignalR ile kendiliğinden yenilenir (yazılmakta olan form bozulmaz). Check-in, rakip hazır,
+  veto sırası ve belli olan haritalar bildirim ve push olarak gider.
+
 ## Teknolojiler
 
 Proje okul projesi olarak düz bir ASP.NET MVC sitesiyle başladı; v2 ile her ihtiyaç için ayrı bir teknoloji eklendi.
@@ -380,7 +389,8 @@ User                                                       → site kullanıcıl
 | `Squads`, `SquadMembers`, `SquadInvites` | Arena takımları, oyuncular (oyun içi adla) ve davet / katılma istekleri. |
 | `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
 | `ArenaTournaments`, `ArenaEntries`, `ArenaEntryPlayers` | Arena turnuvaları, kayıtlı takımlar (yedek liste dahil) ve turnuva kadroları. |
-| `ArenaMatches`, `ArenaScoreReports` | Turnuva ağacındaki maçlar (tur, sıra, skor, itiraz, yönetici kararı) ve kaptanların skor bildirimleri. |
+| `ArenaMatches`, `ArenaScoreReports` | Turnuva ağacındaki maçlar (tur, sıra, skor, itiraz, yönetici kararı, check-in) ve kaptanların skor bildirimleri. |
+| `ArenaVetoSteps` | Harita seçimi adımları: yasak, seçim, taraf ve son harita; süre dolunca sistemin seçtikleri işaretli. |
 
 Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** çevrilerek gösterilir.
 
@@ -632,7 +642,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Arena/Turnuvalar?game=&prize=&status=` | Arena turnuvaları listesi (oyun, ödül ve duruma göre süzme) |
 | `/Arena/Turnuva/{id}/{slug}` | Turnuva sayfası: bilgiler, kurallar, ödül, kayıtlı takımlar, turnuva ağacı, şampiyon |
 | `/Arena/Turnuva/{id}/Kayit` | Kaptanın takımıyla kayıt olması ve kadro seçimi (giriş gerekir) |
-| `/Arena/Mac/{id}` | Maç sayfası: lobi bilgisi, skor bildirme ve onay, itiraz, kadrolar |
+| `/Arena/Mac/{id}` | Maç sayfası: check-in, harita seçimi, lobi bilgisi, skor bildirme ve onay, itiraz, kadrolar (canlı yenilenir) |
 | `/Admin/Turnuvalar` | Yönetim: turnuva açma/düzenleme, kaydı açma/kapama, davet, diskalifiye, başlatma, itiraz kararı |
 | `/Favorites` | Favori takımlar ve maçları (giriş gerekir) |
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
@@ -889,7 +899,8 @@ repoya dahil edilmez (`.gitignore`).
 | 9c-3 | Çok dilli haber özetleri (Claude API anahtarı girilince) | Sırada |
 | 10a | Arena (v0.9'a dahil): site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
 | 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
-| 10c-e | Check-in, harita seçimi, canlı güncelleme, sadakat puanı, çift eleme / gruplar, Discord | Sırada |
+| 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
+| 10d-e | Sadakat puanı ve rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu, çift eleme / gruplar, Discord | Sırada |
 | 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

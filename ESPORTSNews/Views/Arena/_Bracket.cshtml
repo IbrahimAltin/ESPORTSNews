@@ -37,7 +37,7 @@
                             }
                             @if (!done && m.Status != ArenaMatchStatus.Waiting)
                             {
-                                <span class="ar-bm-state">@TournamentService.MatchStatusName(m.Status)</span>
+                                <span class="ar-bm-state">@TournamentService.PhaseLabel(m)</span>
                             }
                         </a>
                     </div>

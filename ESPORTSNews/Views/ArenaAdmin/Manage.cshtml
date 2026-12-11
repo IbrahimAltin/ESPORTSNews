@@ -64,7 +64,7 @@
                         <div class="ar-card" id="mac-@m.Id" style="margin:0;@(m.Status == ArenaMatchStatus.Disputed ? "border-color:var(--es-red)" : "")">
                             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
                                 <strong style="color:#fff">@TournamentService.RoundName(m.Round, Model.TotalRounds) · @N(m.Entry1Id) – @N(m.Entry2Id)</strong>
-                                <span class="es-muted small">Bo@(m.BestOf) · @TournamentService.MatchStatusName(m.Status)@(m.Status == ArenaMatchStatus.Completed ? $" · {m.Score1}-{m.Score2}" : "")</span>
+                                <span class="es-muted small">Bo@(m.BestOf) · @TournamentService.PhaseLabel(m)@(m.Status == ArenaMatchStatus.Completed ? $" · {m.Score1}-{m.Score2}" : "")</span>
                             </div>
                             @if (m.Status == ArenaMatchStatus.Disputed) { <div class="cm-alert error small" style="margin:8px 0">İtiraz: @(m.DisputeNote ?? "Bildirilen skorlar uyuşmuyor.")</div> }
                             @foreach (var r in m.Reports.OrderByDescending(r => r.CreatedAt).Take(4))

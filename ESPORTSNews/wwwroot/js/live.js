@@ -40,17 +40,23 @@
 
     connection.on('liveUpdated', liveUpdated);
     connection.on('notification', n => { toast(n); setBell(n.unread); });
+    // Arena turnuva/maç değişti (Faz 10c): ilgili sayfa "es:arena" olayını dinler.
+    connection.on('arenaUpdated', a => { window.dispatchEvent(new CustomEvent('es:arena', { detail: a || {} })); });
+
+    let readyResolve;
+    const ready = new Promise(r => { readyResolve = r; });
     connection.onreconnected(() => liveUpdated({ source: 'reconnect' }));
 
     async function start() {
         try {
             await connection.start();
             document.documentElement.dataset.live = 'on';
+            readyResolve();
         } catch {
             setTimeout(start, 15000);
         }
     }
     start();
 
-    window.esLive = { connection, toast };
+    window.esLive = { connection, toast, ready };
 })();

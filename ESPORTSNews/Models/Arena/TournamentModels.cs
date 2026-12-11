@@ -91,6 +91,19 @@ namespace ESPORTSNews.Models.Arena
 
         public int? ChampionEntryId { get; set; }
 
+        /// <summary>Faz 10c: maç hazır olunca iki takımın "hazırız" demesi için süre (dakika). 0 = check-in yok.</summary>
+        public int CheckInMinutes { get; set; } = 15;
+
+        /// <summary>Faz 10c: kaptanlar sırayla harita yasaklar/seçer.</summary>
+        public bool MapVeto { get; set; }
+
+        /// <summary>Harita havuzu, satır başına bir harita.</summary>
+        [MaxLength(400)]
+        public string? MapPool { get; set; }
+
+        /// <summary>Veto sırasındaki takımın düşünme süresi (saniye). Süre dolunca rastgele seçilir.</summary>
+        public int VetoTurnSeconds { get; set; } = 60;
+
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
     }
@@ -217,7 +230,54 @@ namespace ESPORTSNews.Models.Arena
         public string? AdminNote { get; set; }
         public int? ResolvedById { get; set; }
 
+        /// <summary>Faz 10c: check-in son anı ve takımların "hazırız" dediği anlar.</summary>
+        public DateTime? CheckInDeadline { get; set; }
+        public DateTime? CheckIn1At { get; set; }
+        public DateTime? CheckIn2At { get; set; }
+
+        /// <summary>Veto: sıradaki adımın son anı; bittiğinde VetoDone.</summary>
+        public DateTime? VetoDeadline { get; set; }
+        public bool VetoDone { get; set; }
+
         public List<ArenaScoreReport> Reports { get; set; } = new();
+        public List<ArenaVetoStep> Vetoes { get; set; } = new();
+    }
+
+    public enum ArenaVetoKind
+    {
+        Ban = 0,
+        Pick = 1,
+        /// <summary>Seçilen haritada rakibin başlangıç tarafını seçmesi.</summary>
+        Side = 2,
+        /// <summary>Son kalan harita (kimse seçmez; taraf oyunda belirlenir).</summary>
+        Decider = 3
+    }
+
+    /// <summary>Harita veto adımı. Step 0'dan başlar; sıra TournamentService.VetoSequence ile belirlenir.</summary>
+    public class ArenaVetoStep
+    {
+        public int Id { get; set; }
+
+        public int MatchId { get; set; }
+        public ArenaMatch Match { get; set; } = null!;
+
+        public int Step { get; set; }
+        public ArenaVetoKind Kind { get; set; }
+
+        /// <summary>Adımı yapan takım (Decider için boş).</summary>
+        public int? EntryId { get; set; }
+
+        [Required, MaxLength(40)]
+        public string Map { get; set; } = "";
+
+        /// <summary>Side adımında seçilen taraf kodu: ct, t, atk, def.</summary>
+        [MaxLength(8)]
+        public string? Side { get; set; }
+
+        /// <summary>Süre dolduğu için sistem seçti.</summary>
+        public bool IsAuto { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 
     /// <summary>Bir takımın kaptanının bildirdiği skor (her takım için en son bildirim geçerlidir).</summary>

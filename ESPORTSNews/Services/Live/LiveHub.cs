@@ -17,6 +17,16 @@ namespace ESPORTSNews.Services.Live
         public LiveHub(AppDbContext db) => _db = db;
 
         public static string UserGroup(int userId) => $"user-{userId}";
+        public static string ArenaTournamentGroup(int id) => $"arena-t-{id}";
+        public static string ArenaMatchGroup(int id) => $"arena-m-{id}";
+
+        /// <summary>Arena turnuva ya da maç sayfası açık: değişiklik haberlerini almak için gruba katıl (Faz 10c).
+        /// Haber yalnızca "değişti" der; sayfa içeriği yetkiye göre sunucudan yeniden alınır.</summary>
+        public async Task WatchArena(int tournamentId, int matchId)
+        {
+            if (tournamentId > 0) await Groups.AddToGroupAsync(Context.ConnectionId, ArenaTournamentGroup(tournamentId));
+            if (matchId > 0) await Groups.AddToGroupAsync(Context.ConnectionId, ArenaMatchGroup(matchId));
+        }
 
         public override async Task OnConnectedAsync()
         {
@@ -55,6 +65,22 @@ namespace ESPORTSNews.Services.Live
             catch (Exception ex)
             {
                 _logger.LogDebug(ex, "liveUpdated gönderilemedi.");
+            }
+        }
+
+        /// <summary>Arena turnuvası ya da maçı değişti (Faz 10c): açık sayfalar kendini yeniler.</summary>
+        public async Task ArenaChangedAsync(int tournamentId, int? matchId, CancellationToken ct = default)
+        {
+            try
+            {
+                var payload = new { t = tournamentId, m = matchId ?? 0 };
+                var groups = new List<string> { LiveHub.ArenaTournamentGroup(tournamentId) };
+                if (matchId > 0) groups.Add(LiveHub.ArenaMatchGroup(matchId.Value));
+                await _hub.Clients.Groups(groups).SendAsync("arenaUpdated", payload, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "arenaUpdated gönderilemedi.");
             }
         }
 

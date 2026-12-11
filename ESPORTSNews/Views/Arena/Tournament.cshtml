@@ -6,7 +6,7 @@
     var t = Model.Tournament;
     var registeredCount = Model.Registered.Count;
 }
-<div class="es-main ar-page">
+<div class="es-main ar-page" data-arena-watch data-t="@t.Id">
     <section class="ar-hero">
         <div><a class="es-muted" href="~/Arena/Turnuvalar">← @T["Turnuvalar"]</a></div>
         <partial name="~/Views/Arena/_ArenaNav.cshtml" />
@@ -18,6 +18,7 @@
         <div class="cm-alert">@T["Bu turnuva taslak; yalnızca yöneticiler görüyor."]</div>
     }
 
+    <div id="ar-t-live" data-arena-live>
     <section class="ar-thead">
         <div class="ar-thead-main">
             <div class="ar-tcard-top" style="justify-content:flex-start;gap:8px">
@@ -33,6 +34,8 @@
                 <div><dt>@T["Kadro"]</dt><dd>@T["{0} asıl + en fazla {1} yedek", t.TeamSize, t.MaxSubstitutes]</dd></div>
                 <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · Bo@(t.BestOf) · @T["yarı final"] Bo@(t.SemiFinalBestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
                 @if (!string.IsNullOrEmpty(t.Region)) { <div><dt>@T["Sunucu / bölge"]</dt><dd>@t.Region</dd></div> }
+                <div><dt>@T["Check-in"]</dt><dd>@(t.CheckInMinutes > 0 ? T["Maç hazır olunca {0} dakika", t.CheckInMinutes] : T["Yok"])</dd></div>
+                @if (t.MapVeto) { <div><dt>@T["Harita havuzu"]</dt><dd>@string.Join(", ", TournamentService.PoolOf(t)) · @T["kaptanlar sırayla yasaklar ve seçer"]</dd></div> }
             </dl>
         </div>
         <aside class="ar-prize @(t.HasPrize ? "" : "none")">
@@ -206,6 +209,8 @@
         }
     </section>
 
+    </div>
+
     @if (Model.RulesHtml != null)
     {
         <section id="kurallar" class="ar-section">
@@ -218,3 +223,6 @@
         <p style="margin-top:18px"><a class="es-button" href="~/Admin/Turnuvalar/@t.Id">🛠 @T["Yönet"]</a></p>
     }
 </div>
+@section Scripts {
+    <script src="~/js/arena-live.js" asp-append-version="true"></script>
+}

@@ -247,3 +247,38 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
     .ar-roster-head, .ar-roster-row { grid-template-columns: 1fr 60px 60px; }
     .ar-champion { flex-direction: column; text-align: center; }
 }
+
+/* ---------- Faz 10c: check-in, harita seçimi, canlı güncelleme ---------- */
+.ar-phase-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ar-phase-head h2 { margin: 0; }
+.ar-countdown { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; padding: 4px 12px; border-radius: 999px; background: var(--es-surface); border: 1px solid var(--es-border); }
+.ar-countdown .urgent, .ar-countdown span.urgent { color: #ff7875; }
+.ar-checkin-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.ar-checkin-team { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--es-border); color: var(--es-muted); }
+.ar-checkin-team strong { color: var(--es-text); }
+.ar-checkin-team.ok { border-style: solid; border-color: rgba(76, 175, 80, .5); background: var(--es-green-bg); color: var(--es-green-2); }
+.es-button.lg { padding: 12px 28px; font-size: 16px; }
+.ar-veto-turn { margin: 10px 0; }
+.ar-veto-turn.mine { color: var(--es-green-2); font-weight: 600; }
+.ar-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
+.ar-map { position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 74px; padding: 12px; border-radius: 12px; border: 1px solid var(--es-border); background: linear-gradient(160deg, var(--es-surface), rgba(255, 255, 255, .02)); }
+.ar-map strong { font-size: 15px; }
+.ar-map small { color: var(--es-muted); font-size: 12px; }
+.ar-map.ban { opacity: .5; }
+.ar-map.ban strong { text-decoration: line-through; }
+.ar-map.pick { border-color: rgba(76, 175, 80, .55); background: var(--es-green-bg); }
+.ar-map.decider { border-color: rgba(250, 173, 20, .55); background: rgba(250, 173, 20, .08); }
+.ar-map .ar-side { color: var(--es-green-2); font-weight: 600; }
+.ar-map-btn { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 3px; margin: -12px; padding: 12px; border-radius: 12px; min-height: 50px; }
+.ar-map:has(.ar-map-btn) { border-color: rgba(76, 175, 80, .45); }
+.ar-map-btn:hover, .ar-map-btn:focus-visible { background: rgba(76, 175, 80, .12); outline: 2px solid rgba(76, 175, 80, .5); }
+.ar-maplist { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.ar-maplist li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ar-maplist .n { font-size: 12px; color: var(--es-muted); min-width: 64px; }
+@keyframes ar-flash { from { box-shadow: 0 0 0 2px rgba(76, 175, 80, .35); } to { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); } }
+.ar-flash { animation: ar-flash 1.2s ease-out; border-radius: 14px; }
+@media (max-width: 560px) {
+    .ar-checkin-teams { grid-template-columns: 1fr; }
+    .ar-maps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .ar-flash { animation: none; } }

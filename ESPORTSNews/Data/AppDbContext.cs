@@ -66,6 +66,7 @@ namespace ESPORTSNews.Data
         public DbSet<ESPORTSNews.Models.Arena.ArenaEntryPlayer> ArenaEntryPlayers => Set<ESPORTSNews.Models.Arena.ArenaEntryPlayer>();
         public DbSet<ESPORTSNews.Models.Arena.ArenaMatch> ArenaMatches => Set<ESPORTSNews.Models.Arena.ArenaMatch>();
         public DbSet<ESPORTSNews.Models.Arena.ArenaScoreReport> ArenaScoreReports => Set<ESPORTSNews.Models.Arena.ArenaScoreReport>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaVetoStep> ArenaVetoSteps => Set<ESPORTSNews.Models.Arena.ArenaVetoStep>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -263,6 +264,11 @@ namespace ESPORTSNews.Data
                 e.HasIndex(x => new { x.MatchId, x.EntryId });
                 e.HasOne(x => x.Match).WithMany(m => m.Reports).HasForeignKey(x => x.MatchId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(x => x.ReportedBy).WithMany().HasForeignKey(x => x.ReportedById).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaVetoStep>(e =>
+            {
+                e.HasIndex(x => new { x.MatchId, x.Step }).IsUnique();
+                e.HasOne(x => x.Match).WithMany(m => m.Vetoes).HasForeignKey(x => x.MatchId).OnDelete(DeleteBehavior.Cascade);
             });
 
             foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>

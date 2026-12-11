@@ -124,6 +124,7 @@ namespace ESPORTSNews.Controllers
             GameId = t.GameId, Title = t.Title, Rules = t.Rules, Kind = t.Kind, HasPrize = t.HasPrize, PrizeText = t.PrizeText,
             MaxTeams = t.MaxTeams, TeamSize = t.TeamSize, MaxSubstitutes = t.MaxSubstitutes, BestOf = t.BestOf,
             SemiFinalBestOf = t.SemiFinalBestOf, FinalBestOf = t.FinalBestOf, Region = t.Region,
+            CheckInMinutes = t.CheckInMinutes, MapVeto = t.MapVeto, MapPool = t.MapPool, VetoTurnSeconds = t.VetoTurnSeconds,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };
@@ -147,6 +148,7 @@ namespace ESPORTSNews.Controllers
             var (deny, _) = await StaffAsync(ct);
             if (deny != null) return deny;
             var err = await _tournaments.SetStatusAsync(id, action, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             return Back(id, err, action switch { "open" => "Kayıt açıldı; turnuva artık herkese görünüyor.", "close" => "Kayıt kapatıldı.", "draft" => "Turnuva taslağa alındı.", _ => "Turnuva iptal edildi." });
         }
 
@@ -157,6 +159,7 @@ namespace ESPORTSNews.Controllers
             var (deny, _) = await StaffAsync(ct);
             if (deny != null) return deny;
             var err = await _tournaments.InviteSquadAsync(id, squad, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             return Back(id, err, "Takım davet edildi; kaptan kadroyu seçince kayıt tamamlanır.", "#takimlar");
         }
 
@@ -167,6 +170,7 @@ namespace ESPORTSNews.Controllers
             var (deny, user) = await StaffAsync(ct);
             if (deny != null) return deny;
             var err = await _tournaments.StartAsync(id, seeding == "order" ? "order" : "random", user!.Id, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             return Back(id, err, "Turnuva başladı; ağaç oluşturuldu ve oyunculara bildirim gitti.", "#agac");
         }
 
@@ -177,6 +181,7 @@ namespace ESPORTSNews.Controllers
             var (deny, user) = await StaffAsync(ct);
             if (deny != null) return deny;
             var err = await _tournaments.DisqualifyAsync(entryId, user!.Id, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             return Back(id, err, "Takım diskalifiye edildi.", "#takimlar");
         }
 
@@ -187,6 +192,7 @@ namespace ESPORTSNews.Controllers
             var (deny, user) = await StaffAsync(ct);
             if (deny != null) return deny;
             var err = await _tournaments.ResolveAsync(matchId, score1, score2, forfeit, note, user!.Id, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, matchId, ct);
             return Back(id, err, "Maç sonucu kaydedildi.", $"#mac-{matchId}");
         }
     }

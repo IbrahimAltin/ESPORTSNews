@@ -30,6 +30,10 @@ namespace ESPORTSNews.Services.Arena
         /// <summary>Türkiye saatiyle başlangıç.</summary>
         public DateTime StartsAtLocal { get; set; }
         public DateTime? RegistrationClosesAtLocal { get; set; }
+        public int CheckInMinutes { get; set; } = 15;
+        public bool MapVeto { get; set; }
+        public string? MapPool { get; set; }
+        public int VetoTurnSeconds { get; set; } = 60;
     }
 
     /// <summary>
@@ -37,7 +41,7 @@ namespace ESPORTSNews.Services.Arena
     /// tek eleme ağacı oluşturulur; maçlarda iki kaptan skoru bildirir, uyuşmazlıkta yönetici karar verir.
     /// Kullanıcıya dönük hatalar çevrilmiş metin; yönetici hataları Türkçedir (yönetim paneli Türkçe).
     /// </summary>
-    public class TournamentService
+    public partial class TournamentService
     {
         public static readonly TimeZoneInfo Tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
         private static readonly int[] AllowedBestOf = { 1, 3, 5 };
@@ -74,6 +78,7 @@ namespace ESPORTSNews.Services.Arena
                 .Include(m => m.Entry2).ThenInclude(e => e!.Players).ThenInclude(p => p.User)
                 .Include(m => m.Entry2).ThenInclude(e => e!.Squad)
                 .Include(m => m.Reports).ThenInclude(r => r.ReportedBy)
+                .Include(m => m.Vetoes)
                 .AsSplitQuery().FirstOrDefaultAsync(m => m.Id == id, ct);
 
         public static int RoundCount(int matchCount) => matchCount <= 0 ? 0 : (int)Math.Log2(matchCount + 1);
@@ -139,6 +144,12 @@ namespace ESPORTSNews.Services.Arena
             if (f.StartsAtLocal == default) return "Başlangıç tarihi gerekli.";
             if (f.RegistrationClosesAtLocal != null && f.RegistrationClosesAtLocal > f.StartsAtLocal)
                 return "Kayıt kapanışı başlangıçtan sonra olamaz.";
+            if (!AllowedCheckInMinutes.Contains(f.CheckInMinutes)) return "Check-in süresi 0, 5, 10, 15, 20 ya da 30 dakika olmalı.";
+            if (f.VetoTurnSeconds < 20 || f.VetoTurnSeconds > 300) return "Veto süresi 20-300 saniye arasında olmalı.";
+            var pool = ParsePool(f.MapPool);
+            if (pool.Count > 12) return "Harita havuzunda en fazla 12 harita olabilir.";
+            if (pool.Any(x => x.Length > 30)) return "Harita adı en fazla 30 karakter olabilir.";
+            f.MapPool = pool.Count == 0 ? null : string.Join("\n", pool);
             return null;
         }
 
@@ -170,6 +181,20 @@ namespace ESPORTSNews.Services.Arena
                     if (t.GameId != f.GameId) return ("Kayıt alan turnuvanın oyunu değiştirilemez.", null);
                 }
             }
+            if (f.MapVeto && string.IsNullOrEmpty(f.MapPool))
+            {
+                var slug = await _db.Games.Where(g => g.Id == f.GameId).Select(g => g.Slug).FirstAsync(ct);
+                if (DefaultMapPools.TryGetValue(slug, out var def)) f.MapPool = string.Join("\n", def);
+                else return ("Harita seçimi için harita havuzunu yaz (satır başına bir harita).", null);
+            }
+            if (f.MapVeto)
+            {
+                var n = ParsePool(f.MapPool).Count;
+                var maxBo = new[] { f.BestOf, f.SemiFinalBestOf, f.FinalBestOf }.Max();
+                if (n < 2 || n < maxBo) return ($"Harita havuzunda en az {Math.Max(2, maxBo)} harita olmalı (en uzun seri Bo{maxBo}).", null);
+            }
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.MapVeto != f.MapVeto || (t.MapPool ?? "") != (f.MapPool ?? "")))
+                return ("Başlamış turnuvada harita seçimi ve havuz değiştirilemez.", null);
             var (upErr, img) = await _uploads.SaveAsync(prizeImage, true, ct);
             if (upErr != null) return (upErr, null);
             if (img != null || f.RemovePrizeImage)
@@ -194,7 +219,12 @@ namespace ESPORTSNews.Services.Arena
             t.Region = string.IsNullOrWhiteSpace(f.Region) ? null : f.Region.Trim();
             t.StartsAt = ToUtc(f.StartsAtLocal);
             t.RegistrationClosesAt = f.RegistrationClosesAtLocal == null ? null : ToUtc(f.RegistrationClosesAtLocal.Value);
+            t.CheckInMinutes = f.CheckInMinutes;
+            t.MapVeto = f.MapVeto;
+            t.MapPool = f.MapPool;
+            t.VetoTurnSeconds = f.VetoTurnSeconds;
             await _db.SaveChangesAsync(ct);
+            if (id != null) await ChangedAsync(t.Id, null);
             return (null, t);
         }
 
@@ -485,11 +515,8 @@ namespace ESPORTSNews.Services.Arena
             var t = await _db.ArenaTournaments.FirstAsync(x => x.Id == m.TournamentId, ct);
             var e1 = await _db.ArenaEntries.FirstAsync(e => e.Id == m.Entry1Id, ct);
             var e2 = await _db.ArenaEntries.FirstAsync(e => e.Id == m.Entry2Id, ct);
-            var players = await _db.ArenaEntryPlayers.Include(p => p.User)
-                .Where(p => p.EntryId == m.Entry1Id || p.EntryId == m.Entry2Id).ToListAsync(ct);
-            foreach (var p in players)
-                await NotifyAsync(p.User, NotificationType.ArenaMatch, L.Key("Maçın hazır: {0} – {1} ({2})"), $"/Arena/Mac/{m.Id}", ct,
-                    e1.Name, e2.Name, t.Title);
+            await BeginMatchAsync(m, t, e1, e2, ct);
+            await ChangedAsync(m.TournamentId, m.Id);
         }
 
         /// <summary>Maçtaki bir takım diskalifiye/çekilmiş ise maçı hükmen diğerine verir.</summary>
@@ -581,6 +608,7 @@ namespace ESPORTSNews.Services.Arena
             if (side == null) return L.T("Skoru yalnızca maçtaki takımların kaptanları bildirebilir.");
             if (m.Status is not (ArenaMatchStatus.Ready or ArenaMatchStatus.Reported))
                 return m.Status == ArenaMatchStatus.Disputed ? L.T("Bu maçta itiraz var; yönetici karar verecek.") : L.T("Bu maç için şu an skor bildirilemez.");
+            if (Phase(m) != ArenaMatchPhase.Play) return L.T("Skor, check-in ve harita seçimi bittikten sonra bildirilir.");
             var err = ValidateScore(m, s1, s2);
             if (err != null) return err;
             note = note?.Trim();

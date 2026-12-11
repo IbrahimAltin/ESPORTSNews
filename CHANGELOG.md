@@ -37,6 +37,24 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   (migration `ArenaTournaments`).
 - 154 yeni metin 11 dile çevrildi (1070/1070).
 
+**Check-in, harita seçimi ve canlı maç sayfası (Faz 10c)**
+- Check-in: maç hazır olunca yöneticinin seçtiği süre (5-30 dk ya da kapalı) başlar; takımdan bir oyuncu "Hazırız"
+  der. Süre dolunca gelmeyen takım hükmen kaybeder (ağaçta ilerleme otomatik), iki takım da gelmezse maç itiraz
+  kuyruğuna düşer.
+- Harita seçimi (veto): kaptanlar süre sayacıyla sırayla yasaklar ve seçer. Bo1: son kalan harita; Bo3/Bo5: 2 yasak,
+  seçimler (rakip başlangıç tarafını seçer; CS2'de CT/T, diğer oyunlarda saldırı/savunma), kalan yasaklar, son harita
+  (taraf oyunda belirlenir). Süresi dolan sırada sistem rastgele seçer ve bu adım işaretlenir.
+- Varsayılan harita havuzları: CS2 (Ancient, Anubis, Cache, Dust II, Inferno, Mirage, Nuke) ve VALORANT (Abyss,
+  Bind, Corrode, Haven, Lotus, Summit, Sunset). Yönetici turnuva başına değiştirebilir; başlamış turnuvada sabit kalır.
+- Skor yalnızca check-in ve harita seçimi bittikten sonra bildirilebilir.
+- Canlı güncelleme: maç ve turnuva sayfaları SignalR grubuna katılır, değişiklikte arka planda yenilenir; yazılmakta
+  olan form ya da seçilmiş dosya varsa o bölüm beklenir. Süre sayaçları sayfada canlı.
+- Arka plan işçisi (`ArenaTimerWorker`) birkaç saniyede bir süresi dolan check-in ve veto adımlarını işler.
+- Yeni bildirimler: check-in başladı, rakip hazır, iki takım hazır, harita seçiminde sıra sende, haritalar belli,
+  check-in yapılmadığı için hükmen sonuç.
+- Yeni tablo `ArenaVetoSteps`; turnuva ve maç tablolarına check-in/veto alanları (migration `ArenaCheckInVeto`).
+- 47 yeni metin 11 dile çevrildi (1117/1117).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**
