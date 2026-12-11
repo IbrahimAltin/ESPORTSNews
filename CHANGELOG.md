@@ -1,8 +1,9 @@
 # Değişiklik Günlüğü
 
 Sürüm numaraları 12 Aralık 2026'da yeniden düzenlendi: canlıya çıkış v1.0 olacak, öncesi 0.x. Eski etiketler:
-v1.0 → v0.01, v2.0 → v0.2, v2.1 → v0.3, v2.2 → v0.4, v2.4 → v0.5, v2.5 → v0.6. Faz 10 ve Faz 11 (topluluk
-turnuvaları ve etkinlikler) v0.9 olarak, canlıya çıkıştan önceki son sürüm olacak.
+v1.0 → v0.01, v2.0 → v0.2, v2.1 → v0.3, v2.2 → v0.4, v2.4 → v0.5. v2.5 ve Faz 10'a kadar sonrasındaki her şey
+v0.7'ye dahil edildi; v0.6 atlandı. Faz 10 ve Faz 11 (topluluk turnuvaları ve etkinlikler) v0.9 olacak, canlıya
+çıkıştan önceki son sürüm.
 
 ## Yayınlanmamış
 
@@ -18,7 +19,7 @@ turnuvaları ve etkinlikler) v0.9 olarak, canlıya çıkıştan önceki son sür
 - Yeni tablolar: `Squads`, `SquadMembers`, `SquadInvites`, `GameAccounts`, `LfgPosts` (migration `Arena`).
 - 190 yeni metin 11 dile çevrildi (916/916).
 
-## v0.7 (2026-12-11): Haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 6-9c)
+## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**
 - Eski görsellerin hepsi kaldırıldı; tüm herkese açık sayfalar ve özellikler siteyi ilk kez tanıtır gibi sırayla
@@ -138,7 +139,7 @@ turnuvaları ve etkinlikler) v0.9 olarak, canlıya çıkıştan önceki son sür
 - Migration: `RemoveLiquipedia` (Teams.LiquipediaSyncedAt kaldırıldı; Liquipedia'dan gelmiş kadro kayıtları,
   eşleştirmeler ve yalnızca Liquipedia'dan gelmiş kişiler silinir).
 
-## v0.6 (2026-12-09): Topluluk, güvenli roller ve iletişim (Faz 5)
+**— 9 Aralık 2026: Topluluk, güvenli roller ve iletişim (Faz 5) —**
 
 **Roller ve güvenlik**
 - Rol sırası: Üye < Moderatör (editör seviyesi, konu ve anket açar) < Admin (raporlar, mesajlar, başvurular,
