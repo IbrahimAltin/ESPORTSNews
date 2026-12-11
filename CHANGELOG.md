@@ -2,10 +2,10 @@
 
 Sürüm numaraları 12 Aralık 2026'da yeniden düzenlendi: canlıya çıkış v1.0 olacak, öncesi 0.x. Eski etiketler:
 v1.0 → v0.01, v2.0 → v0.2, v2.1 → v0.3, v2.2 → v0.4, v2.4 → v0.5. v2.5 ve Faz 10'a kadar sonrasındaki her şey
-v0.7'ye dahil edildi; v0.6 atlandı. Faz 10 ve Faz 11 (topluluk turnuvaları ve etkinlikler) v0.9 olacak, canlıya
-çıkıştan önceki son sürüm.
+v0.7'ye dahil edildi; v0.6 atlandı. Faz 10'dan canlıya çıkışa kadar
+yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde son commit'e taşınır.
 
-## Yayınlanmamış
+## v0.9 (geliştiriliyor): Arena, topluluk turnuvaları, etkinlikler ve yayına hazırlık
 
 **Arena: takımlar ve takım bul (Faz 10a)**
 - Yeni üst menü bölümü "Arena". Üyeler oyun başına takım kurar (oyun başına en fazla 3), kurucu kaptan olur.

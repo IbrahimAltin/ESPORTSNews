@@ -6,8 +6,8 @@ yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını g
 
 > **Sürüm:** Proje bir üniversite web programlama projesi olarak başladı (v0.01). v0.2 ile birlikte ticari bir
 > ürüne dönüşüm süreci başladı: gerçek veri kaynakları, genişletilebilir veri modeli, API ve güvenlik
-> iyileştirmeleri eklendi. Güncel sürüm v0.7; topluluk turnuvaları ve etkinliklerle v0.9, canlıya çıkışla v1.0
-> olacak. Ticari yayına geçmeden önce veri kaynaklarının lisans koşulları gözden geçirilmelidir
+> iyileştirmeleri eklendi. Son tamamlanan sürüm v0.7; şu an v0.9 geliştiriliyor (Arena, topluluk turnuvaları,
+> etkinlikler, yayına hazırlık). Canlıya çıkışla v1.0 olacak. Ticari yayına geçmeden önce veri kaynaklarının lisans koşulları gözden geçirilmelidir
 > (bkz. [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)).
 
 ## Ekran görüntüleri
