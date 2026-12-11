@@ -1,0 +1,11 @@
+@model ESPORTSNews.Models.Arena.Squad
+@{
+    var rule = ESPORTSNews.Services.Arena.SquadService.RuleFor(Model.Game.Slug);
+}
+<a class="ar-squad" href="~/Arena/Takim/@Model.Id">
+    <partial name="_SquadAvatar" model="Model" />
+    <span style="min-width:0">
+        <span class="ar-name">@Model.Name</span>
+        <small>@Model.Game.Name · @T["{0}/{1} oyuncu", Model.Members.Count, rule.MaxMembers]</small>
+    </span>
+</a>

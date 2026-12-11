@@ -1,0 +1,121 @@
+@using ESPORTSNews.Models.Arena
+@model LfgBoardViewModel
+@{
+    ViewData["ArenaTab"] = "lfg";
+    ViewData["Board"] = Model;
+    string Url2(string? game, LfgKind? kind)
+    {
+        var q = new List<string>();
+        if (!string.IsNullOrEmpty(game)) q.Add("game=" + Uri.EscapeDataString(game));
+        if (kind != null) q.Add("kind=" + (int)kind);
+        return Url.Content("~/Arena/TakimBul") + (q.Count > 0 ? "?" + string.Join("&", q) : "");
+    }
+    var captainSquads = Model.MyCaptainSquads.Where(s => s.Members.Count < ESPORTSNews.Services.Arena.SquadService.RuleFor(s.Game.Slug).MaxMembers).ToList();
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Takım bul"]</h1>
+            <p class="es-muted">@T["Takım arayan oyuncular ve oyuncu arayan takımlar. Turnuvalara bireysel değil takımla katılınır; kadronu buradan tamamla."]</p>
+        </div>
+        <partial name="_ArenaNav" />
+    </section>
+    <partial name="_ArenaAlerts" />
+
+    <div class="ar-filter">
+        <a class="es-chip @(Model.Kind == null ? "active" : "")" href="@Url2(Model.Game, null)">@T["Tüm ilanlar"]</a>
+        <a class="es-chip @(Model.Kind == LfgKind.PlayerLookingForTeam ? "active" : "")" href="@Url2(Model.Game, LfgKind.PlayerLookingForTeam)">@T["Takım arayan oyuncular"]</a>
+        <a class="es-chip @(Model.Kind == LfgKind.SquadLookingForPlayer ? "active" : "")" href="@Url2(Model.Game, LfgKind.SquadLookingForPlayer)">@T["Oyuncu arayan takımlar"]</a>
+    </div>
+    <div class="ar-filter">
+        <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" href="@Url2(null, Model.Kind)">@T["Tüm oyunlar"]</a>
+        @foreach (var g in Model.Games)
+        {
+            <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" href="@Url2(g.Slug, Model.Kind)">@g.Name</a>
+        }
+    </div>
+
+    <div class="ar-two">
+        <div>
+            @if (Model.Posts.Count == 0)
+            {
+                <div class="es-empty">@T["Bu filtrede açık ilan yok."]</div>
+            }
+            else
+            {
+                <div class="ar-posts">
+                    @foreach (var p in Model.Posts) { <partial name="_LfgPost" model="p" view-data="ViewData" /> }
+                </div>
+            }
+        </div>
+        <aside id="ilan-ver">
+            <div class="ar-card accent">
+                <h2>@T["İlan ver"]</h2>
+                @if (!string.IsNullOrEmpty(Model.Error)) { <div class="cm-alert error" role="alert">@Model.Error</div> }
+                @if (Model.MeId == null)
+                {
+                    <p class="es-muted">@T.Html("İlan vermek için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">kayıt ol</a>.", Url.Content("~/Account/Login?returnUrl=" + Uri.EscapeDataString(Context.Request.PathBase + "/Arena/TakimBul")), Url.Content("~/Account/Register?returnUrl=" + Uri.EscapeDataString(Context.Request.PathBase + "/Arena/TakimBul")))</p>
+                }
+                else
+                {
+                    <form method="post" action="~/Arena/TakimBul/Yeni" class="ar-form" id="lfg-form">
+                        @Html.AntiForgeryToken()
+                        <label>@T["İlan türü"]
+                            <select name="kind" class="form-select" id="lfg-kind">
+                                <option value="0">@T["Takım arıyorum (oyuncu)"]</option>
+                                @if (captainSquads.Count > 0) { <option value="1">@T["Oyuncu arıyoruz (takım)"]</option> }
+                            </select>
+                        </label>
+                        <div data-lfg="0" class="ar-form">
+                            <label>@T["Oyun"]
+                                <select name="gameId" class="form-select" id="lfg-game">
+                                    @foreach (var g in Model.Games)
+                                    {
+                                        <option value="@g.Id" selected="@(g.Slug == Model.Game)" data-ign="@(Model.MyAccounts.TryGetValue(g.Id, out var a) ? a : "")">@g.Name</option>
+                                    }
+                                </select>
+                            </label>
+                            <label>@T["Oyun içi adın"] <input name="inGameName" class="form-control" maxlength="64" id="lfg-ign" /></label>
+                        </div>
+                        @if (captainSquads.Count > 0)
+                        {
+                            <div data-lfg="1" class="ar-form" hidden>
+                                <label>@T["Takım"]
+                                    <select name="squadId" class="form-select">
+                                        @foreach (var s in captainSquads) { <option value="@s.Id">@s.Name · @s.Game.Name</option> }
+                                    </select>
+                                </label>
+                            </div>
+                        }
+                        <div class="ar-row">
+                            <label>@T["Rol / pozisyon"] <input name="role" class="form-control" maxlength="64" placeholder="@T["ör. AWP, destek"]" /></label>
+                            <label>@T["Seviye"] <input name="rank" class="form-control" maxlength="64" placeholder="@T["ör. Faceit 8, Immortal"]" /></label>
+                        </div>
+                        <label>@T["Uygun saatler"] <input name="availability" class="form-control" maxlength="80" placeholder="@T["ör. hafta içi 21:00 sonrası"]" /></label>
+                        <label>@T["İlan metni"] <span class="es-muted">@T["10-500 karakter"]</span>
+                            <textarea name="message" class="form-control" maxlength="500" rows="4" required placeholder="@T["Kendini ya da takımını anlat: ne arıyorsun, hedefin ne, hangi dilde konuşuyorsun?"]"></textarea>
+                        </label>
+                        <button class="es-button primary" type="submit">@T["İlanı yayınla"]</button>
+                        <p class="es-muted small" style="margin:0">@T["İlan 14 gün açık kalır. Aynı anda en fazla 3 ilanın olabilir."]</p>
+                    </form>
+                }
+            </div>
+        </aside>
+    </div>
+</div>
+<script>
+    (function () {
+        var kind = document.getElementById('lfg-kind');
+        if (kind) kind.addEventListener('change', function () {
+            document.querySelectorAll('[data-lfg]').forEach(function (el) {
+                var on = el.getAttribute('data-lfg') === kind.value;
+                el.hidden = !on;
+                el.querySelectorAll('input,select').forEach(function (i) { i.disabled = !on; });
+            });
+        });
+        if (kind) kind.dispatchEvent(new Event('change'));
+        var game = document.getElementById('lfg-game'), ign = document.getElementById('lfg-ign');
+        function fill() { var v = game.options[game.selectedIndex].getAttribute('data-ign'); if (!ign.value || ign.dataset.auto === '1') { ign.value = v || ''; ign.dataset.auto = '1'; } }
+        if (game && ign) { game.addEventListener('change', fill); ign.addEventListener('input', function () { ign.dataset.auto = ''; }); fill(); }
+    })();
+</script>

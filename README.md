@@ -77,7 +77,7 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
 
 ## Özellikler
 
-**Mevcut (Faz 0-9c)**
+**Mevcut (Faz 0-9c, 10a)**
 
 - E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
   Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
@@ -166,6 +166,16 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   Lehçe, Ukraynaca, Japonca ve Çince (Basitleştirilmiş). Türkçe kök adreste (`/Teams`), diğer diller önekle
   (`/en/Teams`, `/ja/Teams`). Dil otomatik seçilir: önce dil menüsünde yapılan seçim (çerez), yoksa tarayıcının dili, o dil yoksa
   İngilizce. Bildirimler ve push mesajları üyenin seçtiği dille yazılır. Ayrıntılar: [Çok dilli site](#çok-dilli-site).
+
+- Arena: site takımları ve takım bul (Faz 10a). Topluluk turnuvalarına takımla katılınacağı için önce takım kurulur:
+  üye oyununu seçer, takım adı ve kısa etiket yazar, kaptan olur. Takım arkadaşları site kullanıcı adıyla ya da
+  e-postayla davet edilir (e-posta davetinde paylaşılabilir bir bağlantı oluşur; hesabın var olup olmadığı belli
+  edilmez). Davet edilen kendi oyun içi adıyla kabul eder. Oyuna göre kadro sınırı (ör. CS2/VALORANT 5 asıl + 2 yedek,
+  Rocket League 3+1, EA FC Pro Clubs 11+4); kaptanlık devri, oyuncu çıkarma, takımdan ayrılma ve takımı dağıtma.
+  "Oyun hesaplarım" sayfasında her oyun için oyun içi ad bir kez kaydedilir ve formlara kendiliğinden gelir (şimdilik
+  doğrulama yok). **Takım bul** panosunda oyuncular "takım arıyorum", kaptanlar "oyuncu arıyoruz" ilanı verir; ilandan
+  tek tıkla davet ya da katılma isteği gönderilir. İlanlar 14 gün açık kalır. Davet ve istekler bildirim ve push olarak
+  gider. Turnuvalar sonraki adımda (Faz 10b) gelecek.
 
 ## Teknolojiler
 
@@ -354,6 +364,8 @@ User                                                       → site kullanıcıl
 | `Reports`, `RoleAudits`, `ContactMessages` | Raporlanan içerik, rol değişikliği denetim kaydı, iletişim mesajları ve editör başvuruları. |
 | `NewsArticles` | Toplanan haberler: kaynak bağlantısı, Türkçe başlık, özet, öne çıkanlar, etiketler, oyun. |
 | `Predictions`, `PointTransactions` | Tahmin ligi tahminleri ve puan defteri (her puan hareketi nedeniyle). |
+| `Squads`, `SquadMembers`, `SquadInvites` | Arena takımları, oyuncular (oyun içi adla) ve davet / katılma istekleri. |
+| `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
 
 Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** çevrilerek gösterilir.
 
@@ -596,6 +608,12 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Teams/Details/{id}` | Takım: oyuncular, koç/ekip, kadro geçmişi (tarihli), organizasyonun diğer takımları, maçlar |
 | `/Search?q=&type=&game=` | Birleşik arama. `type`: `All`, `Teams`, `Players`, `Coaches`, `Tournaments`, `Organizations` |
 | `/Tournament?game=&status=&q=` | Turnuvalar ve maçları; oyun, durum (`Upcoming`, `Running`, `Finished`) ve metin filtresi |
+| `/Arena` | Arena: takımlar, ilanlar ve yakında açılacak topluluk turnuvaları |
+| `/Arena/Takimlarim` | Üyenin takımları, gelen davetler ve gönderdiği katılma istekleri (giriş gerekir) |
+| `/Arena/Takim/Yeni`, `/Arena/Takim/{id}` | Takım kurma; takım sayfası (kadro, davetler, istekler, kaptan işlemleri) |
+| `/Arena/Davet/{token}` | E-postayla gönderilen takım davetinin bağlantısı |
+| `/Arena/Hesaplarim` | Oyun hesapları (oyun içi adlar) |
+| `/Arena/TakimBul?kind=&game=` | Takım bul panosu: takım arayan oyuncular ve oyuncu arayan takımlar |
 | `/Favorites` | Favori takımlar ve maçları (giriş gerekir) |
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
 | `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
@@ -849,7 +867,10 @@ repoya dahil edilmez (`.gitignore`).
 | 9c | Çok dilli site: altyapı, Türkçe ve İngilizce | ✅ Tamamlandı |
 | 9c-2 | Diğer diller: Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince | ✅ Tamamlandı |
 | 9c-3 | Çok dilli haber özetleri (Claude API anahtarı girilince) | Sırada |
-| 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
+| 10a | Arena: site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
+| 10b-e | Topluluk turnuvaları: kayıt, turnuva ağacı, maç sayfası, check-in, harita seçimi, sadakat puanı | Sırada |
+| 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
+| 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
 ## Sorun giderme
 

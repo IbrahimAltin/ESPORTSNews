@@ -1,0 +1,91 @@
+@using ESPORTSNews.Models.Arena
+@model ArenaHubViewModel
+@{
+    ViewData["ArenaTab"] = "hub";
+    ViewData["Description"] = T["Arena: takımını kur, takım arkadaşı bul, topluluk turnuvalarına hazırlan."].ToString();
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Arena"]</h1>
+            <p class="es-muted">@T["Takımını kur, takım arkadaşı bul, topluluk turnuvalarında yarış."]</p>
+        </div>
+        <partial name="_ArenaNav" />
+    </section>
+    <partial name="_ArenaAlerts" />
+
+    <section class="ar-banner">
+        <span class="ar-soon">🏆 @T["Topluluk turnuvaları yakında"]</span>
+        <h2>@T["Takımınla sahneye çık"]</h2>
+        <p>@T["Arena'da turnuvalara takım olarak katılırsın. Şimdiden takımını kur, arkadaşlarını davet et ya da takım bul panosundan kadronu tamamla. Turnuvalar açıldığında kaydın tek tıkla hazır olur."]</p>
+        <div class="ar-actions">
+            <a class="es-button primary" href="~/Arena/Takim/Yeni">@T["Takım kur"]</a>
+            <a class="es-button" href="~/Arena/TakimBul">@T["Takım bul"]</a>
+        </div>
+    </section>
+
+    <section class="ar-stats home-stats">
+        <div class="home-stat accent"><span class="value" data-countup="@Model.SquadCount">@Model.SquadCount</span><span class="label">@T["takım"]</span></div>
+        <div class="home-stat"><span class="value" data-countup="@Model.PlayerCount">@Model.PlayerCount</span><span class="label">@T["takımlı oyuncu"]</span></div>
+        <div class="home-stat"><span class="value" data-countup="@Model.OpenPostCount">@Model.OpenPostCount</span><span class="label">@T["açık ilan"]</span></div>
+    </section>
+
+    <div class="ar-two">
+        <div>
+            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+                <h2 class="es-subheading" style="margin:0">@T["Son ilanlar"]</h2>
+                <a href="~/Arena/TakimBul" class="es-muted">@T["Tüm ilanlar →"]</a>
+            </div>
+            @if (Model.LatestPosts.Count == 0)
+            {
+                <div class="es-empty">@T["Henüz ilan yok. İlk ilanı sen ver!"] <a href="~/Arena/TakimBul#ilan-ver">@T["İlan ver →"]</a></div>
+            }
+            else
+            {
+                <div class="ar-posts" style="margin-top:12px">
+                    @foreach (var p in Model.LatestPosts) { <partial name="_LfgPost" model="p" /> }
+                </div>
+            }
+        </div>
+        <aside>
+            @if (Model.SignedIn)
+            {
+                <div class="ar-card @(Model.PendingInvites > 0 ? "accent" : "")">
+                    <h2>@T["Takımların"]</h2>
+                    @if (Model.PendingInvites > 0)
+                    {
+                        <div class="cm-alert" style="margin-bottom:10px">✉️ <a href="~/Arena/Takimlarim#davetler">@T["{0} bekleyen takım davetin var.", Model.PendingInvites]</a></div>
+                    }
+                    @if (Model.MySquads.Count == 0)
+                    {
+                        <p class="es-muted">@T["Henüz bir takımın yok."]</p>
+                    }
+                    else
+                    {
+                        <div class="ar-members">
+                            @foreach (var s in Model.MySquads) { <partial name="_SquadCard" model="s" /> }
+                        </div>
+                    }
+                    <a class="es-button" style="margin-top:12px;display:inline-block" href="~/Arena/Takim/Yeni">@T["+ Yeni takım"]</a>
+                </div>
+            }
+            <div class="ar-card">
+                <h2>@T["Nasıl çalışır?"]</h2>
+                <ol class="ar-steps">
+                    <li>@T["Oyununu seç, takımını kur ve oyun içi adını yaz."]</li>
+                    <li>@T["Arkadaşlarını site kullanıcı adı ya da e-postayla davet et; davet edilen kişi kendi oyun içi adıyla kabul eder."]</li>
+                    <li>@T["Kadron eksikse takım bul panosunda ilan ver ya da takım arayan oyunculara davet gönder."]</li>
+                    <li>@T["Turnuvalar açıldığında takımınla kaydol; her galibiyet sadakat puanı kazandırır."]</li>
+                </ol>
+            </div>
+        </aside>
+    </div>
+
+    @if (Model.NewestSquads.Count > 0)
+    {
+        <h2 class="es-subheading">@T["Yeni kurulan takımlar"]</h2>
+        <div class="ar-grid">
+            @foreach (var s in Model.NewestSquads) { <partial name="_SquadCard" model="s" /> }
+        </div>
+    }
+</div>

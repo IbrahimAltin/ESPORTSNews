@@ -1,0 +1,16 @@
+@inject ESPORTSNews.Services.Live.CurrentUser Current
+@inject ESPORTSNews.Services.Arena.SquadService Squads
+@{
+    var active = ViewData["ArenaTab"] as string ?? "";
+    var me = await Current.GetAsync();
+    var pending = me == null ? 0 : await Squads.PendingCountAsync(me.Id, default);
+}
+<nav class="ar-nav" aria-label="Arena">
+    <a href="~/Arena" class="@(active == "hub" ? "active" : "")">@T["Arena"]</a>
+    <a href="~/Arena/TakimBul" class="@(active == "lfg" ? "active" : "")">@T["Takım bul"]</a>
+    @if (me != null)
+    {
+        <a href="~/Arena/Takimlarim" class="@(active == "mine" ? "active" : "")">@T["Takımlarım"]@if (pending > 0) {<span class="ar-count">@pending</span>}</a>
+        <a href="~/Arena/Hesaplarim" class="@(active == "accounts" ? "active" : "")">@T["Oyun hesaplarım"]</a>
+    }
+</nav>

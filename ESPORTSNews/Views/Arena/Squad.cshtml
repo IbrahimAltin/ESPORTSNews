@@ -1,0 +1,228 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Models.Community
+@model SquadDetailViewModel
+@{
+    var s = Model.Squad;
+    var members = s.Members.OrderBy(m => m.Role).ThenBy(m => m.JoinedAt).ToList();
+    var full = s.Members.Count >= Model.Rule.MaxMembers;
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div class="ar-head">
+            @{ ViewData["AvatarSize"] = "lg"; }
+            <partial name="_SquadAvatar" model="s" view-data="ViewData" />
+            @{ ViewData["AvatarSize"] = null; }
+            <div>
+                <h1>@s.Name<span class="ar-tag">[@s.Tag]</span></h1>
+                <div class="ar-meta">
+                    <span class="ar-game-chip">@if (!string.IsNullOrEmpty(s.Game.ImageUrl)) {<img src="@s.Game.ImageUrl" alt="" />}@s.Game.Name</span>
+                    <span class="es-muted small">@T["kaptan {0}", s.Captain.Username] · @T["{0} kuruldu", TimeZoneInfo.ConvertTimeFromUtc(s.CreatedAt, tz).ToString("dd.MM.yyyy")]</span>
+                </div>
+            </div>
+        </div>
+        <partial name="_ArenaNav" />
+    </section>
+    <partial name="_ArenaAlerts" />
+    @if (!string.IsNullOrEmpty(s.Description)) { <p class="ar-card" style="white-space:pre-line">@s.Description</p> }
+
+    <div class="ar-two" style="margin-top:14px">
+        <section class="ar-card">
+            <h2>@T["Kadro"] <span class="es-muted small" style="font-weight:400">@T["{0}/{1} · asıl {2} + yedek {3}", s.Members.Count, Model.Rule.MaxMembers, Model.Rule.Starters, Model.Rule.Substitutes]</span></h2>
+            <div class="ar-members">
+                @foreach (var m in members)
+                {
+                    <div class="ar-member">
+                        <span class="ar-avatar" style="--h:@(m.User.Username.Aggregate(0, (a, c) => (a * 31 + c) % 360))" aria-hidden="true">@m.User.Username[..Math.Min(2, m.User.Username.Length)].ToUpperInvariant()</span>
+                        <div class="who">
+                            <strong>@m.InGameName</strong>
+                            <small>@@@m.User.Username · @T["{0} katıldı", CommunityDisplay.Ago(m.JoinedAt)]</small>
+                        </div>
+                        @if (m.Role == SquadRole.Captain) { <span class="ar-role">@T["Kaptan"]</span> }
+                        @if (Model.IsCaptain && m.UserId != s.CaptainId)
+                        {
+                            <form method="post" action="~/Arena/Takim/@s.Id/Kaptan">
+                                @Html.AntiForgeryToken()<input type="hidden" name="userId" value="@m.UserId" />
+                                <button class="ar-mini" type="submit" title="@T["Kaptanlığı bu oyuncuya devret"]">@T["Kaptan yap"]</button>
+                            </form>
+                            <form method="post" action="~/Arena/Takim/@s.Id/Cikar">
+                                @Html.AntiForgeryToken()<input type="hidden" name="userId" value="@m.UserId" />
+                                <button class="ar-mini danger" type="submit">@T["Çıkar"]</button>
+                            </form>
+                        }
+                    </div>
+                }
+                @for (var i = s.Members.Count; i < Model.Rule.MaxMembers; i++)
+                {
+                    <div class="ar-member empty">@(i < Model.Rule.Starters ? T["Boş asıl oyuncu yeri"] : T["Boş yedek yeri"])</div>
+                }
+            </div>
+
+            @if (Model.IsMember)
+            {
+                var mine = s.Members.First(m => m.UserId == Model.MeId);
+                <details style="margin-top:14px">
+                    <summary class="es-muted">@T["Oyun içi adımı değiştir"]</summary>
+                    <form method="post" action="~/Arena/Takim/@s.Id/OyunIciAd" class="ar-inline" style="margin-top:8px">
+                        @Html.AntiForgeryToken()
+                        <input name="inGameName" class="form-control" maxlength="64" required value="@mine.InGameName" aria-label="@T["Oyun içi adın"]" />
+                        <button class="es-button" type="submit">@T["Kaydet"]</button>
+                    </form>
+                </details>
+                <details style="margin-top:8px">
+                    <summary class="es-muted">@(Model.IsCaptain && s.Members.Count == 1 ? T["Takımı dağıt"] : T["Takımdan ayrıl"])</summary>
+                    @if (Model.IsCaptain && s.Members.Count > 1)
+                    {
+                        <p class="es-muted small" style="margin:8px 0">@T["Kaptan ayrılmadan önce kaptanlığı başka bir oyuncuya devretmeli ya da takımı dağıtmalı."]</p>
+                    }
+                    else
+                    {
+                        <form method="post" action="~/Arena/Takim/@s.Id/Ayril" style="margin-top:8px">
+                            @Html.AntiForgeryToken()
+                            <button class="ar-mini danger" type="submit">@(Model.IsCaptain ? T["Evet, takımı dağıt"] : T["Evet, takımdan ayrıl"])</button>
+                        </form>
+                    }
+                </details>
+            }
+        </section>
+
+        <aside>
+            @if (Model.IsCaptain)
+            {
+                <div class="ar-card accent">
+                    <h2>@T["Oyuncu davet et"]</h2>
+                    @if (full)
+                    {
+                        <p class="es-muted">@T["Takım dolu. Yeni oyuncu eklemek için önce birini çıkar."]</p>
+                    }
+                    else
+                    {
+                        <form method="post" action="~/Arena/Takim/@s.Id/Davet" class="ar-inline">
+                            @Html.AntiForgeryToken()
+                            <input name="identifier" class="form-control" maxlength="256" required placeholder="@T["Site kullanıcı adı ya da e-posta"]" aria-label="@T["Site kullanıcı adı ya da e-posta"]" />
+                            <button class="es-button primary" type="submit">@T["Davet et"]</button>
+                        </form>
+                        <p class="es-muted small" style="margin:8px 0 0">@T["Davet edilen kişi kendi oyun içi adıyla kabul eder. Sitede üye değilse önce kayıt olması gerekir."]</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.InviteLink))
+                    {
+                        <div class="ar-link-box">
+                            <input class="form-control" readonly value="@Model.InviteLink" id="ar-link" aria-label="@T["Davet bağlantısı"]" onclick="this.select()" />
+                            <button class="ar-mini ok" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('ar-link').value); this.textContent='✓';">@T["Kopyala"]</button>
+                        </div>
+                    }
+                    @if (Model.PendingInvites.Count > 0)
+                    {
+                        <h3 style="margin-top:16px">@T["Bekleyen davetler"]</h3>
+                        <div class="ar-members">
+                            @foreach (var inv in Model.PendingInvites)
+                            {
+                                <div class="ar-member">
+                                    <div class="who">
+                                        <strong>@(inv.User?.Username ?? inv.Email)</strong>
+                                        <small>@CommunityDisplay.Ago(inv.CreatedAt) · @T["{0} gün geçerli", Math.Max(0, (int)Math.Ceiling((inv.ExpiresAt - DateTime.UtcNow).TotalDays))]</small>
+                                    </div>
+                                    <form method="post" action="~/Arena/Takim/@s.Id/DavetIptal">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="inviteId" value="@inv.Id" />
+                                        <button class="ar-mini danger" type="submit">@T["Geri çek"]</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (Model.PendingRequests.Count > 0)
+                {
+                    <div class="ar-card accent">
+                        <h2>@T["Katılma istekleri"]</h2>
+                        <div class="ar-members">
+                            @foreach (var r in Model.PendingRequests)
+                            {
+                                <div class="ar-member" style="flex-wrap:wrap">
+                                    <div class="who">
+                                        <strong>@r.InGameName</strong>
+                                        <small>@@@r.User!.Username · @CommunityDisplay.Ago(r.CreatedAt)</small>
+                                        @if (!string.IsNullOrEmpty(r.Message)) { <div class="small" style="margin-top:4px">“@r.Message”</div> }
+                                    </div>
+                                    <form method="post" action="~/Arena/Takim/@s.Id/IstekYanit">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="inviteId" value="@r.Id" /><input type="hidden" name="accept" value="true" />
+                                        <button class="ar-mini ok" type="submit">@T["Kabul et"]</button>
+                                    </form>
+                                    <form method="post" action="~/Arena/Takim/@s.Id/IstekYanit">
+                                        @Html.AntiForgeryToken()<input type="hidden" name="inviteId" value="@r.Id" /><input type="hidden" name="accept" value="false" />
+                                        <button class="ar-mini danger" type="submit">@T["Reddet"]</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="ar-card">
+                    <h2>@T["Kadroyu tamamla"]</h2>
+                    <p class="es-muted">@T["Eksik oyuncun mu var? Takım bul panosunda ilan ver ya da takım arayan oyunculara davet gönder."]</p>
+                    <a class="es-button" href="~/Arena/TakimBul?game=@s.Game.Slug">@T["Takım bul panosu →"]</a>
+                    <details style="margin-top:14px">
+                        <summary class="es-muted">@T["Takım bilgilerini düzenle"]</summary>
+                        <form method="post" action="~/Arena/Takim/@s.Id/Duzenle" class="ar-form" style="margin-top:10px">
+                            @Html.AntiForgeryToken()
+                            <label>@T["Kısa etiket"] <input name="tag" class="form-control" maxlength="6" required value="@s.Tag" style="text-transform:uppercase" /></label>
+                            <label>@T["Açıklama"] <textarea name="description" class="form-control" maxlength="300" rows="3">@s.Description</textarea></label>
+                            <button class="es-button" type="submit">@T["Kaydet"]</button>
+                        </form>
+                    </details>
+                    <details style="margin-top:8px">
+                        <summary class="es-muted">@T["Takımı dağıt"]</summary>
+                        <p class="es-muted small" style="margin:8px 0">@T["Takım kalıcı olarak dağıtılır, oyunculara bildirim gider ve bekleyen davetler iptal olur."]</p>
+                        <form method="post" action="~/Arena/Takim/@s.Id/Dagit">
+                            @Html.AntiForgeryToken()
+                            <button class="ar-mini danger" type="submit">@T["Evet, takımı dağıt"]</button>
+                        </form>
+                    </details>
+                </div>
+            }
+            else if (Model.MeId == null)
+            {
+                <div class="ar-card">
+                    <h2>@T["Bu takıma katılmak mı istiyorsun?"]</h2>
+                    <p class="es-muted">@T.Html("Katılma isteği göndermek için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">kayıt ol</a>.", Url.Content("~/Account/Login?returnUrl=" + Uri.EscapeDataString(Context.Request.PathBase + Context.Request.Path)), Url.Content("~/Account/Register?returnUrl=" + Uri.EscapeDataString(Context.Request.PathBase + Context.Request.Path)))</p>
+                </div>
+            }
+            else if (!Model.IsMember)
+            {
+                <div class="ar-card">
+                    @if (Model.MyPending?.Kind == InviteKind.Invite)
+                    {
+                        <h2>@T["Bu takımdan davetin var"]</h2>
+                        <a class="es-button primary" href="~/Arena/Takimlarim#davetler">@T["Daveti gör →"]</a>
+                    }
+                    else if (Model.MyPending != null)
+                    {
+                        <h2>@T["İsteğin gönderildi"]</h2>
+                        <p class="es-muted">@T["Katılma isteğin kaptanın onayını bekliyor."]</p>
+                    }
+                    else if (full)
+                    {
+                        <h2>@T["Takım dolu"]</h2>
+                        <p class="es-muted">@T["Bu takımın kadrosu tamam."]</p>
+                    }
+                    else
+                    {
+                        <h2>@T["Katılma isteği gönder"]</h2>
+                        <form method="post" action="~/Arena/Takim/@s.Id/Istek" class="ar-form">
+                            @Html.AntiForgeryToken()
+                            <label>@T["Oyun içi adın"] <input name="inGameName" class="form-control" maxlength="64" required value="@Model.MyInGameName" /></label>
+                            <label>@T["Kaptana kısa not"] <span class="es-muted">@T["(isteğe bağlı)"]</span><textarea name="message" class="form-control" maxlength="300" rows="2"></textarea></label>
+                            <button class="es-button primary" type="submit">@T["İstek gönder"]</button>
+                        </form>
+                    }
+                </div>
+            }
+            <div class="ar-card">
+                <h2>@T["Turnuvalar"]</h2>
+                <p class="es-muted" style="margin:0">@T["Topluluk turnuvaları yakında Arena'da. Takımın hazır olduğunda kayıt tek tıkla yapılacak."]</p>
+            </div>
+        </aside>
+    </div>
+</div>

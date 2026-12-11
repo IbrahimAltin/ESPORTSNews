@@ -1,0 +1,58 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model SquadFormViewModel
+@{
+    ViewData["ArenaTab"] = "mine";
+}
+<div class="es-main ar-page" style="max-width:860px">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Takım kur"]</h1>
+            <p class="es-muted">@T["Takımı kuran üye kaptan olur. Kurduktan sonra takım arkadaşlarını davet edersin."]</p>
+        </div>
+    </section>
+    @if (!string.IsNullOrEmpty(Model.Error)) { <div class="cm-alert error" role="alert">@Model.Error</div> }
+    <form method="post" action="~/Arena/Takim/Yeni" class="ar-card ar-form" novalidate>
+        @Html.AntiForgeryToken()
+        <label>@T["Oyun"]
+            <select name="GameId" class="form-select" required id="ar-game">
+                <option value="0">@T["Oyun seç"]</option>
+                @foreach (var g in Model.Games)
+                {
+                    var rule = SquadService.RuleFor(g.Slug);
+                    <option value="@g.Id" selected="@(g.Id == Model.GameId)" data-ign="@(Model.MyAccounts.TryGetValue(g.Id, out var a) ? a : "")">@g.Name (@T["{0} asıl + {1} yedek", rule.Starters, rule.Substitutes])</option>
+                }
+            </select>
+        </label>
+        <div class="ar-row">
+            <label>@T["Takım adı"] <span class="es-muted">@T["3-32 karakter"]</span>
+                <input name="Name" class="form-control" maxlength="32" required value="@Model.Name" placeholder="@T["ör. Anadolu Kartalları"]" />
+            </label>
+            <label>@T["Kısa etiket"] <span class="es-muted">@T["2-6 harf/rakam"]</span>
+                <input name="Tag" class="form-control" maxlength="6" required value="@Model.Tag" placeholder="@T["ör. AKR"]" style="text-transform:uppercase" />
+            </label>
+        </div>
+        <label>@T["Oyun içi adın"] <span class="es-muted">@T["Oyundaki kullanıcı adın; rakipler ve yöneticiler seni bu adla bulur."]</span>
+            <input name="InGameName" class="form-control" maxlength="64" required value="@Model.InGameName" id="ar-ign" />
+        </label>
+        <label>@T["Açıklama"] <span class="es-muted">@T["(isteğe bağlı, en fazla 300 karakter)"]</span>
+            <textarea name="Description" class="form-control" maxlength="300" rows="3" placeholder="@T["Takımını kısaca anlat: hedefiniz, oynadığınız saatler..."]">@Model.Description</textarea>
+        </label>
+        <div class="cm-form-actions" style="display:flex;gap:10px">
+            <button class="es-button primary" type="submit">@T["Takımı kur"]</button>
+            <a class="es-button" href="~/Arena/Takimlarim">@T["Vazgeç"]</a>
+        </div>
+    </form>
+</div>
+<script>
+    // Seçilen oyunda kayıtlı oyun içi ad varsa alanı doldur (kullanıcı yazdıysa dokunma).
+    (function () {
+        var sel = document.getElementById('ar-game'), ign = document.getElementById('ar-ign');
+        if (!sel || !ign) return;
+        sel.addEventListener('change', function () {
+            var v = sel.options[sel.selectedIndex].getAttribute('data-ign');
+            if (v && (!ign.value || ign.dataset.auto === '1')) { ign.value = v; ign.dataset.auto = '1'; }
+        });
+        ign.addEventListener('input', function () { ign.dataset.auto = ''; });
+    })();
+</script>

@@ -2,6 +2,18 @@
 
 ## Yayınlanmamış
 
+**Arena: takımlar ve takım bul (Faz 10a)**
+- Yeni üst menü bölümü "Arena". Üyeler oyun başına takım kurar (oyun başına en fazla 3), kurucu kaptan olur.
+- Davet: site kullanıcı adıyla ya da e-postayla. E-posta davetinde paylaşılabilir bağlantı oluşur ve bağlantıyı açan
+  üye daveti kabul edebilir; e-postanın kayıtlı olup olmadığı açığa çıkmaz. Davetler 7 gün geçerli.
+- Oyuna göre kadro sınırı (asıl + yedek), bekleyen davetler de sayılır. Kaptan devri, oyuncu çıkarma, ayrılma, dağıtma.
+- Oyun hesapları: oyun içi adlar bir kez kaydedilir, takım ve davet formlarına kendiliğinden gelir (doğrulama yok).
+- Takım bul panosu: "takım arıyorum" ve "oyuncu arıyoruz" ilanları (rol, seviye, uygun saatler); ilandan tek tıkla
+  davet ya da katılma isteği. İlanlar 14 gün açık, aynı anda en fazla 3.
+- Davet, istek, kabul/ret, çıkarma ve dağıtma bildirimleri üyenin dilinde, push ile de gider.
+- Yeni tablolar: `Squads`, `SquadMembers`, `SquadInvites`, `GameAccounts`, `LfgPosts` (migration `Arena`).
+- 190 yeni metin 11 dile çevrildi (916/916).
+
 **Ekran görüntüleri baştan alındı**
 - Eski görsellerin hepsi kaldırıldı; tüm herkese açık sayfalar ve özellikler siteyi ilk kez tanıtır gibi sırayla
   yeniden çekildi (35 görüntü, masaüstü ve telefon). `docs/screenshots/IMAGES.md` ve README bölümü yeniden yazıldı.

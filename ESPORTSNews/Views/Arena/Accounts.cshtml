@@ -1,0 +1,32 @@
+@using ESPORTSNews.Models.Arena
+@model GameAccountsViewModel
+@{
+    ViewData["ArenaTab"] = "accounts";
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Oyun hesaplarım"]</h1>
+            <p class="es-muted">@T["Oynadığın oyunlardaki kullanıcı adların. Takım kurarken, davet kabul ederken ve turnuva kaydında otomatik doldurulur. Şimdilik doğrulama yok; adını doğru yazdığından emin ol."]</p>
+        </div>
+        <partial name="_ArenaNav" />
+    </section>
+    <partial name="_ArenaAlerts" />
+    <div class="ar-accounts">
+        @foreach (var g in Model.Games)
+        {
+            var has = Model.Accounts.TryGetValue(g.Id, out var ign);
+            <form method="post" action="~/Arena/Hesaplarim" class="ar-account @(has ? "set" : "")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="gameId" value="@g.Id" />
+                <label class="g" for="ign-@g.Id">
+                    @if (!string.IsNullOrEmpty(g.ImageUrl)) { <img src="@g.ImageUrl" alt="" loading="lazy" /> }
+                    @g.Name
+                </label>
+                <input id="ign-@g.Id" name="inGameName" class="form-control" maxlength="64" value="@ign" placeholder="@T["Oyun içi adın"]" />
+                <button class="es-button" type="submit">@T["Kaydet"]</button>
+            </form>
+        }
+    </div>
+    <p class="es-muted small" style="margin-top:12px">@T["Bir hesabı kaldırmak için alanı boşaltıp kaydet. Steam ve Riot hesabı bağlama ileride eklenecek."]</p>
+</div>

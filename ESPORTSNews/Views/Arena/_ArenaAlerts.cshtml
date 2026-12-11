@@ -1,0 +1,6 @@
+@{
+    var ok = TempData["ArenaMessage"] as string;
+    var err = TempData["ArenaError"] as string;
+}
+@if (!string.IsNullOrEmpty(ok)) { <div class="cm-alert ct-ok" role="status">✓ @ok</div> }
+@if (!string.IsNullOrEmpty(err)) { <div class="cm-alert error" role="alert">@err</div> }

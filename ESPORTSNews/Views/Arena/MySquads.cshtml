@@ -1,0 +1,68 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Models.Community
+@model MySquadsViewModel
+@inject ESPORTSNews.Services.Live.CurrentUser Current
+@inject ESPORTSNews.Data.AppDbContext Db
+@{
+    ViewData["ArenaTab"] = "mine";
+    var me = await Current.GetAsync();
+    var accounts = Db.GameAccounts.Where(a => a.UserId == me!.Id).ToDictionary(a => a.GameId, a => a.InGameName);
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Takımlarım"]</h1>
+            <p class="es-muted">@T["Kaptanı ya da oyuncusu olduğun takımlar ve sana gelen davetler."]</p>
+        </div>
+        <partial name="_ArenaNav" />
+    </section>
+    <partial name="_ArenaAlerts" />
+
+    <section id="davetler">
+        @if (Model.Invites.Count > 0)
+        {
+            <h2 class="es-subheading">@T["Bekleyen davetler"]</h2>
+            @foreach (var i in Model.Invites)
+            {
+                <div class="ar-invite">
+                    <partial name="_SquadAvatar" model="i.Squad" />
+                    <div class="who">
+                        <strong>@i.Squad.Name</strong>
+                        <div class="es-muted small">@i.Squad.Game.Name · @T["kaptan {0}", i.Squad.Captain.Username] · @T["{0} oyuncu", i.Squad.Members.Count] · @CommunityDisplay.Ago(i.CreatedAt)</div>
+                    </div>
+                    <form method="post" action="~/Arena/Davetler/@i.Id/Yanit">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="accept" value="true" />
+                        <input name="inGameName" class="form-control" style="width:200px" maxlength="64" required
+                               placeholder="@T["Oyun içi adın"]" aria-label="@T["Oyun içi adın"]"
+                               value="@(accounts.TryGetValue(i.Squad.GameId, out var ign) ? ign : "")" />
+                        <button class="es-button primary" type="submit">@T["Kabul et"]</button>
+                    </form>
+                    <form method="post" action="~/Arena/Davetler/@i.Id/Yanit">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="accept" value="false" />
+                        <button class="ar-mini danger" type="submit">@T["Reddet"]</button>
+                    </form>
+                </div>
+            }
+        }
+    </section>
+
+    <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px">
+        <h2 class="es-subheading" style="margin:0">@T["Takımların"]</h2>
+        <a class="es-button primary" href="~/Arena/Takim/Yeni">@T["+ Yeni takım"]</a>
+    </div>
+    @if (Model.Squads.Count == 0)
+    {
+        <div class="es-empty" style="margin-top:12px">
+            @T["Henüz bir takımın yok. Takım kurabilir ya da takım bul panosundan bir takıma katılabilirsin."]
+            <a href="~/Arena/TakimBul">@T["Takım bul →"]</a>
+        </div>
+    }
+    else
+    {
+        <div class="ar-grid" style="margin-top:12px">
+            @foreach (var s in Model.Squads) { <partial name="_SquadCard" model="s" /> }
+        </div>
+    }
+</div>

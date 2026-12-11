@@ -1,0 +1,103 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Models.Community
+@model LfgPost
+@{
+    var board = ViewData["Board"] as LfgBoardViewModel;
+    var isSquad = Model.Kind == LfgKind.SquadLookingForPlayer && Model.Squad != null;
+    var mine = board?.MeId == Model.UserId;
+}
+<article class="ar-post @(isSquad ? "squad" : "player")" id="ilan-@Model.Id">
+    <div class="ar-post-head">
+        @if (isSquad)
+        {
+            <partial name="_SquadAvatar" model="Model.Squad" />
+            <div class="who">
+                <strong><a href="~/Arena/Takim/@Model.Squad!.Id" style="color:inherit">@Model.Squad.Name</a></strong>
+                <small>@Model.Game.Name · @T["kaptan {0}", Model.User.Username]</small>
+            </div>
+            <span class="ar-kind squad">@T["Oyuncu arıyor"]</span>
+        }
+        else
+        {
+            <span class="ar-avatar" style="--h:200" aria-hidden="true">@Model.User.Username[..Math.Min(2, Model.User.Username.Length)].ToUpperInvariant()</span>
+            <div class="who">
+                <strong>@Model.User.Username</strong>
+                <small>@Model.Game.Name · @T["oyun içi: {0}", Model.InGameName ?? "—"]</small>
+            </div>
+            <span class="ar-kind player">@T["Takım arıyor"]</span>
+        }
+    </div>
+    @if (Model.Role != null || Model.Rank != null || Model.Availability != null || isSquad)
+    {
+        <div class="ar-facts">
+            @if (Model.Role != null) { <span>🎯 @Model.Role</span> }
+            @if (Model.Rank != null) { <span>🏅 @Model.Rank</span> }
+            @if (Model.Availability != null) { <span>🕒 @Model.Availability</span> }
+            @if (isSquad)
+            {
+                var rule = ESPORTSNews.Services.Arena.SquadService.RuleFor(Model.Game.Slug);
+                <span>👥 @T["{0}/{1} oyuncu", Model.Squad!.Members.Count, rule.MaxMembers]</span>
+            }
+        </div>
+    }
+    <p>@Model.Message</p>
+    @if (board != null && board.MeId != null && !mine)
+    {
+        if (isSquad && !board.MySquadIds.Contains(Model.Squad!.Id))
+        {
+            if (board.RequestedSquadIds.Contains(Model.Squad.Id))
+            {
+                <span class="es-muted small">✓ @T["Katılma isteğin kaptanın onayını bekliyor."]</span>
+            }
+            else
+            {
+                <details>
+                    <summary>@T["Katılmak istiyorum"]</summary>
+                    <form method="post" action="~/Arena/Takim/@Model.Squad.Id/Istek" class="ar-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="returnUrl" value="/Arena/TakimBul" />
+                        <label>@T["Oyun içi adın"]
+                            <input name="inGameName" class="form-control" maxlength="64" required value="@(board.MyAccounts.TryGetValue(Model.GameId, out var ign) ? ign : "")" />
+                        </label>
+                        <label>@T["Kaptana kısa not"] <span class="es-muted">@T["(isteğe bağlı)"]</span>
+                            <textarea name="message" class="form-control" maxlength="300" rows="2"></textarea>
+                        </label>
+                        <button class="es-button primary" type="submit">@T["İstek gönder"]</button>
+                    </form>
+                </details>
+            }
+        }
+        else if (!isSquad)
+        {
+            var mySquads = board.MyCaptainSquads.Where(s => s.GameId == Model.GameId).ToList();
+            if (mySquads.Count > 0)
+            {
+                <form method="post" action="~/Arena/TakimBul/@Model.Id/Davet" class="ar-inline">
+                    @Html.AntiForgeryToken()
+                    @if (mySquads.Count == 1)
+                    {
+                        <input type="hidden" name="squadId" value="@mySquads[0].Id" />
+                        <button class="es-button" type="submit">@T["{0} takımına davet et", mySquads[0].Name]</button>
+                    }
+                    else
+                    {
+                        <select name="squadId" class="form-select" aria-label="@T["Takım"]">
+                            @foreach (var s in mySquads) { <option value="@s.Id">@s.Name</option> }
+                        </select>
+                        <button class="es-button" type="submit">@T["Takımıma davet et"]</button>
+                    }
+                </form>
+            }
+        }
+    }
+    <div class="ar-foot">
+        <span>@CommunityDisplay.Ago(Model.CreatedAt)</span>
+        @if (board != null && (mine || board.IsStaff))
+        {
+            <form method="post" action="~/Arena/TakimBul/@Model.Id/Kapat" class="m-0">
+                @Html.AntiForgeryToken()
+                <button class="ar-mini danger" type="submit">@T["İlanı kapat"]</button>
+            </form>
+        }
+    </div>
+</article>

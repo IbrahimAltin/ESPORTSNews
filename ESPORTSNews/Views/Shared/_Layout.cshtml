@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="~/css/motion.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/sidebar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/arena.css" asp-append-version="true" />
     <script>
         // Kenar çubuğu durumu ilk boyamadan önce uygulanır (titreme olmasın).
         (function () {
@@ -82,6 +83,7 @@
                         <li class="nav-item"><a class="nav-link @Active("News")" href="~/News">@T["Haberler"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Community")" href="~/Community">@T["Topluluk"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Pickem")" href="~/Tahmin">@T["Tahmin"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Arena")" href="~/Arena">@T["Arena"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Contact")" href="~/Contact">@T["İletişim"]</a></li>
                     </ul>
                     <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
@@ -103,6 +105,8 @@
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="usernameDropdown">
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">@T["★ Favorilerim"]</a></li>
                                     <li><a class="dropdown-item" href="~/Tahmin/Tahminlerim">@T["🎯 Tahminlerim ve puanlarım"]</a></li>
+                                    <li><a class="dropdown-item" href="~/Arena/Takimlarim">@T["👥 Takımlarım"]</a></li>
+                                    <li><a class="dropdown-item" href="~/Arena/Hesaplarim">@T["🎮 Oyun hesaplarım"]</a></li>
                                     <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">@T["Bildirimler"]</a></li>
                                     <li><a class="dropdown-item" href="~/Community?feed=joined">@T["Topluluklarım"]</a></li>
                                     @if (sessionUser?.CanPost == true)

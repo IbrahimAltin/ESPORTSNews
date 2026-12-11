@@ -55,6 +55,13 @@ namespace ESPORTSNews.Data
         public DbSet<ESPORTSNews.Models.Reports.StreamDailyStat> StreamDailyStats => Set<ESPORTSNews.Models.Reports.StreamDailyStat>();
         public DbSet<ESPORTSNews.Models.Reports.PushSubscriptionEntity> PushSubscriptions => Set<ESPORTSNews.Models.Reports.PushSubscriptionEntity>();
 
+        // Arena: site takımları ve topluluk turnuvaları (Faz 10)
+        public DbSet<ESPORTSNews.Models.Arena.Squad> Squads => Set<ESPORTSNews.Models.Arena.Squad>();
+        public DbSet<ESPORTSNews.Models.Arena.SquadMember> SquadMembers => Set<ESPORTSNews.Models.Arena.SquadMember>();
+        public DbSet<ESPORTSNews.Models.Arena.SquadInvite> SquadInvites => Set<ESPORTSNews.Models.Arena.SquadInvite>();
+        public DbSet<ESPORTSNews.Models.Arena.GameAccount> GameAccounts => Set<ESPORTSNews.Models.Arena.GameAccount>();
+        public DbSet<ESPORTSNews.Models.Arena.LfgPost> LfgPosts => Set<ESPORTSNews.Models.Arena.LfgPost>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -180,11 +187,50 @@ namespace ESPORTSNews.Data
                 e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
             });
 
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.Squad>(e =>
+            {
+                e.HasIndex(q => new { q.GameId, q.Name }).IsUnique().HasFilter("[DisbandedAt] IS NULL");
+                e.HasIndex(q => q.CaptainId);
+                e.HasOne(q => q.Game).WithMany().HasForeignKey(q => q.GameId).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(q => q.Captain).WithMany().HasForeignKey(q => q.CaptainId).OnDelete(DeleteBehavior.Restrict);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.SquadMember>(e =>
+            {
+                e.HasIndex(m => new { m.SquadId, m.UserId }).IsUnique();
+                e.HasIndex(m => m.UserId);
+                e.HasOne(m => m.Squad).WithMany(q => q.Members).HasForeignKey(m => m.SquadId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(m => m.User).WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.SquadInvite>(e =>
+            {
+                e.HasIndex(i => i.Token).IsUnique();
+                e.HasIndex(i => new { i.UserId, i.Status });
+                e.HasIndex(i => new { i.Email, i.Status });
+                e.HasIndex(i => new { i.SquadId, i.Status });
+                e.HasOne(i => i.Squad).WithMany(q => q.Invites).HasForeignKey(i => i.SquadId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(i => i.User).WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.GameAccount>(e =>
+            {
+                e.HasIndex(a => new { a.UserId, a.GameId }).IsUnique();
+                e.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(a => a.Game).WithMany().HasForeignKey(a => a.GameId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.LfgPost>(e =>
+            {
+                e.HasIndex(l => new { l.GameId, l.Kind, l.ClosedAt, l.ExpiresAt });
+                e.HasIndex(l => l.UserId);
+                e.HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(l => l.Game).WithMany().HasForeignKey(l => l.GameId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(l => l.Squad).WithMany().HasForeignKey(l => l.SquadId).OnDelete(DeleteBehavior.NoAction);
+            });
+
             foreach (var entity in modelBuilder.Model.GetEntityTypes().Where(t =>
                          t.ClrType.Namespace == typeof(Game).Namespace || t.ClrType.Namespace == typeof(Post).Namespace
                          || t.ClrType.Namespace == typeof(ESPORTSNews.Models.News.NewsArticle).Namespace
                          || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Pickem.Prediction).Namespace
-                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Reports.StreamDailyStat).Namespace))
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Reports.StreamDailyStat).Namespace
+                         || t.ClrType.Namespace == typeof(ESPORTSNews.Models.Arena.Squad).Namespace))
             {
                 foreach (var prop in entity.GetProperties())
                 {
