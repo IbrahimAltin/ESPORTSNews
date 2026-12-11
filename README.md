@@ -96,7 +96,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 
 ## Özellikler
 
-**Mevcut (Faz 0-9c, 9c'de şimdilik Türkçe ve İngilizce)**
+**Mevcut (Faz 0-9c)**
 
 - E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
   Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
@@ -179,8 +179,9 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   Telefonda üst menüdeki düğmeyle soldan açılan çekmece olur. Canlı veri değişince kendiliğinden yenilenir.
   Üst menüde yalnızca Canlı, Haberler, Topluluk, Tahmin ve İletişim kaldı.
 
-- Çok dilli site (Faz 9c): şimdilik Türkçe ve İngilizce. Türkçe kök adreste (`/Teams`), diğer diller önekle
-  (`/en/Teams`). Dil otomatik seçilir: önce dil menüsünde yapılan seçim (çerez), yoksa tarayıcının dili, o dil yoksa
+- Çok dilli site (Faz 9c): 11 dil; Türkçe, İngilizce, Rusça, Portekizce (Brezilya), İspanyolca, Fransızca, Almanca,
+  Lehçe, Ukraynaca, Japonca ve Çince (Basitleştirilmiş). Türkçe kök adreste (`/Teams`), diğer diller önekle
+  (`/en/Teams`, `/ja/Teams`). Dil otomatik seçilir: önce dil menüsünde yapılan seçim (çerez), yoksa tarayıcının dili, o dil yoksa
   İngilizce. Bildirimler ve push mesajları üyenin seçtiği dille yazılır. Ayrıntılar: [Çok dilli site](#çok-dilli-site).
 
 ## Teknolojiler
@@ -794,9 +795,14 @@ dotnet run -- i18n check         # eksik çeviri varsa hata koduyla çıkar (CI'
 Anahtar yoksa `translate` çalışmaz; boş değerler elle de doldurulabilir. `_unreviewed` listesindeki metinler bir
 insan tarafından kontrol edildikten sonra listeden silinir.
 
-**Yeni dil eklemek:** dil `Services/I18n/SiteLanguages.cs` listesinde tanımlıysa (tr, en, ru, pt, es, fr, de, pl, uk,
-ja, zh) `dotnet run -- i18n add ja` boş `ja.json` oluşturur, ardından `i18n translate ja` ile doldurulur. Dosya
-eklendiği anda dil menüde görünür.
+**Etkin diller:** tr, en, ru, pt (Brezilya), es, fr, de, pl, uk, ja, zh (Basitleştirilmiş). Japonca ve Çince sayfalarda
+yazı tipi sistemdeki CJK yazı tipine düşer (`theme.css`, `html:lang(ja|zh)`).
+
+**Yeni dil eklemek:** dili `Services/I18n/SiteLanguages.cs` listesine ekleyin (kod, kültür, yerel ad, Türkçe ad),
+sonra `dotnet run -- i18n add <kod>` boş dosyayı oluşturur, `i18n translate <kod>` doldurur. Dosya eklendiği anda dil
+menüde görünür.
+
+![Japonca ana sayfa](docs/screenshots/coklu-dil-japonca.png)
 
 ![İngilizce canlı maç panosu](docs/screenshots/coklu-dil-ingilizce.png)
 
@@ -848,7 +854,8 @@ repoya dahil edilmez (`.gitignore`).
 | 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | ✅ Tamamlandı |
 | 9b | Sol kenar çubuğu: canlı maç logoları, takımlar, oyunlar, turnuvalar (aç/kapa) | ✅ Tamamlandı |
 | 9c | Çok dilli site: altyapı, Türkçe ve İngilizce | ✅ Tamamlandı |
-| 9c-2 | Diğer diller: Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince; çok dilli haber özetleri | Sırada |
+| 9c-2 | Diğer diller: Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince | ✅ Tamamlandı |
+| 9c-3 | Çok dilli haber özetleri (Claude API anahtarı girilince) | Sırada |
 | 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
 ## Sorun giderme

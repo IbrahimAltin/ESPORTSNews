@@ -33,6 +33,7 @@ geçmiş veriler de test için üretilmiştir.
 26. [Haberler](#haberler)
 27. [Dil menüsü](#dil-menusu)
 28. [İngilizce canlı maç panosu](#coklu-dil-ingilizce)
+29. [Japonca ana sayfa](#coklu-dil-japonca)
 
 ---
 
@@ -341,7 +342,7 @@ Dosya: `haberler.png`
 
 Dosya: `dil-menusu.png`
 
-Üst menüdeki dil seçici. Seçim bir yıl hatırlanır; seçim yoksa dil tarayıcının dilinden otomatik belirlenir.
+Üst menüdeki dil seçici (11 dil). Seçim bir yıl hatırlanır; seçim yoksa dil tarayıcının dilinden otomatik belirlenir.
 
 ![Dil menüsü](dil-menusu.png)
 
@@ -355,5 +356,16 @@ Dosya: `coklu-dil-ingilizce.png`
 `/en/Canli`: sitenin İngilizce sürümü. Menü, kenar çubuğu, React adacığı ve tarih/sayı biçimleri seçilen dilde.
 
 ![İngilizce canlı maç panosu](coklu-dil-ingilizce.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="coklu-dil-japonca"></a>
+## 29. Japonca ana sayfa
+
+Dosya: `coklu-dil-japonca.png`
+
+`/ja/`: sitenin Japonca sürümü. Japonca ve Çince sayfalarda yazı tipi sistemdeki CJK yazı tipine düşer.
+
+![Japonca ana sayfa](coklu-dil-japonca.png)
 
 [↑ İçindekiler](#içindekiler)

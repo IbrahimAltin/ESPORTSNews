@@ -25,6 +25,15 @@
     --es-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* Japonca ve Çince: Latin harfler Inter'de kalır, CJK karakterler sistemdeki uygun yazı tipine düşer */
+html:lang(ja) {
+    --es-font: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+}
+html:lang(zh) {
+    --es-font: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+}
+html:lang(ja) body, html:lang(zh) body { line-break: strict; overflow-wrap: anywhere; }
+
 html { font-size: 15px; scroll-behavior: smooth; }
 body {
     background: var(--es-bg) !important;

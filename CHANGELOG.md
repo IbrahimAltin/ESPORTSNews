@@ -2,6 +2,12 @@
 
 ## Yayınlanmamış
 
+**9 yeni dil (Faz 9c-2)**
+- Rusça, Portekizce (Brezilya), İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca ve Çince (Basitleştirilmiş)
+  eklendi; sitedeki 698 metnin tamamı her dilde çevrili. Dil menüsünde 11 dil var.
+- Tarayıcı dili bu dillerden biriyse site otomatik o dilde açılır (`/de/`, `/ja/` ...); diğerleri İngilizceye düşer.
+- Japonca ve Çince için yazı tipi yedekleri (Hiragino, Yu Gothic, PingFang, Microsoft YaHei, Noto CJK) ve satır kırma.
+
 **Gizlilik politikası yenilendi**
 - Şablon metin (yer tutucu şirket adı ve e-posta) kaldırıldı; sitenin gerçekte işlediği veriler, çerezler, saklama
   süreleri, paylaşılan servisler ve KVKK hakları anlatılıyor. Türkçe ve İngilizce.
