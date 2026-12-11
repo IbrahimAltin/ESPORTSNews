@@ -23,6 +23,14 @@ geçmiş veriler de test için üretilmiştir.
 16. [Yönetim: raporlar](#yonetim-raporlar)
 17. [İletişim](#iletisim)
 18. [Yönetim: mesajlar ve editör başvuruları](#yonetim-mesajlar)
+19. [Sol kenar çubuğu (açık)](#kenar-cubugu-acik)
+20. [Sol kenar çubuğu (dar mod)](#kenar-cubugu-dar)
+21. [Kenar çubuğu (mobil çekmece)](#kenar-cubugu-mobil)
+22. [Canlı maç panosu](#canli-pano)
+23. [Tahmin Ligi](#tahmin-ligi)
+24. [Tahmin Ligi liderlik tablosu](#tahmin-liderlik)
+25. [Haftalık yayıncı raporu](#yayinci-raporu)
+26. [Haberler](#haberler)
 
 ---
 
@@ -235,5 +243,93 @@ Dosya: `yonetim-mesajlar.png`
 "Yanıtlandı, kapat" der ve iç not ekler; başvuruyu "Onayla, Moderatör yap" ile onaylamak Süper Admine aittir.
 
 ![Yönetim mesajlar](yonetim-mesajlar.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="kenar-cubugu-acik"></a>
+## 19. Sol kenar çubuğu (açık)
+
+Dosya: `kenar-cubugu-acik.png`
+
+Her sayfanın solunda: **Canlı** başlığı altında oynanan maçlar iki takım logosu karşılıklı, altında küçük takım adları, skor, oyun ve izleyici. **Takımlar** (son 90 günün turnuva seviyesine göre ağırlıklı galibiyetleriyle ilk 3; kırmızı nokta: şu an maçta), **Oyunlar** (anlık izleyiciye göre ilk 3) ve **Turnuvalar** (devam edenler, canlı ve S/A seviye önce; seviye rozeti) bölümlerinde "Tümünü göster". Üst menü sadeleşti: Canlı, Haberler, Topluluk, Tahmin, İletişim.
+
+![Sol kenar çubuğu (açık)](kenar-cubugu-acik.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="kenar-cubugu-dar"></a>
+## 20. Sol kenar çubuğu (dar mod)
+
+Dosya: `kenar-cubugu-dar.png`
+
+"Daralt" düğmesiyle yalnızca simgeler ve logolar kalır; canlı maçlar "logo – logo" olarak görünür, adlar fareyle üzerine gelince ipucunda. Tercih tarayıcıda hatırlanır.
+
+![Sol kenar çubuğu (dar mod)](kenar-cubugu-dar.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="kenar-cubugu-mobil"></a>
+## 21. Kenar çubuğu (mobil çekmece)
+
+Dosya: `kenar-cubugu-mobil.png`
+
+Telefonda üst menüdeki düğmeyle soldan açılır; arka plana dokunmak, Esc ya da bir bağlantı onu kapatır.
+
+![Kenar çubuğu (mobil çekmece)](kenar-cubugu-mobil.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="canli-pano"></a>
+## 22. Canlı maç panosu
+
+Dosya: `canli-pano.png`
+
+`/Canli` (React adacığı): canlı maç, toplam izleyici ve yaklaşan maç sayaçları, oyun filtresi, sıralama, maç başına Twitch/Kick dağılım çubuğu ve kanallar, açılır izleyici grafiği, "Birazdan başlıyor" listesinde geri sayım.
+
+![Canlı maç panosu](canli-pano.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="tahmin-ligi"></a>
+## 23. Tahmin Ligi
+
+Dosya: `tahmin-ligi.png`
+
+`/Tahmin`: tahmine açık maçlar, takım seçimi ve seri skoru, kapanışa kalan süre; sağda sadakat puanı, seviye, seri, haftanın liderleri ve kurallar (para yatırma ya da bahis yok).
+
+![Tahmin Ligi](tahmin-ligi.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="tahmin-liderlik"></a>
+## 24. Tahmin Ligi liderlik tablosu
+
+Dosya: `tahmin-liderlik.png`
+
+`/Tahmin/Liderlik`: haftalık, aylık ve tüm zamanlar sıralaması.
+
+![Tahmin Ligi liderlik tablosu](tahmin-liderlik.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="yayinci-raporu"></a>
+## 25. Haftalık yayıncı raporu
+
+Dosya: `yayinci-raporu.png`
+
+`/Rapor`: seçilen dilde son 7 günün izleyici-saat, tepe izleyici, yayıncı ve yayın saati özeti; en çok izlenen yayıncılar ve oyunlara göre dağılım. Dil konum izni ya da tarayıcı diliyle otomatik seçilir.
+
+![Haftalık yayıncı raporu](yayinci-raporu.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="haberler"></a>
+## 26. Haberler
+
+Dosya: `haberler.png`
+
+`/News`: RSS akışlarından toplanıp Claude ile Türkçe özetlenen haberler; oyun, etiket ve arama filtresi.
+
+![Haberler](haberler.png)
 
 [↑ İçindekiler](#içindekiler)

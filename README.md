@@ -13,6 +13,26 @@ yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını g
 
 Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıklamaları: [docs/screenshots/IMAGES.md](docs/screenshots/IMAGES.md).
 
+**Sol kenar çubuğu: canlı maçlar, takımlar, oyunlar ve turnuvalar**
+
+![Kenar çubuğu açık](docs/screenshots/kenar-cubugu-acik.png)
+
+**Kenar çubuğu dar mod ve telefonda çekmece**
+
+<img src="docs/screenshots/kenar-cubugu-dar.png" alt="Kenar çubuğu dar" width="600"> <img src="docs/screenshots/kenar-cubugu-mobil.png" alt="Kenar çubuğu mobil" width="220">
+
+**Canlı maç panosu (React)**
+
+![Canlı pano](docs/screenshots/canli-pano.png)
+
+**Tahmin Ligi**
+
+![Tahmin Ligi](docs/screenshots/tahmin-ligi.png)
+
+**Haftalık yayıncı raporu**
+
+![Yayıncı raporu](docs/screenshots/yayinci-raporu.png)
+
 **Ana sayfa: canlı maçlar ve anlık izleyici**
 
 ![Ana sayfa](docs/screenshots/anasayfa-canli-izleyici.png)
@@ -75,7 +95,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 
 ## Özellikler
 
-**Mevcut (Faz 0-5)**
+**Mevcut (Faz 0-9b)**
 
 - E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
   Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
@@ -150,43 +170,146 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   çevrimdışı sayfası). Bildirimler sayfasından izin veren üyeye site kapalıyken de Web Push bildirimi gider: favori takım
   maçı başladı/bitti, tahmin sonucu, maçtan ~45 dk önce "tahmin kapanıyor" hatırlatması, konulara yanıt.
 
+- Sol kenar çubuğu (Faz 9b): Twitch/Kick'teki gibi, ama kendi tarzımızla. **Canlı** başlığı altında oynanan maçlar iki
+  takım logosu karşılıklı olarak görünür (skor ve izleyiciyle). **Takımlar** (son 90 günün turnuva seviyesine göre ağırlıklı
+  galibiyetleriyle en iyi 3), **Oyunlar** (anlık izleyiciye göre ilk 3) ve **Turnuvalar** (devam edenler, canlı ve S/A seviye
+  olanlar önce, ilk 3) bölümlerinde "Tümünü göster" bağlantısı vardır; başlığa tıklamak da aynı sayfayı açar.
+  Aç/kapa düğmesiyle dar moda geçer (yalnızca logolar ve simgeler, adlar ipucunda); tercih tarayıcıda hatırlanır.
+  Telefonda üst menüdeki düğmeyle soldan açılan çekmece olur. Canlı veri değişince kendiliğinden yenilenir.
+  Üst menüde yalnızca Canlı, Haberler, Topluluk, Tahmin ve İletişim kaldı.
+
 ## Teknolojiler
 
-| Katman | Teknoloji |
-|---|---|
-| Uygulama | ASP.NET Core 8 MVC (Razor views) |
-| Veritabanı | SQL Server, Entity Framework Core 9 (code-first migration) |
-| Arka plan işleri | `BackgroundService` (`EsportsSyncWorker`, `LiveStreamWorker`, `NewsWorker`) |
-| Canlı güncelleme | ASP.NET Core SignalR (`/hubs/live`), istemci `@microsoft/signalr` (MIT) |
-| API belgeleri | Swashbuckle (Swagger / OpenAPI) |
-| Arayüz | Bootstrap, özel CSS (`wwwroot/css/theme.css`, `esports.css`, `motion.css`), bağımlılıksız SVG izleyici grafikleri |
-| Etkileşimli bileşenler | React 19 + Vite "adacıkları" (`ClientApp/`); derlenen dosyalar `wwwroot/islands/` altında |
-| Kimlik doğrulama | Oturum (session) + ASP.NET Core `PasswordHasher`; HMAC imzalı roller: Üye, Moderatör, Admin, Süper Admin |
-| İçerik | Markdig (Markdown), HtmlSanitizer (güvenli HTML) |
-| Dış veri | PandaScore, Twitch Helix, Kick Public API, e-spor haber RSS akışları, Claude API (haber özeti) |
+Proje okul projesi olarak düz bir ASP.NET MVC sitesiyle başladı; v2 ile her ihtiyaç için ayrı bir teknoloji eklendi.
+Aşağıdaki tablo hepsini listeler. Altındaki bölüm ise her birinin **bu projede neyi çözdüğünü** anlatır.
+
+| Katman | Teknoloji | Sürüm | Lisans | Nerede |
+|---|---|---|---|---|
+| Uygulama çatısı | ASP.NET Core MVC (Razor) | .NET 8 | MIT | Tüm sayfalar, `Controllers/`, `Views/` |
+| Yeniden kullanılabilir parçalar | Razor View Components, partial view'lar | .NET 8 | MIT | Kenar çubuğu (`ViewComponents/`), `_MatchRow`, `_NewsCard` |
+| Veritabanı | SQL Server (LocalDB / Express / Azure SQL) | 2019+ | Microsoft | Tüm kalıcı veri |
+| ORM | Entity Framework Core (code-first, migration) | 9.0 | MIT | `Data/AppDbContext.cs`, `Migrations/` |
+| Arka plan işleri | `BackgroundService` (hosted service) | .NET 8 | MIT | `EsportsSyncWorker`, `LiveStreamWorker`, `NewsWorker` |
+| Önbellek | `IMemoryCache`, dağıtık bellek önbelleği (oturum) | .NET 8 | MIT | Kenar çubuğu verisi, oturumlar |
+| Canlı güncelleme | ASP.NET Core SignalR + `@microsoft/signalr` istemcisi | .NET 8 | MIT | `/hubs/live`, `wwwroot/js/live.js` |
+| API belgeleri | Swashbuckle (Swagger / OpenAPI) | 7.2 | MIT | `/swagger` |
+| Etkileşimli bileşenler | React + Vite ("adacık" mimarisi) | React 19, Vite 8 | MIT | `ClientApp/`, `/Canli` |
+| Arayüz | Bootstrap, özel CSS değişkenli tema | 5.1 | MIT | `wwwroot/css/theme.css`, `esports.css`, `sidebar.css` |
+| Hareket | View Transitions API, IntersectionObserver, `prefers-reduced-motion` | Tarayıcı | - | `wwwroot/css/motion.css`, `js/motion.js` |
+| Grafikler | Bağımlılıksız SVG çizim | - | - | `wwwroot/js/viewer-chart.js` |
+| Yapay zeka | Claude API, resmi Anthropic C# SDK (varsayılan model Claude Haiku) | SDK 13.20 | MIT | `Services/News/` |
+| Haber akışı | RSS / Atom (`System.ServiceModel.Syndication`) | 11.0 | MIT | `Services/News/` |
+| İçerik | Markdig (Markdown), HtmlSanitizer (XSS temizliği) | 1.6 / 11.0 | BSD-2 / MIT | `Services/Community/ContentFormatter.cs` |
+| Kimlik ve yetki | Oturum + `PasswordHasher` (PBKDF2), HMAC-SHA256 imzalı roller, anti-forgery | .NET 8 | MIT | `Services/Security/`, `UserService.cs` |
+| Uygulama (PWA) | Web App Manifest, Service Worker, Cache Storage | Tarayıcı | - | `manifest.webmanifest`, `sw.js`, `offline.html` |
+| Anlık bildirim | Web Push + VAPID (Lib.Net.Http.WebPush) | 3.3 | MIT | `Services/Push/`, `js/pwa.js` |
+| Konum ve dil | Geolocation + Permissions API, `Accept-Language` | Tarayıcı | - | `js/region.js`, `/Rapor` |
+| Dış veri | PandaScore REST, Twitch Helix, Kick Public API | - | Sağlayıcı koşulları | `Services/Esports/`, `Services/Live/` |
+| Eski kütüphaneler | jQuery, jQuery Validation (form doğrulama) | 3.6 | MIT | Kayıt ve giriş formları |
+
+### Bu teknolojiler projeye ne kazandırdı?
+
+**Sunucu ve veri**
+
+- **ASP.NET Core 8 MVC:** Sayfalar sunucuda hazır HTML olarak gelir. Arama motorları içeriği doğrudan okur (SEO), ilk
+  açılış hızlıdır, ve aynı projede hem siteyi hem JSON API'yi hem de arka plan işlerini çalıştırabildik. Okul
+  projesinden kalan kod atılmadan büyütülebildi.
+- **View Components:** Kenar çubuğu her sayfada görünüyor ama kendi verisini kendisi çekiyor. Böylece her controller'a
+  "kenar çubuğu verisini de gönder" kodu yazmak gerekmedi, ve aynı bileşen `/Sidebar` adresinden tek başına
+  yenilenebiliyor.
+- **Entity Framework Core + migration:** 30'dan fazla tabloyu C# sınıflarıyla tanımladık. Her faz (topluluk, tahmin ligi,
+  bildirimler...) veritabanına bir migration olarak eklendi; başka bir bilgisayarda `Update-Database` demek yetiyor.
+  Veritabanı şeması ve kod hiç birbirinden kopmadı.
+- **SQL Server:** Ücretsiz LocalDB ile geliştirme, aynı şemayla Azure SQL'e taşınabilme. İlişkisel model (organizasyon
+  → takım → kadro → oyuncu) bu veri için doğal.
+- **BackgroundService işçileri:** Dış API'lere yalnızca arka planda, belirli aralıklarla gidiliyor (maçlar 5 dk, yayınlar
+  1 dk, haberler 30 dk). Ziyaretçi sayısı ne olursa olsun PandaScore'un saatlik 1000 istek sınırı aşılmıyor ve sayfalar
+  dış servis yavaşlasa bile hızlı açılıyor. Tahmin puanlarının dağıtılması, maç konularının açılması ve haftalık rapor
+  da bu işçilerin içinde otomatik çalışıyor.
+- **IMemoryCache:** Kenar çubuğu her sayfa açılışında gösteriliyor. Verisi 30 saniye bellekte tutulduğu için yüzlerce
+  ziyaretçi aynı anda gelse de veritabanına dakikada en fazla iki sorgu gidiyor.
+- **Swagger:** API uçlarını tarayıcıdan deneyebiliyoruz; ileride uygulama ya da iş ortağı entegrasyonu için hazır belge.
+
+**Canlılık**
+
+- **SignalR:** Bir maç başladığında, skor değiştiğinde ya da izleyici sayısı güncellendiğinde açık olan tüm sayfalar
+  sayfa yenilemeden güncelleniyor. Kişiye özel bildirimler (favori takım, tahmin sonucu, yorum yanıtı) yalnızca ilgili
+  kullanıcıya gidiyor. "Canlı" bir e-spor sitesinin olmazsa olmazı.
+- **Twitch Helix ve Kick API:** Platformun asıl farkı. Her dakika CS2, VALORANT, LoL gibi kategorilerdeki canlı
+  yayınları topluyoruz; maç başına ve oyun başına anlık izleyiciyi, Twitch/Kick kırılımıyla gösteriyoruz. Haftalık
+  yayıncı raporu da bu veriden çıkıyor.
+- **PandaScore:** Maç, turnuva, takım ve kadro verisinin omurgası. 10 oyunun fikstürü ve sonuçları elle girmeden geliyor.
+- **Bağımsız SVG grafikler:** İzleyici grafikleri için ağır bir grafik kütüphanesi indirmedik; sayfa hafif kaldı, renkler
+  temaya tam uydu.
+
+**Arayüz**
+
+- **React 19 + Vite adacıkları:** Tüm siteyi React'e çevirmek yerine yalnızca çok etkileşimli `/Canli` panosunu React ile
+  yazdık. Filtreleme, sıralama, geri sayım ve açılır grafikler akıcı çalışıyor; geri kalan sayfalar SEO dostu sunucu
+  HTML'i olarak kaldı. Derlenmiş dosya repoda olduğu için siteyi çalıştırmak için Node.js gerekmiyor.
+- **Bootstrap + CSS değişkenli tema:** Tek bir renk/boşluk sistemi (`theme.css`) bütün sayfalara aynı görünümü verdi;
+  mobil uyumluluk ızgara sistemiyle geldi.
+- **View Transitions, IntersectionObserver, iskelet yükleyiciler:** Site, tek sayfa uygulaması olmadan bir uygulama
+  kadar akıcı hissettiriyor: sayfalar arası yumuşak geçiş, kaydırınca beliren kartlar, yüklenirken iskeletler.
+  `prefers-reduced-motion` ile hareketten rahatsız olan kullanıcılar için tümü kapanıyor (erişilebilirlik).
+- **Sol kenar çubuğu (localStorage):** Üst menü sadeleşti. Canlı maçlar logo çiftleri olarak her sayfada bir bakışta
+  görünüyor; aç/kapa tercihi tarayıcıda hatırlanıyor ve sayfa ilk boyanmadan uygulandığı için titreme olmuyor.
+
+**İçerik ve yapay zeka**
+
+- **Claude API (Haiku):** İngilizce e-spor haberlerini Türkçe başlık, kısa özet, "öne çıkanlar" ve etiketlere çeviriyor,
+  e-sporla ilgisiz içerikleri (indirim, rehber) eliyor. Türkçe e-spor haberi az olduğu için bu, Türk kullanıcıya
+  doğrudan değer katıyor. Haiku modeli seçildiği için maliyet çok düşük; anahtar yoksa site akış metniyle çalışmaya
+  devam ediyor.
+- **RSS (Syndication):** Haber sitelerinin herkese açık akışlarını standart biçimde okuyoruz; tam metin ve görsel
+  saklamıyor, her habere kaynağına bağlantı veriyoruz (telif riskini düşürür).
+- **Markdig + HtmlSanitizer:** Moderatörler konuları Markdown ile biçimli yazabiliyor (başlık, liste, bağlantı); çıktı
+  güvenli HTML'e temizlendiği için kötü niyetli script (XSS) eklenemiyor.
+
+**Güvenlik**
+
+- **PasswordHasher (PBKDF2):** Şifreler geri çevrilemez biçimde saklanıyor; okul sürümündeki düz metin şifreler ilk
+  girişte otomatik dönüştürüldü.
+- **HMAC imzalı roller:** Biri veritabanına erişip kendini elle "Süper Admin" yapsa bile imza tutmadığı için yetki
+  alamıyor. Her rol değişikliği denetim kaydına yazılıyor.
+- **Anti-forgery token, hız sınırları, bot tuzağı:** Formlar başka sitelerden tetiklenemiyor; yorum ve iletişim formu
+  spam'e karşı korunuyor.
+
+**Uygulama ve bildirim**
+
+- **PWA (manifest + service worker):** Site, mağazaya uygulama yüklemeden telefona ve bilgisayara uygulama olarak
+  eklenebiliyor; internet giderse çevrimdışı sayfası görünüyor.
+- **Web Push + VAPID:** Kullanıcı siteyi kapatmış olsa bile favori takımının maçı başlayınca, tahmini sonuçlanınca ya da
+  tahmin kapanmadan önce telefonuna bildirim gidiyor. Kullanıcıyı siteye geri getiren en güçlü araç; ücretsiz ve
+  üçüncü taraf bir bildirim servisine bağımlı değil.
+- **Geolocation + Permissions API ve tarayıcı dili:** Yayıncı raporu kullanıcının bölgesine göre otomatik açılıyor.
+  Konum yalnızca izin daha önce verildiyse ve tarayıcıda ülkeye çevrilerek kullanılıyor; koordinat sunucuya
+  gönderilmiyor, saklanmıyor (gizlilik ve KVKK açısından önemli).
 
 ## Mimari
 
 ```
-                    ┌────────────────────────────┐
-                    │  PandaScore REST API        │  (+ Twitch, Kick)
-                    └─────────────┬──────────────┘
-                                  │ IEsportsDataProvider
-                    ┌─────────────▼──────────────┐
-                    │  EsportsSyncWorker          │  5 dk'da bir tetiklenir
-                    │   └─ EsportsSyncService     │  upsert + ExternalId eşleme
-                    └─────────────┬──────────────┘
-                                  │ EF Core
-                    ┌─────────────▼──────────────┐
-                    │  SQL Server                 │
-                    └─────────────┬──────────────┘
-                                  │ EsportsQueryService
-              ┌───────────────────┴───────────────────┐
-   ┌──────────▼──────────┐                 ┌──────────▼──────────┐
-   │ MVC sayfaları        │                 │ /api/v1 JSON API     │
-   │ Games, Teams,        │                 │ EsportsApiController │
-   │ Tournament           │                 │                      │
-   └─────────────────────┘                 └──────────────────────┘
+ PandaScore   Twitch Helix   Kick API   Haber RSS akışları      Claude API (Haiku)
+     │             │            │              │                       │
+     ▼             ▼            ▼              ▼                       │
+ ┌──────────────────────────────────────────────────────────────┐     │
+ │ Arka plan işçileri (BackgroundService)                         │     │
+ │  EsportsSyncWorker  5 dk: maç/turnuva/takım/kadro senkronu     │     │
+ │    └─ ardından: tahmin puanları, hatırlatmalar, maç konuları,  │     │
+ │       haftalık rapor konusu                                    │     │
+ │  LiveStreamWorker   1 dk: canlı yayınlar, izleyici, günlük özet│     │
+ │  NewsWorker        30 dk: haberleri topla ──────────────────────────┘ Türkçe özet
+ └───────────────┬──────────────────────────────┬────────────────┘
+                 │ EF Core                       │ LiveNotifier
+         ┌───────▼────────┐             ┌────────▼─────────────────────────┐
+         │  SQL Server     │             │ SignalR /hubs/live  +  Web Push  │
+         └───────┬────────┘             └────────┬─────────────────────────┘
+                 │ sorgu servisleri               │ anlık olaylar ve bildirimler
+   ┌─────────────┼───────────────────┬────────────▼─────────────┐
+   ▼             ▼                   ▼                          ▼
+ MVC sayfaları  /api/v1 JSON API   React adacığı (/Canli)    Tarayıcı / PWA
+ + kenar çubuğu  (Swagger)          veriyi API'den alır       (service worker)
+ (30 sn önbellek)
 ```
 
 Temel ilkeler:
@@ -195,6 +318,8 @@ Temel ilkeler:
   böylece ziyaretçi sayısı dış API limitlerini etkilemez.
 - **Veri kaynağı değiştirilebilir.** Senkron servisi sadece `IEsportsDataProvider` arayüzünü ve sağlayıcıdan bağımsız
   ara modelleri (`ProviderMatch`, `ProviderTeam`...) bilir. Yeni kaynak eklemek için yeni bir sınıf yazmak yeterlidir.
+- **Canlı veri sayfayı yeniden yüklemeden gelir.** İşçi yeni veri yazınca SignalR ile "liveUpdated" olayı yayınlar; açık
+  sayfalar yalnızca değişen bölümü (maç listesi, kenar çubuğu, grafik) yeniden çeker.
 - **Kaynaklar arası eşleme `ExternalId` tablosuyla yapılır.** Aynı takımın farklı sağlayıcılardaki
   kayıtları tek bir yerel `Team` kaydına bağlanır.
 
@@ -218,7 +343,7 @@ User                                                       → site kullanıcıl
 
 | Tablo | Açıklama |
 |---|---|
-| `Games` | Oyunlar. `PandaScoreSlug` doluysa o oyun senkronlanır. `TwitchGameId` ve `KickCategoryId` Faz 2 için ayrıldı. |
+| `Games` | Oyunlar. `PandaScoreSlug` doluysa o oyun senkronlanır. `TwitchGameId` ve `KickCategoryId` canlı yayın toplayıcının kategori kimlikleri. |
 | `Organizations` | Kulüp/organizasyon. Bir organizasyonun her oyunda ayrı takımı olabilir. |
 | `Teams` | Organizasyonun bir oyundaki takımı. `RosterSyncedAt` kadronun en son ne zaman yenilendiğini tutar. |
 | `People` | Oyuncu, koç ve diğer ekip üyeleri. |
@@ -227,6 +352,15 @@ User                                                       → site kullanıcıl
 | `Matches`, `MatchOpponents` | Maçlar, taraflar ve skorlar. |
 | `Streams`, `StreamSnapshots` | Yayın kanalları ve izleyici geçmişi. |
 | `ExternalIds` | Yerel kaydın harici sağlayıcıdaki kimliği. |
+| `GameViewerSnapshots` | Oyun ve platform bazında izleyici zaman serisi (grafikler). |
+| `StreamDailyStats` | Yayın başına günlük özet (izleyici-saat, ortalama, tepe); haftalık yayıncı raporu buradan hesaplanır. |
+| `FavoriteTeams`, `Notifications` | Üyelerin favori takımları ve site içi bildirimleri. |
+| `PushSubscriptions` | Web Push aboneliği veren tarayıcılar (uç adresi ve anahtarlar). |
+| `Communities`, `CommunityMembers`, `Posts`, `PostFollows`, `PostLikes`, `Comments`, `CommentLikes` | Topluluk, konular, takip, beğeni ve yorumlar. |
+| `Polls`, `PollOptions`, `PollVotes` | Konulardaki anket ve oylamalar. |
+| `Reports`, `RoleAudits`, `ContactMessages` | Raporlanan içerik, rol değişikliği denetim kaydı, iletişim mesajları ve editör başvuruları. |
+| `NewsArticles` | Toplanan haberler: kaynak bağlantısı, Türkçe başlık, özet, öne çıkanlar, etiketler, oyun. |
+| `Predictions`, `PointTransactions` | Tahmin ligi tahminleri ve puan defteri (her puan hareketi nedeniyle). |
 
 Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** çevrilerek gösterilir.
 
@@ -236,36 +370,61 @@ Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** 
 ESPORTSNews/
 ├─ Controllers/
 │  ├─ Api/EsportsApiController.cs     JSON API (/api/v1)
+│  ├─ HomeController.cs               ana sayfa
+│  ├─ LiveController.cs               /Canli (React panosu)
 │  ├─ GamesController.cs              /Games, /Games/Details/{slug}
 │  ├─ TeamsController.cs              /Teams, /Teams/Details/{id}
 │  ├─ TournamentController.cs         /Tournament
-│  └─ AccountController.cs            kayıt / giriş / çıkış
+│  ├─ SearchController.cs             /Search
+│  ├─ NewsController.cs               /News
+│  ├─ CommunityController.cs          /Community (konular, yorumlar, anketler)
+│  ├─ PickemController.cs             /Tahmin (tahmin ligi)
+│  ├─ ReportController.cs             /Rapor (haftalık yayıncı raporu)
+│  ├─ FavoritesController.cs, NotificationsController.cs, PushController.cs
+│  ├─ SidebarController.cs            /Sidebar (kenar çubuğu yenileme)
+│  ├─ ContactController.cs, AdminController.cs, AccountController.cs, AboutController.cs
 ├─ Data/AppDbContext.cs               EF Core bağlamı ve tablo yapılandırması
 ├─ Migrations/                        veritabanı migration'ları
 ├─ Models/
-│  ├─ Esports/                        veri modeli, enum'lar, view model'ler
+│  ├─ Esports/                        oyun, takım, kadro, turnuva, maç, yayın, favori, bildirim
+│  ├─ Community/                      topluluk, konu, yorum, anket, rapor, rol denetimi, iletişim
+│  ├─ News/  Pickem/  Reports/        haber, tahmin ve puan, günlük yayın özeti ve push aboneliği
 │  └─ User.cs
 ├─ Services/
 │  ├─ Esports/
-│  │  ├─ Providers/
-│  │  │  ├─ IEsportsDataProvider.cs   veri kaynağı arayüzü + ara modeller
-│  │  │  └─ PandaScoreProvider.cs     PandaScore istemcisi
+│  │  ├─ Providers/                   IEsportsDataProvider + PandaScoreProvider
+│  │  ├─ Streams/                     Twitch/Kick istemcileri, yayın toplayıcı ve işçisi
 │  │  ├─ EsportsSyncService.cs        sağlayıcı verisini veritabanına yazar
 │  │  ├─ EsportsSyncWorker.cs         zamanlanmış arka plan işi
 │  │  ├─ EsportsQueryService.cs       sayfa ve API sorguları
-│  │  ├─ EsportsSeeder.cs             boş veritabanı için başlangıç verisi
-│  │  └─ Slug.cs                      URL dostu ad üretici
+│  │  ├─ EsportsSearchService.cs      birleşik arama ve eşleşme nedeni
+│  │  └─ EsportsSeeder.cs             oyun kataloğu ve başlangıç verisi
+│  ├─ Live/                           SignalR hub'ı, oturumdaki kullanıcı, maç bildirimleri
+│  ├─ Community/                      topluluk, içerik biçimlendirme (Markdig + HtmlSanitizer), otomatik maç konuları
+│  ├─ News/                           RSS okuyucu, Claude özetleyici, haber işçisi
+│  ├─ Pickem/                         tahmin, puanlama, liderlik, hatırlatma
+│  ├─ Reports/                        haftalık yayıncı raporu ve dil/ülke eşlemesi
+│  ├─ Push/                           Web Push gönderimi ve VAPID anahtarları
+│  ├─ Layout/SidebarService.cs        kenar çubuğu verisi (30 sn önbellek)
+│  ├─ Security/RoleSecurity.cs        HMAC imzalı roller ve ilk süper admin kurulumu
+│  ├─ Contact/                        iletişim formu
 │  └─ UserService.cs
-├─ Views/                             Razor sayfaları (_MatchRow ortak maç satırı)
-├─ wwwroot/                           CSS, JS, görseller
-│  └─ islands/                        derlenmiş React adacıkları (ClientApp'ten üretilir, elle düzenlenmez)
-├─ appsettings.json                  ortak ayarlar
-├─ appsettings.Local.example.json    gizli/yerel ayar şablonu (asıl dosya .gitignore'da)
+├─ ViewComponents/                    SidebarViewComponent (her sayfadaki kenar çubuğu)
+├─ Views/                             Razor sayfaları (Shared: _Layout, _MatchRow, _NewsCard, Components/Sidebar)
+├─ wwwroot/
+│  ├─ css/                            theme (renk sistemi), esports, motion, sidebar
+│  ├─ js/                             live (SignalR), motion, sidebar, viewer-chart, pwa, region
+│  ├─ islands/                        derlenmiş React adacıkları (ClientApp'ten üretilir, elle düzenlenmez)
+│  ├─ manifest.webmanifest, sw.js, offline.html   PWA
+│  └─ images/                         logolar, oyun kapakları, PWA ikonları
+├─ appsettings.json                   ortak ayarlar
+├─ appsettings.Local.example.json     gizli/yerel ayar şablonu (asıl dosya .gitignore'da)
 └─ Program.cs                         servis kayıtları ve uygulama başlangıcı
 
 ClientApp/                            React + Vite kaynakları (npm run build -> ESPORTSNews/wwwroot/islands)
 ├─ src/shared/                        API yardımcıları ve ortak hook'lar (canlı yenileme, sayaç, geri sayım)
 └─ src/live-board/                    canlı maç panosu adacığı
+docs/screenshots/                     README görselleri (açıklamalar: IMAGES.md)
 ```
 
 ## Kurulum
@@ -451,6 +610,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/News/{id}/{slug}` | Haber: özet, öne çıkanlar, etiketler, kaynak bağlantısı ve ilgili haberler |
 | `/Admin` | Raporlar, mesajlar ve başvurular, üyeler (Admin ve üstü; rol verme, başvuru onayı ve topluluklar Süper Admin) |
 | `/Admin/Kurulum` | İlk süper admin kurulumu (yalnızca hiç süper admin yokken açılır, konsoldaki tek kullanımlık kodla) |
+| `/Sidebar` | Yalnızca kenar çubuğunun içeriği (HTML); sayfa canlı veri değişince bununla yeniler |
 | `/hubs/live` | SignalR kanalı: `liveUpdated` (herkese) ve `notification` (yalnızca ilgili kullanıcıya) olayları |
 
 ## API
@@ -631,7 +791,7 @@ repoya dahil edilmez (`.gitignore`).
 | 7 | React + Vite adacıkları: canlı maç panosu (`/Canli`) | ✅ Tamamlandı |
 | 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | ✅ Tamamlandı |
 | 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | ✅ Tamamlandı |
-| 9b | Sol kenar çubuğu: canlı maç logoları, takımlar, oyunlar, turnuvalar (aç/kapa) | Planlandı |
+| 9b | Sol kenar çubuğu: canlı maç logoları, takımlar, oyunlar, turnuvalar (aç/kapa) | ✅ Tamamlandı |
 | 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
 ## Sorun giderme

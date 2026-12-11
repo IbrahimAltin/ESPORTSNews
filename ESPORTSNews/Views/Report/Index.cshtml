@@ -59,7 +59,7 @@
                     <span class="pk-rank">@(i + 1)</span>
                     <div class="rp-main">
                         <a href="@s.Url" target="_blank" rel="noopener" class="rp-name"><span class="rp-dot @s.Platform.ToString().ToLowerInvariant()"></span>@s.Name</a>
-                        <span class="es-muted">@s.Platform@(s.Game != null ? " · " + s.Game : "") · @s.Hours.ToString("0.#") saat · ort. @Num(s.AvgViewers) · tepe @Num(s.PeakViewers)</span>
+                        <span class="es-muted">@s.Platform@(s.Game != null ? " · " + s.Game : "") · @s.Hours.ToString("0.#", new System.Globalization.CultureInfo("tr-TR")) saat · ort. @Num(s.AvgViewers) · tepe @Num(s.PeakViewers)</span>
                         <div class="rp-bar"><span style="width:@((int)Math.Round(100.0 * s.ViewerHours / maxVh))%"></span></div>
                     </div>
                     <strong class="rp-vh">@Num(s.ViewerHours)<small> izl.-saat</small></strong>

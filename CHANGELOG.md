@@ -2,6 +2,20 @@
 
 ## Yayınlanmamış
 
+**Sol kenar çubuğu (Faz 9b)**
+- Her sayfada sol kenar çubuğu: Canlı (maçlar iki takım logosu karşılıklı; açıkken küçük takım adları, skor, izleyici),
+  Takımlar (son 90 günün seviyeye göre ağırlıklı galibiyetleriyle ilk 3), Oyunlar (anlık izleyiciye göre ilk 3),
+  Turnuvalar (devam edenler, canlı ve S/A önce, ilk 3). Her bölümde "Tümünü göster"; başlık da aynı sayfaya gider.
+- Aç/kapa: dar modda yalnızca logolar ve simgeler; tercih `localStorage`'da, ilk boyamadan önce uygulanır (titreme yok).
+  Telefonda üst menüdeki düğmeyle açılan çekmece (arka plan, Esc ve bağlantı tıklaması kapatır).
+- Veri 30 sn bellekte önbelleğe alınır (`SidebarService`, `IMemoryCache`); SignalR "canlı veri değişti" olayında
+  `GET /Sidebar` ile yalnızca kenar çubuğu yenilenir (en fazla 20 sn'de bir), skoru değişen maç vurgulanır.
+- Üst menü sadeleşti: Canlı, Haberler, Topluluk, Tahmin, İletişim. Oyunlar, Takımlar ve Turnuvalar kenar çubuğuna taşındı.
+- Yayıncı raporunda yayın saati Türkçe ondalıkla gösterilir (10,4 saat).
+- README: teknolojiler bölümü genişletildi (sürüm, lisans, kullanıldığı yer ve her birinin projeye faydası), mimari
+  şeması, veri modeli tabloları ve klasör yapısı güncellendi; yeni ekran görüntüleri (kenar çubuğu, canlı pano, tahmin
+  ligi, yayıncı raporu, haberler).
+
 **Maç konuları, yayıncı raporu, uygulama ve anlık bildirimler (Faz 9)**
 - Otomatik maç konuları (`AutoPosts`): S/A/B seviye maçlar için başlamadan 3 saat önce ya da canlıya geçince oyunun
   topluluğunda konu açılır, maç bitince sonuç eklenir. Yazar sistem hesabı "ESPORTSNews" (açılışta oluşturulur).
