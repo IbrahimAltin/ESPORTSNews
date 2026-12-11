@@ -99,6 +99,62 @@
         <div class="cm-alert">🛡 @T["Yönetici notu"]: @T[m.AdminNote]</div>
     }
 
+    @if (Model.Prediction.Enabled)
+    {
+        var pr = Model.Prediction;
+        var mine = pr.Mine;
+        <section class="ar-card ar-predict" id="tahmin">
+            <div class="ar-phase-head">
+                <h2>🔮 @T["Kim kazanır?"]</h2>
+                <span class="es-muted small">@(pr.Open ? (pr.Points > 0 ? T["Doğru tahmin +{0} puan", pr.Points] : T["Puansız tahmin"]) : T["Tahminler kapandı"])</span>
+            </div>
+            @if (pr.Open && pr.CanPredict)
+            {
+                <form method="post" action="~/Arena/Mac/@m.Id/Tahmin" class="ar-predict-pick">
+                    @Html.AntiForgeryToken()
+                    @foreach (var e in new[] { m.Entry1!, m.Entry2! })
+                    {
+                        <button class="ar-predict-btn @(mine?.EntryId == e.Id ? "on" : "")" name="entryId" value="@e.Id" type="submit">
+                            <span class="ar-avatar" style="--h:@Hue(e.Name)">@e.Tag</span>
+                            <strong>@e.Name</strong>
+                            @if (mine?.EntryId == e.Id) { <small>✓ @T["Tahminin"]</small> }
+                        </button>
+                    }
+                </form>
+                <p class="es-muted small" style="margin:8px 0 0">@T["Maç başlayana kadar değiştirebilirsin. Puan yatırılmaz; yanlış tahmin puan kaybettirmez."]</p>
+            }
+            else if (pr.Open && Model.MeId == null)
+            {
+                <p><a href="~/Account/Login">@T["Tahmin yapmak için giriş yap."]</a></p>
+            }
+            else if (pr.Open && !pr.CanPredict && Model.IsParticipant)
+            {
+                <p class="es-muted">@T["Oynadığın maça tahmin yapamazsın."]</p>
+            }
+            @if (mine != null && !pr.Open)
+            {
+                var pick = mine.EntryId == m.Entry1Id ? m.Entry1?.Name : m.Entry2?.Name;
+                <p class="ar-predict-result @(mine.IsCorrect == true ? "ok" : mine.IsCorrect == false ? "bad" : "")">
+                    @if (mine.IsCorrect == true) { @T["Tahminin tuttu: {0}", pick ?? ""] @(mine.PointsAwarded > 0 ? " (+" + mine.PointsAwarded + ")" : "") }
+                    else if (mine.IsCorrect == false) { @T["Tahminin tutmadı: {0}", pick ?? ""] }
+                    else if (mine.Settled) { @T["Maç hükmen bittiği için tahminler geçersiz sayıldı."] }
+                    else { @T["Tahminin: {0}", pick ?? ""] }
+                </p>
+            }
+            @if (pr.Total > 0 && (mine != null || !pr.Open || !pr.CanPredict))
+            {
+                <div class="ar-predict-bar" role="img" aria-label="@T["{0} tahmin", pr.Total]">
+                    <span style="width:@(pr.Percent1)%"></span>
+                </div>
+                <div class="ar-predict-legend"><span>@m.Entry1!.Name · %@pr.Percent1</span><span class="es-muted small">@T["{0} tahmin", pr.Total]</span><span>%@(100 - pr.Percent1) · @m.Entry2!.Name</span></div>
+            }
+            else if (pr.Total > 0)
+            {
+                <p class="es-muted small" style="margin:8px 0 0">@T["{0} tahmin yapıldı; dağılım tahminini yapınca görünür.", pr.Total]</p>
+            }
+        </section>
+    }
+
     @if (phase == ArenaMatchPhase.CheckIn)
     {
         var mine = myTeam == 1 ? m.CheckIn1At : myTeam == 2 ? m.CheckIn2At : null;
@@ -216,7 +272,7 @@
         </section>
     }
 
-    <div class="ar-two">
+    <div class="ar-two @(!canReport && !(Model.IsParticipant || Model.IsStaff) ? "solo" : "")">
         <div>
             @if (canReport)
             {

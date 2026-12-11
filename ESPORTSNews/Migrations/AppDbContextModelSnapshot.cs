@@ -210,6 +210,48 @@ namespace ESPORTSNews.Migrations
                     b.ToTable("ArenaMatches");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaPrediction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EntryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Settled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("MatchId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ArenaPredictions");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaScoreReport", b =>
                 {
                     b.Property<int>("Id")
@@ -267,6 +309,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<int?>("ChampionEntryId")
                         .HasColumnType("int");
 
+                    b.Property<int>("ChampionPoints")
+                        .HasColumnType("int");
+
                     b.Property<int>("CheckInMinutes")
                         .HasColumnType("int");
 
@@ -306,6 +351,18 @@ namespace ESPORTSNews.Migrations
 
                     b.Property<int>("MaxTeams")
                         .HasColumnType("int");
+
+                    b.Property<bool>("PointsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PointsPerWin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PredictionPoints")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PredictionsEnabled")
+                        .HasColumnType("bit");
 
                     b.Property<string>("PrizeImage")
                         .HasMaxLength(80)
@@ -2167,6 +2224,25 @@ namespace ESPORTSNews.Migrations
                     b.Navigation("Tournament");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaPrediction", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Arena.ArenaMatch", "Match")
+                        .WithMany("Predictions")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaScoreReport", b =>
                 {
                     b.HasOne("ESPORTSNews.Models.Arena.ArenaMatch", "Match")
@@ -2780,6 +2856,8 @@ namespace ESPORTSNews.Migrations
 
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaMatch", b =>
                 {
+                    b.Navigation("Predictions");
+
                     b.Navigation("Reports");
 
                     b.Navigation("Vetoes");

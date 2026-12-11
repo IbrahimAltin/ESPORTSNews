@@ -35,6 +35,8 @@
                 <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · Bo@(t.BestOf) · @T["yarı final"] Bo@(t.SemiFinalBestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
                 @if (!string.IsNullOrEmpty(t.Region)) { <div><dt>@T["Sunucu / bölge"]</dt><dd>@t.Region</dd></div> }
                 <div><dt>@T["Check-in"]</dt><dd>@(t.CheckInMinutes > 0 ? T["Maç hazır olunca {0} dakika", t.CheckInMinutes] : T["Yok"])</dd></div>
+                <div><dt>@T["Sadakat puanı"]</dt><dd>@(t.PointsEnabled ? T["Galibiyet başına +{0}, şampiyonluk +{1} (takımdaki her oyuncuya)", t.PointsPerWin, t.ChampionPoints] : T["Puansız turnuva"])</dd></div>
+                @if (t.PredictionsEnabled) { <div><dt>@T["Seyirci tahminleri"]</dt><dd>@(t.PointsEnabled && t.PredictionPoints > 0 ? T["Açık: doğru tahmin +{0} puan", t.PredictionPoints] : T["Açık (puansız)"])</dd></div> }
                 @if (t.MapVeto) { <div><dt>@T["Harita havuzu"]</dt><dd>@string.Join(", ", TournamentService.PoolOf(t)) · @T["kaptanlar sırayla yasaklar ve seçer"]</dd></div> }
             </dl>
         </div>
@@ -48,7 +50,8 @@
             else
             {
                 <span class="ar-soon">⭐ @T["Ödülsüz turnuva"]</span>
-                <p class="es-muted" style="margin:0">@T["Ödül yok ama her galibiyet sadakat puanı kazandırır."]</p>
+                @if (t.PointsEnabled) { <p class="es-muted" style="margin:0">@T["Ödül yok ama her galibiyet sadakat puanı kazandırır."]</p> }
+                else { <p class="es-muted" style="margin:0">@T["Ödül ve puan yok; eğlencesine oynanan bir turnuva."]</p> }
             }
             <p class="es-muted small" style="margin:8px 0 0">@T["Katılım ücretsizdir. Para yatırma, bahis ya da puan satın alma yoktur."]</p>
         </aside>

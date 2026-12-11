@@ -53,6 +53,7 @@ namespace ESPORTSNews.Models.Arena
 
     public class ArenaMatchViewModel
     {
+        public ESPORTSNews.Services.Arena.ArenaPredictionSummary Prediction { get; set; } = new();
         public ArenaMatch Match { get; set; } = null!;
         public int TotalRounds { get; set; }
         public int? MeId { get; set; }

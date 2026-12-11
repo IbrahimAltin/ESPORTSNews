@@ -193,6 +193,7 @@ namespace ESPORTSNews.Controllers
                 vm.CaptainSide = TournamentService.IsCaptainOf(m.Entry1, user.Id) ? 1 : TournamentService.IsCaptainOf(m.Entry2, user.Id) ? 2 : 0;
                 vm.IsParticipant = (m.Entry1?.Players.Any(p => p.UserId == user.Id) ?? false) || (m.Entry2?.Players.Any(p => p.UserId == user.Id) ?? false) || vm.CaptainSide > 0;
             }
+            vm.Prediction = await _tournaments.PredictionSummaryAsync(m, user?.Id, ct);
             return View("~/Views/Arena/Match.cshtml", vm);
         }
 
@@ -239,6 +240,16 @@ namespace ESPORTSNews.Controllers
             if (user == null) return ToLogin();
             var err = await _tournaments.CheckInAsync(id, user.Id, ct);
             return Back($"/Arena/Mac/{id}", err, L.T("Check-in yapıldı. Rakip bekleniyor."));
+        }
+
+        [HttpPost("Mac/{id:int}/Tahmin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Predict(int id, int entryId, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return ToLogin();
+            var err = await _tournaments.PredictAsync(id, user.Id, entryId, ct);
+            return Back($"/Arena/Mac/{id}#tahmin", err, L.T("Tahminin kaydedildi. Maç başlayana kadar değiştirebilirsin."));
         }
 
         [HttpPost("Mac/{id:int}/Veto")]

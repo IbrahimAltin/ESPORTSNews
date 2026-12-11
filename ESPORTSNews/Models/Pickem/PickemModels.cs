@@ -43,7 +43,13 @@ namespace ESPORTSNews.Models.Pickem
         ExactScore = 1,
         StreakBonus = 2,
         CommunityComment = 3,
-        AdminAdjustment = 4
+        AdminAdjustment = 4,
+        /// <summary>Arena turnuvasında maç galibiyeti (Faz 10d).</summary>
+        ArenaWin = 5,
+        /// <summary>Arena turnuvası şampiyonluğu.</summary>
+        ArenaChampion = 6,
+        /// <summary>Arena maçında doğru seyirci tahmini.</summary>
+        ArenaPrediction = 7
     }
 
     /// <summary>

@@ -104,6 +104,21 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Veto sırasındaki takımın düşünme süresi (saniye). Süre dolunca rastgele seçilir.</summary>
         public int VetoTurnSeconds { get; set; } = 60;
 
+        /// <summary>Puanlı turnuva: galibiyet ve şampiyonluk sadakat puanı verir (yönetici belirler).</summary>
+        public bool PointsEnabled { get; set; }
+
+        /// <summary>Her maç galibiyetinde kazanan takımın her oyuncusuna (hükmen ve bay geçişlerde verilmez).</summary>
+        public int PointsPerWin { get; set; } = 10;
+
+        /// <summary>Şampiyon takımın her oyuncusuna ek puan.</summary>
+        public int ChampionPoints { get; set; } = 100;
+
+        /// <summary>Seyirci tahminleri: maçta oynamayan üyeler kazananı tahmin eder. Puan yatırılmaz, yanlış tahmin puan kaybettirmez.</summary>
+        public bool PredictionsEnabled { get; set; }
+
+        /// <summary>Doğru tahmin başına puan (yalnızca puanlı turnuvada).</summary>
+        public int PredictionPoints { get; set; } = 5;
+
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
     }
@@ -241,6 +256,30 @@ namespace ESPORTSNews.Models.Arena
 
         public List<ArenaScoreReport> Reports { get; set; } = new();
         public List<ArenaVetoStep> Vetoes { get; set; } = new();
+        public List<ArenaPrediction> Predictions { get; set; } = new();
+    }
+
+    /// <summary>Seyirci tahmini: maçta oynamayan bir üyenin kazanan tahmini. Maç başlayınca (check-in ve harita seçimi bitince) kapanır.</summary>
+    public class ArenaPrediction
+    {
+        public int Id { get; set; }
+
+        public int MatchId { get; set; }
+        public ArenaMatch Match { get; set; } = null!;
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+
+        /// <summary>Tahmin edilen kazanan kayıt.</summary>
+        public int EntryId { get; set; }
+
+        /// <summary>Sonuç: null = sonuçlanmadı ya da geçersiz (hükmen/bay), true/false = tuttu/tutmadı.</summary>
+        public bool? IsCorrect { get; set; }
+        public bool Settled { get; set; }
+        public int PointsAwarded { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
     }
 
     public enum ArenaVetoKind

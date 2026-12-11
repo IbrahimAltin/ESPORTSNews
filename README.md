@@ -199,6 +199,13 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   Maç ve turnuva sayfaları SignalR ile kendiliğinden yenilenir (yazılmakta olan form bozulmaz). Check-in, rakip hazır,
   veto sırası ve belli olan haritalar bildirim ve push olarak gider.
 
+- Turnuva puanları ve seyirci tahminleri (Faz 10d). Yönetici turnuvayı açarken puanlı ya da puansız seçer; puanlıysa
+  galibiyet başına ve şampiyonluk için verilecek sadakat puanını belirler (takımdaki her oyuncuya; hükmen ve bay
+  geçişler puan vermez). Seyirci tahminleri açıksa maçta oynamayan üyeler kazananı seçer; tahminler maç başlayınca
+  (check-in ve harita seçimi bitince) kapanır, doğru tahmin yöneticinin belirlediği puanı kazandırır. Puan yatırılmaz,
+  yanlış tahmin puan kaybettirmez; para, bahis ya da puan satın alma yoktur. Puanlar Tahmin Ligi'nin defterine yazılır,
+  liderlik tablosu ve seviyeler ortaktır. Yönetici bir sonucu değiştirirse verilen puanlar geri alınıp yeniden hesaplanır.
+
 ## Teknolojiler
 
 Proje okul projesi olarak düz bir ASP.NET MVC sitesiyle başladı; v2 ile her ihtiyaç için ayrı bir teknoloji eklendi.
@@ -390,6 +397,7 @@ User                                                       → site kullanıcıl
 | `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
 | `ArenaTournaments`, `ArenaEntries`, `ArenaEntryPlayers` | Arena turnuvaları, kayıtlı takımlar (yedek liste dahil) ve turnuva kadroları. |
 | `ArenaMatches`, `ArenaScoreReports` | Turnuva ağacındaki maçlar (tur, sıra, skor, itiraz, yönetici kararı, check-in) ve kaptanların skor bildirimleri. |
+| `ArenaPredictions` | Seyirci tahminleri: maç, üye, seçilen takım, sonuç ve verilen puan. |
 | `ArenaVetoSteps` | Harita seçimi adımları: yasak, seçim, taraf ve son harita; süre dolunca sistemin seçtikleri işaretli. |
 
 Tüm tarihler veritabanında **UTC** saklanır, sayfalarda **Türkiye saatine** çevrilerek gösterilir.
@@ -900,7 +908,8 @@ repoya dahil edilmez (`.gitignore`).
 | 10a | Arena (v0.9'a dahil): site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
 | 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
-| 10d-e | Sadakat puanı ve rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu, çift eleme / gruplar, Discord | Sırada |
+| 10d | Turnuva puanları (puanlı/puansız, galibiyet ve şampiyonluk puanı) ve seyirci tahminleri | ✅ Tamamlandı (ilk bölüm) |
+| 10d-e | Rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu, çift eleme / gruplar, Discord | Sırada |
 | 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

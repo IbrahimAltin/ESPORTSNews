@@ -34,6 +34,11 @@ namespace ESPORTSNews.Services.Arena
         public bool MapVeto { get; set; }
         public string? MapPool { get; set; }
         public int VetoTurnSeconds { get; set; } = 60;
+        public bool PointsEnabled { get; set; }
+        public int PointsPerWin { get; set; } = 10;
+        public int ChampionPoints { get; set; } = 100;
+        public bool PredictionsEnabled { get; set; }
+        public int PredictionPoints { get; set; } = 5;
     }
 
     /// <summary>
@@ -150,6 +155,11 @@ namespace ESPORTSNews.Services.Arena
             if (pool.Count > 12) return "Harita havuzunda en fazla 12 harita olabilir.";
             if (pool.Any(x => x.Length > 30)) return "Harita adı en fazla 30 karakter olabilir.";
             f.MapPool = pool.Count == 0 ? null : string.Join("\n", pool);
+            if (f.PointsPerWin < 0 || f.PointsPerWin > 1000) return "Galibiyet puanı 0-1000 arasında olmalı.";
+            if (f.ChampionPoints < 0 || f.ChampionPoints > 10000) return "Şampiyonluk puanı 0-10000 arasında olmalı.";
+            if (f.PredictionPoints < 0 || f.PredictionPoints > 500) return "Tahmin puanı 0-500 arasında olmalı.";
+            if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto)
+                return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in ya da harita seçimi açık olmalı.";
             return null;
         }
 
@@ -223,6 +233,13 @@ namespace ESPORTSNews.Services.Arena
             t.MapVeto = f.MapVeto;
             t.MapPool = f.MapPool;
             t.VetoTurnSeconds = f.VetoTurnSeconds;
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && t.PointsEnabled != f.PointsEnabled)
+                return ("Başlamış turnuvada puanlı/puansız seçimi değiştirilemez.", null);
+            t.PointsEnabled = f.PointsEnabled;
+            t.PointsPerWin = f.PointsPerWin;
+            t.ChampionPoints = f.ChampionPoints;
+            t.PredictionsEnabled = f.PredictionsEnabled;
+            t.PredictionPoints = f.PredictionPoints;
             await _db.SaveChangesAsync(ct);
             if (id != null) await ChangedAsync(t.Id, null);
             return (null, t);
@@ -546,6 +563,7 @@ namespace ESPORTSNews.Services.Arena
             m.IsForfeit = forfeit;
             m.CompletedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync(ct);
+            await SettlePointsAsync(m, ct);
 
             var next = await _db.ArenaMatches.FirstOrDefaultAsync(x => x.TournamentId == m.TournamentId && x.Round == m.Round + 1 && x.Position == m.Position / 2, ct);
             if (next == null)
@@ -555,6 +573,7 @@ namespace ESPORTSNews.Services.Arena
                 t.FinishedAt = DateTime.UtcNow;
                 t.ChampionEntryId = winnerId;
                 await _db.SaveChangesAsync(ct);
+                if (winnerId != null) await AwardChampionAsync(t, winnerId.Value, ct);
                 if (winnerId != null) await NotifyPlayersAsync(t.Id, winnerId, ArenaTournamentKindKey.Champion, t, ct);
                 return;
             }
@@ -695,7 +714,7 @@ namespace ESPORTSNews.Services.Arena
 
             if (m.Status == ArenaMatchStatus.Completed && m.WinnerEntryId != winner)
             {
-                var next = await _db.ArenaMatches.Include(x => x.Reports)
+                var next = await _db.ArenaMatches.Include(x => x.Reports).Include(x => x.Vetoes).Include(x => x.Predictions)
                     .FirstOrDefaultAsync(x => x.TournamentId == m.TournamentId && x.Round == m.Round + 1 && x.Position == m.Position / 2, ct);
                 if (next != null)
                 {
@@ -705,6 +724,10 @@ namespace ESPORTSNews.Services.Arena
                     next.Status = ArenaMatchStatus.Waiting;
                     next.ReadyAt = null;
                     next.LobbyInfo = null;
+                    next.CheckInDeadline = next.CheckIn1At = next.CheckIn2At = next.VetoDeadline = null;
+                    next.VetoDone = false;
+                    _db.ArenaVetoSteps.RemoveRange(next.Vetoes);
+                    _db.ArenaPredictions.RemoveRange(next.Predictions);
                 }
                 else
                 {
@@ -713,6 +736,7 @@ namespace ESPORTSNews.Services.Arena
                     tt.FinishedAt = null;
                     tt.ChampionEntryId = null;
                 }
+                await RevertPointsAsync(m, ct);
                 await _db.SaveChangesAsync(ct);
             }
             else if (m.Status == ArenaMatchStatus.Completed)

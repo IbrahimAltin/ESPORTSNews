@@ -55,6 +55,22 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Yeni tablo `ArenaVetoSteps`; turnuva ve maç tablolarına check-in/veto alanları (migration `ArenaCheckInVeto`).
 - 47 yeni metin 11 dile çevrildi (1117/1117).
 
+**Turnuva puanları ve seyirci tahminleri (Faz 10d, ilk bölüm)**
+- Turnuva açılırken "puanlı" ya da "puansız" seçilir (başladıktan sonra değişmez). Puanlı turnuvada yönetici galibiyet
+  başına puanı (0-1000) ve şampiyonluk puanını (0-10000) belirler; puan takımdaki her oyuncuya verilir. Hükmen ve bay
+  geçişler galibiyet puanı vermez.
+- Seyirci tahminleri: maçta oynamayan üyeler kazananı seçer, maç başlayana kadar değiştirebilir. Tahminler check-in ve
+  harita seçimi bitince kapanır (bu yüzden ikisinden biri açık olmalı). Doğru tahmin yöneticinin belirlediği puanı
+  (0-500) kazandırır; puan yatırılmaz, yanlış tahmin puan kaybettirmez. Para, bahis ya da puan satın alma yoktur.
+  Tahmin Ligi'nden engellenen üyeler tahmin yapamaz. Dağılım, üye kendi tahminini yapınca görünür.
+- Hükmen biten maçta tahminler geçersiz sayılır. Yönetici bir maçın kazananını değiştirirse galibiyet, şampiyonluk ve
+  tahmin puanları geri alınır ve yeniden hesaplanır.
+- Puanlar Tahmin Ligi defterine yeni nedenlerle yazılır (Arena galibiyeti, Arena şampiyonluğu, Arena maç tahmini);
+  liderlik tablosu ve seviyeler ortak.
+- Maçta oynamayan ziyaretçide maç sayfası tek sütun, kadrolar yan yana.
+- Yeni tablo `ArenaPredictions`; turnuvaya puan ve tahmin ayarları (migration `ArenaPointsPredictions`).
+- 30 yeni metin 11 dile çevrildi (1145/1145).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

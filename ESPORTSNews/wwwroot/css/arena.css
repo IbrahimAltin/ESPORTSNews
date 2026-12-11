@@ -282,3 +282,24 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
     .ar-maps { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .ar-flash { animation: none; } }
+
+/* ---------- Faz 10d: seyirci tahminleri ---------- */
+.ar-fieldset { border: 1px solid var(--es-border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.ar-fieldset legend { float: none; width: auto; font-size: 14px; font-weight: 700; padding: 0 6px; margin: 0; }
+.ar-predict-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.ar-predict-btn { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--es-border); background: var(--es-surface); color: var(--es-text); cursor: pointer; text-align: left; font: inherit; }
+.ar-predict-btn:hover, .ar-predict-btn:focus-visible { border-color: rgba(76, 175, 80, .55); outline: none; }
+.ar-predict-btn.on { border-color: rgba(76, 175, 80, .7); background: var(--es-green-bg); }
+.ar-predict-btn small { margin-left: auto; color: var(--es-green-2); }
+.ar-predict-bar { height: 10px; border-radius: 999px; background: rgba(145, 70, 255, .35); overflow: hidden; margin-top: 12px; }
+.ar-predict-bar span { display: block; height: 100%; background: var(--es-green); border-right: 2px solid var(--es-bg, #0f0f14); }
+.ar-predict-legend { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-top: 6px; flex-wrap: wrap; }
+.ar-predict-result { margin: 10px 0 0; font-weight: 600; }
+.ar-predict-result.ok { color: var(--es-green-2); }
+.ar-predict-result.bad { color: #ff7875; }
+@media (max-width: 560px) { .ar-predict-pick { grid-template-columns: 1fr; } }
+/* Maçta oynamayan ziyaretçi: sol sütun boş kalmasın, kadrolar yan yana. */
+.ar-two.solo { grid-template-columns: 1fr; }
+.ar-two.solo > div:first-child { display: none; }
+.ar-two.solo .ar-rosters { grid-template-columns: 1fr 1fr; }
+@media (max-width: 560px) { .ar-two.solo .ar-rosters { grid-template-columns: 1fr; } }

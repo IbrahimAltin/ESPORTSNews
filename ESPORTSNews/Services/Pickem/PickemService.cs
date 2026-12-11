@@ -402,6 +402,9 @@ namespace ESPORTSNews.Services.Pickem
             PointReason.StreakBonus => L.T("Seri bonusu"),
             PointReason.CommunityComment => L.T("Topluluk yorumu"),
             PointReason.AdminAdjustment => L.T("Yönetici düzeltmesi"),
+            PointReason.ArenaWin => L.T("Arena galibiyeti"),
+            PointReason.ArenaChampion => L.T("Arena şampiyonluğu"),
+            PointReason.ArenaPrediction => L.T("Arena maç tahmini"),
             _ => r.ToString()
         };
     }
