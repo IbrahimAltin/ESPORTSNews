@@ -552,6 +552,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `EsportsSync:CatalogTiers` | `["s","a"]` | Kataloğa alınan turnuva seviyeleri |
 | `EsportsSync:MaxCatalogTournaments` | `25` | Oyun başına katalog turunda işlenen en fazla turnuva |
 | `EsportsSync:MaxTeamLookups` | `20` | Oyun başına adıyla aranıp eşleştirilen en fazla takım |
+| `EsportsSync:PinnedTeams` | `["cs2:Aurora Gaming"]` | Maçı ya da S/A turnuvası olmasa da her katalog turunda PandaScore'dan adıyla çekilen takımlar (`oyun-slug:Takım adı`; akademi/genç takımlar elenir) |
 | `Twitch:ClientId` / `Twitch:ClientSecret` | boş (`appsettings.Local.json`) | Twitch uygulama bilgileri. Boşsa Twitch atlanır. |
 | `Kick:ClientId` / `Kick:ClientSecret` | boş (`appsettings.Local.json`) | Kick uygulama bilgileri. Boşsa Kick atlanır. |
 | `LiveStreams:Enabled` | `true` | Yayın toplayıcıyı açar/kapatır |

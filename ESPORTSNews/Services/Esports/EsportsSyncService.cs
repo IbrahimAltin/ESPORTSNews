@@ -29,6 +29,12 @@ namespace ESPORTSNews.Services.Esports
 
         /// <summary>Oyun başına katalog turunda adıyla aranıp eşleştirilecek en fazla takım.</summary>
         public int MaxTeamLookups { get; set; } = 20;
+
+        /// <summary>
+        /// Maç ya da S/A turnuva üzerinden gelmese bile her katalog turunda özel olarak çekilecek takımlar.
+        /// Biçim: "oyun-slug:Takım adı", ör. "cs2:Aurora Gaming".
+        /// </summary>
+        public List<string> PinnedTeams { get; set; } = new();
     }
 
     /// <summary>
@@ -196,8 +202,57 @@ namespace ESPORTSNews.Services.Esports
             }
             await _db.SaveChangesAsync(ct);
 
-            _logger.LogInformation("{Provider}: {Game} takım kataloğu güncellendi ({Tournaments} turnuva, {Teams} takım, {Linked} yerel takım eşleşti).",
-                provider.Provider, game.Name, tournaments.Count, teamCount, linked);
+            var pinned = await SyncPinnedTeamsAsync(provider, game, ct);
+
+            _logger.LogInformation("{Provider}: {Game} takım kataloğu güncellendi ({Tournaments} turnuva, {Teams} takım, {Linked} yerel takım eşleşti, {Pinned} özel takım).",
+                provider.Provider, game.Name, tournaments.Count, teamCount, linked, pinned);
+        }
+
+        /// <summary>Ayarlardaki "PinnedTeams" listesinde bu oyuna ait takımları adıyla bulup ekler ya da günceller.</summary>
+        private async Task<int> SyncPinnedTeamsAsync(IEsportsDataProvider provider, Game game, CancellationToken ct)
+        {
+            var names = _options.PinnedTeams
+                .Select(x => x.Split(':', 2))
+                .Where(x => x.Length == 2 && string.Equals(x[0].Trim(), game.Slug, StringComparison.OrdinalIgnoreCase))
+                .Select(x => x[1].Trim()).Where(x => x.Length > 0).ToList();
+
+            var count = 0;
+            foreach (var name in names)
+            {
+                var hit = PickTeam(await provider.SearchTeamsAsync(game, name, ct), name);
+                if (hit == null)
+                {
+                    // Sağlayıcıdaki ad farklı olabilir ("Aurora" / "Aurora Gaming"): ilk kelimeyle yeniden dene.
+                    var first = name.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+                    if (!string.Equals(first, name, StringComparison.OrdinalIgnoreCase))
+                        hit = PickTeam(await provider.SearchTeamsAsync(game, first, ct), name);
+                }
+                if (hit == null)
+                {
+                    _logger.LogWarning("{Provider}: özel takım \"{Team}\" ({Game}) bulunamadı.", provider.Provider, name, game.Name);
+                    continue;
+                }
+
+                var team = await UpsertTeamAsync(provider.Provider, game, hit, ct);
+                if (hit.Roster is { Count: > 0 })
+                    await SyncRosterAsync(provider.Provider, team, hit.Roster, ct);
+                await _db.SaveChangesAsync(ct);
+                _logger.LogInformation("{Provider}: özel takım eklendi/güncellendi: {Team} ({Game}).", provider.Provider, team.Name, game.Name);
+                count++;
+            }
+            return count;
+        }
+
+        /// <summary>Arama sonuçlarından istenen ada en uygun takımı seçer (tam ad, kısaltma, sonra en kısa benzer ad).</summary>
+        internal static ProviderTeam? PickTeam(IReadOnlyList<ProviderTeam> hits, string name)
+        {
+            var slug = Slug.From(name);
+            return hits.FirstOrDefault(h => Slug.From(h.Name) == slug)
+                ?? hits.FirstOrDefault(h => string.Equals(h.Acronym, name, StringComparison.OrdinalIgnoreCase))
+                ?? hits.Where(h => slug.StartsWith(Slug.From(h.Name)) || Slug.From(h.Name).StartsWith(slug))
+                       .Where(h => !System.Text.RegularExpressions.Regex.IsMatch(h.Name, @"\b(academy|young|junior|female|fe|women|akademi)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                       .OrderByDescending(h => h.Roster?.Count ?? 0).ThenBy(h => h.Name.Length)
+                       .FirstOrDefault();
         }
 
         // ---------- Upsert yardımcıları ----------

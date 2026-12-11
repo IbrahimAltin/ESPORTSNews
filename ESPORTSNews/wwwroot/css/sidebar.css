@@ -19,11 +19,23 @@
 .es-sidebar {
     position: sticky; top: var(--es-header-h); align-self: flex-start;
     width: var(--sb-w); flex: 0 0 auto; height: calc(100vh - var(--es-header-h));
-    overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+    overflow-y: auto; overflow-x: hidden;
     background: var(--es-bg-2); border-right: 1px solid var(--es-border);
     transition: width .22s ease;
 }
 .es-sidebar::-webkit-scrollbar { width: 6px; }
+
+/* Koyu, ince kaydırma çubuğu: yalnızca üzerine gelince görünür (Windows'taki açık renkli varsayılan çubuk yerine). */
+.es-sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    scrollbar-gutter: stable;
+}
+.es-sidebar:hover, .es-sidebar:focus-within { scrollbar-color: var(--es-surface-3) transparent; }
+.es-sidebar::-webkit-scrollbar-track { background: transparent; }
+.es-sidebar::-webkit-scrollbar-thumb { background: transparent; border-radius: 6px; }
+.es-sidebar:hover::-webkit-scrollbar-thumb { background: var(--es-surface-3); }
+.es-sidebar::-webkit-scrollbar-thumb:hover { background: var(--es-border-strong); }
 .sb-inner { padding: 8px 10px 24px; display: flex; flex-direction: column; gap: 4px; }
 
 .sb-toggle {
@@ -79,6 +91,13 @@
 .sb-tier-a { background: var(--es-green-bg); color: var(--es-green); }
 .sb-all { display: block; padding: 5px 10px 0 50px; font-size: 12.5px; color: var(--es-text-2); text-decoration: none; }
 .sb-all:hover { color: var(--es-green); }
+
+/* Üst menü: geniş ekranda sayfanın tam ortasında (logo ve sağdaki düğmelerin genişliğinden bağımsız). */
+@media (min-width: 1200px) {
+    .es-header-inner { position: relative; }
+    .es-header .es-nav { position: absolute; left: 50%; transform: translateX(-50%); flex-grow: 0 !important; }
+    .es-header .nav-search { margin-left: auto; }
+}
 
 /* Dar mod (masaüstü) */
 @media (min-width: 992px) {

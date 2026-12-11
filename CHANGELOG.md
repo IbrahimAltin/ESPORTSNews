@@ -12,6 +12,9 @@
   `GET /Sidebar` ile yalnızca kenar çubuğu yenilenir (en fazla 20 sn'de bir), skoru değişen maç vurgulanır.
 - Üst menü sadeleşti: Canlı, Haberler, Topluluk, Tahmin, İletişim. Oyunlar, Takımlar ve Turnuvalar kenar çubuğuna taşındı.
 - Yayıncı raporunda yayın saati Türkçe ondalıkla gösterilir (10,4 saat).
+- Üst menü geniş ekranlarda (1200 px ve üstü) sayfanın tam ortasında; logo ve sağdaki düğmelerin genişliği konumunu kaydırmaz.
+- Kenar çubuğunda koyu, ince kaydırma çubuğu (yalnızca üzerine gelince görünür); tarayıcının açık renkli çubuğu artık düzeni bozmuyor.
+- Özel takımlar (`EsportsSync:PinnedTeams`): maçı olmasa da PandaScore'dan adıyla çekilen takımlar. İlk olarak Aurora Gaming (CS2) eklendi.
 - README: teknolojiler bölümü genişletildi (sürüm, lisans, kullanıldığı yer ve her birinin projeye faydası), mimari
   şeması, veri modeli tabloları ve klasör yapısı güncellendi; yeni ekran görüntüleri (kenar çubuğu, canlı pano, tahmin
   ligi, yayıncı raporu, haberler).
