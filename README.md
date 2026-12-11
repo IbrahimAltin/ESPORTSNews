@@ -11,67 +11,48 @@ yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını g
 
 ## Ekran görüntüleri
 
-Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıklamaları: [docs/screenshots/IMAGES.md](docs/screenshots/IMAGES.md).
+Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım sırasıyla: [docs/screenshots/IMAGES.md](docs/screenshots/IMAGES.md)
+(35 görüntü). Görüntüler örnek (test) verisiyle alınmıştır; yönetim sayfaları gösterilmez.
 
-**Sol kenar çubuğu: canlı maçlar, takımlar, oyunlar ve turnuvalar**
+**Ana sayfa: haber şeridi, canlı maç ve anlık izleyici, solda kenar çubuğu**
 
-![Kenar çubuğu açık](docs/screenshots/kenar-cubugu-acik.png)
+![Ana sayfa](docs/screenshots/01-anasayfa.png)
 
-**Kenar çubuğu dar mod ve telefonda çekmece**
+**Canlı maç panosu**
 
-<img src="docs/screenshots/kenar-cubugu-dar.png" alt="Kenar çubuğu dar" width="600"> <img src="docs/screenshots/kenar-cubugu-mobil.png" alt="Kenar çubuğu mobil" width="220">
+![Canlı maç panosu](docs/screenshots/04-canli-pano.png)
 
-**Canlı maç panosu (React)**
+**Oyun detayı: izleyici grafiği, canlı maçlar ve popüler yayınlar**
 
-![Canlı pano](docs/screenshots/canli-pano.png)
-
-**Tahmin Ligi**
-
-![Tahmin Ligi](docs/screenshots/tahmin-ligi.png)
-
-**Haftalık yayıncı raporu**
-
-![Yayıncı raporu](docs/screenshots/yayinci-raporu.png)
-
-**Ana sayfa: canlı maçlar ve anlık izleyici**
-
-![Ana sayfa](docs/screenshots/anasayfa-canli-izleyici.png)
-
-**Ana sayfa (mobil)**
-
-<img src="docs/screenshots/anasayfa-mobil.png" alt="Ana sayfa mobil" width="390">
-
-**Oyunlar**
-
-![Oyunlar](docs/screenshots/oyunlar.png)
-
-**Oyun detayı: izleyici özeti ve popüler yayınlar**
-
-![Oyun detayı](docs/screenshots/oyun-detay-populer-yayinlar.png)
-
-**Turnuvalar: maçlar, canlı yayın bağlantıları ve toplam izleyici**
-
-![Turnuvalar](docs/screenshots/turnuvalar-canli-yayinlar.png)
+![Oyun detayı](docs/screenshots/08-oyun-detay.png)
 
 **Takım detayı: oyuncular ve teknik ekip**
 
-![Takım detayı](docs/screenshots/takim-detay-kadro.png)
+![Takım detayı](docs/screenshots/10-takim-detay.png)
 
-**Arama: sonucun neyle eşleştiği**
+**Haberler**
 
-![Arama](docs/screenshots/arama-eslesme.png)
+![Haberler](docs/screenshots/05-haberler.png)
 
-**İzleyici grafiği: oyun bazında Twitch ve Kick**
+**Topluluk konusu: anket ve yorumlar**
 
-![İzleyici grafiği](docs/screenshots/izleyici-grafigi.png)
+![Topluluk konusu](docs/screenshots/14-topluluk-konu.png)
 
-**Favori takım bildirimleri**
+**Tahmin Ligi**
 
-![Bildirimler](docs/screenshots/bildirimler.png)
+![Tahmin Ligi](docs/screenshots/16-tahmin-ligi.png)
 
-**Topluluk: editör konuları, anketler ve yorumlar**
+**Haftalık yayıncı raporu**
 
-![Topluluk konusu](docs/screenshots/topluluk-konu.png)
+![Yayıncı raporu](docs/screenshots/19-yayinci-raporu.png)
+
+**Giriş penceresi**
+
+![Giriş](docs/screenshots/22-giris.png)
+
+**Telefonda: ana sayfa, kenar çubuğu çekmecesi, canlı pano**
+
+<img src="docs/screenshots/31-mobil-anasayfa.png" alt="Ana sayfa mobil" width="260"> <img src="docs/screenshots/32-mobil-menu.png" alt="Kenar çubuğu mobil" width="260"> <img src="docs/screenshots/33-mobil-canli.png" alt="Canlı pano mobil" width="260">
 
 ## İçindekiler
 
@@ -763,7 +744,7 @@ Senkron servisi kayıtlı ve yapılandırılmış tüm sağlayıcıları sırayl
 
 ## Çok dilli site
 
-![Dil menüsü](docs/screenshots/dil-menusu.png)
+![Dil menüsü](docs/screenshots/28-dil-menusu.png)
 
 **Nasıl çalışır?**
 
@@ -809,9 +790,9 @@ yazı tipi sistemdeki CJK yazı tipine düşer (`theme.css`, `html:lang(ja|zh)`)
 sonra `dotnet run -- i18n add <kod>` boş dosyayı oluşturur, `i18n translate <kod>` doldurur. Dosya eklendiği anda dil
 menüde görünür.
 
-![Japonca ana sayfa](docs/screenshots/coklu-dil-japonca.png)
+![Japonca ana sayfa](docs/screenshots/30-japonca-anasayfa.png)
 
-![İngilizce canlı maç panosu](docs/screenshots/coklu-dil-ingilizce.png)
+![İngilizce canlı maç panosu](docs/screenshots/29-ingilizce-canli.png)
 
 ## Veri kaynakları ve lisans
 

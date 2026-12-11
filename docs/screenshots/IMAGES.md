@@ -1,395 +1,328 @@
 # Ekran görüntüleri
 
-Bu klasördeki görsellerin ne gösterdiği. Görüntüler örnek (test) verisiyle alınmıştır; izleyici grafiklerindeki
-geçmiş veriler de test için üretilmiştir.
+ESPORTSNews'in tüm herkese açık sayfaları ve özellikleri, siteyi ilk kez tanıtır gibi baştan sona. Görüntüler
+örnek (test) verisiyle alınmıştır; takım, maç, yayın ve izleyici sayıları gerçek değildir. Yönetim sayfaları
+bilerek gösterilmez.
 
 ## İçindekiler
 
-1. [Ana sayfa: canlı maçlar ve anlık izleyici](#anasayfa-canli-izleyici)
-2. [Ana sayfa (mobil)](#anasayfa-mobil)
-3. [Maç izleyici grafiği](#mac-izleyici-grafigi)
-4. [Oyunlar](#oyunlar)
-5. [Oyun detayı: izleyici özeti ve popüler yayınlar](#oyun-detay-populer-yayinlar)
-6. [Oyun izleyici grafiği](#izleyici-grafigi)
-7. [Turnuvalar: maçlar, canlı yayınlar ve toplam izleyici](#turnuvalar-canli-yayinlar)
-8. [Takım detayı: oyuncular ve teknik ekip](#takim-detay-kadro)
-9. [Takım sayfası: favorilere ekleme](#takim-favori)
-10. [Arama: sonucun neyle eşleştiği](#arama-eslesme)
-11. [Bildirimler](#bildirimler)
-12. [Topluluk](#topluluk)
-13. [Topluluk konusu: anket ve yorumlar](#topluluk-konu)
-14. [Topluluk konusu (mobil)](#topluluk-konu-mobil)
-15. [Yeni konu (moderatör)](#topluluk-yeni-konu)
-16. [Yönetim: raporlar](#yonetim-raporlar)
-17. [İletişim](#iletisim)
-18. [Yönetim: mesajlar ve editör başvuruları](#yonetim-mesajlar)
-19. [Sol kenar çubuğu (açık)](#kenar-cubugu-acik)
-20. [Sol kenar çubuğu (dar mod)](#kenar-cubugu-dar)
-21. [Kenar çubuğu (mobil çekmece)](#kenar-cubugu-mobil)
-22. [Canlı maç panosu](#canli-pano)
-23. [Tahmin Ligi](#tahmin-ligi)
-24. [Tahmin Ligi liderlik tablosu](#tahmin-liderlik)
-25. [Haftalık yayıncı raporu](#yayinci-raporu)
-26. [Haberler](#haberler)
-27. [Dil menüsü](#dil-menusu)
-28. [İngilizce canlı maç panosu](#coklu-dil-ingilizce)
-29. [Japonca ana sayfa](#coklu-dil-japonca)
-30. [Giriş sayfası](#giris)
-31. [Kayıt sayfası](#kayit)
+**Giriş: ilk bakış**
 
----
+1. [Ana sayfa](#01-anasayfa)
+2. [Ana sayfa (tam sayfa)](#02-anasayfa-tam)
+3. [Kenar çubuğu (dar mod)](#03-kenar-cubugu-dar)
+**Canlı takip**
 
-<a name="anasayfa-canli-izleyici"></a>
-## 1. Ana sayfa: canlı maçlar ve anlık izleyici
+4. [Canlı maç panosu](#04-canli-pano)
+**Haberler**
 
-Dosya: `anasayfa-canli-izleyici.png`
+5. [Haberler](#05-haberler)
+6. [Haber detayı](#06-haber-detay)
+**Oyunlar, takımlar, turnuvalar**
 
-Vitrin alanı, istatistik kartları (canlı maç, yaklaşan maç, takım ve anlık izleyici sayısı), "Şu an canlı" bölümünde
-maçlar, Twitch ve Kick yayın bağlantıları ve toplam izleyici; altında yaklaşan maçlar, son sonuçlar ve oyunlar.
+7. [Oyunlar](#07-oyunlar)
+8. [Oyun detayı](#08-oyun-detay)
+9. [Takımlar](#09-takimlar)
+10. [Takım detayı](#10-takim-detay)
+11. [Turnuvalar](#11-turnuvalar)
+12. [Arama](#12-arama)
+**Topluluk**
 
-![Ana sayfa](anasayfa-canli-izleyici.png)
+13. [Topluluk](#13-topluluk)
+14. [Topluluk konusu](#14-topluluk-konu)
+15. [Otomatik maç konusu](#15-mac-konusu)
+**Tahmin Ligi**
 
-[↑ İçindekiler](#içindekiler)
+16. [Tahmin Ligi](#16-tahmin-ligi)
+17. [Liderlik tablosu](#17-tahmin-liderlik)
+18. [Tahminlerim](#18-tahminlerim)
+**Yayıncı raporu**
 
-<a name="anasayfa-mobil"></a>
-## 2. Ana sayfa (mobil)
+19. [Haftalık yayıncı raporu](#19-yayinci-raporu)
+**Üyelik**
 
-Dosya: `anasayfa-mobil.png`
+20. [Favorilerim](#20-favoriler)
+21. [Bildirimler](#21-bildirimler)
+22. [Giriş](#22-giris)
+23. [Kayıt](#23-kayit)
+**Diğer sayfalar**
 
-Aynı sayfanın telefon görünümü: açılır menü, iki sütunlu istatistik kartları ve alt alta dizilen maç satırları.
+24. [İletişim](#24-iletisim)
+25. [Hakkında](#25-hakkinda)
+26. [Gizlilik politikası](#26-gizlilik)
+**Çok dilli site**
 
-<img src="anasayfa-mobil.png" alt="Ana sayfa mobil" width="390">
+27. [Dil menüsü](#28-dil-menusu)
+28. [İngilizce canlı maç panosu](#29-ingilizce-canli)
+29. [Japonca ana sayfa](#30-japonca-anasayfa)
+**Moderatör**
 
-[↑ İçindekiler](#içindekiler)
+30. [Yeni konu (moderatör)](#27-yeni-konu)
+**Mobil**
 
-<a name="mac-izleyici-grafigi"></a>
-## 3. Maç izleyici grafiği
+31. [Ana sayfa (mobil)](#31-mobil-anasayfa)
+32. [Kenar çubuğu (mobil çekmece)](#32-mobil-menu)
+33. [Canlı maç panosu (mobil)](#33-mobil-canli)
+34. [Topluluk konusu (mobil)](#34-mobil-topluluk-konu)
+35. [Giriş (mobil)](#35-mobil-giris)
 
-Dosya: `mac-izleyici-grafigi.png`
+## Giriş: ilk bakış
 
-Ana sayfada canlı maçın altındaki "📈 İzleyici grafiği" açıldığında: maça bağlı yayınların Twitch ve Kick kırılımlı
-izleyici geçmişi ve tepe izleyici. Sayfa, yeni veri geldiğinde kendiliğinden yenilenir (SignalR).
+<a id="01-anasayfa"></a>
+### Ana sayfa
 
-![Maç izleyici grafiği](mac-izleyici-grafigi.png)
+Sitenin ilk ekranı. Üstte en son e-spor haberleri yatay şerit halinde akar; altında karşılama alanı ve canlı maç, yaklaşan maç, takım ve anlık izleyici sayıları. Solda kenar çubuğu: canlı maçlar, takımlar, oyunlar ve turnuvalar.
 
-[↑ İçindekiler](#içindekiler)
+![Ana sayfa](01-anasayfa.png)
 
-<a name="oyunlar"></a>
-## 4. Oyunlar
+<a id="02-anasayfa-tam"></a>
+### Ana sayfa (tam sayfa)
 
-Dosya: `oyunlar.png`
+Ana sayfanın tamamı: şu an canlı maç ve Twitch/Kick yayınlarının izleyicileri, yaklaşan maçlar, son sonuçlar ve oyun listesi. Sayfa yeni veri gelince kendiliğinden yenilenir.
 
-E-sporda turnuvası olan 12 oyunluk katalog; anlık izleyici ve canlı maç sayıları, tür etiketleri ve sayfa içi arama.
+![Ana sayfa (tam sayfa)](02-anasayfa-tam.png)
 
-![Oyunlar](oyunlar.png)
+<a id="03-kenar-cubugu-dar"></a>
+### Kenar çubuğu (dar mod)
 
-[↑ İçindekiler](#içindekiler)
+Kenar çubuğu tek tıkla daraltılır; canlı maçlar takım logolarıyla, takım, oyun ve turnuvalar simgeleriyle kalır. Seçim tarayıcıda hatırlanır.
 
-<a name="oyun-detay-populer-yayinlar"></a>
-## 5. Oyun detayı: izleyici özeti ve popüler yayınlar
+![Kenar çubuğu (dar mod)](03-kenar-cubugu-dar.png)
 
-Dosya: `oyun-detay-populer-yayinlar.png`
+## Canlı takip
 
-Oyunun anlık toplam izleyicisi (platform kırılımıyla), canlı maçlar, en çok izlenen yayınlar ve yaklaşan maçlar.
+<a id="04-canli-pano"></a>
+### Canlı maç panosu
 
-![Oyun detayı](oyun-detay-populer-yayinlar.png)
+/Canli: oynanan maçlar, skorlar, toplam izleyici, Twitch/Kick dağılımı ve maça bağlı yayınlar. Oyuna göre süzülür, izleyiciye göre sıralanır; altında birazdan başlayacak maçlar geri sayımla listelenir.
 
-[↑ İçindekiler](#içindekiler)
+![Canlı maç panosu](04-canli-pano.png)
 
-<a name="izleyici-grafigi"></a>
-## 6. Oyun izleyici grafiği
+## Haberler
 
-Dosya: `izleyici-grafigi.png`
+<a id="05-haberler"></a>
+### Haberler
 
-Oyun sayfasındaki izleyici grafiği: 6 saat, 24 saat ya da 7 gün; Twitch ve Kick ayrı çizgiler. Üzerine gelince o
-andaki değerler ve toplam ipucunda görünür; "Tablo olarak göster" ile aynı veriler tablo halinde okunabilir.
+Otomatik toplanan e-spor haberleri: Türkçe başlık, kısa özet, etiketler ve kaynak. Oyuna, etikete göre süzülür ve aranır.
 
-![Oyun izleyici grafiği](izleyici-grafigi.png)
+![Haberler](05-haberler.png)
 
-[↑ İçindekiler](#içindekiler)
+<a id="06-haber-detay"></a>
+### Haber detayı
 
-<a name="turnuvalar-canli-yayinlar"></a>
-## 7. Turnuvalar: maçlar, canlı yayınlar ve toplam izleyici
+Haberin Türkçe özeti, öne çıkanlar, etiketler ve kaynağa giden bağlantı. Altta ilgili haberler.
 
-Dosya: `turnuvalar-canli-yayinlar.png`
+![Haber detayı](06-haber-detay.png)
 
-Turnuva listesi; durum ve seviye rozetleri, maçlar, canlı maçların yayın bağlantıları ve turnuvanın toplam izleyicisi.
-Oyun, durum ve metinle filtrelenebilir.
+## Oyunlar, takımlar, turnuvalar
 
-![Turnuvalar](turnuvalar-canli-yayinlar.png)
+<a id="07-oyunlar"></a>
+### Oyunlar
 
-[↑ İçindekiler](#içindekiler)
+Takip edilen 12 e-spor oyunu; canlı olanlar izleyici sayısıyla işaretlenir.
 
-<a name="takim-detay-kadro"></a>
-## 8. Takım detayı: oyuncular ve teknik ekip
+![Oyunlar](07-oyunlar.png)
 
-Dosya: `takim-detay-kadro.png`
+<a id="08-oyun-detay"></a>
+### Oyun detayı
 
-Takım başlığı, organizasyonun diğer oyunlardaki takımları, oyuncular (rol ve ülke), koç ve teknik ekip, maçlar.
+Bir oyunun anlık izleyicisi, 6 saat / 24 saat / 7 gün Twitch-Kick izleyici grafiği, canlı maçlar, popüler yayınlar, yaklaşan maçlar ve müsabakadaki takımların kadroları.
 
-![Takım detayı](takim-detay-kadro.png)
+![Oyun detayı](08-oyun-detay.png)
 
-[↑ İçindekiler](#içindekiler)
+<a id="09-takimlar"></a>
+### Takımlar
 
-<a name="takim-favori"></a>
-## 9. Takım sayfası: favorilere ekleme
+Tüm takımlar; oyuna göre süzülür ve aranır.
 
-Dosya: `takim-favori.png`
+![Takımlar](09-takimlar.png)
 
-Giriş yapmış kullanıcı için "★ Favorilerde" düğmesi ve takipçi sayısı. Üst menüde okunmamış bildirim sayısını gösteren
-zil simgesi.
+<a id="10-takim-detay"></a>
+### Takım detayı
 
-![Takım favori](takim-favori.png)
+Takımın oyuncuları, koç ve teknik ekibi, diğer oyunlardaki kadroları ve maçları. Üye girişi yapan kullanıcı takımı favorilerine ekleyebilir.
 
-[↑ İçindekiler](#içindekiler)
+![Takım detayı](10-takim-detay.png)
 
-<a name="arama-eslesme"></a>
-## 10. Arama: sonucun neyle eşleştiği
+<a id="11-turnuvalar"></a>
+### Turnuvalar
 
-Dosya: `arama-eslesme.png`
+Devam eden ve yaklaşan turnuvalar, seviyeleri (Tier), maçları, canlı yayın bağlantıları ve toplam izleyici.
 
-Birleşik arama: tür ve oyun filtreleri; takım, turnuva ve organizasyon sonuçlarının altında sonucun neyle eşleştiği
-(ör. "Takım adıyla eşleşti", "Seri adıyla eşleşti").
+![Turnuvalar](11-turnuvalar.png)
 
-![Arama](arama-eslesme.png)
+<a id="12-arama"></a>
+### Arama
 
-[↑ İçindekiler](#içindekiler)
+Takım, oyuncu, koç, turnuva ve organizasyon araması. Her sonucun altında neyle eşleştiği yazar (ör. "Oyuncu adıyla eşleşti: b1t").
 
-<a name="bildirimler"></a>
-## 11. Bildirimler
+![Arama](12-arama.png)
 
-Dosya: `bildirimler.png`
+## Topluluk
 
-Favori takımın maçı başlayınca ve bitince oluşan bildirimler, "Tümünü okundu say" düğmesi ve sağ altta anlık
-bildirim kutusu.
+<a id="13-topluluk"></a>
+### Topluluk
 
-![Bildirimler](bildirimler.png)
+Oyunlara göre topluluklar ve konular. Konuları moderatörler açar; üyeler katılır, takip eder, beğenir ve yorum yazar. Ziyaretçiler okuyabilir.
 
-[↑ İçindekiler](#içindekiler)
+![Topluluk](13-topluluk.png)
 
-<a name="topluluk"></a>
-## 12. Topluluk
+<a id="14-topluluk-konu"></a>
+### Topluluk konusu
 
-Dosya: `topluluk.png`
+Markdown içerik, anket, beğeni ve iç içe yorumlar.
 
-Topluluk akışı: Aktif / Yeni / Popüler sıralama, "Üye olduklarım" filtresi, konu arama ve editörler için "Konu aç".
-Sağda topluluklar (üye olunanlar ✓ ile) ve kurallar. Konu kartlarında topluluk, anket, sabit ve kilitli işaretleri.
+![Topluluk konusu](14-topluluk-konu.png)
 
-![Topluluk](topluluk.png)
+<a id="15-mac-konusu"></a>
+### Otomatik maç konusu
 
-[↑ İçindekiler](#içindekiler)
+Önemli maçlar için başlamadan önce kendiliğinden açılan tartışma konusu; maç bitince sonuç eklenir.
 
-<a name="topluluk-konu"></a>
-## 13. Topluluk konusu: anket ve yorumlar
+![Otomatik maç konusu](15-mac-konusu.png)
 
-Dosya: `topluluk-konu.png`
+## Tahmin Ligi
 
-Editörün açtığı konu: Markdown içerik, takım etiketi, anket sonuçları (verilen oy ✓ ile), beğen / takip et / bildir
-düğmeleri; altında yorumlar ve tek seviye yanıtlar. Yorumdaki küfür yıldızlanmıştır.
+<a id="16-tahmin-ligi"></a>
+### Tahmin Ligi
 
-![Topluluk konusu](topluluk-konu.png)
+Maç başlamadan kazananı ve istenirse seri skorunu tahmin et, sadakat puanı kazan. Sağda puan, seviye, seri ve haftanın liderleri. Para yatırma, puan satın alma ya da bahis yoktur.
 
-[↑ İçindekiler](#içindekiler)
+![Tahmin Ligi](16-tahmin-ligi.png)
 
-<a name="topluluk-konu-mobil"></a>
-## 14. Topluluk konusu (mobil)
+<a id="17-tahmin-liderlik"></a>
+### Liderlik tablosu
 
-Dosya: `topluluk-konu-mobil.png`
+Haftalık, aylık ve tüm zamanlar sıralaması.
 
-Aynı konunun telefon görünümü.
+![Liderlik tablosu](17-tahmin-liderlik.png)
 
-<img src="topluluk-konu-mobil.png" alt="Topluluk konusu mobil" width="390">
+<a id="18-tahminlerim"></a>
+### Tahminlerim
 
-[↑ İçindekiler](#içindekiler)
+Üyenin puanı, isabet oranı, serisi, rozetleri, son tahminleri ve puan hareketleri.
 
-<a name="topluluk-yeni-konu"></a>
-## 15. Yeni konu (moderatör)
+![Tahminlerim](18-tahminlerim.png)
 
-Dosya: `topluluk-yeni-konu.png`
+## Yayıncı raporu
 
-Yalnızca Moderatör (editör seviyesi) ve üstü rollerin açabildiği form: topluluk, başlık, Markdown içerik, takım / turnuva / maç etiketleri
-ve isteğe bağlı anket (seçenekler ve kapanış zamanı).
+<a id="19-yayinci-raporu"></a>
+### Haftalık yayıncı raporu
 
-![Yeni konu](topluluk-yeni-konu.png)
+Seçilen dildeki Twitch ve Kick yayıncılarının haftalık izleyici-saat, tepe izleyici ve oyun dağılımı. Dil tarayıcıdan ya da izin verilirse konumdan seçilir; konum kaydedilmez.
 
-[↑ İçindekiler](#içindekiler)
+![Haftalık yayıncı raporu](19-yayinci-raporu.png)
 
-<a name="yonetim-raporlar"></a>
-## 16. Yönetim: raporlar
+## Üyelik
 
-Dosya: `yonetim-raporlar.png`
+<a id="20-favoriler"></a>
+### Favorilerim
 
-Admin paneli: açık raporlar, bildiren üye ve neden; "Gizle ve kapat" ya da "Sorun yok, reddet". Üyeler sekmesinde
-susturma; Süper Admin ayrıca rol verir ve Topluluklar sekmesinde yeni topluluk açar.
+Favori takımların canlı, yaklaşan ve biten maçları.
 
-![Yönetim raporlar](yonetim-raporlar.png)
+![Favorilerim](20-favoriler.png)
 
-[↑ İçindekiler](#içindekiler)
+<a id="21-bildirimler"></a>
+### Bildirimler
 
-<a name="iletisim"></a>
-## 17. İletişim
+Maç başladı/bitti, tahmin sonucu, hatırlatma ve yanıt bildirimleri. Telefona ya da bilgisayara anlık bildirim (Web Push) açılabilir.
 
-Dosya: `iletisim.png`
+![Bildirimler](21-bildirimler.png)
 
-`/Contact` sayfası: konu seçimi (genel soru, veri düzeltme, iş birliği, reklam, medya, API, hata bildirimi, editör
-başvurusu), ad, e-posta, konu başlığı ve mesaj; yanda yardım konuları ve "Topluluk editörü olun" kartı. Editör
-başvurusunda oyunlar, deneyim ve örnek bağlantı alanları açılır (giriş gerekir).
+<a id="22-giris"></a>
+### Giriş
 
-![İletişim](iletisim.png)
+Giriş penceresi sayfanın önünde, ortada açılır; arkası bulanıklaşır. E-posta, kullanıcı adı ya da telefonla giriş yapılır.
 
-[↑ İçindekiler](#içindekiler)
+![Giriş](22-giris.png)
 
-<a name="yonetim-mesajlar"></a>
-## 18. Yönetim: mesajlar ve editör başvuruları
+<a id="23-kayit"></a>
+### Kayıt
 
-Dosya: `yonetim-mesajlar.png`
+Kayıt formu aynı pencerede açılır: alan bazında hata mesajları, şifre gücü göstergesi, yaş onayı.
 
-İletişim mesajları ve editör başvuruları türe ve duruma göre süzülür. Adminler "İncelemeye al", "Reddet" ya da
-"Yanıtlandı, kapat" der ve iç not ekler; başvuruyu "Onayla, Moderatör yap" ile onaylamak Süper Admine aittir.
+![Kayıt](23-kayit.png)
 
-![Yönetim mesajlar](yonetim-mesajlar.png)
+## Diğer sayfalar
 
-[↑ İçindekiler](#içindekiler)
+<a id="24-iletisim"></a>
+### İletişim
 
-<a name="kenar-cubugu-acik"></a>
-## 19. Sol kenar çubuğu (açık)
+Öneri, hata bildirimi, iş birliği ve editör başvurusu formu.
 
-Dosya: `kenar-cubugu-acik.png`
+![İletişim](24-iletisim.png)
 
-Her sayfanın solunda: **Canlı** başlığı altında oynanan maçlar iki takım logosu karşılıklı, altında küçük takım adları, skor, oyun ve izleyici. **Takımlar** (son 90 günün turnuva seviyesine göre ağırlıklı galibiyetleriyle ilk 3; kırmızı nokta: şu an maçta), **Oyunlar** (anlık izleyiciye göre ilk 3) ve **Turnuvalar** (devam edenler, canlı ve S/A seviye önce; seviye rozeti) bölümlerinde "Tümünü göster". Üst menü sadeleşti: Canlı, Haberler, Topluluk, Tahmin, İletişim.
+<a id="25-hakkinda"></a>
+### Hakkında
 
-![Sol kenar çubuğu (açık)](kenar-cubugu-acik.png)
+Proje ve kurucusu hakkında.
 
-[↑ İçindekiler](#içindekiler)
+![Hakkında](25-hakkinda.png)
 
-<a name="kenar-cubugu-dar"></a>
-## 20. Sol kenar çubuğu (dar mod)
+<a id="26-gizlilik"></a>
+### Gizlilik politikası
 
-Dosya: `kenar-cubugu-dar.png`
+Toplanan veriler, çerezler, saklama süreleri ve KVKK hakları.
 
-"Daralt" düğmesiyle yalnızca simgeler ve logolar kalır; canlı maçlar "logo – logo" olarak görünür, adlar fareyle üzerine gelince ipucunda. Tercih tarayıcıda hatırlanır.
+![Gizlilik politikası](26-gizlilik.png)
 
-![Sol kenar çubuğu (dar mod)](kenar-cubugu-dar.png)
+## Çok dilli site
 
-[↑ İçindekiler](#içindekiler)
+<a id="28-dil-menusu"></a>
+### Dil menüsü
 
-<a name="kenar-cubugu-mobil"></a>
-## 21. Kenar çubuğu (mobil çekmece)
+Site 11 dilde: Türkçe, İngilizce, Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince.
 
-Dosya: `kenar-cubugu-mobil.png`
+![Dil menüsü](28-dil-menusu.png)
 
-Telefonda üst menüdeki düğmeyle soldan açılır; arka plana dokunmak, Esc ya da bir bağlantı onu kapatır.
+<a id="29-ingilizce-canli"></a>
+### İngilizce canlı maç panosu
 
-![Kenar çubuğu (mobil çekmece)](kenar-cubugu-mobil.png)
+/en/Canli
 
-[↑ İçindekiler](#içindekiler)
+![İngilizce canlı maç panosu](29-ingilizce-canli.png)
 
-<a name="canli-pano"></a>
-## 22. Canlı maç panosu
+<a id="30-japonca-anasayfa"></a>
+### Japonca ana sayfa
 
-Dosya: `canli-pano.png`
+/ja/
 
-`/Canli` (React adacığı): canlı maç, toplam izleyici ve yaklaşan maç sayaçları, oyun filtresi, sıralama, maç başına Twitch/Kick dağılım çubuğu ve kanallar, açılır izleyici grafiği, "Birazdan başlıyor" listesinde geri sayım.
+![Japonca ana sayfa](30-japonca-anasayfa.png)
 
-![Canlı maç panosu](canli-pano.png)
+## Moderatör
 
-[↑ İçindekiler](#içindekiler)
+<a id="27-yeni-konu"></a>
+### Yeni konu (moderatör)
 
-<a name="tahmin-ligi"></a>
-## 23. Tahmin Ligi
+Moderatörün konu açma formu: topluluk, Markdown içerik, takım/turnuva/maç etiketi ve isteğe bağlı anket.
 
-Dosya: `tahmin-ligi.png`
+![Yeni konu (moderatör)](27-yeni-konu.png)
 
-`/Tahmin`: tahmine açık maçlar, takım seçimi ve seri skoru, kapanışa kalan süre; sağda sadakat puanı, seviye, seri, haftanın liderleri ve kurallar (para yatırma ya da bahis yok).
+## Mobil
 
-![Tahmin Ligi](tahmin-ligi.png)
+<a id="31-mobil-anasayfa"></a>
+### Ana sayfa (mobil)
 
-[↑ İçindekiler](#içindekiler)
+<img src="31-mobil-anasayfa.png" alt="Ana sayfa (mobil)" width="390">
 
-<a name="tahmin-liderlik"></a>
-## 24. Tahmin Ligi liderlik tablosu
+<a id="32-mobil-menu"></a>
+### Kenar çubuğu (mobil çekmece)
 
-Dosya: `tahmin-liderlik.png`
+Telefonda kenar çubuğu soldan açılan çekmecedir.
 
-`/Tahmin/Liderlik`: haftalık, aylık ve tüm zamanlar sıralaması.
+<img src="32-mobil-menu.png" alt="Kenar çubuğu (mobil çekmece)" width="390">
 
-![Tahmin Ligi liderlik tablosu](tahmin-liderlik.png)
+<a id="33-mobil-canli"></a>
+### Canlı maç panosu (mobil)
 
-[↑ İçindekiler](#içindekiler)
+<img src="33-mobil-canli.png" alt="Canlı maç panosu (mobil)" width="390">
 
-<a name="yayinci-raporu"></a>
-## 25. Haftalık yayıncı raporu
+<a id="34-mobil-topluluk-konu"></a>
+### Topluluk konusu (mobil)
 
-Dosya: `yayinci-raporu.png`
+<img src="34-mobil-topluluk-konu.png" alt="Topluluk konusu (mobil)" width="390">
 
-`/Rapor`: seçilen dilde son 7 günün izleyici-saat, tepe izleyici, yayıncı ve yayın saati özeti; en çok izlenen yayıncılar ve oyunlara göre dağılım. Dil konum izni ya da tarayıcı diliyle otomatik seçilir.
+<a id="35-mobil-giris"></a>
+### Giriş (mobil)
 
-![Haftalık yayıncı raporu](yayinci-raporu.png)
-
-[↑ İçindekiler](#içindekiler)
-
-<a name="haberler"></a>
-## 26. Haberler
-
-Dosya: `haberler.png`
-
-`/News`: RSS akışlarından toplanıp Claude ile Türkçe özetlenen haberler; oyun, etiket ve arama filtresi.
-
-![Haberler](haberler.png)
-
-[↑ İçindekiler](#içindekiler)
-
-<a name="dil-menusu"></a>
-## 27. Dil menüsü
-
-Dosya: `dil-menusu.png`
-
-Üst menüdeki dil seçici (11 dil). Seçim bir yıl hatırlanır; seçim yoksa dil tarayıcının dilinden otomatik belirlenir.
-
-![Dil menüsü](dil-menusu.png)
-
-[↑ İçindekiler](#içindekiler)
-
-<a name="coklu-dil-ingilizce"></a>
-## 28. İngilizce canlı maç panosu
-
-Dosya: `coklu-dil-ingilizce.png`
-
-`/en/Canli`: sitenin İngilizce sürümü. Menü, kenar çubuğu, React adacığı ve tarih/sayı biçimleri seçilen dilde.
-
-![İngilizce canlı maç panosu](coklu-dil-ingilizce.png)
-
-[↑ İçindekiler](#içindekiler)
-
-<a name="coklu-dil-japonca"></a>
-## 29. Japonca ana sayfa
-
-Dosya: `coklu-dil-japonca.png`
-
-`/ja/`: sitenin Japonca sürümü. Japonca ve Çince sayfalarda yazı tipi sistemdeki CJK yazı tipine düşer.
-
-![Japonca ana sayfa](coklu-dil-japonca.png)
-
-[↑ İçindekiler](#içindekiler)
-
-<a name="giris"></a>
-## 30. Giriş sayfası
-
-Dosya: `giris.png`
-
-Menüden açılan giriş penceresi: bulunulan sayfanın önünde, tam ortada; arka plan bulanık. E-posta, kullanıcı adı ya da telefonla giriş.
-
-![Giriş sayfası](giris.png)
-
-[↑ İçindekiler](#içindekiler)
-
-<a name="kayit"></a>
-## 31. Kayıt sayfası
-
-Dosya: `kayit.png`
-
-Alan alan doğrulama, şifre gücü göstergesi ve şifre göster/gizle. Telefon numarası yalnızca özet olarak saklanır.
-
-![Kayıt sayfası](kayit.png)
-
-[↑ İçindekiler](#içindekiler)
+<img src="35-mobil-giris.png" alt="Giriş (mobil)" width="390">

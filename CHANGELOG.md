@@ -2,6 +2,11 @@
 
 ## Yayınlanmamış
 
+**Ekran görüntüleri baştan alındı**
+- Eski görsellerin hepsi kaldırıldı; tüm herkese açık sayfalar ve özellikler siteyi ilk kez tanıtır gibi sırayla
+  yeniden çekildi (35 görüntü, masaüstü ve telefon). `docs/screenshots/IMAGES.md` ve README bölümü yeniden yazıldı.
+  Yönetim sayfaları gösterilmez.
+
 **Giriş ve kayıt yenilendi, telefon numaraları özetleniyor**
 - Giriş ve kayıt bulunulan sayfadan çıkmadan, her şeyin önünde ve ekranın tam ortasında açılan bir pencerede; arka plan
   bulanıklaşır. Esc, × ya da pencere dışına tıklama kapatır; form hatalarında pencere açık kalır. Adres doğrudan
