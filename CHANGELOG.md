@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+Sürüm numaraları 12 Aralık 2026'da yeniden düzenlendi: canlıya çıkış v1.0 olacak, öncesi 0.x. Eski etiketler:
+v1.0 → v0.01, v2.0 → v0.2, v2.1 → v0.3, v2.2 → v0.4, v2.4 → v0.5, v2.5 → v0.6. Faz 10 ve Faz 11 (topluluk
+turnuvaları ve etkinlikler) v0.9 olarak, canlıya çıkıştan önceki son sürüm olacak.
+
 ## Yayınlanmamış
 
 **Arena: takımlar ve takım bul (Faz 10a)**
@@ -13,6 +17,8 @@
 - Davet, istek, kabul/ret, çıkarma ve dağıtma bildirimleri üyenin dilinde, push ile de gider.
 - Yeni tablolar: `Squads`, `SquadMembers`, `SquadInvites`, `GameAccounts`, `LfgPosts` (migration `Arena`).
 - 190 yeni metin 11 dile çevrildi (916/916).
+
+## v0.7 (2026-12-11): Haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 6-9c)
 
 **Ekran görüntüleri baştan alındı**
 - Eski görsellerin hepsi kaldırıldı; tüm herkese açık sayfalar ve özellikler siteyi ilk kez tanıtır gibi sırayla
@@ -132,7 +138,7 @@
 - Migration: `RemoveLiquipedia` (Teams.LiquipediaSyncedAt kaldırıldı; Liquipedia'dan gelmiş kadro kayıtları,
   eşleştirmeler ve yalnızca Liquipedia'dan gelmiş kişiler silinir).
 
-## v2.5 (2026-12-09): Topluluk, güvenli roller ve iletişim (Faz 5)
+## v0.6 (2026-12-09): Topluluk, güvenli roller ve iletişim (Faz 5)
 
 **Roller ve güvenlik**
 - Rol sırası: Üye < Moderatör (editör seviyesi, konu ve anket açar) < Admin (raporlar, mesajlar, başvurular,
@@ -169,7 +175,7 @@
   PollOptions, PollVotes, Reports; Users'a Role ve MutedUntil).
 - 5 yeni ekran görüntüsü (`docs/screenshots/IMAGES.md`, 12-16).
 
-## v2.4 (2026-12-09): Canlı güncelleme, izleyici grafikleri, favoriler ve bildirimler (Faz 4)
+## v0.5 (2026-12-09): Canlı güncelleme, izleyici grafikleri, favoriler ve bildirimler (Faz 4)
 
 **Faz 4: Canlılık**
 - SignalR (`/hubs/live`): maç senkronu ve yayın toplayıcı her turdan sonra `liveUpdated` gönderir; ana sayfa,
@@ -196,7 +202,7 @@
 - Takım kataloğu: S/A seviye turnuvalardaki tüm takımlar kadrolarıyla ekleniyor (ör. son maçlarda görünmeyen büyük
   takımlar). Hiçbir kaynağa bağlı olmayan yerel takımlar adıyla aranıp eşleştiriliyor ve kadroları geliyor.
 
-## v2.2 (2026-12-09): Liquipedia kadroları ve birleşik arama (Faz 3)
+## v0.4 (2026-12-09): Liquipedia kadroları ve birleşik arama (Faz 3)
 
 **Liquipedia entegrasyonu**
 - LiquipediaDB v3 (`/team`, `/squadplayer`) ile oyuncu, yedek, koç, yardımcı koç, analist ve menajer bilgisi.
@@ -216,7 +222,7 @@
   Turnuva ve maçların tamamı gerçek veri kaynaklarından geliyor.
 - Migration `LiquipediaRosters` (`Teams.LiquipediaSyncedAt`).
 
-## v2.1 (2026-12-08): Twitch ve Kick canlı izleyici sayıları
+## v0.3 (2026-12-08): Twitch ve Kick canlı izleyici sayıları
 
 **Canlı yayın toplayıcı**
 - Twitch Helix ve Kick Public API entegrasyonu (uygulama token'ı ile, kullanıcı girişi gerekmez).
@@ -239,7 +245,7 @@
 - Migration `LiveStreamViewers`: `Streams` tablosuna oyun, başlık bağlama türü, görsel ve başlangıç zamanı alanları,
   yeni `GameViewerSnapshots` tablosu.
 
-## v2.0 (2026-12-08): Üniversite projesinden ticari ürüne geçiş
+## v0.2 (2026-12-08): Üniversite projesinden ticari ürüne geçiş
 
 ESPORTSNews, üniversite web programlama projesi olarak geliştirilen v1.x sürümünden sonra ticari bir ürüne
 dönüştürülmeye başlanmıştır. Bu sürüm, gerçek veriyle çalışan ve büyüyebilen bir platformun temelini atar.
@@ -263,10 +269,10 @@ dönüştürülmeye başlanmıştır. Bu sürüm, gerçek veriyle çalışan ve 
 - Oyun ve takım detay sayfaları.
 - `/api/v1` REST API.
 
-**Sıradaki adımlar:** Twitch ve Kick canlı yayın toplayıcı ve izleyici toplamları (Faz 2, v2.1'de geldi), Liquipedia ile koç ve
+**Sıradaki adımlar:** Twitch ve Kick canlı yayın toplayıcı ve izleyici toplamları (Faz 2, v0.3'te geldi), Liquipedia ile koç ve
 kadro geçmişi, gelişmiş arama (Faz 3).
 
-## v1.0: Üniversite projesi final sürümü
+## v0.01: Üniversite projesi final sürümü
 
 - Oyunlar, Takımlar, Turnuvalar, Hakkında ve Gizlilik sayfaları (statik içerik).
 - Kullanıcı kaydı, girişi ve oturum yönetimi.

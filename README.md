@@ -4,9 +4,10 @@ E-spor dünyasını tek platformdan takip etmek için geliştirilen ASP.NET Core
 kadrolar, turnuvalar ve maçlar tek yerde toplanır. Twitch ve Kick'teki canlı turnuva yayınlarına
 yönlendirir ve maç, oyun ve platform bazında anlık izleyici toplamlarını gösterir.
 
-> **v2.0:** Proje bir üniversite web programlama projesi olarak başladı (v1.x). v2.0 ile birlikte ticari bir
-> ürüne dönüşüm süreci başlamıştır: gerçek veri kaynakları, genişletilebilir veri modeli, API ve güvenlik
-> iyileştirmeleri eklenmiştir. Ticari yayına geçmeden önce veri kaynaklarının lisans koşulları gözden geçirilmelidir
+> **Sürüm:** Proje bir üniversite web programlama projesi olarak başladı (v0.01). v0.2 ile birlikte ticari bir
+> ürüne dönüşüm süreci başladı: gerçek veri kaynakları, genişletilebilir veri modeli, API ve güvenlik
+> iyileştirmeleri eklendi. Güncel sürüm v0.7; topluluk turnuvaları ve etkinliklerle v0.9, canlıya çıkışla v1.0
+> olacak. Ticari yayına geçmeden önce veri kaynaklarının lisans koşulları gözden geçirilmelidir
 > (bkz. [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)).
 
 ## Ekran görüntüleri
@@ -817,7 +818,7 @@ menüde görünür.
 | Kaynak | Durum | Not |
 |---|---|---|
 | PandaScore | Kullanılıyor | Ücretsiz plan: fikstür, sonuç, takım ve oyuncu bilgisi, 1.000 istek/saat. Canlı skor ve detaylı istatistik ücretli. |
-| Liquipedia | Kullanılmıyor | Liquipedia kullanılmasından vazgeçildi (v2.6); entegrasyon kaldırıldı, veri çekilmez. |
+| Liquipedia | Kullanılmıyor | Liquipedia kullanılmasından vazgeçildi (v0.7); entegrasyon kaldırıldı, veri çekilmez. |
 | Twitch Helix | Faz 2 | `Get Streams` ile oyun bazında canlı yayın ve izleyici sayısı. Uygulama kaydı gerekir. |
 | Kick Public API | Faz 2 | `/public/v2/livestreams` ile kategori bazında canlı yayınlar. Uygulama kaydı gerekir. |
 | E-spor haber RSS akışları | Kullanılıyor | Dot Esports, Esports Insider, Dexerto, Esports.gg (ayardan değiştirilebilir). Yalnızca başlık, kısa metin ve bağlantı okunur; tam metin saklanmaz, her haber kaynağına bağlanır. |
@@ -856,7 +857,7 @@ repoya dahil edilmez (`.gitignore`).
 | 0 | Şifre hash'leme, yapılandırma temizliği, Swagger | ✅ Tamamlandı |
 | 1 | Veri modeli, PandaScore senkronu, veritabanına bağlı sayfalar ve API | ✅ Tamamlandı |
 | 2 | Twitch + Kick canlı yayın toplayıcı, maç eşleştirme, izleyici toplamı, "Şu an canlı" bölümü | ✅ Tamamlandı |
-| 3 | Birleşik arama sayfası ve API, örnek verinin temizlenmesi (Liquipedia entegrasyonu v2.6'da kaldırıldı) | ✅ Tamamlandı |
+| 3 | Birleşik arama sayfası ve API, örnek verinin temizlenmesi (Liquipedia entegrasyonu v0.7'de kaldırıldı) | ✅ Tamamlandı |
 | 4 | SignalR canlı güncelleme, izleyici grafikleri, favori takımlar ve bildirimler | ✅ Tamamlandı |
 | 5 | Topluluk: editör konuları, üye takibi ve yorumları, anket ve oylamalar, moderasyon | ✅ Tamamlandı |
 | 6 | Animasyon ve UX cilası: sayfa geçişleri, beliren kartlar, iskelet yükleyiciler, sayaçlar | ✅ Tamamlandı |
@@ -867,10 +868,10 @@ repoya dahil edilmez (`.gitignore`).
 | 9c | Çok dilli site: altyapı, Türkçe ve İngilizce | ✅ Tamamlandı |
 | 9c-2 | Diğer diller: Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince | ✅ Tamamlandı |
 | 9c-3 | Çok dilli haber özetleri (Claude API anahtarı girilince) | Sırada |
-| 10a | Arena: site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
+| 10a | Arena (v0.9'a dahil): site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
 | 10b-e | Topluluk turnuvaları: kayıt, turnuva ağacı, maç sayfası, check-in, harita seçimi, sadakat puanı | Sırada |
 | 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
-| 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
+| 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 
 ## Sorun giderme
 
@@ -886,7 +887,7 @@ repoya dahil edilmez (`.gitignore`).
 | "Kategori bulunamadı" uyarısı | Twitch/Kick'teki kategori adı farklı. `LiveStreams:Categories` altında adı düzeltin ya da `Games` tablosuna kimliği elle yazın. |
 | Bir yayın yanlış maça bağlandı ya da bağlanmadı | Başlık eşleştirmesi takım adı, kısaltma ve `SearchAliases` alanını kullanır. Takımın takma adlarını ekleyin. |
 | Koç bölümleri boş | PandaScore'un ücretsiz planı koç ve teknik ekip bilgisi vermiyor. |
-| Eski 2024 örnek turnuvaları görünüyor | v2.2 ile açılışta otomatik silinir. Production'da `Database:MigrateOnStartup` açık olmalı. |
+| Eski 2024 örnek turnuvaları görünüyor | v0.4 ile açılışta otomatik silinir. Production'da `Database:MigrateOnStartup` açık olmalı. |
 | Takım logoları görünmüyor | Logo harici bir adresten geliyor ve erişilemiyor; sayfa otomatik olarak yer tutucu gösterir. |
 | Eski hesapla giriş yapılamıyor | Şifre büyük/küçük harf duyarlıdır. Sorun sürerse `Users` tablosundaki kaydı kontrol edin. |
 
