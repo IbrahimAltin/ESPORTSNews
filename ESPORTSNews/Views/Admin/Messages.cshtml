@@ -5,7 +5,7 @@
     var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
     string Link(ContactType? t, ContactStatus? s) => "/Admin/Messages" + (t != null || s != null ? "?" : "")
         + (t != null ? "type=" + t : "") + (t != null && s != null ? "&" : "") + (s != null ? "status=" + s : "");
-    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
 }
 <div class="es-main es-section">
     <partial name="_AdminNav" model="Model" />
@@ -64,7 +64,7 @@
             {
                 <div class="es-muted cm-msg-review">@(m.ReviewedBy?.Username ?? "—") · @TimeZoneInfo.ConvertTimeFromUtc(m.ReviewedAt.Value, tz).ToString("dd.MM.yyyy HH:mm")@(string.IsNullOrEmpty(m.ReviewNote) ? "" : ": " + m.ReviewNote)</div>
             }
-            <form method="post" action="/Admin/Review" class="cm-row-form">
+            <form method="post" action="~/Admin/Review" class="cm-row-form">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="id" value="@m.Id" />
                 <input type="hidden" name="returnUrl" value="@returnUrl" />

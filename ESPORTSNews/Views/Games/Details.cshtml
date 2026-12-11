@@ -1,15 +1,15 @@
 @model ESPORTSNews.Models.Esports.GameDetailsViewModel
 @using ESPORTSNews.Models.Esports
 @using System.Globalization
-@{ var tr = new CultureInfo("tr-TR"); }
+@{ var tr = System.Globalization.CultureInfo.CurrentCulture; }
 
 <div class="es-main es-section">
     <h1 class="es-heading">@Model.Game.Name</h1>
     @if (Model.Viewers != null)
     {
         <div class="es-viewers">
-            <span class="total">👁 @Model.Viewers.Total.ToString("N0", tr) anlık izleyici</span>
-            <span class="es-muted">@Model.Viewers.StreamCount.ToString("N0", tr) canlı yayın</span>
+            <span class="total">👁 @T["{0:N0} anlık izleyici", Model.Viewers.Total]</span>
+            <span class="es-muted">@T["{0:N0} canlı yayın", Model.Viewers.StreamCount]</span>
             @foreach (var p in Model.Viewers.ByPlatform.OrderByDescending(x => x.Value))
             {
                 <span class="es-platform @p.Key.ToString().ToLowerInvariant()">@p.Key @p.Value.ToString("N0", tr)</span>
@@ -17,24 +17,24 @@
         </div>
     }
     <div class="es-chips">
-        <a class="es-chip" asp-controller="Teams" asp-action="Index" asp-route-game="@Model.Game.Slug">Tüm @Model.Game.Name takımları</a>
-        <a class="es-chip" asp-controller="Tournament" asp-action="Index" asp-route-game="@Model.Game.Slug">Turnuvalar</a>
+        <a class="es-chip" asp-controller="Teams" asp-action="Index" asp-route-game="@Model.Game.Slug">@T["Tüm {0} takımları", Model.Game.Name]</a>
+        <a class="es-chip" asp-controller="Tournament" asp-action="Index" asp-route-game="@Model.Game.Slug">@T["Turnuvalar"]</a>
     </div>
 
     <div class="es-section-head">
-        <h2 class="es-subheading">İzleyici grafiği</h2>
-        <div class="es-range" role="group" aria-label="Zaman aralığı">
-            <button type="button" data-hours="6">6 saat</button>
-            <button type="button" data-hours="24" class="on">24 saat</button>
-            <button type="button" data-hours="168">7 gün</button>
+        <h2 class="es-subheading">@T["İzleyici grafiği"]</h2>
+        <div class="es-range" role="group" aria-label="@T["Zaman aralığı"]">
+            <button type="button" data-hours="6">@T["6 saat"]</button>
+            <button type="button" data-hours="24" class="on">@T["24 saat"]</button>
+            <button type="button" data-hours="168">@T["7 gün"]</button>
         </div>
     </div>
-    <div id="game-viewer-chart" class="es-chart"><div class="es-skel" style="height:220px" role="status" aria-label="Yükleniyor"></div></div>
+    <div id="game-viewer-chart" class="es-chart"><div class="es-skel" style="height:220px" role="status" aria-label="@T["Yükleniyor"]"></div></div>
 
-    <h2 class="es-subheading"><span class="es-live">●</span> Canlı maçlar</h2>
+    <h2 class="es-subheading"><span class="es-live">●</span> @T["Canlı maçlar"]</h2>
     @if (Model.LiveMatches.Count == 0)
     {
-        <div class="es-empty">Şu an canlı maç yok.</div>
+        <div class="es-empty">@T["Şu an canlı maç yok."]</div>
     }
     @foreach (var m in Model.LiveMatches)
     {
@@ -44,7 +44,7 @@
 
     @if (Model.TopStreams.Count > 0)
     {
-        <h2 class="es-subheading">Popüler yayınlar</h2>
+        <h2 class="es-subheading">@T["Popüler yayınlar"]</h2>
         <div class="es-stream-grid">
             @foreach (var s in Model.TopStreams)
             {
@@ -54,7 +54,7 @@
                         {
                             <img src="@s.ThumbnailUrl" alt="" loading="lazy" onerror="this.remove()" />
                         }
-                        <span class="es-live-dot">● CANLI</span>
+                        <span class="es-live-dot">@T["● CANLI"]</span>
                     </div>
                     <div class="body">
                         <div class="name">@(s.DisplayName ?? s.Channel) <span class="es-muted">· @s.Platform@(string.IsNullOrEmpty(s.Language) ? "" : $" · {s.Language.ToUpperInvariant()}")</span></div>
@@ -66,10 +66,10 @@
         </div>
     }
 
-    <h2 class="es-subheading">Yaklaşan maçlar</h2>
+    <h2 class="es-subheading">@T["Yaklaşan maçlar"]</h2>
     @if (Model.UpcomingMatches.Count == 0)
     {
-        <div class="es-empty">Yaklaşan maç bilgisi yok.</div>
+        <div class="es-empty">@T["Yaklaşan maç bilgisi yok."]</div>
     }
     @foreach (var m in Model.UpcomingMatches)
     {
@@ -77,10 +77,10 @@
         <partial name="_MatchRow" model="m" />
     }
 
-    <h2 class="es-subheading">Müsabakadaki takımlar ve kadroları</h2>
+    <h2 class="es-subheading">@T["Müsabakadaki takımlar ve kadroları"]</h2>
     @if (Model.CompetingTeams.Count == 0)
     {
-        <div class="es-empty">Bu oyun için henüz takım verisi yok.</div>
+        <div class="es-empty">@T["Bu oyun için henüz takım verisi yok."]</div>
     }
     @foreach (var t in Model.CompetingTeams)
     {
@@ -89,12 +89,12 @@
         <div class="es-team-block">
             <h3><a asp-controller="Teams" asp-action="Details" asp-route-id="@t.Id">@t.Name</a></h3>
             <div class="es-roster-line">
-                <strong>Oyuncular:</strong>
-                @(players.Count > 0 ? string.Join(", ", players.Select(p => p.Person.Nickname)) : "Kadro bilgisi henüz yok")
+                <strong>@T["Oyuncular:"]</strong>
+                @(players.Count > 0 ? string.Join(", ", players.Select(p => p.Person.Nickname)) : T["Kadro bilgisi henüz yok"])
             </div>
             <div class="es-roster-line">
-                <strong>Koç / ekip:</strong>
-                @(staff.Count > 0 ? string.Join(", ", staff.Select(s => $"{s.Person.Nickname} ({EsportsDisplay.RoleName(s.Role)})")) : "Bilgi yok")
+                <strong>@T["Koç / ekip:"]</strong>
+                @(staff.Count > 0 ? string.Join(", ", staff.Select(s => $"{s.Person.Nickname} ({EsportsDisplay.RoleName(s.Role)})")) : T["Bilgi yok"])
             </div>
         </div>
     }
@@ -110,9 +110,9 @@
                 try {
                     const res = await fetch(`/api/v1/games/${encodeURIComponent(slug)}/viewers?hours=${hours}&top=1`);
                     const data = await res.json();
-                    EsViewerChart.render(box, data.history, { title: 'Toplam izleyici' });
+                    EsViewerChart.render(box, data.history, { title: esT('Toplam izleyici') });
                 } catch {
-                    box.innerHTML = '<div class="es-chart-empty">Grafik şu an yüklenemedi.</div>';
+                    box.innerHTML = '<div class="es-chart-empty">' + esT('Grafik şu an yüklenemedi.') + '</div>';
                 }
             }
             document.querySelectorAll('.es-range button').forEach(b => b.addEventListener('click', () => {

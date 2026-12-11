@@ -97,6 +97,8 @@ builder.Services.Configure<ESPORTSNews.Services.Community.AutoPostOptions>(build
 builder.Services.AddScoped<ESPORTSNews.Services.Community.AutoPostService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Reports.StreamReportService>();
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<ESPORTSNews.Services.I18n.TranslationStore>();
+builder.Services.AddScoped<ESPORTSNews.Services.I18n.Text>();
 builder.Services.AddScoped<ESPORTSNews.Services.Layout.SidebarService>();
 builder.Services.AddSingleton<ESPORTSNews.Services.Push.VapidKeys>();
 builder.Services.AddHttpClient("webpush", c => c.Timeout = TimeSpan.FromSeconds(15));
@@ -122,7 +124,14 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+// Çeviri aracı: dotnet run -- i18n check|sync|add|translate (Faz 9c)
+if (args.Length > 0 && args[0] == "i18n")
+{
+    Environment.Exit(await ESPORTSNews.Services.I18n.I18nTool.RunAsync(args[1..], builder.Configuration));
+}
+
 var app = builder.Build();
+ESPORTSNews.Services.I18n.L.Init(app.Services);
 
 // Geliştirme ortamında migration'ları uygula ve boş veritabanına başlangıç verisini ekle.
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
@@ -159,6 +168,8 @@ else
 }
 
 app.UseHttpsRedirection();
+// Dil: /en/, /ru/ ... önekleri ve tarayıcı diline göre yönlendirme (Faz 9c)
+app.UseMiddleware<ESPORTSNews.Services.I18n.LanguageMiddleware>();
 app.UseStaticFiles();
 
 app.UseRouting();

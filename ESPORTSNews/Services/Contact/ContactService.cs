@@ -31,23 +31,23 @@ namespace ESPORTSNews.Services.Contact
     {
         public static string TypeName(ContactType t) => t switch
         {
-            ContactType.EditorApplication => "Topluluk editörü başvurusu",
-            ContactType.Advertising => "Reklam ve sponsorluk",
-            ContactType.Partnership => "İş birliği",
-            ContactType.Media => "Basın ve medya",
-            ContactType.Api => "API ve veri erişimi",
-            ContactType.DataCorrection => "Veri düzeltme (takım, kadro, maç)",
-            ContactType.Bug => "Hata bildirimi",
-            _ => "Genel soru ve öneri"
+            ContactType.EditorApplication => L.T("Topluluk editörü başvurusu"),
+            ContactType.Advertising => L.T("Reklam ve sponsorluk"),
+            ContactType.Partnership => L.T("İş birliği"),
+            ContactType.Media => L.T("Basın ve medya"),
+            ContactType.Api => L.T("API ve veri erişimi"),
+            ContactType.DataCorrection => L.T("Veri düzeltme (takım, kadro, maç)"),
+            ContactType.Bug => L.T("Hata bildirimi"),
+            _ => L.T("Genel soru ve öneri")
         };
 
         public static string StatusName(ContactStatus s) => s switch
         {
-            ContactStatus.InReview => "İnceleniyor",
-            ContactStatus.Approved => "Onaylandı",
-            ContactStatus.Rejected => "Reddedildi",
-            ContactStatus.Closed => "Kapatıldı",
-            _ => "Yeni"
+            ContactStatus.InReview => L.T("İnceleniyor"),
+            ContactStatus.Approved => L.T("Onaylandı"),
+            ContactStatus.Rejected => L.T("Reddedildi"),
+            ContactStatus.Closed => L.T("Kapatıldı"),
+            _ => L.T("Yeni")
         };
     }
 
@@ -86,14 +86,14 @@ namespace ESPORTSNews.Services.Contact
         public async Task<string?> SubmitAsync(ContactForm f, SessionUser? user, string? ip, CancellationToken ct = default)
         {
             if (!string.IsNullOrEmpty(f.Website)) return null; // bot: başarılı gibi davran
-            if (!Enum.IsDefined(f.Type)) return "Geçersiz konu.";
+            if (!Enum.IsDefined(f.Type)) return L.T("Geçersiz konu.");
 
             var name = Clean(f.Name, 100);
             var email = Clean(f.Email, 200);
             var message = Clean(f.Message, 3000);
-            if (name.Length < 2) return "Adınızı yazın.";
-            if (!new EmailAddressAttribute().IsValid(email) || !email.Contains('.')) return "Geçerli bir e-posta adresi yazın.";
-            if (!f.Consent) return "Bilgilerinizin bu mesajı yanıtlamak için kullanılmasını onaylamanız gerekiyor.";
+            if (name.Length < 2) return L.T("Adınızı yazın.");
+            if (!new EmailAddressAttribute().IsValid(email) || !email.Contains('.')) return L.T("Geçerli bir e-posta adresi yazın.");
+            if (!f.Consent) return L.T("Bilgilerinizin bu mesajı yanıtlamak için kullanılmasını onaylamanız gerekiyor.");
 
             var sender = HashSender(ip);
             var since = DateTime.UtcNow.AddHours(-1);
@@ -101,7 +101,7 @@ namespace ESPORTSNews.Services.Contact
             var recent = user != null
                 ? await _db.ContactMessages.CountAsync(m => m.CreatedAt >= since && m.UserId == user.Id, ct)
                 : await _db.ContactMessages.CountAsync(m => m.CreatedAt >= since && m.UserId == null && sender != null && m.SenderHash == sender, ct);
-            if (recent >= _maxPerHour) return "Kısa sürede çok fazla mesaj gönderdiniz. Lütfen bir saat sonra tekrar deneyin.";
+            if (recent >= _maxPerHour) return L.T("Kısa sürede çok fazla mesaj gönderdiniz. Lütfen bir saat sonra tekrar deneyin.");
 
             var msg = new ContactMessage
             {
@@ -111,23 +111,23 @@ namespace ESPORTSNews.Services.Contact
 
             if (f.Type == ContactType.EditorApplication)
             {
-                if (user == null) return "Editör başvurusu için giriş yapmalısınız.";
-                if (user.CanPost) return "Zaten konu açabiliyorsunuz.";
-                if (await PendingApplicationAsync(user.Id, ct) != null) return "İncelenmeyi bekleyen bir başvurunuz zaten var.";
+                if (user == null) return L.T("Editör başvurusu için giriş yapmalısınız.");
+                if (user.CanPost) return L.T("Zaten konu açabiliyorsunuz.");
+                if (await PendingApplicationAsync(user.Id, ct) != null) return L.T("İncelenmeyi bekleyen bir başvurunuz zaten var.");
                 msg.Games = Clean(f.Games, 200);
                 msg.Experience = Clean(f.Experience, 1500);
                 msg.SampleUrl = NullIfEmpty(Clean(f.SampleUrl, 300));
-                if (msg.Games.Length < 2) return "Hangi oyunlar hakkında yazacağınızı belirtin.";
-                if (msg.Experience.Length < 30) return "Deneyiminizi biraz daha ayrıntılı anlatın (en az 30 karakter).";
+                if (msg.Games.Length < 2) return L.T("Hangi oyunlar hakkında yazacağınızı belirtin.");
+                if (msg.Experience.Length < 30) return L.T("Deneyiminizi biraz daha ayrıntılı anlatın (en az 30 karakter).");
                 if (msg.SampleUrl != null && !(Uri.TryCreate(msg.SampleUrl, UriKind.Absolute, out var u) && (u.Scheme == "https" || u.Scheme == "http")))
-                    return "Örnek bağlantı http(s) ile başlamalı.";
-                if (message.Length < 20) return "Neden editör olmak istediğinizi birkaç cümleyle yazın.";
+                    return L.T("Örnek bağlantı http(s) ile başlamalı.");
+                if (message.Length < 20) return L.T("Neden editör olmak istediğinizi birkaç cümleyle yazın.");
                 msg.Subject = $"Editör başvurusu: {user.Username}";
             }
             else
             {
-                if (msg.Subject.Length < 3) return "Bir konu başlığı yazın.";
-                if (message.Length < 10) return "Mesajınız en az 10 karakter olmalı.";
+                if (msg.Subject.Length < 3) return L.T("Bir konu başlığı yazın.");
+                if (message.Length < 10) return L.T("Mesajınız en az 10 karakter olmalı.");
             }
 
             _db.ContactMessages.Add(msg);
@@ -154,12 +154,12 @@ namespace ESPORTSNews.Services.Contact
         public async Task<string> ReviewAsync(int id, ContactStatus status, string? note, SessionUser reviewer, CancellationToken ct = default)
         {
             var msg = await _db.ContactMessages.Include(m => m.User).FirstOrDefaultAsync(m => m.Id == id, ct);
-            if (msg == null) return "Mesaj bulunamadı.";
+            if (msg == null) return L.T("Mesaj bulunamadı.");
             if (status == ContactStatus.Approved)
             {
-                if (msg.Type != ContactType.EditorApplication) return "Yalnızca başvurular onaylanabilir.";
-                if (!reviewer.IsSuperAdmin) return "Başvuruyu onaylayıp rol vermek süper admine aittir.";
-                if (msg.User == null) return "Başvuran üye silinmiş.";
+                if (msg.Type != ContactType.EditorApplication) return L.T("Yalnızca başvurular onaylanabilir.");
+                if (!reviewer.IsSuperAdmin) return L.T("Başvuruyu onaylayıp rol vermek süper admine aittir.");
+                if (msg.User == null) return L.T("Başvuran üye silinmiş.");
             }
             var previous = msg.Status;
             msg.Status = status;
@@ -182,7 +182,7 @@ namespace ESPORTSNews.Services.Contact
                     _db.Notifications.Add(new Notification
                     {
                         UserId = msg.User.Id, Type = NotificationType.Moderation,
-                        Title = "Editör başvurun bu sefer olumlu sonuçlanmadı",
+                        Title = L.For(msg.User.PreferredLanguage, "Editör başvurun bu sefer olumlu sonuçlanmadı"),
                         Body = msg.ReviewNote, Url = "/Contact"
                     });
             }

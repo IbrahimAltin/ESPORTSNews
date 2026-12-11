@@ -8,8 +8,8 @@ namespace ESPORTSNews.Controllers
         public IActionResult Index()
         {
             // About sayfası için model veya veri işleme yapılabilir.
-            ViewData["Title"] = "Hakkında";
-            ViewData["Description"] = "ESPORTSNews hakkında";
+            ViewData["Title"] = L.T("Hakkında");
+            ViewData["Description"] = L.T("ESPORTSNews hakkında");
 
             return View(); // About.cshtml görünümüne yönlendirir.
         }

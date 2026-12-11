@@ -55,7 +55,7 @@ namespace ESPORTSNews.Controllers
         // GET /News?game=&tag=&q=&page=
         public async Task<IActionResult> Index(string? game, string? tag, string? q, int page = 1, CancellationToken ct = default)
         {
-            ViewData["Title"] = "Haberler";
+            ViewData["Title"] = L.T("Haberler");
             var query = Filter(game, tag, q);
             var total = await query.CountAsync(ct);
             var pages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));

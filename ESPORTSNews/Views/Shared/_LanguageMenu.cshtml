@@ -1,0 +1,19 @@
+@inject ESPORTSNews.Services.I18n.TranslationStore Store
+@{
+    var here = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    var current = SiteLanguages.Find(T.Lang)!;
+}
+<li class="nav-item dropdown es-lang">
+    <a class="nav-link dropdown-toggle es-lang-btn" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+       title="@T["Dil"]" aria-label="@T["Dil"]: @current.NativeName">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></svg>
+        <span>@current.Code.ToUpperInvariant()</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end">
+        @foreach (var l in Store.Enabled)
+        {
+            <li><a class="dropdown-item @(l.Code == current.Code ? "active" : "")" lang="@l.Code" hreflang="@l.Code"
+                   href="~/dil/@l.Code?r=@Uri.EscapeDataString(here)">@l.NativeName</a></li>
+        }
+    </ul>
+</li>

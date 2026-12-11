@@ -1,13 +1,13 @@
 @model List<ESPORTSNews.Models.News.NewsArticle>
 @if (Model.Count > 0)
 {
-    <section class="nw-strip" aria-label="Son haberler">
+    <section class="nw-strip" aria-label="@T["Son haberler"]">
         <div class="nw-strip-head">
-            <h2>Son haberler</h2>
+            <h2>@T["Son haberler"]</h2>
             <div class="nw-strip-actions">
-                <a href="/News">Tüm haberler →</a>
-                <button type="button" class="nw-nav" data-dir="-1" aria-label="Önceki haberler">‹</button>
-                <button type="button" class="nw-nav" data-dir="1" aria-label="Sonraki haberler">›</button>
+                <a href="~/News">@T["Tüm haberler →"]</a>
+                <button type="button" class="nw-nav" data-dir="-1" aria-label="@T["Önceki haberler"]">‹</button>
+                <button type="button" class="nw-nav" data-dir="1" aria-label="@T["Sonraki haberler"]">›</button>
             </div>
         </div>
         <div class="nw-track" tabindex="0">

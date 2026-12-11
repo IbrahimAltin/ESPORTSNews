@@ -12,8 +12,8 @@
 <div class="es-main">
     <section class="pk-hero">
         <div>
-            <h1 class="es-heading" style="text-align:left;margin:0">Tahmin Ligi</h1>
-            <p class="es-muted">Maç başlamadan kazananı seç, istersen seri skorunu da tahmin et. Doğru tahminler sadakat puanı kazandırır.</p>
+            <h1 class="es-heading" style="text-align:left;margin:0">@T["Tahmin Ligi"]</h1>
+            <p class="es-muted">@T["Maç başlamadan kazananı seç, istersen seri skorunu da tahmin et. Doğru tahminler sadakat puanı kazandırır."]</p>
         </div>
         <partial name="_PickemNav" />
     </section>
@@ -21,20 +21,20 @@
     <div class="pk-layout">
         <div>
             <div class="es-chips" style="justify-content:flex-start;margin:0 0 14px">
-                <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" href="/Tahmin">Tümü</a>
+                <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" href="~/Tahmin">@T["Tümü"]</a>
                 @foreach (var g in Model.Games)
                 {
-                    <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" href="/Tahmin?game=@g.Slug">@g.Name</a>
+                    <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" href="~/Tahmin?game=@g.Slug">@g.Name</a>
                 }
             </div>
 
             @if (!Model.SignedIn)
             {
-                <div class="cm-alert">Tahmin yapmak için <a href="/Account/Login">giriş yap</a> ya da <a href="/Account/Register">ücretsiz kayıt ol</a>.</div>
+                <div class="cm-alert">@T.Html("Tahmin yapmak için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">ücretsiz kayıt ol</a>.", Url.Content("~/Account/Login"), Url.Content("~/Account/Register"))</div>
             }
             else if (Model.Banned)
             {
-                <div class="cm-alert error">Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan <a href="/Contact">bize yaz</a>.</div>
+                <div class="cm-alert error">@T.Html("Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan <a href=\"{0}\">bize yaz</a>.", Url.Content("~/Contact"))</div>
             }
 
             @if ((message ?? error) != null && !Model.Matches.Any(m => m.Id == focus))
@@ -44,7 +44,7 @@
 
             @if (Model.Matches.Count == 0)
             {
-                <div class="es-empty">Önümüzdeki @Model.Options.OpenDaysAhead gün için tahmine açık maç yok.</div>
+                <div class="es-empty">@T["Önümüzdeki {0} gün için tahmine açık maç yok.", Model.Options.OpenDaysAhead]</div>
             }
 
             <div class="pk-list">
@@ -65,12 +65,12 @@
                             <div class="cm-alert @(error != null ? "error" : "")" role="status">@(error ?? message)</div>
                         }
 
-                        <form method="post" action="/Tahmin/Kaydet" class="pk-form">
+                        <form method="post" action="~/Tahmin/Kaydet" class="pk-form">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@m.Id" />
                             <input type="hidden" name="game" value="@Model.Game" />
                             <fieldset class="pk-sides" disabled="@(!Model.SignedIn || Model.Banned)">
-                                <legend class="visually-hidden">Kazananı seç</legend>
+                                <legend class="visually-hidden">@T["Kazananı seç"]</legend>
                                 @foreach (var o in sides)
                                 {
                                     <label class="pk-side">
@@ -87,28 +87,28 @@
                                     @if (scores.Count > 0)
                                     {
                                         <label class="pk-score">
-                                            <span>Seri skoru <small>(+@Model.Options.ExactScorePoints)</small></span>
+                                            <span>@T["Seri skoru"] <small>(+@Model.Options.ExactScorePoints)</small></span>
                                             <select name="loserScore" class="form-select form-select-sm">
-                                                <option value="">Tahmin yok</option>
+                                                <option value="">@T["Tahmin yok"]</option>
                                                 @foreach (var s in scores)
                                                 {
-                                                    <option value="@s.Lose" selected="@(myLoser == s.Lose)">Kazanan @s.Win-@s.Lose</option>
+                                                    <option value="@s.Lose" selected="@(myLoser == s.Lose)">@T["Kazanan {0}-{1}", s.Win, s.Lose]</option>
                                                 }
                                             </select>
                                         </label>
                                     }
-                                    <button type="submit" class="es-button pk-save">@(mine != null ? "Güncelle" : "Tahmin et")</button>
+                                    <button type="submit" class="es-button pk-save">@(mine != null ? T["Güncelle"] : T["Tahmin et"])</button>
                                 </div>
                             }
                         </form>
                         @if (mine != null)
                         {
-                            <form method="post" action="/Tahmin/Sil" class="pk-remove">
+                            <form method="post" action="~/Tahmin/Sil" class="pk-remove">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="matchId" value="@m.Id" />
                                 <input type="hidden" name="game" value="@Model.Game" />
-                                <span class="es-muted">✓ Tahminin kayıtlı</span>
-                                <button type="submit" class="btn btn-link btn-sm">Sil</button>
+                                <span class="es-muted">@T["✓ Tahminin kayıtlı"]</span>
+                                <button type="submit" class="btn btn-link btn-sm">@T["Sil"]</button>
                             </form>
                         }
                     </article>
@@ -120,43 +120,43 @@
             @if (Model.Me != null)
             {
                 <div class="pk-box pk-me">
-                    <div class="pk-points"><strong data-countup="@Model.Me.LoyaltyPoints">@Model.Me.LoyaltyPoints</strong><span>sadakat puanı</span></div>
-                    <div class="pk-level">@Model.Level!.Name</div>
+                    <div class="pk-points"><strong data-countup="@Model.Me.LoyaltyPoints">@Model.Me.LoyaltyPoints</strong><span>@T["sadakat puanı"]</span></div>
+                    <div class="pk-level">@T[Model.Level!.Name]</div>
                     @if (Model.Level.NextAt != null)
                     {
                         var pct = (int)Math.Round(100.0 * (Model.Me.LoyaltyPoints - Model.Level.MinPoints) / (Model.Level.NextAt.Value - Model.Level.MinPoints));
                         <div class="pk-progress" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100"><span style="width:@pct%"></span></div>
-                        <div class="es-muted pk-small">Sonraki seviyeye @(Model.Level.NextAt - Model.Me.LoyaltyPoints) puan</div>
+                        <div class="es-muted pk-small">@T["Sonraki seviyeye {0} puan", Model.Level.NextAt - Model.Me.LoyaltyPoints]</div>
                     }
                     <div class="pk-mini">
-                        <span>🔥 Seri <strong>@Model.Me.PredictionStreak</strong></span>
-                        <span>🏆 Bu hafta <strong>@(Model.WeekRank != null ? "#" + Model.WeekRank : "—")</strong></span>
+                        <span>@T["🔥 Seri"] <strong>@Model.Me.PredictionStreak</strong></span>
+                        <span>@T["🏆 Bu hafta"] <strong>@(Model.WeekRank != null ? "#" + Model.WeekRank : "—")</strong></span>
                     </div>
-                    <a href="/Tahmin/Tahminlerim">Tahminlerim ve rozetlerim →</a>
+                    <a href="~/Tahmin/Tahminlerim">@T["Tahminlerim ve rozetlerim →"]</a>
                 </div>
             }
 
             <div class="pk-box">
-                <h2>Bu haftanın liderleri</h2>
-                @if (Model.WeekTop.Count == 0) { <div class="es-muted">Henüz puan kazanan yok. İlk sen ol!</div> }
+                <h2>@T["Bu haftanın liderleri"]</h2>
+                @if (Model.WeekTop.Count == 0) { <div class="es-muted">@T["Henüz puan kazanan yok. İlk sen ol!"]</div> }
                 <ol class="pk-top">
                     @foreach (var r in Model.WeekTop)
                     {
                         <li><span class="pk-rank">@r.Rank</span><span class="pk-name">@r.Username</span><strong>@r.Points</strong></li>
                     }
                 </ol>
-                <a href="/Tahmin/Liderlik">Tüm liderlik tablosu →</a>
+                <a href="~/Tahmin/Liderlik">@T["Tüm liderlik tablosu →"]</a>
             </div>
 
             <details class="pk-box pk-rules" open>
-                <summary><h2>Kurallar</h2></summary>
+                <summary><h2>@T["Kurallar"]</h2></summary>
                 <ul>
-                    <li>Kazananı doğru bilmek: <strong>+@Model.Options.CorrectWinnerPoints</strong> puan.</li>
-                    <li>Seri skorunu da tam bilmek (Bo3 ve üstü): <strong>+@Model.Options.ExactScorePoints</strong>.</li>
-                    <li>Art arda 3 doğru tahminde seri bonusu: <strong>+@Model.Options.StreakBonusStep</strong> (en fazla +@Model.Options.StreakBonusMax).</li>
-                    <li>Toplulukta yorum: <strong>+@Model.Options.CommentPoints</strong> (günde en fazla @Model.Options.CommentDailyCap).</li>
-                    <li>Tahminler maç başlayınca kilitlenir. İptal edilen maçlar puan vermez, seriyi bozmaz.</li>
-                    <li><strong>Puanlar yalnızca katılımla kazanılır.</strong> Sitede para yatırma, puan satın alma ya da bahis yoktur; puanların parasal değeri yoktur ve paraya çevrilemez.</li>
+                    <li>@T.Html("Kazananı doğru bilmek: <strong>+{0}</strong> puan.", Model.Options.CorrectWinnerPoints)</li>
+                    <li>@T.Html("Seri skorunu da tam bilmek (Bo3 ve üstü): <strong>+{0}</strong>.", Model.Options.ExactScorePoints)</li>
+                    <li>@T.Html("Art arda 3 doğru tahminde seri bonusu: <strong>+{0}</strong> (en fazla +{1}).", Model.Options.StreakBonusStep, Model.Options.StreakBonusMax)</li>
+                    <li>@T.Html("Toplulukta yorum: <strong>+{0}</strong> (günde en fazla {1}).", Model.Options.CommentPoints, Model.Options.CommentDailyCap)</li>
+                    <li>@T["Tahminler maç başlayınca kilitlenir. İptal edilen maçlar puan vermez, seriyi bozmaz."]</li>
+                    <li><strong>@T["Puanlar yalnızca katılımla kazanılır."]</strong> @T["Sitede para yatırma, puan satın alma ya da bahis yoktur; puanların parasal değeri yoktur ve paraya çevrilemez."]</li>
                 </ul>
             </details>
         </aside>
@@ -172,9 +172,9 @@
                 const now = Date.now();
                 els.forEach(el => {
                     const ms = new Date(el.dataset.countdown).getTime() - now;
-                    if (ms <= 0) { el.textContent = 'Kapandı'; el.closest('.pk-match')?.classList.add('closed'); return; }
+                    if (ms <= 0) { el.textContent = esT('Kapandı'); el.closest('.pk-match')?.classList.add('closed'); return; }
                     const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-                    el.textContent = 'Kapanış: ' + (d ? `${d} gün ${h} sa` : h ? `${h} sa ${mm} dk` : `${mm} dk`);
+                    el.textContent = esT('Kapanış: {0}', d ? esT('{0} gün {1} sa', d, h) : h ? esT('{0} sa {1} dk', h, mm) : esT('{0} dk', mm));
                     el.classList.toggle('soon', ms < 3600000);
                 });
             }

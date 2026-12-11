@@ -1,15 +1,27 @@
 @inject ESPORTSNews.Services.Live.CurrentUser CurrentUser
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject ESPORTSNews.Services.I18n.TranslationStore LangStore
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="@T.Lang">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ESPORTSNews</title>
     <link rel="icon" type="image/x-icon" href="~/ESPORTSNews.ico" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    @{
+        // Aynı sayfanın diğer dillerdeki adresleri (arama motorları için). Türkçe kök adres, varsayılan (x-default).
+        var origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+        var pagePath = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    }
+    @foreach (var l in LangStore.Enabled)
+    {
+        <link rel="alternate" hreflang="@l.Code" href="@(origin + (l.Code == SiteLanguages.Default ? "" : "/" + l.Code) + pagePath)" />
+    }
+    <link rel="alternate" hreflang="x-default" href="@(origin + pagePath)" />
+    <script>window.ES = { base: '@Context.Request.PathBase', lang: '@T.Lang', locale: '@T.Culture.Name', dict: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(T.JsDictionary())) }; window.esT = (k, ...a) => (window.ES.dict[k] ?? k).replace(/\{(\d+)\}/g, (m, i) => a[i] ?? m);</script>
     <meta name="theme-color" content="#0b0b0d" />
-    <link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="~/images/pwa/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="ESPORTSNews" />
     @if (CurrentUser.IsSignedIn)
@@ -49,31 +61,32 @@
     <header class="es-header">
         <nav class="navbar navbar-expand-lg">
             <div class="container-fluid es-header-inner">
-                <button type="button" class="es-sb-open" data-sidebar-drawer aria-controls="es-sidebar" aria-expanded="false" aria-label="Kenar menüsünü aç">
+                <button type="button" class="es-sb-open" data-sidebar-drawer aria-controls="es-sidebar" aria-expanded="false" aria-label="@T["Kenar menüsünü aç"]">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M9 5v14" stroke="currentColor" stroke-width="1.8" /></svg>
                 </button>
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index"><img alt="ESPORTSNews" src="~/images/logo/ESPORTSNews.png" /></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#es-nav"
-                        aria-controls="es-nav" aria-expanded="false" aria-label="Menüyü aç">
+                        aria-controls="es-nav" aria-expanded="false" aria-label="@T["Menüyü aç"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse" id="es-nav">
                     <ul class="navbar-nav es-nav flex-grow-1">
-                        <li class="nav-item"><a class="nav-link @Active("Live")" href="/Canli"><span class="live-dot"></span>Canlı</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("News")" href="/News">Haberler</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Community")" href="/Community">Topluluk</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Pickem")" href="/Tahmin">Tahmin</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Contact")" href="/Contact">İletişim</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Live")" href="~/Canli"><span class="live-dot"></span>@T["Canlı"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("News")" href="~/News">@T["Haberler"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Community")" href="~/Community">@T["Topluluk"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Pickem")" href="~/Tahmin">@T["Tahmin"]</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Contact")" href="~/Contact">@T["İletişim"]</a></li>
                     </ul>
                     <form class="nav-search" method="get" asp-area="" asp-controller="Search" asp-action="Index" role="search">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                        <input type="search" name="q" placeholder="Takım, oyuncu ara..." aria-label="Ara" />
+                        <input type="search" name="q" placeholder="@T["Takım, oyuncu ara..."]" aria-label="@T["Ara"]" />
                     </form>
                     <ul class="auth navbar-nav">
+                        <partial name="_LanguageMenu" />
                         @if (!string.IsNullOrEmpty(username))
                         {
                             <li class="nav-item">
-                                <a class="es-bell" href="@Url.Action("Index", "Notifications")" title="Bildirimler" aria-label="Bildirimler">
+                                <a class="es-bell" href="@Url.Action("Index", "Notifications")" title="@T["Bildirimler"]" aria-label="@T["Bildirimler"]">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
                                     <span class="es-bell-count" id="es-bell-count" @(unread == 0 ? "hidden" : "")>@(unread > 99 ? "99+" : unread.ToString())</span>
                                 </a>
@@ -81,27 +94,27 @@
                             <li class="nav-item dropdown">
                                 <a class="username-display nav-link dropdown-toggle" href="#" id="usernameDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">@username</a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="usernameDropdown">
-                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">★ Favorilerim</a></li>
-                                    <li><a class="dropdown-item" href="/Tahmin/Tahminlerim">🎯 Tahminlerim ve puanlarım</a></li>
-                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">Bildirimler</a></li>
-                                    <li><a class="dropdown-item" href="/Community?feed=joined">Topluluklarım</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Favorites")">@T["★ Favorilerim"]</a></li>
+                                    <li><a class="dropdown-item" href="~/Tahmin/Tahminlerim">@T["🎯 Tahminlerim ve puanlarım"]</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("Index", "Notifications")">@T["Bildirimler"]</a></li>
+                                    <li><a class="dropdown-item" href="~/Community?feed=joined">@T["Topluluklarım"]</a></li>
                                     @if (sessionUser?.CanPost == true)
                                     {
-                                        <li><a class="dropdown-item" href="/Community/New">✎ Yeni konu</a></li>
+                                        <li><a class="dropdown-item" href="~/Community/New">@T["✎ Yeni konu"]</a></li>
                                     }
                                     @if (sessionUser?.CanModerate == true)
                                     {
-                                        <li><a class="dropdown-item" href="/Admin">🛡 Yönetim</a></li>
+                                        <li><a class="dropdown-item" href="~/Admin">@T["🛡 Yönetim"]</a></li>
                                     }
                                     <li><hr class="dropdown-divider" /></li>
-                                    <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">Çıkış</a></li>
+                                    <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">@T["Çıkış"]</a></li>
                                 </ul>
                             </li>
                         }
                         else
                         {
-                            <li class="auth-links"><a href="@Url.Action("Login", "Account")">Giriş Yap</a></li>
-                            <li class="auth-links"><a class="primary" href="@Url.Action("Register", "Account")">Kayıt Ol</a></li>
+                            <li class="auth-links"><a href="@Url.Action("Login", "Account")">@T["Giriş Yap"]</a></li>
+                            <li class="auth-links"><a class="primary" href="@Url.Action("Register", "Account")">@T["Kayıt Ol"]</a></li>
                         }
                     </ul>
                 </div>
@@ -110,7 +123,7 @@
     </header>
 
     <div class="es-shell">
-    <aside class="es-sidebar" id="es-sidebar" aria-label="Kenar menüsü">
+    <aside class="es-sidebar" id="es-sidebar" aria-label="@T["Kenar menüsü"]">
         @await Component.InvokeAsync("Sidebar")
     </aside>
     <div class="es-sb-backdrop" data-sidebar-close hidden></div>
@@ -125,7 +138,7 @@
                     <div class="notification notification--success">
                         <div class="notification_body">
                             <img src="~/images/about/check-circle.svg"
-                                    alt="Success"
+                                    alt="@T["Success"]"
                                     class="notification_icon">
                             @TempData["SuccessMessage"] &#128640;
                         </div>
@@ -140,15 +153,15 @@
 
     <footer class="es-footer">
         <div class="container inner" style="max-width:1200px">
-            <div>&copy; @DateTime.Now.Year ESPORTSNews · E-spor dünyası tek ekranda</div>
+            <div>&copy; @DateTime.Now.Year ESPORTSNews · @T["E-spor dünyası tek ekranda"]</div>
             <div class="links">
-                <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
-                <a asp-area="" asp-controller="About" asp-action="Index">Hakkında</a>
-                <a href="/Contact">İletişim</a>
-                <a href="/Rapor">Yayıncı raporu</a>
-                <a href="/Contact?type=EditorApplication">Editör ol</a>
-                <a href="https://github.com/IbrahimAltin/ESPORTSNews" target="_blank" rel="noopener">Kaynak kodu (BUSL-1.1)</a>
-                <span>Veriler: PandaScore, Twitch, Kick</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">@T["Gizlilik"]</a>
+                <a asp-area="" asp-controller="About" asp-action="Index">@T["Hakkında"]</a>
+                <a href="~/Contact">@T["İletişim"]</a>
+                <a href="~/Rapor">@T["Yayıncı raporu"]</a>
+                <a href="~/Contact?type=EditorApplication">@T["Editör ol"]</a>
+                <a href="https://github.com/IbrahimAltin/ESPORTSNews" target="_blank" rel="noopener">@T["Kaynak kodu (BUSL-1.1)"]</a>
+                <span>@T["Veriler: PandaScore, Twitch, Kick"]</span>
             </div>
         </div>
     </footer>

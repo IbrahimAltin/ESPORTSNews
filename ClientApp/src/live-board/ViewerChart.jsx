@@ -11,7 +11,7 @@ export default function ViewerChart({ matchId }) {
     const draw = async () => {
         try {
             const data = await getJson(`/api/v1/matches/${encodeURIComponent(matchId)}/viewers?hours=12`);
-            if (box.current && window.EsViewerChart) window.EsViewerChart.render(box.current, data.history, { title: 'Maç izleyicisi' });
+            if (box.current && window.EsViewerChart) window.EsViewerChart.render(box.current, data.history, { title: window.esT('Maç izleyicisi') });
             setFailed(false);
             setLoaded(true);
         } catch {
@@ -24,7 +24,7 @@ export default function ViewerChart({ matchId }) {
 
     return (
         <div className="lb-chart">
-            {failed ? <div className="es-chart-empty">Grafik şu an yüklenemedi.</div> : null}
+            {failed ? <div className="es-chart-empty">{window.esT('Grafik şu an yüklenemedi.')}</div> : null}
             {!loaded && !failed ? <div className="es-skel" style={{ height: 180 }} /> : null}
             {/* Bu kutunun içini viewer-chart.js çizer; React burada çocuk öğe tutmaz. */}
             <div ref={box} />

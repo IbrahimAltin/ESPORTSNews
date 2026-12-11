@@ -14,7 +14,7 @@ namespace ESPORTSNews.Services.Reports
     public class StreamReport
     {
         public string? Language { get; set; }
-        public string LanguageName { get; set; } = "Tüm diller";
+        public string LanguageName { get; set; } = L.Key("Tüm diller");
         public DateOnly From { get; set; }
         public DateOnly To { get; set; }
         public int Streamers { get; set; }
@@ -68,7 +68,7 @@ namespace ESPORTSNews.Services.Reports
 
             var report = new StreamReport
             {
-                Language = language, LanguageName = language == null ? "Tüm diller" : Languages.Name(language),
+                Language = language, LanguageName = language == null ? L.Key("Tüm diller") : Languages.Name(language),
                 From = from, To = to, Streamers = perStream.Count,
                 PeakViewers = perStream.Count == 0 ? 0 : perStream.Max(s => s.Peak),
                 Hours = Math.Round(perStream.Sum(s => s.Seconds) / 3600.0, 1)
@@ -94,7 +94,7 @@ namespace ESPORTSNews.Services.Reports
             }).ToList();
 
             report.Games = perStream.GroupBy(s => s.GameId).Select(g => new ReportGame(
-                    g.Key != null && games.TryGetValue(g.Key.Value, out var game) ? game.Name : "Diğer",
+                    g.Key != null && games.TryGetValue(g.Key.Value, out var game) ? game.Name : L.Key("Diğer"),
                     g.Key != null && games.TryGetValue(g.Key.Value, out var game2) ? game2.Slug : null,
                     g.Sum(s => VH(s.Sum, s.Samples, s.Seconds)), g.Max(s => s.Peak), g.Count()))
                 .OrderByDescending(g => g.ViewerHours).ToList();
@@ -122,7 +122,7 @@ namespace ESPORTSNews.Services.Reports
     /// <summary>Dil kodları, Türkçe adları ve ülke → dil eşlemesi.</summary>
     public static class Languages
     {
-        private static readonly Dictionary<string, string> Names = new()
+        public static readonly IReadOnlyDictionary<string, string> Names = new Dictionary<string, string> 
         {
             ["tr"] = "Türkçe", ["en"] = "İngilizce", ["de"] = "Almanca", ["fr"] = "Fransızca", ["es"] = "İspanyolca",
             ["pt"] = "Portekizce", ["ru"] = "Rusça", ["uk"] = "Ukraynaca", ["pl"] = "Lehçe", ["it"] = "İtalyanca",

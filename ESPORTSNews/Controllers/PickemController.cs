@@ -30,7 +30,7 @@ namespace ESPORTSNews.Controllers
         [HttpGet("/Pickem")]
         public async Task<IActionResult> Index(string? game, CancellationToken ct)
         {
-            ViewData["Title"] = "Tahmin Ligi";
+            ViewData["Title"] = L.T("Tahmin Ligi");
             var now = DateTime.UtcNow;
             var user = await _current.GetAsync(ct);
             var vm = new PickemIndexViewModel { Game = game, SignedIn = user != null, Options = _pickem.Options };
@@ -62,9 +62,9 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
             var error = await _pickem.SubmitAsync(user.Id, matchId, winnerTeamId, loserScore, ct);
-            TempData[error == null ? "PickemMessage" : "PickemError"] = error ?? "Tahminin kaydedildi. Maç başlayana kadar değiştirebilirsin.";
+            TempData[error == null ? "PickemMessage" : "PickemError"] = error ?? L.T("Tahminin kaydedildi. Maç başlayana kadar değiştirebilirsin.");
             TempData["PickemMatch"] = matchId;
-            return Redirect($"/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
+            return Redirect($"{Request.PathBase}/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
         }
 
         // POST /Tahmin/Sil
@@ -75,9 +75,9 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
             var ok = await _pickem.RemoveAsync(user.Id, matchId, ct);
-            TempData[ok ? "PickemMessage" : "PickemError"] = ok ? "Tahminin silindi." : "Bu tahmin artık değiştirilemez.";
+            TempData[ok ? "PickemMessage" : "PickemError"] = ok ? L.T("Tahminin silindi.") : L.T("Bu tahmin artık değiştirilemez.");
             TempData["PickemMatch"] = matchId;
-            return Redirect($"/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
+            return Redirect($"{Request.PathBase}/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
         }
 
         // GET /Tahmin/Tahminlerim
@@ -86,7 +86,7 @@ namespace ESPORTSNews.Controllers
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            ViewData["Title"] = "Tahminlerim ve puanlarım";
+            ViewData["Title"] = L.T("Tahminlerim ve puanlarım");
             var profile = await _pickem.ProfileAsync(user.Id, ct);
             return profile == null ? NotFound() : View(profile);
         }
@@ -96,7 +96,7 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> Leaderboard(string? period, CancellationToken ct)
         {
             var p = ParsePeriod(period);
-            ViewData["Title"] = "Liderlik tablosu";
+            ViewData["Title"] = L.T("Liderlik tablosu");
             var rows = await _pickem.LeaderboardAsync(p, 500, ct);
             var userId = await _current.GetIdAsync(ct);
             return View(new PickemLeaderboardViewModel

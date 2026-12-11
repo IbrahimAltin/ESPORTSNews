@@ -31,6 +31,8 @@ geçmiş veriler de test için üretilmiştir.
 24. [Tahmin Ligi liderlik tablosu](#tahmin-liderlik)
 25. [Haftalık yayıncı raporu](#yayinci-raporu)
 26. [Haberler](#haberler)
+27. [Dil menüsü](#dil-menusu)
+28. [İngilizce canlı maç panosu](#coklu-dil-ingilizce)
 
 ---
 
@@ -331,5 +333,27 @@ Dosya: `haberler.png`
 `/News`: RSS akışlarından toplanıp Claude ile Türkçe özetlenen haberler; oyun, etiket ve arama filtresi.
 
 ![Haberler](haberler.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="dil-menusu"></a>
+## 27. Dil menüsü
+
+Dosya: `dil-menusu.png`
+
+Üst menüdeki dil seçici. Seçim bir yıl hatırlanır; seçim yoksa dil tarayıcının dilinden otomatik belirlenir.
+
+![Dil menüsü](dil-menusu.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="coklu-dil-ingilizce"></a>
+## 28. İngilizce canlı maç panosu
+
+Dosya: `coklu-dil-ingilizce.png`
+
+`/en/Canli`: sitenin İngilizce sürümü. Menü, kenar çubuğu, React adacığı ve tarih/sayı biçimleri seçilen dilde.
+
+![İngilizce canlı maç panosu](coklu-dil-ingilizce.png)
 
 [↑ İçindekiler](#içindekiler)

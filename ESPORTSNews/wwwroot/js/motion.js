@@ -6,7 +6,7 @@
 (function () {
     const root = document.documentElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nf = new Intl.NumberFormat('tr-TR');
+    const nf = new Intl.NumberFormat((window.ES?.locale || 'tr-TR'));
 
     const REVEAL = [
         '.game-card', '.team-card', '.nw-card', '.es-stream-card', '.home-match', '.home-stat',

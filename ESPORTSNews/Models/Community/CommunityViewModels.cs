@@ -127,23 +127,39 @@ namespace ESPORTSNews.Models.Community
 
     public static class CommunityDisplay
     {
-        public static string RoleName(UserRole r) => r switch
+        public static string RoleName(UserRole r) => L.T(RoleKey(r));
+
+        /// <summary>Rolün çevrilmemiş (Türkçe) adı; belirli bir dile çevirmek için L.For ile kullanılır.</summary>
+        public static string RoleKey(UserRole r) => r switch
         {
-            UserRole.Moderator => "Moderatör",
-            UserRole.Admin => "Admin",
-            UserRole.SuperAdmin => "Süper Admin",
-            _ => "Üye"
+            UserRole.Moderator => L.Key("Moderatör"),
+            UserRole.Admin => L.Key("Admin"),
+            UserRole.SuperAdmin => L.Key("Süper Admin"),
+            _ => L.Key("Üye")
         };
+
+        /// <summary>Topluluk adı: varsayılan "Genel" çevrilir, oyun toplulukları oyun adıdır.</summary>
+        public static string Name(CommunityEntity c) => L.T(c.Name);
+
+        /// <summary>Topluluk açıklaması: seed ile gelen varsayılan metinler isteğin diline çevrilir.</summary>
+        public static string? Description(CommunityEntity c)
+        {
+            if (string.IsNullOrEmpty(c.Description)) return c.Description;
+            foreach (var g in new[] { c.Name, c.Game?.Name })
+                if (g != null && c.Description == ESPORTSNews.Services.Community.CommunitySeeder.GameDescription(g))
+                    return L.T(ESPORTSNews.Services.Community.CommunitySeeder.DescriptionKey, g);
+            return L.T(c.Description);
+        }
 
         public static string Ago(DateTime utc)
         {
             var d = DateTime.UtcNow - utc;
-            if (d.TotalMinutes < 1) return "az önce";
-            if (d.TotalMinutes < 60) return $"{(int)d.TotalMinutes} dk önce";
-            if (d.TotalHours < 24) return $"{(int)d.TotalHours} sa önce";
-            if (d.TotalDays < 30) return $"{(int)d.TotalDays} gün önce";
+            if (d.TotalMinutes < 1) return L.T("az önce");
+            if (d.TotalMinutes < 60) return L.T("{0} dk önce", (int)d.TotalMinutes);
+            if (d.TotalHours < 24) return L.T("{0} sa önce", (int)d.TotalHours);
+            if (d.TotalDays < 30) return L.T("{0} gün önce", (int)d.TotalDays);
             var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
-            return TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString("dd.MM.yyyy");
+            return TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString("d", System.Globalization.CultureInfo.CurrentCulture);
         }
     }
 }

@@ -49,9 +49,9 @@ namespace ESPORTSNews.Controllers
             if (error == null)
             {
                 TempData["ContactSuccess"] = form.Type == ContactType.EditorApplication
-                    ? "Başvurunuz alındı. Sonucu bildirim olarak göreceksiniz."
-                    : "Mesajınız alındı. En kısa sürede e-postayla dönüş yapacağız.";
-                return Redirect("/Contact" + (form.Type == ContactType.EditorApplication ? "?type=EditorApplication" : ""));
+                    ? L.T("Başvurunuz alındı. Sonucu bildirim olarak göreceksiniz.")
+                    : L.T("Mesajınız alındı. En kısa sürede e-postayla dönüş yapacağız.");
+                return Redirect(Request.PathBase + "/Contact" + (form.Type == ContactType.EditorApplication ? "?type=EditorApplication" : ""));
             }
             var vm = await BuildAsync(form, ct);
             vm.Error = error;
@@ -60,7 +60,7 @@ namespace ESPORTSNews.Controllers
 
         private async Task<ContactViewModel> BuildAsync(ContactForm form, CancellationToken ct)
         {
-            ViewData["Title"] = "İletişim";
+            ViewData["Title"] = L.T("İletişim");
             var user = await _current.GetAsync(ct);
             var vm = new ContactViewModel { Form = form, User = user };
             if (user != null)

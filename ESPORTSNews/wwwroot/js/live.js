@@ -11,7 +11,7 @@
         if (!box) return;
         const el = document.createElement('a');
         el.className = 'es-toast';
-        el.href = n.id ? `/Notifications/Open/${encodeURIComponent(n.id)}` : (n.url || '#');
+        el.href = n.id ? `${window.ES?.base || ''}/Notifications/Open/${encodeURIComponent(n.id)}` : (n.url || '#');
         el.innerHTML = `<strong>${esc(n.title)}</strong>${n.body ? `<span>${esc(n.body)}</span>` : ''}`;
         box.appendChild(el);
         setTimeout(() => el.classList.add('show'), 20);

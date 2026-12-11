@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fmtNumber, fmtTime } from '../shared/api.js';
+import { fmtNumber, fmtTime, base } from '../shared/api.js';
 import { useAnimatedNumber, useChanged } from '../shared/hooks.js';
 import ViewerChart from './ViewerChart.jsx';
 
@@ -20,7 +20,7 @@ export function TeamLogo({ team }) {
 function Team({ team, right }) {
     if (!team) return <div className={`lb-team ${right ? 'right' : ''}`}><span className="lb-team-name">TBD</span></div>;
     return (
-        <a className={`lb-team ${right ? 'right' : ''}`} href={`/Teams/Details/${team.teamId}`}>
+        <a className={`lb-team ${right ? 'right' : ''}`} href={`${base()}/Teams/Details/${team.teamId}`}>
             <TeamLogo team={team} />
             <span className="lb-team-name">{team.name}</span>
         </a>
@@ -54,7 +54,7 @@ export default function MatchCard({ item }) {
     return (
         <article className={`lb-card ${flash ? 'es-flash' : ''}`}>
             <header className="lb-card-head">
-                <span className="es-badge live">CANLI</span>
+                <span className="es-badge live">{window.esT('CANLI')}</span>
                 <span className="lb-tournament" title={tournament?.displayName}>{tournament?.displayName}</span>
             </header>
             <div className="lb-teams">
@@ -65,7 +65,7 @@ export default function MatchCard({ item }) {
                 </div>
                 <Team team={b} right />
             </div>
-            <div className="lb-viewers"><strong>👁 {fmtNumber(viewers)}</strong> izleyici</div>
+            <div className="lb-viewers"><strong>👁 {fmtNumber(viewers)}</strong> {window.esT('izleyici')}</div>
             <PlatformBar byPlatform={item.byPlatform} total={item.totalViewers} />
             {streams.length > 0 && (
                 <ul className="lb-streams">
@@ -82,7 +82,7 @@ export default function MatchCard({ item }) {
                 </ul>
             )}
             <button type="button" className="lb-chart-toggle" aria-expanded={chart} onClick={() => setChart(c => !c)}>
-                📈 {chart ? 'Grafiği gizle' : 'İzleyici grafiği'}
+                📈 {chart ? window.esT('Grafiği gizle') : window.esT('İzleyici grafiği')}
             </button>
             {chart && <ViewerChart matchId={m.id} />}
         </article>

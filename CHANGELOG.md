@@ -2,6 +2,17 @@
 
 ## Yayınlanmamış
 
+**Çok dilli site (Faz 9c, Türkçe ve İngilizce)**
+- İngilizce eklendi. Türkçe kök adreste, İngilizce `/en/` önekiyle; tüm bağlantılar dili korur.
+- Dil otomatik seçilir: dil menüsündeki seçim (çerez), yoksa tarayıcı dili, o dil yoksa İngilizce. Üst menüde dil
+  seçici (🌐), her sayfada `hreflang` ve `<html lang>`.
+- Sayfalardaki, sunucu mesajlarındaki ve JavaScript/React adacığındaki 614 metin çeviri sistemine alındı; tarih ve
+  sayılar seçilen dilin biçimiyle gösterilir.
+- Bildirimler ve push mesajları alıcının dilinde yazılır (`Users.PreferredLanguage`, migration `UserPreferredLanguage`).
+- `dotnet run -- i18n check|sync|add|translate` aracı: yeni metinleri dil dosyalarına ekler, eksikleri Claude ile çevirir.
+- Düzeltme: SignalR kütüphanesi genel `t` değişkenini ezdiği için tarayıcıdaki çeviri işlevinin adı `esT` oldu.
+- Giriş ve kayıt sayfalarının başlıkları Türkçe (Giriş Yap, Kayıt Ol).
+
 **Sol kenar çubuğu (Faz 9b)**
 - Her sayfada sol kenar çubuğu: Canlı (maçlar iki takım logosu karşılıklı; açıkken küçük takım adları, skor, izleyici),
   Takımlar (son 90 günün seviyeye göre ağırlıklı galibiyetleriyle ilk 3), Oyunlar (anlık izleyiciye göre ilk 3),

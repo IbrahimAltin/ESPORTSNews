@@ -44,8 +44,8 @@ namespace ESPORTSNews.Services.Pickem
 
         public static readonly PickemLevel[] Levels =
         {
-            new("Çaylak", 0, 100), new("Amatör", 100, 300), new("Yarı Profesyonel", 300, 750),
-            new("Profesyonel", 750, 1500), new("Usta", 1500, 3000), new("Efsane", 3000, null)
+            new(L.Key("Çaylak"), 0, 100), new(L.Key("Amatör"), 100, 300), new(L.Key("Yarı Profesyonel"), 300, 750),
+            new(L.Key("Profesyonel"), 750, 1500), new(L.Key("Usta"), 1500, 3000), new(L.Key("Efsane"), 3000, null)
         };
 
         private readonly AppDbContext _db;
@@ -91,23 +91,23 @@ namespace ESPORTSNews.Services.Pickem
         /// <summary>Tahmini kaydeder ya da günceller. Hata varsa Türkçe mesaj döner.</summary>
         public async Task<string?> SubmitAsync(int userId, int matchId, int winnerTeamId, int? loserScore, CancellationToken ct)
         {
-            if (!_options.Enabled) return "Tahmin ligi şu an kapalı.";
+            if (!_options.Enabled) return L.T("Tahmin ligi şu an kapalı.");
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
-            if (user == null) return "Giriş yapmalısın.";
-            if (user.PickemBanned) return "Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan İletişim sayfasından yaz.";
+            if (user == null) return L.T("Giriş yapmalısın.");
+            if (user.PickemBanned) return L.T("Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan İletişim sayfasından yaz.");
 
             var match = await _db.Matches.Include(m => m.Opponents).FirstOrDefaultAsync(m => m.Id == matchId, ct);
-            if (match == null) return "Maç bulunamadı.";
-            if (!IsOpen(match, DateTime.UtcNow)) return "Bu maç için tahminler kapandı.";
+            if (match == null) return L.T("Maç bulunamadı.");
+            if (!IsOpen(match, DateTime.UtcNow)) return L.T("Bu maç için tahminler kapandı.");
             var sides = match.Opponents.OrderBy(o => o.Position).ToList();
             var winner = sides.FirstOrDefault(o => o.TeamId == winnerTeamId);
-            if (winner == null) return "Geçersiz takım seçimi.";
+            if (winner == null) return L.T("Geçersiz takım seçimi.");
 
             int? scoreA = null, scoreB = null;
             if (loserScore != null)
             {
                 var valid = ValidScores(match.BestOf).FirstOrDefault(s => s.Lose == loserScore);
-                if (valid == default) return "Geçersiz skor tahmini.";
+                if (valid == default) return L.T("Geçersiz skor tahmini.");
                 var winnerIsA = winner.Position == sides[0].Position;
                 scoreA = winnerIsA ? valid.Win : valid.Lose;
                 scoreB = winnerIsA ? valid.Lose : valid.Win;
@@ -182,17 +182,18 @@ namespace ESPORTSNews.Services.Pickem
                     if (user.PredictionStreak % 3 == 0)
                     {
                         var bonus = Math.Min(_options.StreakBonusStep * (user.PredictionStreak / 3), _options.StreakBonusMax);
-                        points += Award(user, bonus, PointReason.StreakBonus, $"prediction:{p.Id}", $"{user.PredictionStreak}'li seri");
+                        points += Award(user, bonus, PointReason.StreakBonus, $"prediction:{p.Id}", L.For(user.PreferredLanguage, "{0}'li seri", user.PredictionStreak));
                     }
                     p.PointsAwarded = points;
-                    notifications.Add(Note(p, $"Tahminin tuttu: {vs} (+{points} puan)",
-                        exact ? "Skoru da tam bildin!" : user.PredictionStreak >= 3 ? $"{user.PredictionStreak} maçlık seri" : null));
+                    var lang = user.PreferredLanguage;
+                    notifications.Add(Note(p, L.For(lang, "Tahminin tuttu: {0} (+{1} puan)", vs, points),
+                        exact ? L.For(lang, "Skoru da tam bildin!") : user.PredictionStreak >= 3 ? L.For(lang, "{0} maçlık seri", user.PredictionStreak) : null));
                 }
                 else
                 {
                     p.Status = PredictionStatus.Wrong;
                     user.PredictionStreak = 0;
-                    notifications.Add(Note(p, $"Tahminin tutmadı: {vs}", "Seri sıfırlandı. Bir sonraki maçta şansını dene."));
+                    notifications.Add(Note(p, L.For(user.PreferredLanguage, "Tahminin tutmadı: {0}", vs), L.For(user.PreferredLanguage, "Seri sıfırlandı. Bir sonraki maçta şansını dene.")));
                 }
             }
 
@@ -234,6 +235,7 @@ namespace ESPORTSNews.Services.Pickem
                     .Where(u => !_db.Predictions.Any(p => p.UserId == u && p.MatchId == m.Id)
                                 && !_db.Users.Any(x => x.Id == u && x.PickemBanned))
                     .ToListAsync(ct);
+                var langs = await _db.Users.Where(x => users.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.PreferredLanguage, ct);
                 var sides = m.Opponents.OrderBy(o => o.Position).ToList();
                 var vs = string.Join(" vs ", sides.Select(o => o.Team.Acronym ?? o.Team.Name));
                 var minutes = (int)Math.Round((m.ScheduledAt!.Value - now).TotalMinutes);
@@ -242,7 +244,8 @@ namespace ESPORTSNews.Services.Pickem
                     var n = new Notification
                     {
                         UserId = u, Type = NotificationType.PickemReminder, MatchId = m.Id,
-                        Title = $"Tahmin kapanıyor: {vs}", Body = $"Maç yaklaşık {minutes} dakika sonra başlıyor. Kazananı seç, puan kazan.",
+                        Title = L.For(langs.GetValueOrDefault(u), "Tahmin kapanıyor: {0}", vs),
+                        Body = L.For(langs.GetValueOrDefault(u), "Maç yaklaşık {0} dakika sonra başlıyor. Kazananı seç, puan kazan.", minutes),
                         Url = $"/Tahmin#mac-{m.Id}"
                     };
                     _db.Notifications.Add(n);
@@ -381,24 +384,24 @@ namespace ESPORTSNews.Services.Pickem
             profile.WeekRank = week.FirstOrDefault(r => r.UserId == userId)?.Rank;
             profile.Badges = new List<PickemBadge>
             {
-                new("🎯", "İlk tahmin", "İlk tahminini yaptın.", profile.Total >= 1),
-                new("🔥", "Isındı", "10 tahmin sonuçlandı.", profile.Correct + profile.Wrong >= 10),
-                new("🔮", "Kahin", "5 maçın skorunu tam bildin.", profile.ExactScores >= 5),
-                new("⚡", "Seri ustası", "Art arda 5 doğru tahmin.", user.BestPredictionStreak >= 5),
-                new("🏟", "Sadık taraftar", "50 tahmin yaptın.", profile.Total >= 50),
-                new("💬", "Topluluğun sesi", "Topluluğa 20 yorumla katkı.", profile.RewardedComments >= 20),
-                new("👑", "Efsane", "3000 sadakat puanı.", user.LoyaltyPoints >= 3000)
+                new("🎯", L.T("İlk tahmin"), L.T("İlk tahminini yaptın."), profile.Total >= 1),
+                new("🔥", L.T("Isındı"), L.T("10 tahmin sonuçlandı."), profile.Correct + profile.Wrong >= 10),
+                new("🔮", L.T("Kahin"), L.T("5 maçın skorunu tam bildin."), profile.ExactScores >= 5),
+                new("⚡", L.T("Seri ustası"), L.T("Art arda 5 doğru tahmin."), user.BestPredictionStreak >= 5),
+                new("🏟", L.T("Sadık taraftar"), L.T("50 tahmin yaptın."), profile.Total >= 50),
+                new("💬", L.T("Topluluğun sesi"), L.T("Topluluğa 20 yorumla katkı."), profile.RewardedComments >= 20),
+                new("👑", L.T("Efsane"), L.T("3000 sadakat puanı."), user.LoyaltyPoints >= 3000)
             };
             return profile;
         }
 
         public static string ReasonName(PointReason r) => r switch
         {
-            PointReason.CorrectWinner => "Doğru tahmin",
-            PointReason.ExactScore => "Skor tam isabet",
-            PointReason.StreakBonus => "Seri bonusu",
-            PointReason.CommunityComment => "Topluluk yorumu",
-            PointReason.AdminAdjustment => "Yönetici düzeltmesi",
+            PointReason.CorrectWinner => L.T("Doğru tahmin"),
+            PointReason.ExactScore => L.T("Skor tam isabet"),
+            PointReason.StreakBonus => L.T("Seri bonusu"),
+            PointReason.CommunityComment => L.T("Topluluk yorumu"),
+            PointReason.AdminAdjustment => L.T("Yönetici düzeltmesi"),
             _ => r.ToString()
         };
     }

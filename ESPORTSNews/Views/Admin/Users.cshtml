@@ -2,7 +2,7 @@
 @using ESPORTSNews.Models.Community
 <div class="es-main es-section">
     <partial name="_AdminNav" model="Model" />
-    <form method="get" action="/Admin/Users" class="cm-search" style="max-width:360px;margin-bottom:14px">
+    <form method="get" action="~/Admin/Users" class="cm-search" style="max-width:360px;margin-bottom:14px">
         <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Kullanıcı adı ya da ad ara..." />
     </form>
     <div class="table-responsive">
@@ -17,7 +17,7 @@
                         <td>
                             @if (Model.User.IsSuperAdmin)
                             {
-                                <form method="post" action="/Admin/SetRole" class="cm-inline-form">
+                                <form method="post" action="~/Admin/SetRole" class="cm-inline-form">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="userId" value="@u.Id" />
                                     <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
@@ -35,7 +35,7 @@
                         <td>
                             @if (u.Id == Model.User.Id || u.Role >= Model.User.Role) { <span class="es-muted">—</span> }
                             else {
-                            <form method="post" action="/Admin/Mute" class="cm-inline-form">
+                            <form method="post" action="~/Admin/Mute" class="cm-inline-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userId" value="@u.Id" />
                                 @if (muted)

@@ -6,7 +6,7 @@
         Kodu girersen <strong>@Model.Username</strong> hesabı süper admin olur ve bu sayfa kapanır.
     </p>
     @if (ViewBag.Error is string err) { <div class="cm-alert error">@err</div> }
-    <form method="post" action="/Admin/Kurulum" class="cm-form">
+    <form method="post" action="~/Admin/Kurulum" class="cm-form">
         @Html.AntiForgeryToken()
         <label>Kurulum kodu
             <input name="code" class="form-control" autocomplete="off" required maxlength="32" placeholder="Ör. 3FA9C21B07DE" />

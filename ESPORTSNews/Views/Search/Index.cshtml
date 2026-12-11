@@ -5,21 +5,21 @@
     var games = (List<Game>)ViewData["Games"]!;
     var types = new (SearchType Type, string Label)[]
     {
-        (SearchType.All, "Tümü"), (SearchType.Teams, "Takımlar"), (SearchType.Players, "Oyuncular"),
-        (SearchType.Coaches, "Koçlar ve ekip"), (SearchType.Tournaments, "Turnuvalar"), (SearchType.Organizations, "Organizasyonlar")
+        (SearchType.All, T["Tümü"]), (SearchType.Teams, T["Takımlar"]), (SearchType.Players, T["Oyuncular"]),
+        (SearchType.Coaches, T["Koçlar ve ekip"]), (SearchType.Tournaments, T["Turnuvalar"]), (SearchType.Organizations, T["Organizasyonlar"])
     };
     var hasQuery = Model.Query.Length >= EsportsSearchService.MinQueryLength;
 }
 
 <div class="es-main es-section">
-    <h1 class="es-heading">ARAMA</h1>
+    <h1 class="es-heading">@T["ARAMA"]</h1>
 
     <form method="get" asp-action="Index" class="es-search">
         <input type="hidden" name="type" value="@Model.Type" />
         <input type="hidden" name="game" value="@Model.Game" />
         <input type="text" name="q" value="@Model.Query" class="center-input" autofocus
-               placeholder="Takım, oyuncu, koç, turnuva ya da organizasyon ara..." />
-        <button type="submit" class="es-button">Ara</button>
+               placeholder="@T["Takım, oyuncu, koç, turnuva ya da organizasyon ara..."]" />
+        <button type="submit" class="es-button">@T["Ara"]</button>
     </form>
 
     <div class="es-chips">
@@ -29,7 +29,7 @@
         }
     </div>
     <div class="es-chips">
-        <a class="es-chip @(Model.Game == null ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query" asp-route-type="@Model.Type">Tüm oyunlar</a>
+        <a class="es-chip @(Model.Game == null ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query" asp-route-type="@Model.Type">@T["Tüm oyunlar"]</a>
         @foreach (var g in games.Where(g => g.PandaScoreSlug != null))
         {
             <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query" asp-route-type="@Model.Type" asp-route-game="@g.Slug">@g.Name</a>
@@ -38,16 +38,16 @@
 
     @if (!hasQuery)
     {
-        <div class="es-empty">En az @EsportsSearchService.MinQueryLength karakter yazın. Örnek: <a asp-route-q="navi">navi</a>, <a asp-route-q="faker">faker</a>, <a asp-route-q="blast">blast</a></div>
+        <div class="es-empty">@T["En az {0} karakter yazın.", EsportsSearchService.MinQueryLength] @T["Örnek:"] <a asp-route-q="navi">navi</a>, <a asp-route-q="faker">faker</a>, <a asp-route-q="blast">blast</a></div>
     }
     else if (Model.Total == 0)
     {
-        <div class="es-empty">"@Model.Query" için sonuç bulunamadı. Filtreleri kaldırmayı ya da farklı bir yazım denemeyi deneyin.</div>
+        <div class="es-empty">@T["\"{0}\" için sonuç bulunamadı. Filtreleri kaldırmayı ya da farklı bir yazım denemeyi deneyin.", Model.Query]</div>
     }
 
     @if (Model.Games.Count > 0)
     {
-        <h2 class="es-subheading">Oyunlar</h2>
+        <h2 class="es-subheading">@T["Oyunlar"]</h2>
         <div class="es-chips">
             @foreach (var g in Model.Games)
             {
@@ -58,7 +58,7 @@
 
     @if (Model.Teams.Count > 0)
     {
-        <h2 class="es-subheading">Takımlar <span class="es-muted">(@Model.Teams.Count)</span></h2>
+        <h2 class="es-subheading">@T["Takımlar"] <span class="es-muted">(@Model.Teams.Count)</span></h2>
         <div class="es-results">
             @foreach (var t in Model.Teams)
             {
@@ -69,7 +69,7 @@
                     <div>
                         <div class="title">@t.Name @if (!string.IsNullOrEmpty(t.Acronym) && t.Acronym != t.Name) { <span class="es-muted">(@t.Acronym)</span> }</div>
                         <div class="es-muted">@t.Game.Name@(string.IsNullOrEmpty(t.Region) ? "" : $" · {t.Region}")</div>
-                        @if (players.Count > 0) { <div class="sub">@string.Join(", ", players)@(coach == null ? "" : $" · Koç: {coach}")</div> }
+                        @if (players.Count > 0) { <div class="sub">@string.Join(", ", players)@(coach == null ? "" : " · " + T["Koç: {0}", coach])</div> }
                         @if (SearchMatch.ForTeam(t, Model.Query) is string whyTeam) { <div class="es-match-reason">@whyTeam</div> }
                     </div>
                 </a>
@@ -79,7 +79,7 @@
 
     @if (Model.People.Count > 0)
     {
-        <h2 class="es-subheading">@(Model.Type == SearchType.Coaches ? "Koçlar ve ekip" : Model.Type == SearchType.Players ? "Oyuncular" : "Oyuncular ve ekip") <span class="es-muted">(@Model.People.Count)</span></h2>
+        <h2 class="es-subheading">@(Model.Type == SearchType.Coaches ? T["Koçlar ve ekip"] : Model.Type == SearchType.Players ? T["Oyuncular"] : T["Oyuncular ve ekip"]) <span class="es-muted">(@Model.People.Count)</span></h2>
         <div class="es-results">
             @foreach (var h in Model.People)
             {
@@ -108,7 +108,7 @@
                 }
                 else
                 {
-                    <div class="es-result"><div><div class="title">@content</div><div class="es-muted">Takım bilgisi yok</div></div></div>
+                    <div class="es-result"><div><div class="title">@content</div><div class="es-muted">@T["Takım bilgisi yok"]</div></div></div>
                 }
             }
         </div>
@@ -116,7 +116,7 @@
 
     @if (Model.Tournaments.Count > 0)
     {
-        <h2 class="es-subheading">Turnuvalar <span class="es-muted">(@Model.Tournaments.Count)</span></h2>
+        <h2 class="es-subheading">@T["Turnuvalar"] <span class="es-muted">(@Model.Tournaments.Count)</span></h2>
         <div class="es-results">
             @foreach (var t in Model.Tournaments)
             {
@@ -134,7 +134,7 @@
 
     @if (Model.Organizations.Count > 0)
     {
-        <h2 class="es-subheading">Organizasyonlar <span class="es-muted">(@Model.Organizations.Count)</span></h2>
+        <h2 class="es-subheading">@T["Organizasyonlar"] <span class="es-muted">(@Model.Organizations.Count)</span></h2>
         <div class="es-results">
             @foreach (var o in Model.Organizations)
             {

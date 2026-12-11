@@ -7,31 +7,31 @@
 
 <div class="es-main es-section">
     <div class="es-section-head">
-        <h1 class="es-heading" style="text-align:left;margin:0">Bildirimler</h1>
+        <h1 class="es-heading" style="text-align:left;margin:0">@T["Bildirimler"]</h1>
         @if (Model.Any(n => n.ReadAt == null))
         {
             <form asp-action="MarkAllRead" method="post">
-                <button type="submit" class="es-button">Tümünü okundu say</button>
+                <button type="submit" class="es-button">@T["Tümünü okundu say"]</button>
             </form>
         }
     </div>
 
     <div class="es-push-box">
         <div>
-            <strong>Telefonuna ya da bilgisayarına bildirim al</strong>
-            <div class="es-muted">Favori takımının maçı başlayınca, tahminin sonuçlanınca ya da konuna yanıt gelince site kapalıyken de haber verir.
-                iPhone'da önce Safari'de "Ana Ekrana Ekle" ile uygulamayı yüklemen gerekir.</div>
+            <strong>@T["Telefonuna ya da bilgisayarına bildirim al"]</strong>
+            <div class="es-muted">@T["Favori takımının maçı başlayınca, tahminin sonuçlanınca ya da konuna yanıt gelince site kapalıyken de haber verir."]
+                    @T["iPhone'da önce Safari'de \"Ana Ekrana Ekle\" ile uygulamayı yüklemen gerekir."]</div>
         </div>
         <div class="es-push-actions">
-            <button type="button" class="es-button" data-push-toggle>🔔 Telefona bildirim al</button>
-            <button type="button" class="es-button" data-pwa-install hidden>📲 Uygulamayı yükle</button>
+            <button type="button" class="es-button" data-push-toggle>@T["🔔 Telefona bildirim al"]</button>
+            <button type="button" class="es-button" data-pwa-install hidden>@T["📲 Uygulamayı yükle"]</button>
         </div>
     </div>
 
     @if (Model.Count == 0)
     {
         <div class="es-empty">
-            Henüz bildirim yok. <a asp-controller="Favorites" asp-action="Index">Favori takımlarının</a> maçları, takip ettiğin konulara gelen yorumlar ve üye olduğun topluluklardaki yeni konular burada görünecek.
+            @T.Html("Henüz bildirim yok. <a href=\"{0}\">Favori takımlarının</a> maçları, takip ettiğin konulara gelen yorumlar ve üye olduğun topluluklardaki yeni konular burada görünecek.", Url.Content("~/Favorites"))
         </div>
     }
     <div class="es-notifications">

@@ -64,18 +64,18 @@ namespace ESPORTSNews.Services.Esports
         /// </summary>
         public static IEnumerable<Game> Catalog() => new[]
         {
-            G(1, "cs2", "Counter-Strike 2", "Taktiksel Nişancı", "counter-strike2.png", "counter strike cs2 cs go csgo", "csgo"),
-            G(2, "valorant", "VALORANT", "Taktiksel Nişancı", "valorant.png", "valo vct", "valorant"),
-            G(3, "lol", "League of Legends", "MOBA", "league-of-legends.png", "lol league lck lec lpl worlds", "lol"),
-            G(4, "dota2", "Dota 2", "MOBA", "dota2.png", "dota ti the international", "dota2"),
-            G(5, "mlbb", "Mobile Legends: Bang Bang", "Mobil MOBA", "mlbb.png", "mlbb mobile legends mpl", "mlbb"),
-            G(6, "rainbow6", "Rainbow Six Siege", "Taktiksel Nişancı", "rainbow6.png", "r6 rainbow 6 siege", "r6siege"),
-            G(7, "rocket-league", "Rocket League", "Spor", "rocket-league.png", "rl rlcs", "rl"),
-            G(8, "overwatch", "Overwatch 2", "Kahraman Nişancı", "overwatch.png", "ow ow2 owcs", "ow"),
-            G(9, "call-of-duty", "Call of Duty", "Nişancı", "call-of-duty.png", "cod cdl call of duty league", "codmw"),
-            G(10, "ea-sports-fc", "EA SPORTS FC", "Spor", "ea-sports-fc.png", "fifa fc eafc", "fifa"),
-            G(11, "pubg-mobile", "PUBG MOBILE", "Battle Royale", "pubg-mobile.png", "pubg mobile pubgm pmgc", null),
-            G(12, "apex-legends", "Apex Legends", "Battle Royale", "apex-legends.png", "apex algs", null),
+            G(1, "cs2", "Counter-Strike 2", L.Key("Taktiksel Nişancı"), "counter-strike2.png", "counter strike cs2 cs go csgo", "csgo"),
+            G(2, "valorant", "VALORANT", L.Key("Taktiksel Nişancı"), "valorant.png", "valo vct", "valorant"),
+            G(3, "lol", "League of Legends", L.Key("MOBA"), "league-of-legends.png", "lol league lck lec lpl worlds", "lol"),
+            G(4, "dota2", "Dota 2", L.Key("MOBA"), "dota2.png", "dota ti the international", "dota2"),
+            G(5, "mlbb", "Mobile Legends: Bang Bang", L.Key("Mobil MOBA"), "mlbb.png", "mlbb mobile legends mpl", "mlbb"),
+            G(6, "rainbow6", "Rainbow Six Siege", L.Key("Taktiksel Nişancı"), "rainbow6.png", "r6 rainbow 6 siege", "r6siege"),
+            G(7, "rocket-league", "Rocket League", L.Key("Spor"), "rocket-league.png", "rl rlcs", "rl"),
+            G(8, "overwatch", "Overwatch 2", L.Key("Kahraman Nişancı"), "overwatch.png", "ow ow2 owcs", "ow"),
+            G(9, "call-of-duty", "Call of Duty", L.Key("Nişancı"), "call-of-duty.png", "cod cdl call of duty league", "codmw"),
+            G(10, "ea-sports-fc", "EA SPORTS FC", L.Key("Spor"), "ea-sports-fc.png", "fifa fc eafc", "fifa"),
+            G(11, "pubg-mobile", "PUBG MOBILE", L.Key("Battle Royale"), "pubg-mobile.png", "pubg mobile pubgm pmgc", null),
+            G(12, "apex-legends", "Apex Legends", L.Key("Battle Royale"), "apex-legends.png", "apex algs", null),
         };
 
         /// <summary>Kataloğu mevcut veritabanına uygular: yeni oyunları ekler, mevcutları günceller, listeden

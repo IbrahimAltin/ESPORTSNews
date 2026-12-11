@@ -25,14 +25,14 @@
         if (!btn) return;
         const label = btn.querySelector('.sb-label');
         if (mobile.matches) {
-            btn.setAttribute('aria-label', 'Kenar menüsünü kapat');
-            if (label) label.textContent = 'Kapat';
+            btn.setAttribute('aria-label', esT('Kenar menüsünü kapat'));
+            if (label) label.textContent = esT('Kapat');
             return;
         }
         const mini = root.dataset.sidebar === 'mini';
         btn.setAttribute('aria-expanded', mini ? 'false' : 'true');
-        btn.setAttribute('aria-label', mini ? 'Kenar çubuğunu genişlet' : 'Kenar çubuğunu daralt');
-        if (label) label.textContent = 'Daralt';
+        btn.setAttribute('aria-label', mini ? esT('Kenar çubuğunu genişlet') : esT('Kenar çubuğunu daralt'));
+        if (label) label.textContent = esT('Daralt');
     }
 
     function toggle() {
@@ -71,7 +71,7 @@
         if (busy || document.hidden) return;
         busy = true; last = Date.now();
         try {
-            const res = await fetch('/Sidebar', { headers: { 'Accept': 'text/html' }, cache: 'no-store' });
+            const res = await fetch((window.ES?.base || '') + '/Sidebar', { headers: { 'Accept': 'text/html' }, cache: 'no-store' });
             if (!res.ok) return;
             const html = await res.text();
             const tpl = document.createElement('template');

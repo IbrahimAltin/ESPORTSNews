@@ -4,7 +4,7 @@
     var n = Model;
     var img = n.Game?.ImageUrl;
 }
-<a class="nw-card" href="/News/@n.Id/@n.Slug">
+<a class="nw-card" href="~/News/@n.Id/@n.Slug">
     <div class="nw-visual @(img == null ? "plain" : "")">
         @if (img != null) { <img src="@img" alt="" loading="lazy" /> }
         <span class="nw-game">@(n.Game?.Name ?? "E-spor")</span>

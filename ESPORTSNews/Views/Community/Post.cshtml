@@ -8,11 +8,11 @@
     ViewData["Vm"] = Model;
     var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
     string Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString("dd.MM.yyyy HH:mm");
-    var path = Context.Request.Path.ToString();
+    var path = (Context.Request.PathBase + Context.Request.Path).ToString();
 }
 
 <div class="es-main es-section cm-post-page">
-    <div class="es-muted cm-crumbs"><a href="/Community">Topluluk</a> / <a href="/Community/@p.Community.Slug">@p.Community.Name</a></div>
+    <div class="es-muted cm-crumbs"><a href="~/Community">@T["Topluluk"]</a> / <a href="~/Community/@p.Community.Slug">@CommunityDisplay.Name(p.Community)</a></div>
 
     @if (!string.IsNullOrEmpty(Model.Error))
     {
@@ -21,19 +21,19 @@
 
     <article class="cm-article">
         <div class="cm-post-meta">
-            @if (p.IsPinned) { <span class="cm-flag pin">📌 Sabit</span> }
-            @if (p.IsLocked) { <span class="cm-flag">🔒 Yoruma kapalı</span> }
-            @if (p.IsHidden) { <span class="cm-flag warn">Gizli (yalnızca yetkililer görür)</span> }
+            @if (p.IsPinned) { <span class="cm-flag pin">@T["📌 Sabit"]</span> }
+            @if (p.IsLocked) { <span class="cm-flag">@T["🔒 Yoruma kapalı"]</span> }
+            @if (p.IsHidden) { <span class="cm-flag warn">@T["Gizli (yalnızca yetkililer görür)"]</span> }
             <span><strong>@p.Author.Username</strong> <span class="cm-role">@CommunityDisplay.RoleName(p.Author.Role)</span></span>
-            <span class="es-muted">@Local(p.CreatedAt)@(p.UpdatedAt != null ? " · düzenlendi" : "")</span>
+            <span class="es-muted">@Local(p.CreatedAt)@(p.UpdatedAt != null ? T[" · düzenlendi"] : "")</span>
         </div>
         <h1 class="cm-title">@p.Title</h1>
 
         @if (p.Team != null || p.Tournament != null || p.Match != null)
         {
             <div class="es-chips" style="justify-content:flex-start;margin:6px 0 14px">
-                @if (p.Team != null) { <a class="es-chip" href="/Teams/Details/@p.Team.Id">🛡 @p.Team.Name</a> }
-                @if (p.Tournament != null) { <a class="es-chip" href="/Tournament?q=@Uri.EscapeDataString(p.Tournament.Name)">🏆 @p.Tournament.DisplayName</a> }
+                @if (p.Team != null) { <a class="es-chip" href="~/Teams/Details/@p.Team.Id">🛡 @p.Team.Name</a> }
+                @if (p.Tournament != null) { <a class="es-chip" href="~/Tournament?q=@Uri.EscapeDataString(p.Tournament.Name)">🏆 @p.Tournament.DisplayName</a> }
                 @if (p.Match != null)
                 {
                     var opp = p.Match.Opponents.OrderBy(o => o.Position).ToList();
@@ -53,7 +53,7 @@
             <section class="cm-poll" id="anket-@poll.Id">
                 <div class="cm-poll-head">
                     <strong>📊 @poll.Question</strong>
-                    <span class="es-muted">@total oy · @(open ? poll.ClosesAt == null ? "süresiz" : "kapanış " + Local(poll.ClosesAt.Value) : "oylama kapandı")</span>
+                    <span class="es-muted">@T["{0} oy", total] · @(open ? poll.ClosesAt == null ? T["süresiz"] : T["kapanış {0}", Local(poll.ClosesAt.Value)] : T["oylama kapandı"])</span>
                 </div>
                 @foreach (var o in poll.Options.OrderBy(x => x.DisplayOrder))
                 {
@@ -69,64 +69,64 @@
                     }
                     if (user != null && open)
                     {
-                        <form method="post" action="/Community/Vote" class="cm-poll-vote">
+                        <form method="post" action="~/Community/Vote" class="cm-poll-vote">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="pollId" value="@poll.Id" /><input type="hidden" name="optionId" value="@o.Id" />
                             @if (!showResults) { <button type="submit" class="cm-poll-option">@o.Text</button> }
-                            else if (mine != o.Id) { <button type="submit" class="cm-act small">Oyumu buna çevir</button> }
+                            else if (mine != o.Id) { <button type="submit" class="cm-act small">@T["Oyumu buna çevir"]</button> }
                         </form>
                     }
                 }
-                @if (user == null) { <p class="es-muted" style="margin:8px 0 0">Oy vermek için <a asp-controller="Account" asp-action="Login">giriş yap</a>.</p> }
+                @if (user == null) { <p class="es-muted" style="margin:8px 0 0">@T.Html("Oy vermek için <a href=\"{0}\">giriş yap</a>.", Url.Content("~/Account/Login"))</p> }
             </section>
         }
 
         <div class="cm-actions big">
             @if (user != null)
             {
-                <form method="post" action="/Community/Like/@p.Id">
+                <form method="post" action="~/Community/Like/@p.Id">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="cm-act @(Model.Liked ? "on" : "")">▲ Beğen · @p.LikeCount</button>
+                    <button type="submit" class="cm-act @(Model.Liked ? "on" : "")">▲ @T["Beğen"] · @p.LikeCount</button>
                 </form>
-                <form method="post" action="/Community/Follow/@p.Id">
+                <form method="post" action="~/Community/Follow/@p.Id">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="cm-act @(Model.Following ? "on" : "")">@(Model.Following ? "🔔 Takip ediliyor" : "🔕 Takip et")</button>
                 </form>
                 @if (!Model.IsMember)
                 {
-                    <form method="post" action="/Community/Join/@p.CommunityId">
+                    <form method="post" action="~/Community/Join/@p.CommunityId">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="returnUrl" value="@path" />
-                        <button type="submit" class="cm-act">+ @p.Community.Name topluluğuna katıl</button>
+                        <button type="submit" class="cm-act">+ @T["{0} topluluğuna katıl", CommunityDisplay.Name(p.Community)]</button>
                     </form>
                 }
                 @if (p.AuthorId != user.Id)
                 {
                     <details class="cm-inline">
-                        <summary class="cm-act">Bildir</summary>
-                        <form method="post" action="/Community/Report">
+                        <summary class="cm-act">@T["Bildir"]</summary>
+                        <form method="post" action="~/Community/Report">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="target" value="Post" /><input type="hidden" name="id" value="@p.Id" /><input type="hidden" name="postId" value="@p.Id" />
-                            <input name="reason" class="form-control" maxlength="300" placeholder="Neden? (isteğe bağlı)" />
-                            <button type="submit" class="es-button">Gönder</button>
+                            <input name="reason" class="form-control" maxlength="300" placeholder="@T["Neden? (isteğe bağlı)"]" />
+                            <button type="submit" class="es-button">@T["Gönder"]</button>
                         </form>
                     </details>
                 }
                 @if (Model.CanEdit)
                 {
-                    <a class="cm-act" href="/Community/Edit/@p.Id">Düzenle</a>
-                    <form method="post" action="/Community/Delete/@p.Id" onsubmit="return confirm('Konu ve tüm yorumları silinsin mi? Bu geri alınamaz.')">
+                    <a class="cm-act" href="~/Community/Edit/@p.Id">@T["Düzenle"]</a>
+                    <form method="post" action="~/Community/Delete/@p.Id" onsubmit="return confirm(esT('Konu ve tüm yorumları silinsin mi? Bu geri alınamaz.'))">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="cm-act">Sil</button>
+                        <button type="submit" class="cm-act">@T["Sil"]</button>
                     </form>
                 }
                 @if (user.CanModerate)
                 {
-                    foreach (var (action, label) in new[] { (p.IsPinned ? "unpin" : "pin", p.IsPinned ? "Sabitlemeyi kaldır" : "Sabitle"),
-                                                            (p.IsLocked ? "unlock" : "lock", p.IsLocked ? "Yoruma aç" : "Kilitle"),
-                                                            (p.IsHidden ? "unhide" : "hide", p.IsHidden ? "Göster" : "Gizle") })
+                    foreach (var (action, label) in new[] { (p.IsPinned ? "unpin" : "pin", p.IsPinned ? T["Sabitlemeyi kaldır"] : T["Sabitle"]),
+                                                            (p.IsLocked ? "unlock" : "lock", p.IsLocked ? T["Yoruma aç"] : T["Kilitle"]),
+                                                            (p.IsHidden ? "unhide" : "hide", p.IsHidden ? T["Göster"] : T["Gizle"]) })
                     {
-                        <form method="post" action="/Community/Moderate/@p.Id">
+                        <form method="post" action="~/Community/Moderate/@p.Id">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="action" value="@action" />
                             <button type="submit" class="cm-act mod">@label</button>
@@ -137,41 +137,41 @@
             else
             {
                 <span class="cm-act">▲ @p.LikeCount</span>
-                <a class="cm-act" asp-controller="Account" asp-action="Login">Beğenmek, takip etmek ve yorum yazmak için giriş yap</a>
+                <a class="cm-act" asp-controller="Account" asp-action="Login">@T["Beğenmek, takip etmek ve yorum yazmak için giriş yap"]</a>
             }
         </div>
     </article>
 
     <section class="cm-comments" id="yorumlar">
-        <h2 class="es-subheading">Yorumlar <span class="es-muted">(@p.CommentCount)</span></h2>
+        <h2 class="es-subheading">@T["Yorumlar"] <span class="es-muted">(@p.CommentCount)</span></h2>
 
         @if (user == null)
         {
-            <div class="es-empty">Yorum yazmak için <a asp-controller="Account" asp-action="Login">giriş yap</a> ya da <a asp-controller="Account" asp-action="Register">kayıt ol</a>.</div>
+            <div class="es-empty">@T.Html("Yorum yazmak için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">kayıt ol</a>.", Url.Content("~/Account/Login"), Url.Content("~/Account/Register"))</div>
         }
         else if (p.IsLocked && !user.CanModerate)
         {
-            <div class="es-empty">Bu konu yoruma kapatıldı.</div>
+            <div class="es-empty">@T["Bu konu yoruma kapatıldı."]</div>
         }
         else if (user.IsMuted)
         {
-            <div class="es-empty">Hesabın geçici olarak yorum yazamıyor.</div>
+            <div class="es-empty">@T["Hesabın geçici olarak yorum yazamıyor."]</div>
         }
         else
         {
-            <form method="post" action="/Community/Comment" class="cm-comment-form" id="yorum-yaz">
+            <form method="post" action="~/Community/Comment" class="cm-comment-form" id="yorum-yaz">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="postId" value="@p.Id" />
                 <input type="hidden" name="parentId" id="reply-parent" />
-                <div class="cm-replying" id="reply-info" hidden>Yanıtlanıyor: <strong id="reply-name"></strong> <button type="button" class="cm-act" id="reply-cancel">Vazgeç</button></div>
-                <textarea name="body" id="comment-body" rows="3" class="form-control" maxlength="4000" required placeholder="Düşüncelerini yaz... (**kalın**, *italik*, bağlantı desteklenir)"></textarea>
-                <button type="submit" class="es-button primary">Yorum gönder</button>
+                <div class="cm-replying" id="reply-info" hidden>@T["Yanıtlanıyor:"] <strong id="reply-name"></strong> <button type="button" class="cm-act" id="reply-cancel">@T["Vazgeç"]</button></div>
+                <textarea name="body" id="comment-body" rows="3" class="form-control" maxlength="4000" required placeholder="@T["Düşüncelerini yaz... (**kalın**, *italik*, bağlantı desteklenir)"]"></textarea>
+                <button type="submit" class="es-button primary">@T["Yorum gönder"]</button>
             </form>
         }
 
         @if (Model.TopLevel.Count == 0)
         {
-            <p class="es-muted">Henüz yorum yok. İlk yorumu sen yaz!</p>
+            <p class="es-muted">@T["Henüz yorum yok. İlk yorumu sen yaz!"]</p>
         }
         @foreach (var c in Model.TopLevel)
         {

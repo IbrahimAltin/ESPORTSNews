@@ -1,19 +1,19 @@
 @model ESPORTSNews.Models.Esports.TeamsIndexViewModel
 @{
-    ViewData["Title"] = "Takımlar";
+    ViewData["Title"] = T["Takımlar"];
 }
 
 <div class="es-main">
-    <h1 class="es-heading">TAKIMLAR</h1>
+    <h1 class="es-heading">@T["TAKIMLAR"]</h1>
 
     <form method="get" asp-action="Index" class="es-search">
         <input type="hidden" name="game" value="@Model.Game" />
-        <input type="text" name="q" value="@Model.Query" class="center-input" placeholder="Takım, kısaltma ya da oyuncu adıyla ara..." />
-        <button type="submit" class="es-button">Ara</button>
+        <input type="text" name="q" value="@Model.Query" class="center-input" placeholder="@T["Takım, kısaltma ya da oyuncu adıyla ara..."]" />
+        <button type="submit" class="es-button">@T["Ara"]</button>
     </form>
 
     <div class="es-chips">
-        <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query">Tümü</a>
+        <a class="es-chip @(string.IsNullOrEmpty(Model.Game) ? "active" : "")" asp-action="Index" asp-route-q="@Model.Query">@T["Tümü"]</a>
         @foreach (var g in Model.Games)
         {
             <a class="es-chip @(Model.Game == g.Slug ? "active" : "")" asp-action="Index" asp-route-game="@g.Slug" asp-route-q="@Model.Query">@g.Name</a>
@@ -23,7 +23,7 @@
     <div class="es-grid">
         @if (Model.Teams.Count == 0)
         {
-            <div class="es-empty">Aramanızla eşleşen takım bulunamadı.</div>
+            <div class="es-empty">@T["Aramanızla eşleşen takım bulunamadı."]</div>
         }
         @foreach (var t in Model.Teams)
         {
@@ -38,7 +38,7 @@
                 }
                 else
                 {
-                    <div class="team-info">kadro ve maçlar...</div>
+                    <div class="team-info">@T["kadro ve maçlar..."]</div>
                 }
             </a>
         }
@@ -53,5 +53,5 @@
             }
         </div>
     }
-    <div class="es-empty">@Model.Total takım</div>
+    <div class="es-empty">@T["{0} takım", Model.Total]</div>
 </div>

@@ -60,22 +60,22 @@ namespace ESPORTSNews.Models.Esports
     {
         public static string RoleName(RosterRole role) => role switch
         {
-            RosterRole.Player => "Oyuncu",
-            RosterRole.Substitute => "Yedek",
-            RosterRole.Coach => "Koç",
-            RosterRole.AssistantCoach => "Yardımcı Koç",
-            RosterRole.Analyst => "Analist",
-            RosterRole.Manager => "Menajer",
+            RosterRole.Player => L.T("Oyuncu"),
+            RosterRole.Substitute => L.T("Yedek"),
+            RosterRole.Coach => L.T("Koç"),
+            RosterRole.AssistantCoach => L.T("Yardımcı Koç"),
+            RosterRole.Analyst => L.T("Analist"),
+            RosterRole.Manager => L.T("Menajer"),
             _ => role.ToString()
         };
 
         public static string StatusName(MatchStatus s) => s switch
         {
-            MatchStatus.Live => "CANLI",
-            MatchStatus.Upcoming => "Yaklaşan",
-            MatchStatus.Finished => "Bitti",
-            MatchStatus.Canceled => "İptal",
-            MatchStatus.Postponed => "Ertelendi",
+            MatchStatus.Live => L.T("CANLI"),
+            MatchStatus.Upcoming => L.T("Yaklaşan"),
+            MatchStatus.Finished => L.T("Bitti"),
+            MatchStatus.Canceled => L.T("İptal"),
+            MatchStatus.Postponed => L.T("Ertelendi"),
             _ => s.ToString()
         };
 
@@ -88,9 +88,9 @@ namespace ESPORTSNews.Models.Esports
 
         public static string TournamentStatusName(TournamentStatus s) => s switch
         {
-            TournamentStatus.Running => "Devam ediyor",
-            TournamentStatus.Upcoming => "Yaklaşan",
-            TournamentStatus.Finished => "Bitti",
+            TournamentStatus.Running => L.T("Devam ediyor"),
+            TournamentStatus.Upcoming => L.T("Yaklaşan"),
+            TournamentStatus.Finished => L.T("Bitti"),
             _ => s.ToString()
         };
 

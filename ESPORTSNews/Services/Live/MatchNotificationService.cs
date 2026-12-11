@@ -81,6 +81,8 @@ namespace ESPORTSNews.Services.Live
             var tournament = m.Tournament?.DisplayName;
 
             var created = new List<Notification>();
+            var favUserIds = favorites.Select(f => f.UserId).Distinct().ToList();
+            var langs = await _db.Users.Where(u => favUserIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, ct);
             foreach (var userFavs in favorites.GroupBy(f => f.UserId))
             {
                 var teamId = userFavs.First().TeamId;
@@ -89,7 +91,8 @@ namespace ESPORTSNews.Services.Live
                     UserId = userFavs.Key,
                     Type = type,
                     MatchId = m.Id,
-                    Title = type == NotificationType.MatchStarted ? $"Maç başladı: {vs}" : $"Maç bitti: {vs} ({score})",
+                    Title = type == NotificationType.MatchStarted ? L.For(langs.GetValueOrDefault(userFavs.Key), "Maç başladı: {0}", vs)
+                        : L.For(langs.GetValueOrDefault(userFavs.Key), "Maç bitti: {0} ({1})", vs, score),
                     Body = tournament,
                     Url = $"/Teams/Details/{teamId}"
                 };

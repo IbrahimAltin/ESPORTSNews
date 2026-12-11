@@ -1,7 +1,7 @@
 @{
-    ViewData["Title"] = "Ana Sayfa";
+    ViewData["Title"] = T["Ana Sayfa"];
     // Veri gelene kadar maç kartı biçiminde iskelet gösterilir.
-    static string SkeletonMatches(int n) => "<div role=\"status\" aria-label=\"Yükleniyor\">" + string.Concat(Enumerable.Repeat(
+    string SkeletonMatches(int n) => "<div role=\"status\" aria-label=\"" + T["Yükleniyor"] + "\">" + string.Concat(Enumerable.Repeat(
         "<div class=\"es-skel-match\" aria-hidden=\"true\"><div class=\"team\"><div class=\"es-skel logo\"></div><div class=\"es-skel name\"></div></div>"
         + "<div class=\"es-skel mid\"></div><div class=\"team right\"><div class=\"es-skel logo\"></div><div class=\"es-skel name\"></div></div></div>", n)) + "</div>";
 }
@@ -10,34 +10,34 @@
     <partial name="_NewsStrip" model="(List<ESPORTSNews.Models.News.NewsArticle>)ViewBag.News" />
 
     <section class="home-hero">
-        <h1 class="es-heading">E-spor dünyası tek ekranda</h1>
-        <p>CS2, VALORANT, LoL, Dota 2 ve daha fazlasının maçlarını canlı takip et, takımların kadrolarını incele, yayınlara tek tıkla geç.</p>
+        <h1 class="es-heading">@T["E-spor dünyası tek ekranda"]</h1>
+        <p>@T["CS2, VALORANT, LoL, Dota 2 ve daha fazlasının maçlarını canlı takip et, takımların kadrolarını incele, yayınlara tek tıkla geç."]</p>
         <div class="es-chips">
-            <a class="es-button" href="/Canli">Canlı maç panosu</a>
-            <a class="es-button" asp-controller="Tournament" asp-action="Index">Turnuvalar</a>
-            <a class="es-button" asp-controller="Teams" asp-action="Index">Takımlar</a>
+            <a class="es-button" href="~/Canli">@T["Canlı maç panosu"]</a>
+            <a class="es-button" asp-controller="Tournament" asp-action="Index">@T["Turnuvalar"]</a>
+            <a class="es-button" asp-controller="Teams" asp-action="Index">@T["Takımlar"]</a>
         </div>
     </section>
 
     <section class="home-stats" id="stats">
-        <div class="home-stat live"><span class="value" id="stat-live">–</span><span class="label">canlı maç</span></div>
-        <div class="home-stat"><span class="value" id="stat-upcoming">–</span><span class="label">yaklaşan maç</span></div>
-        <div class="home-stat"><span class="value" id="stat-teams">–</span><span class="label">takım</span></div>
-        <div class="home-stat accent"><span class="value" id="stat-viewers">–</span><span class="label">anlık izleyici</span></div>
+        <div class="home-stat live"><span class="value" id="stat-live">–</span><span class="label">@T["canlı maç"]</span></div>
+        <div class="home-stat"><span class="value" id="stat-upcoming">–</span><span class="label">@T["yaklaşan maç"]</span></div>
+        <div class="home-stat"><span class="value" id="stat-teams">–</span><span class="label">@T["takım"]</span></div>
+        <div class="home-stat accent"><span class="value" id="stat-viewers">–</span><span class="label">@T["anlık izleyici"]</span></div>
     </section>
 
     <section class="es-section">
-        <h2 class="es-subheading" id="canli"><span class="es-live">●</span> Şu an canlı</h2>
-        <div class="es-muted" style="text-align:center">Yeni veri gelince kendiliğinden yenilenir · <span id="updated-at"></span> · <a href="/Canli">Canlı panoyu aç →</a></div>
+        <h2 class="es-subheading" id="canli"><span class="es-live">●</span> @T["Şu an canlı"]</h2>
+        <div class="es-muted" style="text-align:center">@T["Yeni veri gelince kendiliğinden yenilenir ·"] <span id="updated-at"></span> · <a href="~/Canli">@T["Canlı panoyu aç →"]</a></div>
         <div id="live-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(2))</div>
 
-        <h2 class="es-subheading">Yaklaşan maçlar</h2>
+        <h2 class="es-subheading">@T["Yaklaşan maçlar"]</h2>
         <div id="upcoming-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(3))</div>
 
-        <h2 class="es-subheading">Son sonuçlar</h2>
+        <h2 class="es-subheading">@T["Son sonuçlar"]</h2>
         <div id="finished-list" class="home-list" aria-busy="true">@Html.Raw(SkeletonMatches(2))</div>
 
-        <h2 class="es-subheading">Oyunlar</h2>
+        <h2 class="es-subheading">@T["Oyunlar"]</h2>
         <div id="game-chips" class="es-chips" style="margin-bottom:30px"></div>
     </section>
 </div>
@@ -45,14 +45,14 @@
 <script>
     (function () {
         const placeholder = '/images/logo/favicon.ico';
-        const timeFmt = new Intl.DateTimeFormat('tr-TR', {
+        const timeFmt = new Intl.DateTimeFormat(window.ES.locale, {
             timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
         });
-        const platformNames = { Twitch: 'Twitch', Kick: 'Kick', YouTube: 'YouTube', Other: 'Yayın' };
+        const platformNames = { Twitch: 'Twitch', Kick: 'Kick', YouTube: 'YouTube', Other: esT('Yayın') };
 
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const fmt = d => d ? timeFmt.format(new Date(d)) : 'Tarih belirsiz';
-        const num = n => new Intl.NumberFormat('tr-TR').format(n || 0);
+        const fmt = d => d ? timeFmt.format(new Date(d)) : esT('Tarih belirsiz');
+        const num = n => new Intl.NumberFormat(window.ES.locale).format(n || 0);
 
         async function getJson(url) {
             const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
@@ -64,7 +64,7 @@
             if (!o) return `<div class="side ${right ? 'right' : ''}"><h3>TBD</h3></div>`;
             const img = `<img src="${esc(o.logoUrl || placeholder)}" alt="${esc(o.name)}" onerror="this.onerror=null;this.src='${placeholder}'" />`;
             const name = `<h3>${esc(o.name)}</h3>`;
-            return `<a class="side ${right ? 'right' : ''}" href="/Teams/Details/${o.teamId}">${right ? name + img : img + name}</a>`;
+            return `<a class="side ${right ? 'right' : ''}" href="${window.ES.base}/Teams/Details/${o.teamId}">${right ? name + img : img + name}</a>`;
         }
 
         function matchHtml(item) {
@@ -72,9 +72,9 @@
             const [a, b] = m.opponents;
             const status = m.status;
             const showScore = (status === 'Live' || status === 'Finished') && (a?.score != null || b?.score != null);
-            const badge = status === 'Live' ? '<span class="es-badge live">CANLI</span>'
-                : status === 'Upcoming' ? '<span class="es-badge upcoming">Yaklaşan</span>'
-                : '<span class="es-badge finished">Bitti</span>';
+            const badge = status === 'Live' ? '<span class="es-badge live">' + esT('CANLI') + '</span>'
+                : status === 'Upcoming' ? '<span class="es-badge upcoming">' + esT('Yaklaşan') + '</span>'
+                : '<span class="es-badge finished">' + esT('Bitti') + '</span>';
             // Canlı maçta sadece açık yayınlar, diğerlerinde kayıtlı yayın bağlantıları
             const streams = (item.streams || [])
                 .filter(s => status !== 'Live' || s.isLive)
@@ -82,7 +82,7 @@
                 .map(s => `<a class="home-stream ${esc(s.platform.toLowerCase())}" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title || '')}">${esc(platformNames[s.platform] || s.platform)} · ${esc(s.displayName || s.channel)}${s.language ? ' (' + esc(s.language.toUpperCase()) + ')' : ''}${s.isOfficial ? ' ✓' : ''}${s.viewerCount ? ` · 👁 ${num(s.viewerCount)}` : ''}</a>`)
                 .join('');
             const viewers = status === 'Live' && item.totalViewers
-                ? `<div class="home-viewers">👁 ${num(item.totalViewers)} izleyici${Object.keys(item.byPlatform || {}).length > 1
+                ? `<div class="home-viewers">👁 ${esT('{0} izleyici', num(item.totalViewers))}${Object.keys(item.byPlatform || {}).length > 1
                     ? ' · ' + Object.entries(item.byPlatform).map(([p, v]) => `${esc(p)} ${num(v)}`).join(' · ') : ''}</div>`
                 : '';
             return `
@@ -99,7 +99,7 @@
                         ${teamHtml(b, true)}
                     </div>
                     ${streams ? `<div class="home-streams">${streams}</div>` : ''}
-                    ${status === 'Live' ? `<details class="es-match-chart" data-match="${m.id}" ${openCharts.has(String(m.id)) ? 'open' : ''}><summary>📈 İzleyici grafiği</summary><div class="chart-body"></div></details>` : ''}
+                    ${status === 'Live' ? `<details class="es-match-chart" data-match="${m.id}" ${openCharts.has(String(m.id)) ? 'open' : ''}><summary>📈 ${esT('İzleyici grafiği')}</summary><div class="chart-body"></div></details>` : ''}
                 </div>`;
         }
 
@@ -109,9 +109,9 @@
             const body = d.querySelector('.chart-body');
             try {
                 const data = await getJson(`/api/v1/matches/${encodeURIComponent(d.dataset.match)}/viewers?hours=12`);
-                EsViewerChart.render(body, data.history, { title: 'Maç izleyicisi' });
+                EsViewerChart.render(body, data.history, { title: esT('Maç izleyicisi') });
             } catch {
-                body.innerHTML = '<div class="es-chart-empty">Grafik şu an yüklenemedi.</div>';
+                body.innerHTML = '<div class="es-chart-empty">' + esT('Grafik şu an yüklenemedi.') + '</div>';
             }
         }
         document.addEventListener('toggle', e => {
@@ -129,7 +129,7 @@
                 el.removeAttribute('aria-busy');
                 el.querySelectorAll('details.es-match-chart[open]').forEach(loadChart);
             } catch {
-                el.innerHTML = '<div class="es-empty">Veriler şu an alınamıyor.</div>';
+                el.innerHTML = '<div class="es-empty">' + esT('Veriler şu an alınamıyor.') + '</div>';
             }
         }
 
@@ -146,20 +146,20 @@
                 setStat('stat-teams', sum('teamCount'));
                 setStat('stat-viewers', sum('liveViewers'));
                 document.getElementById('game-chips').innerHTML = games.map(g =>
-                    `<a class="es-chip" href="/Games/Details/${esc(g.slug)}">${esc(g.name)}${g.liveMatchCount ? ` <span class="es-live">● ${g.liveMatchCount}</span>` : ''}${g.liveViewers ? ` <span class="es-muted">👁 ${num(g.liveViewers)}</span>` : ''}</a>`
+                    `<a class="es-chip" href="${window.ES.base}/Games/Details/${esc(g.slug)}">${esc(g.name)}${g.liveMatchCount ? ` <span class="es-live">● ${g.liveMatchCount}</span>` : ''}${g.liveViewers ? ` <span class="es-muted">👁 ${num(g.liveViewers)}</span>` : ''}</a>`
                 ).join('');
             } catch { /* istatistikler isteğe bağlı */ }
         }
 
         async function refreshLive() {
-            await Promise.all([renderMatches('Live', 12, 'live-list', 'Şu an canlı maç yok.'), renderGames()]);
-            document.getElementById('updated-at').textContent = 'son güncelleme ' +
-                new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date());
+            await Promise.all([renderMatches('Live', 12, 'live-list', esT('Şu an canlı maç yok.')), renderGames()]);
+            document.getElementById('updated-at').textContent = esT('son güncelleme') + ' ' +
+                new Intl.DateTimeFormat(window.ES.locale, { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }).format(new Date());
         }
 
         refreshLive();
-        renderMatches('Upcoming', 8, 'upcoming-list', 'Yaklaşan maç bilgisi yok.');
-        renderMatches('Finished', 6, 'finished-list', 'Henüz sonuç yok.');
+        renderMatches('Upcoming', 8, 'upcoming-list', esT('Yaklaşan maç bilgisi yok.'));
+        renderMatches('Finished', 6, 'finished-list', esT('Henüz sonuç yok.'));
         // Sunucu yeni veri olduğunda haber verir (SignalR); bağlantı yoksa 2 dakikada bir yenile.
         window.addEventListener('es:live', refreshLive);
         setInterval(() => { if (document.documentElement.dataset.live !== 'on') refreshLive(); }, 120000);

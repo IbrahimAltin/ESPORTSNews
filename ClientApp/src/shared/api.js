@@ -5,13 +5,16 @@ export async function getJson(url, signal) {
     return res.json();
 }
 
-export const numberFormat = new Intl.NumberFormat('tr-TR');
+export const numberFormat = new Intl.NumberFormat((window.ES?.locale || 'tr-TR'));
 export const fmtNumber = n => numberFormat.format(Math.round(n || 0));
 
-const timeFormat = new Intl.DateTimeFormat('tr-TR', {
+const timeFormat = new Intl.DateTimeFormat((window.ES?.locale || 'tr-TR'), {
     timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 });
-export const fmtTime = d => (d ? timeFormat.format(new Date(d)) : 'Tarih belirsiz');
+export const fmtTime = d => (d ? timeFormat.format(new Date(d)) : window.esT('Tarih belirsiz'));
+
+// Sayfadaki dil sözlüğü (_Layout'taki window.t). Anahtar Türkçe metnin kendisidir.
+export const base = () => window.ES?.base || '';
 
 export const reducedMotion = () =>
     window.EsMotion?.reduced ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;

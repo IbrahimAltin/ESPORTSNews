@@ -8,20 +8,20 @@
 <div class="es-main">
     <section class="pk-hero">
         <div>
-            <h1 class="es-heading" style="text-align:left;margin:0">Tahminlerim</h1>
-            <p class="es-muted">@Model.User.Username · @Model.Level.Name</p>
+            <h1 class="es-heading" style="text-align:left;margin:0">@T["Tahminlerim"]</h1>
+            <p class="es-muted">@Model.User.Username · @T[Model.Level.Name]</p>
         </div>
         <partial name="_PickemNav" />
     </section>
 
     <section class="pk-stats">
-        <div class="home-stat accent"><span class="value" data-countup="@Model.User.LoyaltyPoints">@Model.User.LoyaltyPoints</span><span class="label">sadakat puanı</span></div>
-        <div class="home-stat"><span class="value">@Math.Round(Model.Accuracy * 100)%</span><span class="label">isabet (@Model.Correct/@(Model.Correct + Model.Wrong))</span></div>
-        <div class="home-stat"><span class="value">@Model.User.PredictionStreak</span><span class="label">seri · en iyi @Model.User.BestPredictionStreak</span></div>
-        <div class="home-stat"><span class="value">@(Model.WeekRank != null ? "#" + Model.WeekRank : "—")</span><span class="label">bu hafta sıralama</span></div>
+        <div class="home-stat accent"><span class="value" data-countup="@Model.User.LoyaltyPoints">@Model.User.LoyaltyPoints</span><span class="label">@T["sadakat puanı"]</span></div>
+        <div class="home-stat"><span class="value">@Math.Round(Model.Accuracy * 100)%</span><span class="label">@T["isabet ({0}/{1})", Model.Correct, Model.Correct + Model.Wrong]</span></div>
+        <div class="home-stat"><span class="value">@Model.User.PredictionStreak</span><span class="label">@T["seri · en iyi {0}", Model.User.BestPredictionStreak]</span></div>
+        <div class="home-stat"><span class="value">@(Model.WeekRank != null ? "#" + Model.WeekRank : "—")</span><span class="label">@T["bu hafta sıralama"]</span></div>
     </section>
 
-    <h2 class="es-subheading">Rozetler</h2>
+    <h2 class="es-subheading">@T["Rozetler"]</h2>
     <div class="pk-badges">
         @foreach (var b in Model.Badges)
         {
@@ -29,21 +29,21 @@
                 <span class="icon" aria-hidden="true">@b.Icon</span>
                 <strong>@b.Name</strong>
                 <small>@b.Description</small>
-                @if (!b.Earned) { <span class="visually-hidden">(henüz kazanılmadı)</span> }
+                @if (!b.Earned) { <span class="visually-hidden">@T["(henüz kazanılmadı)"]</span> }
             </div>
         }
     </div>
 
-    <h2 class="es-subheading">Son tahminler</h2>
+    <h2 class="es-subheading">@T["Son tahminler"]</h2>
     @if (Model.Recent.Count == 0)
     {
-        <div class="es-empty">Henüz tahmin yapmadın. <a href="/Tahmin">Maçlara göz at →</a></div>
+        <div class="es-empty">@T["Henüz tahmin yapmadın."] <a href="~/Tahmin">@T["Maçlara göz at →"]</a></div>
     }
     else
     {
         <div class="table-responsive">
             <table class="es-history pk-table">
-                <thead><tr><th>Maç</th><th>Tahmin</th><th>Sonuç</th><th>Durum</th><th>Puan</th></tr></thead>
+                <thead><tr><th>@T["Maç"]</th><th>@T["Tahmin"]</th><th>@T["Sonuç"]</th><th>@T["Durum"]</th><th>@T["Puan"]</th></tr></thead>
                 <tbody>
                     @foreach (var p in Model.Recent)
                     {
@@ -54,7 +54,7 @@
                             <td>@string.Join(" vs ", sides.Select(o => o.Team.Name))<div class="es-muted">@p.Match.Tournament.DisplayName · @Local(p.Match.ScheduledAt)</div></td>
                             <td>@pick @(p.PredictedScoreA != null ? $"({p.PredictedScoreA}-{p.PredictedScoreB})" : "")</td>
                             <td>@(finished ? string.Join(" - ", sides.Select(o => o.Score?.ToString() ?? "-")) : "—")</td>
-                            <td><span class="pk-status @p.Status.ToString().ToLowerInvariant()">@(p.Status switch { PredictionStatus.Correct => "Tuttu", PredictionStatus.Wrong => "Tutmadı", PredictionStatus.Void => "İptal", _ => p.Match.Status == ESPORTSNews.Models.Esports.MatchStatus.Live ? "Canlı" : "Bekliyor" })</span></td>
+                            <td><span class="pk-status @p.Status.ToString().ToLowerInvariant()">@(p.Status switch { PredictionStatus.Correct => T["Tuttu"], PredictionStatus.Wrong => T["Tutmadı"], PredictionStatus.Void => T["İptal"], _ => p.Match.Status == ESPORTSNews.Models.Esports.MatchStatus.Live ? T["Canlı"] : T["Bekliyor"] })</span></td>
                             <td>@(p.PointsAwarded > 0 ? "+" + p.PointsAwarded : "—")</td>
                         </tr>
                     }
@@ -63,10 +63,10 @@
         </div>
     }
 
-    <h2 class="es-subheading">Puan hareketleri</h2>
+    <h2 class="es-subheading">@T["Puan hareketleri"]</h2>
     @if (Model.Transactions.Count == 0)
     {
-        <div class="es-empty">Henüz puan hareketi yok.</div>
+        <div class="es-empty">@T["Henüz puan hareketi yok."]</div>
     }
     else
     {
@@ -77,5 +77,5 @@
             }
         </ul>
     }
-    <p class="es-muted pk-small" style="margin:18px 0 30px">Puanların parasal değeri yoktur; satın alınamaz, devredilemez ve paraya çevrilemez.</p>
+    <p class="es-muted pk-small" style="margin:18px 0 30px">@T["Puanların parasal değeri yoktur; satın alınamaz, devredilemez ve paraya çevrilemez."]</p>
 </div>

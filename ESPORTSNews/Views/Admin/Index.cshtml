@@ -20,12 +20,12 @@
                 <p class="cm-excerpt"><strong>@r.TargetAuthor:</strong> @r.TargetText</p>
                 <p class="es-muted">Neden: @r.Report.Reason</p>
                 <div class="cm-actions">
-                    <form method="post" action="/Admin/Resolve">
+                    <form method="post" action="~/Admin/Resolve">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="target" value="@r.Report.TargetType" /><input type="hidden" name="targetId" value="@r.Report.TargetId" /><input type="hidden" name="hide" value="true" />
                         <button class="cm-act mod" type="submit">Gizle ve kapat</button>
                     </form>
-                    <form method="post" action="/Admin/Resolve">
+                    <form method="post" action="~/Admin/Resolve">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="target" value="@r.Report.TargetType" /><input type="hidden" name="targetId" value="@r.Report.TargetId" /><input type="hidden" name="hide" value="false" />
                         <button class="cm-act" type="submit">Sorun yok, reddet</button>

@@ -1446,6 +1446,10 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("PredictionStreak")
                         .HasColumnType("int");
 
+                    b.Property<string>("PreferredLanguage")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
                     b.Property<int>("Role")
                         .HasColumnType("int");
 

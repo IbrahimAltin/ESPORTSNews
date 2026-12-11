@@ -30,7 +30,7 @@ namespace ESPORTSNews.Controllers
         [HttpGet("")]
         public async Task<IActionResult> Index(PostSort sort = PostSort.Active, string? feed = null, string? q = null, int page = 1, CancellationToken ct = default)
         {
-            ViewData["Title"] = "Topluluk";
+            ViewData["Title"] = L.T("Topluluk");
             var user = await _current.GetAsync(ct);
             var vm = await BuildListAsync(null, user, sort, feed, q, page, ct);
             return View("Index", vm);
@@ -42,7 +42,7 @@ namespace ESPORTSNews.Controllers
         {
             var community = await _community.GetCommunityAsync(slug, ct);
             if (community == null) return NotFound();
-            ViewData["Title"] = community.Name + " topluluğu";
+            ViewData["Title"] = L.T("{0} topluluğu", community.Name);
             var user = await _current.GetAsync(ct);
             var vm = await BuildListAsync(community, user, sort, null, null, page, ct);
             return View("Index", vm);
@@ -103,7 +103,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
             if (!user.CanPost) return Forbidden();
-            ViewData["Title"] = "Yeni konu";
+            ViewData["Title"] = L.T("Yeni konu");
             var vm = new PostEditViewModel();
             await FillEditListsAsync(vm, ct);
             vm.CommunityId = vm.Communities.FirstOrDefault(c => c.Slug == community)?.Id ?? vm.Communities.FirstOrDefault()?.Id ?? 0;
@@ -118,7 +118,7 @@ namespace ESPORTSNews.Controllers
             var post = await _community.GetPostAsync(id, ct);
             if (post == null) return NotFound();
             if (!(user.CanModerate || (user.CanPost && post.AuthorId == user.Id))) return Forbidden();
-            ViewData["Title"] = "Konuyu düzenle";
+            ViewData["Title"] = L.T("Konuyu düzenle");
             var poll = post.Polls.FirstOrDefault();
             var vm = new PostEditViewModel
             {
@@ -151,11 +151,11 @@ namespace ESPORTSNews.Controllers
             input.Title = (input.Title ?? "").Trim();
             input.Body = (input.Body ?? "").Trim();
             string? error = null;
-            if (input.Title.Length < 5 || input.Title.Length > 200) error = "Başlık 5 ile 200 karakter arasında olmalı.";
-            else if (input.Body.Length < 10 || input.Body.Length > 20000) error = "İçerik 10 ile 20.000 karakter arasında olmalı.";
-            else if (!await _db.Communities.AnyAsync(c => c.Id == input.CommunityId, ct)) error = "Topluluk seçin.";
+            if (input.Title.Length < 5 || input.Title.Length > 200) error = L.T("Başlık 5 ile 200 karakter arasında olmalı.");
+            else if (input.Body.Length < 10 || input.Body.Length > 20000) error = L.T("İçerik 10 ile 20.000 karakter arasında olmalı.");
+            else if (!await _db.Communities.AnyAsync(c => c.Id == input.CommunityId, ct)) error = L.T("Topluluk seçin.");
             var options = (input.PollOptions ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
-            if (error == null && !string.IsNullOrWhiteSpace(input.PollQuestion) && options.Count < 2) error = "Anket için en az iki seçenek yazın (her satıra bir seçenek).";
+            if (error == null && !string.IsNullOrWhiteSpace(input.PollQuestion) && options.Count < 2) error = L.T("Anket için en az iki seçenek yazın (her satıra bir seçenek).");
             if (error != null)
             {
                 input.Error = error;
@@ -171,10 +171,10 @@ namespace ESPORTSNews.Controllers
             if (existing == null)
             {
                 var post = await _community.CreatePostAsync(user, data, ct);
-                return LocalRedirect(CommunityService.PostUrl(post));
+                return LocalRedirect(Request.PathBase + CommunityService.PostUrl(post));
             }
             await _community.UpdatePostAsync(existing.Id, data, ct);
-            return Redirect($"/Community/Post/{existing.Id}");
+            return Redirect($"{Request.PathBase}/Community/Post/{existing.Id}");
         }
 
         private static readonly TimeZoneInfo Istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
@@ -206,7 +206,7 @@ namespace ESPORTSNews.Controllers
             if (post == null) return NotFound();
             if (user == null || !(user.CanModerate || (user.CanPost && post.AuthorId == user.Id))) return Forbidden();
             await _community.DeletePostAsync(id, ct);
-            return Redirect($"/Community/{post.Community.Slug}");
+            return Redirect($"{Request.PathBase}/Community/{post.Community.Slug}");
         }
 
         // ---------- Üye işlemleri ----------
@@ -229,7 +229,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
             if (await _db.Posts.AnyAsync(p => p.Id == postId, ct)) await _community.ToggleFollowAsync(postId, user.Id, ct);
-            return Redirect($"/Community/Post/{postId}");
+            return Redirect($"{Request.PathBase}/Community/Post/{postId}");
         }
 
         [HttpPost("Like/{postId:int}")]
@@ -253,7 +253,7 @@ namespace ESPORTSNews.Controllers
             if (c == null) return NotFound();
             var count = await _community.ToggleCommentLikeAsync(commentId, user.Id, ct);
             if (IsAjax) return Json(new { count });
-            return Redirect($"/Community/Post/{c.PostId}#yorum-{commentId}");
+            return Redirect($"{Request.PathBase}/Community/Post/{c.PostId}#yorum-{commentId}");
         }
 
         [HttpPost("Comment")]
@@ -266,12 +266,12 @@ namespace ESPORTSNews.Controllers
             if (error != null)
             {
                 TempData["CommunityError"] = error;
-                return Redirect($"/Community/Post/{postId}#yorum-yaz");
+                return Redirect($"{Request.PathBase}/Community/Post/{postId}#yorum-yaz");
             }
             // Topluluk katkısı sadakat puanı kazandırır (günlük üst sınırlı, Faz 8).
             await HttpContext.RequestServices.GetRequiredService<ESPORTSNews.Services.Pickem.PickemService>()
                 .AwardCommentAsync(user.Id, comment!.Id, ct);
-            return Redirect($"/Community/Post/{postId}#yorum-{comment.Id}");
+            return Redirect($"{Request.PathBase}/Community/Post/{postId}#yorum-{comment.Id}");
         }
 
         [HttpPost("EditComment/{id:int}")]
@@ -282,8 +282,8 @@ namespace ESPORTSNews.Controllers
             if (user == null) return RedirectToAction("Login", "Account");
             var c = await _db.Comments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
             if (c == null) return NotFound();
-            if (!await _community.EditCommentAsync(id, user, body, ct)) TempData["CommunityError"] = "Yorum düzenlenemedi.";
-            return Redirect($"/Community/Post/{c.PostId}#yorum-{id}");
+            if (!await _community.EditCommentAsync(id, user, body, ct)) TempData["CommunityError"] = L.T("Yorum düzenlenemedi.");
+            return Redirect($"{Request.PathBase}/Community/Post/{c.PostId}#yorum-{id}");
         }
 
         [HttpPost("DeleteComment/{id:int}")]
@@ -293,7 +293,7 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
             var postId = await _community.DeleteCommentAsync(id, user, ct);
-            return postId == null ? Forbidden() : Redirect($"/Community/Post/{postId}#yorum-{id}");
+            return postId == null ? Forbidden() : Redirect($"{Request.PathBase}/Community/Post/{postId}#yorum-{id}");
         }
 
         [HttpPost("Vote")]
@@ -306,7 +306,7 @@ namespace ESPORTSNews.Controllers
             if (postId == null) return NotFound();
             var error = await _community.VoteAsync(pollId, optionId, user.Id, ct);
             if (error != null) TempData["CommunityError"] = error;
-            return Redirect($"/Community/Post/{postId}#anket-{pollId}");
+            return Redirect($"{Request.PathBase}/Community/Post/{postId}#anket-{pollId}");
         }
 
         [HttpPost("Report")]
@@ -315,9 +315,9 @@ namespace ESPORTSNews.Controllers
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return RedirectToAction("Login", "Account");
-            var error = await _community.ReportAsync(user.Id, target, id, string.IsNullOrWhiteSpace(reason) ? "Uygunsuz içerik" : reason, ct);
-            TempData["CommunityError"] = error ?? "Bildirimin için teşekkürler, moderatörler inceleyecek.";
-            return Redirect($"/Community/Post/{postId}" + (target == ReportTarget.Comment ? $"#yorum-{id}" : ""));
+            var error = await _community.ReportAsync(user.Id, target, id, string.IsNullOrWhiteSpace(reason) ? L.T("Uygunsuz içerik") : reason, ct);
+            TempData["CommunityError"] = error ?? L.T("Bildirimin için teşekkürler, moderatörler inceleyecek.");
+            return Redirect($"{Request.PathBase}/Community/Post/{postId}" + (target == ReportTarget.Comment ? $"#yorum-{id}" : ""));
         }
 
         // ---------- Moderatör ----------
@@ -338,7 +338,7 @@ namespace ESPORTSNews.Controllers
                 case "pin": await _community.SetPostFlagsAsync(postId, null, null, true, ct); break;
                 case "unpin": await _community.SetPostFlagsAsync(postId, null, null, false, ct); break;
             }
-            return Redirect($"/Community/Post/{postId}");
+            return Redirect($"{Request.PathBase}/Community/Post/{postId}");
         }
 
         [HttpPost("ModerateComment/{id:int}")]
@@ -348,13 +348,13 @@ namespace ESPORTSNews.Controllers
             var user = await _current.GetAsync(ct);
             if (user?.CanModerate != true) return Forbidden();
             var postId = await _community.SetCommentHiddenAsync(id, hide, ct);
-            return postId == null ? NotFound() : Redirect($"/Community/Post/{postId}#yorum-{id}");
+            return postId == null ? NotFound() : Redirect($"{Request.PathBase}/Community/Post/{postId}#yorum-{id}");
         }
 
         private bool IsAjax => Request.Headers.XRequestedWith == "XMLHttpRequest";
 
-        private IActionResult Back(string? returnUrl) => Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect("/Community");
+        private IActionResult Back(string? returnUrl) => Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect(Request.PathBase + "/Community");
 
-        private IActionResult Forbidden() => StatusCode(403, "Bu işlem için yetkin yok.");
+        private IActionResult Forbidden() => StatusCode(403, L.T("Bu işlem için yetkin yok."));
     }
 }

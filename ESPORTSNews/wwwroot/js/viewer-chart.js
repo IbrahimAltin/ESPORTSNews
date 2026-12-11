@@ -9,10 +9,10 @@
         { key: 'YouTube', name: 'YouTube', color: '#e5484d' }
     ];
     const NS = 'http://www.w3.org/2000/svg';
-    const nf = new Intl.NumberFormat('tr-TR');
-    const compact = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 });
-    const timeFmt = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
-    const dayFmt = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const nf = new Intl.NumberFormat((window.ES?.locale || 'tr-TR'));
+    const compact = new Intl.NumberFormat((window.ES?.locale || 'tr-TR'), { notation: 'compact', maximumFractionDigits: 1 });
+    const timeFmt = new Intl.DateTimeFormat((window.ES?.locale || 'tr-TR'), { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' });
+    const dayFmt = new Intl.DateTimeFormat((window.ES?.locale || 'tr-TR'), { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
     function el(name, attrs, parent) {
         const e = document.createElementNS(NS, name);

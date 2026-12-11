@@ -195,7 +195,7 @@ namespace ESPORTSNews.Controllers
             var pickem = HttpContext.RequestServices.GetRequiredService<ESPORTSNews.Services.Pickem.PickemService>();
             var error = await pickem.AdjustAsync(userId, amount, note ?? "", user.Id, ct);
             TempData["AdminMessage"] = error ?? $"Puan düzeltmesi kaydedildi ({(amount > 0 ? "+" : "")}{amount}).";
-            return Redirect("/Admin/Puanlar");
+            return Redirect(Request.PathBase + "/Admin/Puanlar");
         }
 
         // POST /Admin/PickemBan  (Admin ve üstü): tahmin liginden çıkar / geri al
@@ -210,7 +210,7 @@ namespace ESPORTSNews.Controllers
             target.PickemBanned = banned;
             await _db.SaveChangesAsync(ct);
             TempData["AdminMessage"] = banned ? $"{target.Username} tahmin liginden çıkarıldı." : $"{target.Username} tahmin ligine geri alındı.";
-            return Redirect("/Admin/Puanlar");
+            return Redirect(Request.PathBase + "/Admin/Puanlar");
         }
 
         // GET /Admin/Rapor  → tüm dillerin haftalık yayıncı raporu (Admin ve üstü)

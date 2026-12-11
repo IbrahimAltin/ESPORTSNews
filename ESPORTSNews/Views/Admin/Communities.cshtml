@@ -3,7 +3,7 @@
     <partial name="_AdminNav" model="Model" />
     <div class="cm-box">
         <h2>Yeni topluluk</h2>
-        <form method="post" action="/Admin/SaveCommunity" class="cm-form">
+        <form method="post" action="~/Admin/SaveCommunity" class="cm-form">
             @Html.AntiForgeryToken()
             <div class="cm-grid3">
                 <label>Ad <input name="name" class="form-control" required maxlength="100" /></label>
@@ -27,7 +27,7 @@
                 {
                     <tr>
                         <td colspan="5">
-                            <form method="post" action="/Admin/SaveCommunity" class="cm-row-form">
+                            <form method="post" action="~/Admin/SaveCommunity" class="cm-row-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="id" value="@c.Id" />
                                 <input name="name" class="form-control form-control-sm" value="@c.Name" required />

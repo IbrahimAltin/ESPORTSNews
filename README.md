@@ -87,6 +87,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 - [API](#api)
 - [Veri senkronu nasıl çalışır?](#veri-senkronu-nasıl-çalışır)
 - [Yeni bir oyun ya da veri kaynağı eklemek](#yeni-bir-oyun-ya-da-veri-kaynağı-eklemek)
+- [Çok dilli site](#çok-dilli-site)
 - [Veri kaynakları ve lisans](#veri-kaynakları-ve-lisans)
 - [Güvenlik](#güvenlik)
 - [Yol haritası](#yol-haritası)
@@ -95,7 +96,7 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 
 ## Özellikler
 
-**Mevcut (Faz 0-9b)**
+**Mevcut (Faz 0-9c, 9c'de şimdilik Türkçe ve İngilizce)**
 
 - E-sporda turnuvası olan 12 oyunluk katalog: CS2, VALORANT, League of Legends, Dota 2, Mobile Legends,
   Rainbow Six Siege, Rocket League, Overwatch 2, Call of Duty, EA SPORTS FC, PUBG MOBILE, Apex Legends.
@@ -177,6 +178,10 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
   Aç/kapa düğmesiyle dar moda geçer (yalnızca logolar ve simgeler, adlar ipucunda); tercih tarayıcıda hatırlanır.
   Telefonda üst menüdeki düğmeyle soldan açılan çekmece olur. Canlı veri değişince kendiliğinden yenilenir.
   Üst menüde yalnızca Canlı, Haberler, Topluluk, Tahmin ve İletişim kaldı.
+
+- Çok dilli site (Faz 9c): şimdilik Türkçe ve İngilizce. Türkçe kök adreste (`/Teams`), diğer diller önekle
+  (`/en/Teams`). Dil otomatik seçilir: önce dil menüsünde yapılan seçim (çerez), yoksa tarayıcının dili, o dil yoksa
+  İngilizce. Bildirimler ve push mesajları üyenin seçtiği dille yazılır. Ayrıntılar: [Çok dilli site](#çok-dilli-site).
 
 ## Teknolojiler
 
@@ -408,8 +413,10 @@ ESPORTSNews/
 │  ├─ Layout/SidebarService.cs        kenar çubuğu verisi (30 sn önbellek)
 │  ├─ Security/RoleSecurity.cs        HMAC imzalı roller ve ilk süper admin kurulumu
 │  ├─ Contact/                        iletişim formu
+│  ├─ I18n/                           dil ara katmanı, çeviri deposu, T/L çeviri yardımcıları, i18n aracı
 │  └─ UserService.cs
 ├─ ViewComponents/                    SidebarViewComponent (her sayfadaki kenar çubuğu)
+├─ Resources/i18n/                    dil dosyaları (en.json...); anahtar Türkçe metnin kendisi
 ├─ Views/                             Razor sayfaları (Shared: _Layout, _MatchRow, _NewsCard, Components/Sidebar)
 ├─ wwwroot/
 │  ├─ css/                            theme (renk sistemi), esports, motion, sidebar
@@ -746,6 +753,53 @@ Her yeni oyun saatte yaklaşık 36 istek ekler.
 
 Senkron servisi kayıtlı ve yapılandırılmış tüm sağlayıcıları sırayla çalıştırır; başka bir değişiklik gerekmez.
 
+## Çok dilli site
+
+![Dil menüsü](docs/screenshots/dil-menusu.png)
+
+**Nasıl çalışır?**
+
+- Türkçe kök adreste kalır (`/Tahmin`). Diğer diller adres önekiyle açılır (`/en/Tahmin`). `LanguageMiddleware` öneki
+  `PathBase`'e taşır; bu yüzden `asp-*`, `Url.Action` ve `~/` ile yazılan tüm bağlantılar dili kendiliğinden korur.
+- Öneksiz bir sayfaya gelen ziyaretçi için dil şu sırayla seçilir: dil menüsündeki seçim (`es-lang` çerezi, 1 yıl),
+  tarayıcının `Accept-Language` başlığı, o dil sitede yoksa İngilizce. Tarayıcı dili hiç göndermeyen istemciler
+  (arama motoru botları) Türkçe sayfayı görür. API, SignalR, push ve statik dosyalar yönlendirilmez.
+- Her sayfada `hreflang` bağlantıları ve `<html lang>` vardır; arama motorları her dili ayrı sayfa olarak tanır.
+- Bir üye giriş yaptığında ya da dil menüsünden seçim yaptığında dili `Users.PreferredLanguage` alanına yazılır.
+  Maç başladı/bitti, tahmin sonucu, hatırlatma, yanıt ve rol bildirimleri (ve aynı metinle giden push) bu dille oluşturulur.
+- Yönetim sayfaları Türkçe kalır.
+
+**Çeviri dosyaları:** `Resources/i18n/{dil}.json`. Anahtar, Türkçe metnin kendisidir; Türkçe için dosya yoktur.
+Bir dilin dosyası varsa o dil menüde görünür ve adresi açılır. Çevirisi eksik metin Türkçe gösterilir, sayfa bozulmaz.
+
+**Yeni özellik eklerken metinler nasıl yazılır?**
+
+| Nerede | Nasıl |
+|---|---|
+| Razor görünümü | `@T["Canlı maçlar"]`, değişkenli: `@T["{0} izleyici", sayi]`, HTML içeren sabit metin: `@T.Html("... <strong>{0}</strong>", x)` |
+| Denetleyici ve servis (istek içinde) | `L.T("Maç bulunamadı.")` |
+| Bildirim, push (alıcının diliyle) | `L.For(user.PreferredLanguage, "Maç başladı: {0}", vs)` |
+| Veritabanına Türkçe yazılan sabit adlar | `L.Key("Taktiksel Nişancı")` ile işaretle, görünümde `@T[...]` ile göster |
+| JavaScript ve React adacıkları | `esT('Yaklaşan maç bilgisi yok.')` (React: `window.esT(...)`); sözlük sayfaya `window.ES.dict` olarak gömülür |
+| JavaScript'te site içi bağlantı | `window.ES.base + '/Teams/...'` (dil önekini korur) |
+
+Sonra araç çalıştırılır (`ESPORTSNews` klasöründe):
+
+```bash
+dotnet run -- i18n sync          # koddaki yeni metinleri tüm dil dosyalarına boş olarak ekler, kullanılmayanları siler
+dotnet run -- i18n translate     # boş olanları Claude ile çevirir (Anthropic:ApiKey gerekir), "_unreviewed" olarak işaretler
+dotnet run -- i18n check         # eksik çeviri varsa hata koduyla çıkar (CI'da kullanılabilir)
+```
+
+Anahtar yoksa `translate` çalışmaz; boş değerler elle de doldurulabilir. `_unreviewed` listesindeki metinler bir
+insan tarafından kontrol edildikten sonra listeden silinir.
+
+**Yeni dil eklemek:** dil `Services/I18n/SiteLanguages.cs` listesinde tanımlıysa (tr, en, ru, pt, es, fr, de, pl, uk,
+ja, zh) `dotnet run -- i18n add ja` boş `ja.json` oluşturur, ardından `i18n translate ja` ile doldurulur. Dosya
+eklendiği anda dil menüde görünür.
+
+![İngilizce canlı maç panosu](docs/screenshots/coklu-dil-ingilizce.png)
+
 ## Veri kaynakları ve lisans
 
 | Kaynak | Durum | Not |
@@ -793,6 +847,8 @@ repoya dahil edilmez (`.gitignore`).
 | 8 | Pick'em tahmin ligi, liderlik tablosu ve sadakat puanları (para yatırma ya da bahis yok) | ✅ Tamamlandı |
 | 9 | Otomatik maç konuları, PWA bildirimleri, bölgeye göre haftalık yayıncı raporu | ✅ Tamamlandı |
 | 9b | Sol kenar çubuğu: canlı maç logoları, takımlar, oyunlar, turnuvalar (aç/kapa) | ✅ Tamamlandı |
+| 9c | Çok dilli site: altyapı, Türkçe ve İngilizce | ✅ Tamamlandı |
+| 9c-2 | Diğer diller: Rusça, Portekizce, İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca, Çince; çok dilli haber özetleri | Sırada |
 | 10 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO | Planlandı |
 
 ## Sorun giderme

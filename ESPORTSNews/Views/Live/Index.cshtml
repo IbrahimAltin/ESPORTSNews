@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "Canlı Maç Panosu";
+    ViewData["Title"] = T["Canlı Maç Panosu"];
 }
 
 <div class="es-main">
-    <h1 class="es-heading"><span class="lb-dot" aria-hidden="true"></span>Canlı maç panosu</h1>
-    <p class="es-muted lb-intro">Şu an oynanan maçlar, skorlar ve Twitch/Kick izleyicileri. Yeni veri gelince sayfa kendiliğinden güncellenir. <a href="/Rapor">Haftalık yayıncı raporu →</a></p>
+    <h1 class="es-heading"><span class="lb-dot" aria-hidden="true"></span>@T["Canlı maç panosu"]</h1>
+    <p class="es-muted lb-intro">@T["Şu an oynanan maçlar, skorlar ve Twitch/Kick izleyicileri. Yeni veri gelince sayfa kendiliğinden güncellenir."] <a href="~/Rapor">@T["Haftalık yayıncı raporu →"]</a></p>
 
     <div data-island="live-board" data-game="@ViewData["Game"]">
         <div class="lb-grid" aria-busy="true">
@@ -12,7 +12,7 @@
             <div class="lb-card lb-card-skel"><div class="es-skel" style="height:150px"></div></div>
             <div class="lb-card lb-card-skel"><div class="es-skel" style="height:150px"></div></div>
         </div>
-        <noscript><div class="es-empty">Canlı pano için JavaScript gerekir. <a href="/#canli">Ana sayfadaki canlı maçlar</a></div></noscript>
+        <noscript><div class="es-empty">@T["Canlı pano için JavaScript gerekir."] <a href="~/#canli">@T["Ana sayfadaki canlı maçlar"]</a></div></noscript>
     </div>
 </div>
 

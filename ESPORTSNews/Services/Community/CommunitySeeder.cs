@@ -14,8 +14,8 @@ namespace ESPORTSNews.Services.Community
             if (!existing.Contains("genel"))
                 db.Communities.Add(new CommunityEntity
                 {
-                    Slug = "genel", Name = "Genel", DisplayOrder = 0,
-                    Description = "E-spor gündemi, duyurular ve her oyundan sohbet."
+                    Slug = "genel", Name = L.Key("Genel"), DisplayOrder = 0,
+                    Description = L.Key("E-spor gündemi, duyurular ve her oyundan sohbet.")
                 });
 
             var games = await db.Games.OrderBy(g => g.DisplayOrder).ToListAsync();
@@ -23,9 +23,13 @@ namespace ESPORTSNews.Services.Community
                 db.Communities.Add(new CommunityEntity
                 {
                     Slug = g.Slug, Name = g.Name, GameId = g.Id, DisplayOrder = 10 + g.DisplayOrder,
-                    Description = $"{g.Name} maçları, takımları ve turnuvaları üzerine konular."
+                    Description = GameDescription(g.Name)
                 });
             await db.SaveChangesAsync();
         }
+
+        /// <summary>Oyun topluluğunun varsayılan açıklaması (Türkçe; görünümde çevrilir).</summary>
+        public static string GameDescription(string game) => string.Format(DescriptionKey, game);
+        public static readonly string DescriptionKey = L.Key("{0} maçları, takımları ve turnuvaları üzerine konular.");
     }
 }

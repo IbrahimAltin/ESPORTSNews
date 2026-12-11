@@ -17,7 +17,7 @@ namespace ESPORTSNews.Controllers
         // GET: /Search?q=navi&type=Players&game=cs2
         public async Task<IActionResult> Index(string? q, SearchType type = SearchType.All, string? game = null, CancellationToken ct = default)
         {
-            ViewData["Title"] = string.IsNullOrWhiteSpace(q) ? "Arama" : $"\"{q.Trim()}\" araması";
+            ViewData["Title"] = string.IsNullOrWhiteSpace(q) ? L.T("Arama") : L.T("\"{0}\" araması", q.Trim());
             ViewData["Games"] = (await _query.GetGamesAsync(ct)).Select(g => g.Game).ToList();
             return View(await _search.SearchAsync(q, type, game, 30, ct));
         }

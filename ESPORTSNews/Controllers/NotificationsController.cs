@@ -22,7 +22,7 @@ namespace ESPORTSNews.Controllers
         {
             var userId = await _user.GetIdAsync(ct);
             if (userId == null) return RedirectToAction("Login", "Account");
-            ViewData["Title"] = "Bildirimler";
+            ViewData["Title"] = L.T("Bildirimler");
             var list = await _db.Notifications.Where(n => n.UserId == userId)
                 .OrderByDescending(n => n.CreatedAt).Take(50).ToListAsync(ct);
             return View(list);
@@ -37,7 +37,7 @@ namespace ESPORTSNews.Controllers
             if (n == null) return RedirectToAction(nameof(Index));
             n.ReadAt ??= DateTime.UtcNow;
             await _db.SaveChangesAsync(ct);
-            return Url.IsLocalUrl(n.Url) ? LocalRedirect(n.Url!) : RedirectToAction(nameof(Index));
+            return Url.IsLocalUrl(n.Url) ? LocalRedirect(Request.PathBase + n.Url!) : RedirectToAction(nameof(Index));
         }
 
         // POST: /Notifications/MarkAllRead

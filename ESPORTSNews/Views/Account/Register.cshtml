@@ -1,5 +1,5 @@
-﻿@{
-    ViewData["Title"] = "Register";
+@{
+    ViewData["Title"] = T["Kayıt Ol"];
 }
 
 <style>
@@ -65,15 +65,15 @@
 
 <div class="main">
     <div class="register-container">
-        <h2>Yeni Hesap Oluştur</h2>
+        <h2>@T["Yeni Hesap Oluştur"]</h2>
         <form method="post" asp-action="Register">
-            <input type="text" name="username" placeholder="Kullanıcı Adı" required />
-            <input type="text" name="fullName" placeholder="Ad Soyad" required />
-            <input type="email" name="email" placeholder="E-posta" required />
-            <input type="tel" name="phoneNumber" placeholder="Telefon Numarası" required />
-            <input type="password" name="password" placeholder="Şifre" required />
-            <input type="password" name="confirmPassword" placeholder="Şifreyi Doğrula" required />
-            <button type="submit" class="register">Kayıt Ol</button>
+            <input type="text" name="username" placeholder="@T["Kullanıcı Adı"]" required />
+            <input type="text" name="fullName" placeholder="@T["Ad Soyad"]" required />
+            <input type="email" name="email" placeholder="@T["E-posta"]" required />
+            <input type="tel" name="phoneNumber" placeholder="@T["Telefon Numarası"]" required />
+            <input type="password" name="password" placeholder="@T["Şifre"]" required />
+            <input type="password" name="confirmPassword" placeholder="@T["Şifreyi Doğrula"]" required />
+            <button type="submit" class="register">@T["Kayıt Ol"]</button>
         </form>
         @if (ViewBag.ErrorMessage != null)
         {

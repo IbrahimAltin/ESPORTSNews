@@ -8,7 +8,7 @@
     <partial name="_AdminNav" model="Model" />
     <p class="es-muted">Tahmin ligi puanları. Düzeltmeler açıklamasıyla birlikte deftere yazılır. Liginden çıkarılan üye tahmin yapamaz ve liderlik tablosunda görünmez.
         Kısa sürede açılmış, çok yüksek isabetli çok sayıda yeni hesap çoklu hesap belirtisi olabilir.</p>
-    <form method="get" action="/Admin/Puanlar" class="cm-search" style="max-width:360px;margin-bottom:14px">
+    <form method="get" action="~/Admin/Puanlar" class="cm-search" style="max-width:360px;margin-bottom:14px">
         <input type="search" name="q" value="@Model.Query" class="form-control" placeholder="Kullanıcı adı ara..." />
     </form>
     <div class="table-responsive">
@@ -24,7 +24,7 @@
                         <td>@u.BestStreak</td>
                         <td>@Local(u.EnrollmentDate)</td>
                         <td>
-                            <form method="post" action="/Admin/AdjustPoints" class="cm-inline-form">
+                            <form method="post" action="~/Admin/AdjustPoints" class="cm-inline-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userId" value="@u.Id" />
                                 <input type="number" name="amount" class="form-control form-control-sm" style="width:80px" placeholder="±" required />
@@ -33,7 +33,7 @@
                             </form>
                         </td>
                         <td>
-                            <form method="post" action="/Admin/PickemBan" class="cm-inline-form">
+                            <form method="post" action="~/Admin/PickemBan" class="cm-inline-form">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="userId" value="@u.Id" />
                                 <input type="hidden" name="banned" value="@(u.Banned ? "false" : "true")" />

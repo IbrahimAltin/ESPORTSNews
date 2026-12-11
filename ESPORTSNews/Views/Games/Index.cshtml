@@ -1,13 +1,13 @@
 @model ESPORTSNews.Models.Esports.GamesIndexViewModel
 @{
-    ViewData["Title"] = "Oyunlar";
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    ViewData["Title"] = T["Oyunlar"];
+    var tr = System.Globalization.CultureInfo.CurrentCulture;
 }
 
 <div class="es-main">
-    <h1 class="es-heading">OYUNLAR</h1>
+    <h1 class="es-heading">@T["OYUNLAR"]</h1>
     <div class="es-search">
-        <input type="text" id="search" class="center-input" placeholder="Oyunlar'da ara..." />
+        <input type="text" id="search" class="center-input" placeholder="@T["Oyunlar'da ara..."]" />
     </div>
     <div class="es-grid">
         @foreach (var g in Model.Games)
@@ -19,25 +19,25 @@
                 <div class="game-info">
                     @if (g.Viewers is { Total: > 0 } v)
                     {
-                        <span>👁 @v.Total.ToString("N0", tr) izleyici</span>
-                        @if (g.LiveMatchCount > 0) { <span class="es-live"> · ● @g.LiveMatchCount canlı</span> }
+                        <span>👁 @T["{0} izleyici", v.Total.ToString("N0", tr)]</span>
+                        @if (g.LiveMatchCount > 0) { <span class="es-live"> · ● @T["{0} canlı", g.LiveMatchCount]</span> }
                     }
                     else if (g.LiveMatchCount > 0)
                     {
-                        <span class="es-live">● @g.LiveMatchCount canlı maç</span>
+                        <span class="es-live">● @T["{0} canlı maç", g.LiveMatchCount]</span>
                     }
                     else if (g.UpcomingMatchCount > 0)
                     {
-                        <span>@g.UpcomingMatchCount yaklaşan maç</span>
+                        <span>@T["{0} yaklaşan maç", g.UpcomingMatchCount]</span>
                     }
                     else
                     {
-                        <span>@g.TeamCount takım</span>
+                        <span>@T["{0} takım", g.TeamCount]</span>
                     }
                 </div>
                 @if (!string.IsNullOrEmpty(g.Game.Genre))
                 {
-                    <div class="game-genre">@g.Game.Genre</div>
+                    <div class="game-genre">@T[g.Game.Genre]</div>
                 }
             </a>
         }

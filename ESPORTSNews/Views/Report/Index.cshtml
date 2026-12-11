@@ -3,51 +3,51 @@
 @{
     var available = (List<string>)ViewBag.Available;
     var how = (string?)ViewBag.How;
-    string Num(long n) => n.ToString("N0", new System.Globalization.CultureInfo("tr-TR"));
+    string Num(long n) => n.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
     string Day(DateOnly d) => d.ToString("dd.MM.yyyy");
     var maxVh = Model.Top.Count == 0 ? 1 : Math.Max(1, Model.Top.Max(t => t.ViewerHours));
 }
 <div class="es-main">
     <section class="pk-hero">
         <div>
-            <h1 class="es-heading" style="text-align:left;margin:0">Haftalık yayıncı raporu</h1>
-            <p class="es-muted">@Model.LanguageName yayınlar · @Day(Model.From) – @Day(Model.To) · Twitch ve Kick</p>
+            <h1 class="es-heading" style="text-align:left;margin:0">@T["Haftalık yayıncı raporu"]</h1>
+            <p class="es-muted">@T["{0} yayınlar", T[Model.LanguageName]] · @Day(Model.From) – @Day(Model.To) · Twitch & Kick</p>
         </div>
-        <form method="get" action="/Rapor" class="rp-lang">
-            <label for="rp-lang">Dil</label>
+        <form method="get" action="~/Rapor" class="rp-lang">
+            <label for="rp-lang">@T["Dil"]</label>
             <select id="rp-lang" name="lang" class="form-select form-select-sm" onchange="this.form.submit()">
                 @foreach (var l in available.Union(new[] { Model.Language ?? "tr" }).Distinct())
                 {
-                    <option value="@l" selected="@(l == Model.Language)">@Languages.Name(l)</option>
+                    <option value="@l" selected="@(l == Model.Language)">@T[Languages.Name(l)]</option>
                 }
             </select>
-            <button type="button" class="es-chip" id="rp-locate" hidden>📍 Konumumu kullan</button>
+            <button type="button" class="es-chip" id="rp-locate" hidden>@T["📍 Konumumu kullan"]</button>
         </form>
     </section>
 
     <p class="es-muted rp-how" id="rp-how">
         @(how switch
         {
-            "konum" => $"Konumuna göre seçildi ({ViewBag.Country}).",
-            "dil" => "Tarayıcı diline göre seçildi.",
-            "tarayıcı dili" => "Tarayıcı diline göre seçildi.",
-            "kayıtlı" => "Son seçimin kullanıldı.",
-            _ => "Seçtiğin dil gösteriliyor."
+            "konum" => T["Konumuna göre seçildi ({0}).", (string)ViewBag.Country],
+            "dil" => T["Tarayıcı diline göre seçildi."],
+            "tarayıcı dili" => T["Tarayıcı diline göre seçildi."],
+            "kayıtlı" => T["Son seçimin kullanıldı."],
+            _ => T["Seçtiğin dil gösteriliyor."]
         })
-        Twitch ve Kick yayınların ülkesini değil dilini bildirir; rapor bu yüzden yayın diline göredir. Konumun kaydedilmez.
+        @T["Twitch ve Kick yayınların ülkesini değil dilini bildirir; rapor bu yüzden yayın diline göredir. Konumun kaydedilmez."]
     </p>
 
     <section class="pk-stats">
-        <div class="home-stat accent"><span class="value" data-countup="@Model.ViewerHours">@Num(Model.ViewerHours)</span><span class="label">izleyici-saat</span></div>
-        <div class="home-stat"><span class="value" data-countup="@Model.PeakViewers">@Num(Model.PeakViewers)</span><span class="label">en yüksek anlık izleyici</span></div>
-        <div class="home-stat"><span class="value" data-countup="@Model.Streamers">@Model.Streamers</span><span class="label">yayıncı</span></div>
-        <div class="home-stat"><span class="value">@Model.Hours.ToString("N0")</span><span class="label">yayın saati</span></div>
+        <div class="home-stat accent"><span class="value" data-countup="@Model.ViewerHours">@Num(Model.ViewerHours)</span><span class="label">@T["izleyici-saat"]</span></div>
+        <div class="home-stat"><span class="value" data-countup="@Model.PeakViewers">@Num(Model.PeakViewers)</span><span class="label">@T["en yüksek anlık izleyici"]</span></div>
+        <div class="home-stat"><span class="value" data-countup="@Model.Streamers">@Model.Streamers</span><span class="label">@T["yayıncı"]</span></div>
+        <div class="home-stat"><span class="value">@Model.Hours.ToString("N0")</span><span class="label">@T["yayın saati"]</span></div>
     </section>
 
-    <h2 class="es-subheading">En çok izlenen yayıncılar</h2>
+    <h2 class="es-subheading">@T["En çok izlenen yayıncılar"]</h2>
     @if (Model.Top.Count == 0)
     {
-        <div class="es-empty">Bu dil için geçen hafta yeterli yayın verisi yok. Veriler canlı yayın toplayıcı çalıştıkça birikir.</div>
+        <div class="es-empty">@T["Bu dil için geçen hafta yeterli yayın verisi yok. Veriler canlı yayın toplayıcı çalıştıkça birikir."]</div>
     }
     else
     {
@@ -59,10 +59,10 @@
                     <span class="pk-rank">@(i + 1)</span>
                     <div class="rp-main">
                         <a href="@s.Url" target="_blank" rel="noopener" class="rp-name"><span class="rp-dot @s.Platform.ToString().ToLowerInvariant()"></span>@s.Name</a>
-                        <span class="es-muted">@s.Platform@(s.Game != null ? " · " + s.Game : "") · @s.Hours.ToString("0.#", new System.Globalization.CultureInfo("tr-TR")) saat · ort. @Num(s.AvgViewers) · tepe @Num(s.PeakViewers)</span>
+                        <span class="es-muted">@s.Platform@(s.Game != null ? " · " + s.Game : "") · @T["{0} saat · ort. {1} · tepe {2}", s.Hours.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture), Num(s.AvgViewers), Num(s.PeakViewers)]</span>
                         <div class="rp-bar"><span style="width:@((int)Math.Round(100.0 * s.ViewerHours / maxVh))%"></span></div>
                     </div>
-                    <strong class="rp-vh">@Num(s.ViewerHours)<small> izl.-saat</small></strong>
+                    <strong class="rp-vh">@Num(s.ViewerHours)<small> @T["izl.-saat"]</small></strong>
                 </li>
             }
         </ol>
@@ -70,21 +70,21 @@
 
     @if (Model.Games.Count > 0)
     {
-        <h2 class="es-subheading">Oyunlara göre</h2>
+        <h2 class="es-subheading">@T["Oyunlara göre"]</h2>
         <div class="table-responsive">
             <table class="es-history">
-                <thead><tr><th>Oyun</th><th style="text-align:right">İzleyici-saat</th><th style="text-align:right">Tepe</th><th style="text-align:right">Yayıncı</th></tr></thead>
+                <thead><tr><th>@T["Oyun"]</th><th style="text-align:right">@T["İzleyici-saat"]</th><th style="text-align:right">@T["Tepe"]</th><th style="text-align:right">@T["Yayıncı"]</th></tr></thead>
                 <tbody>
                     @foreach (var g in Model.Games)
                     {
-                        <tr><td>@if (g.Slug != null) { <a href="/Games/Details/@g.Slug">@g.Name</a> } else { @g.Name }</td><td style="text-align:right">@Num(g.ViewerHours)</td><td style="text-align:right">@Num(g.PeakViewers)</td><td style="text-align:right">@g.Streamers</td></tr>
+                        <tr><td>@if (g.Slug != null) { <a href="~/Games/Details/@g.Slug">@g.Name</a> } else { @T[g.Name] }</td><td style="text-align:right">@Num(g.ViewerHours)</td><td style="text-align:right">@Num(g.PeakViewers)</td><td style="text-align:right">@g.Streamers</td></tr>
                     }
                 </tbody>
             </table>
         </div>
     }
-    <p class="es-muted pk-small" style="margin:14px 0 30px">İzleyici-saat = ortalama izleyici × yayın süresi. Veriler her dakika toplanan Twitch/Kick yayın listelerinden hesaplanır (en az 50 izleyicili yayınlar).
-        @if ((bool)ViewBag.IsStaff) { <a href="/Admin/Rapor">Tüm dillerin karşılaştırması →</a> }</p>
+    <p class="es-muted pk-small" style="margin:14px 0 30px">@T["İzleyici-saat = ortalama izleyici × yayın süresi. Veriler her dakika toplanan Twitch/Kick yayın listelerinden hesaplanır (en az 50 izleyicili yayınlar)."]
+        @if ((bool)ViewBag.IsStaff) { <a href="~/Admin/Rapor">@T["Tüm dillerin karşılaştırması →"]</a> }</p>
 </div>
 
 @section Scripts {
@@ -97,18 +97,18 @@
             const btn = document.getElementById('rp-locate');
             if (navigator.geolocation) btn.hidden = false;
             btn.addEventListener('click', async () => {
-                btn.disabled = true; btn.textContent = '📍 Konum alınıyor...';
+                btn.disabled = true; btn.textContent = '📍 ' + esT('Konum alınıyor...');
                 const c = await EsRegion.locate();
-                if (c) location.href = '/Rapor?country=' + encodeURIComponent(c);
-                else { btn.disabled = false; btn.textContent = '📍 Konum bulunamadı'; }
+                if (c) location.href = window.ES.base + '/Rapor?country=' + encodeURIComponent(c);
+                else { btn.disabled = false; btn.textContent = '📍 ' + esT('Konum bulunamadı'); }
             });
             if (explicit || saved) return;
             // İlk ziyaret: izin daha önce verildiyse konum, yoksa tarayıcı dili.
             const c = await EsRegion.countryIfGranted();
-            if (c) { location.replace('/Rapor?country=' + encodeURIComponent(c)); return; }
+            if (c) { location.replace(window.ES.base + '/Rapor?country=' + encodeURIComponent(c)); return; }
             const l = EsRegion.browserLanguage();
             const current = @Json.Serialize(Model.Language);
-            if (l && l !== current) location.replace('/Rapor?lang=' + encodeURIComponent(l) + '&source=auto');
+            if (l && l !== current) location.replace(window.ES.base + '/Rapor?lang=' + encodeURIComponent(l) + '&source=auto');
         })();
     </script>
 }

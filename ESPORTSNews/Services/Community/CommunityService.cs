@@ -175,8 +175,8 @@ namespace ESPORTSNews.Services.Community
             var community = await _db.Communities.AsNoTracking().FirstAsync(c => c.Id == post.CommunityId, ct);
             var members = await _db.CommunityMembers.Where(m => m.CommunityId == post.CommunityId && m.UserId != author.Id)
                 .Select(m => m.UserId).ToListAsync(ct);
-            await NotifyAsync(members, NotificationType.NewPost, $"{community.Name}: {Short(post.Title, 120)}",
-                $"{author.Username} yeni bir konu açtı", PostUrl(post), post.Id, ct);
+            await NotifyAsync(members, NotificationType.NewPost, _ => $"{community.Name}: {Short(post.Title, 120)}",
+                lang => L.For(lang, "{0} yeni bir konu açtı", author.Username), PostUrl(post), post.Id, ct);
             return post;
         }
 
@@ -225,24 +225,24 @@ namespace ESPORTSNews.Services.Community
         /// <summary>Yorum ekler. Hata varsa açıklamasını döner.</summary>
         public async Task<(Comment? Comment, string? Error)> AddCommentAsync(SessionUser user, int postId, int? parentId, string body, CancellationToken ct)
         {
-            if (user.IsMuted) return (null, "Hesabın geçici olarak yorum yazamıyor.");
+            if (user.IsMuted) return (null, L.T("Hesabın geçici olarak yorum yazamıyor."));
             body = _format.Clean(body);
-            if (body.Length < 2) return (null, "Yorum çok kısa.");
+            if (body.Length < 2) return (null, L.T("Yorum çok kısa."));
             if (body.Length > 4000) return (null, "Yorum en fazla 4000 karakter olabilir.");
 
             var post = await _db.Posts.FirstOrDefaultAsync(p => p.Id == postId, ct);
-            if (post == null || (post.IsHidden && !user.CanModerate)) return (null, "Konu bulunamadı.");
-            if (post.IsLocked && !user.CanModerate) return (null, "Bu konu yoruma kapatıldı.");
+            if (post == null || (post.IsHidden && !user.CanModerate)) return (null, L.T("Konu bulunamadı."));
+            if (post.IsLocked && !user.CanModerate) return (null, L.T("Bu konu yoruma kapatıldı."));
 
             var since = DateTime.UtcNow.AddMinutes(-1);
             if (!user.CanModerate && await _db.Comments.CountAsync(c => c.AuthorId == user.Id && c.CreatedAt >= since, ct) >= _options.MaxCommentsPerMinute)
-                return (null, "Çok hızlı yorum yazıyorsun, biraz bekleyip tekrar dene.");
+                return (null, L.T("Çok hızlı yorum yazıyorsun, biraz bekleyip tekrar dene."));
 
             Comment? parent = null;
             if (parentId != null)
             {
                 parent = await _db.Comments.FirstOrDefaultAsync(c => c.Id == parentId && c.PostId == postId, ct);
-                if (parent == null) return (null, "Yanıtlanan yorum bulunamadı.");
+                if (parent == null) return (null, L.T("Yanıtlanan yorum bulunamadı."));
                 // Tek seviye yanıt: yanıta yanıt, ana yoruma bağlanır.
                 if (parent.ParentId != null) parent = await _db.Comments.FirstAsync(c => c.Id == parent.ParentId, ct);
             }
@@ -256,11 +256,11 @@ namespace ESPORTSNews.Services.Community
             var url = PostUrl(post) + $"#yorum-{comment.Id}";
             var notified = new HashSet<int> { user.Id };
             if (parent != null && notified.Add(parent.AuthorId))
-                await NotifyAsync(new[] { parent.AuthorId }, NotificationType.Reply, $"{user.Username} yorumuna yanıt verdi",
-                    Short(post.Title, 120), url, post.Id, ct);
+                await NotifyAsync(new[] { parent.AuthorId }, NotificationType.Reply, lang => L.For(lang, "{0} yorumuna yanıt verdi", user.Username),
+                    _ => Short(post.Title, 120), url, post.Id, ct);
             var followers = await _db.PostFollows.Where(f => f.PostId == postId).Select(f => f.UserId).ToListAsync(ct);
-            await NotifyAsync(followers.Where(notified.Add).ToList(), NotificationType.NewComment, $"Yeni yorum: {Short(post.Title, 120)}",
-                $"{user.Username}: {Short(ContentFormatter.Excerpt(body, 100), 100)}", url, post.Id, ct);
+            await NotifyAsync(followers.Where(notified.Add).ToList(), NotificationType.NewComment, lang => L.For(lang, "Yeni yorum: {0}", Short(post.Title, 120)),
+                _ => $"{user.Username}: {Short(ContentFormatter.Excerpt(body, 100), 100)}", url, post.Id, ct);
             return (comment, null);
         }
 
@@ -292,8 +292,8 @@ namespace ESPORTSNews.Services.Community
         public async Task<string?> VoteAsync(int pollId, int optionId, int userId, CancellationToken ct)
         {
             var poll = await _db.Polls.Include(p => p.Options).FirstOrDefaultAsync(p => p.Id == pollId, ct);
-            if (poll == null || poll.Options.All(o => o.Id != optionId)) return "Anket bulunamadı.";
-            if (!poll.IsOpen(DateTime.UtcNow)) return "Bu anket oylamaya kapandı.";
+            if (poll == null || poll.Options.All(o => o.Id != optionId)) return L.T("Anket bulunamadı.");
+            if (!poll.IsOpen(DateTime.UtcNow)) return L.T("Bu anket oylamaya kapandı.");
             var vote = await _db.PollVotes.FirstOrDefaultAsync(v => v.PollId == pollId && v.UserId == userId, ct);
             if (vote == null) _db.PollVotes.Add(new PollVote { PollId = pollId, OptionId = optionId, UserId = userId });
             else { vote.OptionId = optionId; vote.CreatedAt = DateTime.UtcNow; }
@@ -307,7 +307,7 @@ namespace ESPORTSNews.Services.Community
         {
             var since = DateTime.UtcNow.AddDays(-1);
             if (await _db.Reports.CountAsync(r => r.ReporterId == userId && r.CreatedAt >= since, ct) >= _options.MaxReportsPerDay)
-                return "Bugün için rapor sınırına ulaştın.";
+                return L.T("Bugün için rapor sınırına ulaştın.");
             if (await _db.Reports.AnyAsync(r => r.ReporterId == userId && r.TargetType == target && r.TargetId == targetId && r.ResolvedAt == null, ct))
                 return null;
             _db.Reports.Add(new Report { ReporterId = userId, TargetType = target, TargetId = targetId, Reason = Short(_format.Clean(reason), 300) });
@@ -335,12 +335,20 @@ namespace ESPORTSNews.Services.Community
 
         // ---------- Bildirim ----------
 
-        private async Task NotifyAsync(IReadOnlyCollection<int> userIds, NotificationType type, string title, string? body, string url, int postId, CancellationToken ct)
+        /// <summary>Başlık ve metin, alıcının site diliyle (User.PreferredLanguage) yazılır.</summary>
+        private async Task NotifyAsync(IReadOnlyCollection<int> userIds, NotificationType type, Func<string?, string> title, Func<string?, string?> body, string url, int postId, CancellationToken ct)
         {
             if (userIds.Count == 0) return;
-            var list = userIds.Distinct().Select(id => new Notification
+            var ids = userIds.Distinct().ToList();
+            var langs = await _db.Users.Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.PreferredLanguage, ct);
+            var list = ids.Select(id =>
             {
-                UserId = id, Type = type, Title = Short(title, 200), Body = body == null ? null : Short(body, 400), Url = url, PostId = postId
+                var lang = langs.GetValueOrDefault(id);
+                var b = body(lang);
+                return new Notification
+                {
+                    UserId = id, Type = type, Title = Short(title(lang), 200), Body = b == null ? null : Short(b, 400), Url = url, PostId = postId
+                };
             }).ToList();
             _db.Notifications.AddRange(list);
             await _db.SaveChangesAsync(ct);

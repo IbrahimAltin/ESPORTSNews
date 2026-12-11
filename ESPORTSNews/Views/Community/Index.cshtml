@@ -6,7 +6,7 @@
     var baseUrl = c == null ? "/Community" : $"/Community/{c.Slug}";
     string SortUrl(PostSort s) => $"{baseUrl}?sort={s}" + (Model.Feed != null ? $"&feed={Model.Feed}" : "") + (Model.Query != null ? $"&q={Uri.EscapeDataString(Model.Query)}" : "");
     string PageUrl(int page) => SortUrl(Model.Sort) + $"&page={page}";
-    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
     ViewData["ShowCommunity"] = c == null;
 }
 
@@ -16,8 +16,8 @@
         {
             <div class="cm-hero">
                 <div>
-                    <h1 class="es-heading" style="text-align:left;margin:0">Topluluk</h1>
-                    <p class="es-muted">Editörlerin açtığı konular, anketler ve tahminler. Üye ol, topluluklara katıl, yorum yaz.</p>
+                    <h1 class="es-heading" style="text-align:left;margin:0">@T["Topluluk"]</h1>
+                    <p class="es-muted">@T["Editörlerin açtığı konular, anketler ve tahminler. Üye ol, topluluklara katıl, yorum yaz."]</p>
                 </div>
             </div>
         }
@@ -25,62 +25,62 @@
         {
             <div class="cm-hero">
                 <div>
-                    <div class="es-muted"><a href="/Community">Topluluk</a> /</div>
-                    <h1 class="es-heading" style="text-align:left;margin:4px 0">@c.Name</h1>
-                    @if (!string.IsNullOrEmpty(c.Description)) { <p class="es-muted">@c.Description</p> }
-                    <div class="es-muted">@Model.Stats.GetValueOrDefault(c.Id).Members üye · @Model.Stats.GetValueOrDefault(c.Id).Posts konu</div>
+                    <div class="es-muted"><a href="~/Community">@T["Topluluk"]</a> /</div>
+                    <h1 class="es-heading" style="text-align:left;margin:4px 0">@CommunityDisplay.Name(c)</h1>
+                    @if (!string.IsNullOrEmpty(c.Description)) { <p class="es-muted">@CommunityDisplay.Description(c)</p> }
+                    <div class="es-muted">@T["{0} üye · {1} konu", Model.Stats.GetValueOrDefault(c.Id).Members, Model.Stats.GetValueOrDefault(c.Id).Posts]</div>
                 </div>
                 <div class="cm-hero-actions">
                     @if (Model.User != null)
                     {
-                        <form method="post" action="/Community/Join/@c.Id">
+                        <form method="post" action="~/Community/Join/@c.Id">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="returnUrl" value="@returnUrl" />
-                            <button class="es-follow-btn @(Model.Joined.Contains(c.Id) ? "on" : "")" type="submit">@(Model.Joined.Contains(c.Id) ? "✓ Üyesin" : "+ Katıl")</button>
+                            <button class="es-follow-btn @(Model.Joined.Contains(c.Id) ? "on" : "")" type="submit">@(Model.Joined.Contains(c.Id) ? T["✓ Üyesin"] : T["+ Katıl"])</button>
                         </form>
                     }
                     else
                     {
-                        <a class="es-follow-btn" asp-controller="Account" asp-action="Login">+ Katıl</a>
+                        <a class="es-follow-btn" asp-controller="Account" asp-action="Login">@T["+ Katıl"]</a>
                     }
                     @if (Model.User?.CanPost == true)
                     {
-                        <a class="es-button primary" href="/Community/New?community=@c.Slug">Konu aç</a>
+                        <a class="es-button primary" href="~/Community/New?community=@c.Slug">@T["Konu aç"]</a>
                     }
                 </div>
             </div>
         }
 
         <div class="cm-toolbar">
-            <div class="es-range" role="group" aria-label="Sıralama">
-                <a class="@(Model.Sort == PostSort.Active ? "on" : "")" href="@SortUrl(PostSort.Active)">Aktif</a>
-                <a class="@(Model.Sort == PostSort.New ? "on" : "")" href="@SortUrl(PostSort.New)">Yeni</a>
-                <a class="@(Model.Sort == PostSort.Top ? "on" : "")" href="@SortUrl(PostSort.Top)">Popüler</a>
+            <div class="es-range" role="group" aria-label="@T["Sıralama"]">
+                <a class="@(Model.Sort == PostSort.Active ? "on" : "")" href="@SortUrl(PostSort.Active)">@T["Aktif"]</a>
+                <a class="@(Model.Sort == PostSort.New ? "on" : "")" href="@SortUrl(PostSort.New)">@T["Yeni"]</a>
+                <a class="@(Model.Sort == PostSort.Top ? "on" : "")" href="@SortUrl(PostSort.Top)">@T["Popüler"]</a>
             </div>
             @if (c == null && Model.User != null)
             {
-                <div class="es-range" role="group" aria-label="Akış">
-                    <a class="@(Model.Feed == null ? "on" : "")" href="/Community?sort=@Model.Sort">Tümü</a>
-                    <a class="@(Model.Feed == "joined" ? "on" : "")" href="/Community?sort=@Model.Sort&feed=joined">Üye olduklarım</a>
+                <div class="es-range" role="group" aria-label="@T["Akış"]">
+                    <a class="@(Model.Feed == null ? "on" : "")" href="~/Community?sort=@Model.Sort">@T["Tümü"]</a>
+                    <a class="@(Model.Feed == "joined" ? "on" : "")" href="~/Community?sort=@Model.Sort&feed=joined">@T["Üye olduklarım"]</a>
                 </div>
             }
             @if (c == null)
             {
-                <form class="cm-search" method="get" action="/Community">
-                    <input type="search" name="q" value="@Model.Query" placeholder="Konularda ara..." class="form-control" />
+                <form class="cm-search" method="get" action="~/Community">
+                    <input type="search" name="q" value="@Model.Query" placeholder="@T["Konularda ara..."]" class="form-control" />
                 </form>
             }
             @if (c == null && Model.User?.CanPost == true)
             {
-                <a class="es-button primary" href="/Community/New">Konu aç</a>
+                <a class="es-button primary" href="~/Community/New">@T["Konu aç"]</a>
             }
         </div>
 
         @if (Model.Posts.Count == 0)
         {
             <div class="es-empty">
-                @(Model.Feed == "joined" ? "Üye olduğun topluluklarda henüz konu yok. Sağdaki listeden topluluklara katılabilirsin." : "Henüz konu yok.")
-                @if (Model.User?.CanPost == true) { <div style="margin-top:10px"><a class="es-button" href="/Community/New@(c != null ? "?community=" + c.Slug : "")">İlk konuyu aç</a></div> }
+                @(Model.Feed == "joined" ? T["Üye olduğun topluluklarda henüz konu yok. Sağdaki listeden topluluklara katılabilirsin."] : T["Henüz konu yok."])
+                @if (Model.User?.CanPost == true) { <div style="margin-top:10px"><a class="es-button" href="~/Community/New@(c != null ? "?community=" + c.Slug : "")">@T["İlk konuyu aç"]</a></div> }
             </div>
         }
         <div class="cm-posts">
@@ -93,42 +93,42 @@
         @if (Model.TotalPages > 1)
         {
             <nav class="es-pager">
-                @if (Model.Page > 1) { <a class="es-chip" href="@PageUrl(Model.Page - 1)">← Önceki</a> }
+                @if (Model.Page > 1) { <a class="es-chip" href="@PageUrl(Model.Page - 1)">@T["← Önceki"]</a> }
                 <span class="es-muted">Sayfa @Model.Page / @Model.TotalPages</span>
-                @if (Model.Page < Model.TotalPages) { <a class="es-chip" href="@PageUrl(Model.Page + 1)">Sonraki →</a> }
+                @if (Model.Page < Model.TotalPages) { <a class="es-chip" href="@PageUrl(Model.Page + 1)">@T["Sonraki →"]</a> }
             </nav>
         }
     </div>
 
     <aside class="cm-side">
         <div class="cm-box">
-            <h2>Topluluklar</h2>
+            <h2>@T["Topluluklar"]</h2>
             <ul class="cm-communities">
                 @foreach (var cm in Model.Communities)
                 {
                     var stats = Model.Stats.GetValueOrDefault(cm.Id);
                     <li class="@(c?.Id == cm.Id ? "active" : "")">
-                        <a href="/Community/@cm.Slug">
+                        <a href="~/Community/@cm.Slug">
                             @if (cm.Game?.ImageUrl != null) { <img src="@cm.Game.ImageUrl" alt="" onerror="this.style.display='none'" /> } else { <span class="cm-dot">#</span> }
-                            <span class="name">@cm.Name</span>
+                            <span class="name">@CommunityDisplay.Name(cm)</span>
                             <span class="es-muted">@stats.Posts</span>
                         </a>
-                        @if (Model.Joined.Contains(cm.Id)) { <span class="cm-joined" title="Üyesin">✓</span> }
+                        @if (Model.Joined.Contains(cm.Id)) { <span class="cm-joined" title="@T["Üyesin"]">✓</span> }
                     </li>
                 }
             </ul>
         </div>
         <div class="cm-box">
-            <h2>Kurallar</h2>
+            <h2>@T["Kurallar"]</h2>
             <ol class="cm-rules">
-                <li>Saygılı ol; hakaret, küfür ve nefret söylemi yasak.</li>
-                <li>Spam, reklam ve bahis içeriği paylaşma.</li>
-                <li>Anket ve tahminler eğlence içindir; para ya da ödül yoktur.</li>
-                <li>Uygunsuz içeriği "Bildir" ile moderatörlere ilet.</li>
+                <li>@T["Saygılı ol; hakaret, küfür ve nefret söylemi yasak."]</li>
+                <li>@T["Spam, reklam ve bahis içeriği paylaşma."]</li>
+                <li>@T["Anket ve tahminler eğlence içindir; para ya da ödül yoktur."]</li>
+                <li>@T["Uygunsuz içeriği \"Bildir\" ile moderatörlere ilet."]</li>
             </ol>
             @if (Model.User == null)
             {
-                <p class="es-muted" style="margin:8px 0 0">Yorum yazmak ve topluluklara katılmak için <a asp-controller="Account" asp-action="Login">giriş yap</a> ya da <a asp-controller="Account" asp-action="Register">kayıt ol</a>.</p>
+                <p class="es-muted" style="margin:8px 0 0">@T.Html("Yorum yazmak ve topluluklara katılmak için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">kayıt ol</a>.", Url.Content("~/Account/Login"), Url.Content("~/Account/Register"))</p>
             }
         </div>
     </aside>

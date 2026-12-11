@@ -91,8 +91,8 @@ namespace ESPORTSNews.Services.Security
                 _db.Notifications.Add(new Notification
                 {
                     UserId = target.Id, Type = NotificationType.Moderation,
-                    Title = $"Rolün güncellendi: {CommunityDisplay.RoleName(role)}",
-                    Body = role >= UserRole.Moderator ? "Artık toplulukta konu ve anket açabilirsin." : null,
+                    Title = L.For(target.PreferredLanguage, "Rolün güncellendi: {0}", L.For(target.PreferredLanguage, CommunityDisplay.RoleKey(role))),
+                    Body = role >= UserRole.Moderator ? L.For(target.PreferredLanguage, "Artık toplulukta konu ve anket açabilirsin.") : null,
                     Url = "/Community"
                 });
             await _db.SaveChangesAsync(ct);

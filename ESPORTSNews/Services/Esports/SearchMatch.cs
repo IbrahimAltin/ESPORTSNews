@@ -14,22 +14,22 @@ namespace ESPORTSNews.Services.Esports
         {
             var q = Normalize(query);
             if (q == null) return null;
-            if (Has(t.Name, q)) return "Takım adıyla eşleşti";
-            if (Has(t.Acronym, q)) return $"Kısaltmayla eşleşti: {t.Acronym}";
-            if (t.Organization != null && Has(t.Organization.Name, q)) return $"Organizasyon adıyla eşleşti: {t.Organization.Name}";
+            if (Has(t.Name, q)) return L.T("Takım adıyla eşleşti");
+            if (Has(t.Acronym, q)) return L.T("Kısaltmayla eşleşti: {0}", t.Acronym);
+            if (t.Organization != null && Has(t.Organization.Name, q)) return L.T("Organizasyon adıyla eşleşti: {0}", t.Organization.Name);
 
             var people = t.Roster.Where(r => r.EndDate == null && r.Person != null && Has(r.Person.Nickname, q)).ToList();
             if (people.Count > 0)
             {
                 var names = Names(people.Select(r => r.Person.Nickname));
-                var label = people.All(r => r.Role is RosterRole.Player or RosterRole.Substitute) ? "Oyuncu adıyla"
-                          : people.All(r => r.Role is RosterRole.Coach or RosterRole.AssistantCoach) ? "Koç adıyla"
-                          : "Kadrodaki bir isimle";
-                return $"{label} eşleşti: {names}";
+                var label = people.All(r => r.Role is RosterRole.Player or RosterRole.Substitute) ? L.Key("Oyuncu adıyla eşleşti: {0}")
+                          : people.All(r => r.Role is RosterRole.Coach or RosterRole.AssistantCoach) ? L.Key("Koç adıyla eşleşti: {0}")
+                          : L.Key("Kadrodaki bir isimle eşleşti: {0}");
+                return L.T(label, names);
             }
 
             var alias = Token(t.SearchAliases, q);
-            if (alias != null) return $"Bilinen adıyla eşleşti: {alias}";
+            if (alias != null) return L.T("Bilinen adıyla eşleşti: {0}", alias);
             return null;
         }
 
@@ -37,22 +37,22 @@ namespace ESPORTSNews.Services.Esports
         {
             var q = Normalize(query);
             if (q == null) return null;
-            if (Has(t.Name, q)) return "Turnuva adıyla eşleşti";
-            if (Has(t.LeagueName, q)) return $"Lig adıyla eşleşti: {t.LeagueName}";
-            if (Has(t.SerieName, q)) return $"Seri adıyla eşleşti: {t.SerieName}";
+            if (Has(t.Name, q)) return L.T("Turnuva adıyla eşleşti");
+            if (Has(t.LeagueName, q)) return L.T("Lig adıyla eşleşti: {0}", t.LeagueName);
+            if (Has(t.SerieName, q)) return L.T("Seri adıyla eşleşti: {0}", t.SerieName);
 
             var teams = t.Matches.SelectMany(m => m.Opponents).Select(o => o.Team).Where(team => team != null && Has(team.Name, q))
                 .Select(team => team.Name);
             var names = Names(teams);
-            return names.Length > 0 ? $"Takım adıyla eşleşti: {names}" : null;
+            return names.Length > 0 ? L.T("Takım adıyla eşleşti: {0}", names) : null;
         }
 
         public static string? ForPerson(Person p, string? query)
         {
             var q = Normalize(query);
             if (q == null) return null;
-            if (Has(p.Nickname, q)) return "Takma adıyla eşleşti";
-            if (Has(p.FullName, q) || Has(p.FirstName, q) || Has(p.LastName, q)) return $"Gerçek adıyla eşleşti: {p.FullName}";
+            if (Has(p.Nickname, q)) return L.T("Takma adıyla eşleşti");
+            if (Has(p.FullName, q) || Has(p.FirstName, q) || Has(p.LastName, q)) return L.T("Gerçek adıyla eşleşti: {0}", p.FullName);
             return null;
         }
 

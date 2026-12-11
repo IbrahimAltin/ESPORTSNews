@@ -13,7 +13,7 @@ namespace ESPORTSNews.Controllers
         // GET: /Tournament?game=lol&status=Running&q=worlds
         public async Task<IActionResult> Index(string? game, TournamentStatus? status, string? q, CancellationToken ct)
         {
-            ViewData["Title"] = "Turnuvalar";
+            ViewData["Title"] = L.T("Turnuvalar");
             var games = (await _query.GetGamesAsync(ct)).Select(g => g.Game).ToList();
             return View(new TournamentIndexViewModel
             {

@@ -25,7 +25,7 @@ namespace ESPORTSNews.Controllers
         // GET: /Teams?game=cs2&q=navi&page=1
         public async Task<IActionResult> Index(string? game, string? q, int page = 1, CancellationToken ct = default)
         {
-            ViewData["Title"] = "Takımlar";
+            ViewData["Title"] = L.T("Takımlar");
             var (teams, total) = await _query.SearchTeamsAsync(new TeamFilter(game, q, page, PageSize), ct);
             var games = (await _query.GetGamesAsync(ct)).Where(g => g.TeamCount > 0).Select(g => g.Game).ToList();
             return View(new TeamsIndexViewModel

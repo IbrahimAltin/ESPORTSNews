@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Hakkında";
+    ViewData["Title"] = T["Hakkında"];
 }
 
 <style>
@@ -108,33 +108,31 @@
 
 
 <div class="whoweare">
-    <h1 class="weare">BİZ KİMİZ</h1>
+    <h1 class="weare">@T["BİZ KİMİZ"]</h1>
     <div class="container">
         <div class="weare-card">
             <img id="weare-img" alt="İbrahim Altın" height="200" src="~/images/about/who-we-are/ibrahim.jpg" asp-append-version="true" width="200" />
             <div class="weare-title">İbrahim Altın</div>
-            <div class="weare-info">Kurucu &amp; Geliştirici</div>
+            <div class="weare-info">@T["Kurucu & Geliştirici"]</div>
             <br /><a class="weare-link" href="https://github.com/IbrahimAltin" target="_blank" rel="noopener">github.com/IbrahimAltin</a>
         </div>
     </div>
     <p class="weare-bio">
-        ESPORTSNews, e-spor takipçilerinin dağınık kaynaklar arasında kaybolmadan maçları, takımları ve turnuvaları
-        tek yerden izleyebilmesi fikriyle doğdu. Üniversite projesi olarak başlayan platform, bugün gerçek verilerle
-        çalışan bağımsız bir ürüne dönüşüyor.
+        @T["ESPORTSNews, e-spor takipçilerinin dağınık kaynaklar arasında kaybolmadan maçları, takımları ve turnuvaları tek yerden izleyebilmesi fikriyle doğdu. Üniversite projesi olarak başlayan platform, bugün gerçek verilerle çalışan bağımsız bir ürüne dönüşüyor."]
     </p>
 
     <div class="platform">
         <div class="platform-card">
-            <h3>Canlı maç takibi</h3>
-            <p>CS2, VALORANT, League of Legends, Dota 2 ve daha birçok oyunun canlı skorları, yaklaşan karşılaşmalar ve resmi yayın bağlantıları.</p>
+            <h3>@T["Canlı maç takibi"]</h3>
+            <p>@T["CS2, VALORANT, League of Legends, Dota 2 ve daha birçok oyunun canlı skorları, yaklaşan karşılaşmalar ve resmi yayın bağlantıları."]</p>
         </div>
         <div class="platform-card">
-            <h3>Takımlar ve kadrolar</h3>
-            <p>Her takımın oyuncu ve teknik ekip kadrosu, kadro geçmişi ve organizasyonun diğer oyunlardaki takımları.</p>
+            <h3>@T["Takımlar ve kadrolar"]</h3>
+            <p>@T["Her takımın oyuncu ve teknik ekip kadrosu, kadro geçmişi ve organizasyonun diğer oyunlardaki takımları."]</p>
         </div>
         <div class="platform-card">
-            <h3>Turnuvalar tek ekranda</h3>
-            <p>Devam eden, yaklaşan ve biten turnuvalar; oyuna ve duruma göre filtreleme, takım ve turnuva arama.</p>
+            <h3>@T["Turnuvalar tek ekranda"]</h3>
+            <p>@T["Devam eden, yaklaşan ve biten turnuvalar; oyuna ve duruma göre filtreleme, takım ve turnuva arama."]</p>
         </div>
     </div>
 </div>
@@ -142,12 +140,12 @@
 <div class="es-main" style="margin:0 auto 48px;max-width:1200px">
     <div class="ct-card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
         <div>
-            <h2 style="font-size:1.25rem;margin:0 0 6px">Bizimle iletişime geçin</h2>
-            <p class="es-muted" style="margin:0">Soru, öneri, iş birliği ya da veri düzeltmesi için yazın; topluluk editörü başvurusu da iletişim sayfasında.</p>
+            <h2 style="font-size:1.25rem;margin:0 0 6px">@T["Bizimle iletişime geçin"]</h2>
+            <p class="es-muted" style="margin:0">@T["Soru, öneri, iş birliği ya da veri düzeltmesi için yazın; topluluk editörü başvurusu da iletişim sayfasında."]</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a class="es-button primary" href="/Contact">İletişim sayfası</a>
-            <a class="es-button" href="/Contact?type=EditorApplication">Editör ol</a>
+            <a class="es-button primary" href="~/Contact">@T["İletişim sayfası"]</a>
+            <a class="es-button" href="~/Contact?type=EditorApplication">@T["Editör ol"]</a>
         </div>
     </div>
 </div>

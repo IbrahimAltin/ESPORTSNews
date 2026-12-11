@@ -9,12 +9,12 @@
 </div>
 <div class="cm-toolbar">
     <div class="es-range">
-        <a class="@(action == "Index" ? "on" : "")" href="/Admin">Raporlar @(Model.OpenReports > 0 ? $"({Model.OpenReports})" : "")</a>
-        <a class="@(action == "Messages" ? "on" : "")" href="/Admin/Messages">Mesajlar ve başvurular @(Model.OpenMessages > 0 ? $"({Model.OpenMessages})" : "")</a>
-        <a class="@(action == "Users" ? "on" : "")" href="/Admin/Users">Üyeler</a>
-        <a class="@(action == "Points" ? "on" : "")" href="/Admin/Puanlar">Puanlar</a>
-        <a class="@(action == "Report" ? "on" : "")" href="/Admin/Rapor">Yayıncı raporu</a>
-        @if (Model.User.IsSuperAdmin) { <a class="@(action == "Communities" ? "on" : "")" href="/Admin/Communities">Topluluklar</a> }
+        <a class="@(action == "Index" ? "on" : "")" href="~/Admin">Raporlar @(Model.OpenReports > 0 ? $"({Model.OpenReports})" : "")</a>
+        <a class="@(action == "Messages" ? "on" : "")" href="~/Admin/Messages">Mesajlar ve başvurular @(Model.OpenMessages > 0 ? $"({Model.OpenMessages})" : "")</a>
+        <a class="@(action == "Users" ? "on" : "")" href="~/Admin/Users">Üyeler</a>
+        <a class="@(action == "Points" ? "on" : "")" href="~/Admin/Puanlar">Puanlar</a>
+        <a class="@(action == "Report" ? "on" : "")" href="~/Admin/Rapor">Yayıncı raporu</a>
+        @if (Model.User.IsSuperAdmin) { <a class="@(action == "Communities" ? "on" : "")" href="~/Admin/Communities">Topluluklar</a> }
     </div>
 </div>
 @if (!string.IsNullOrEmpty(Model.Message)) { <div class="cm-alert">@Model.Message</div> }

@@ -51,5 +51,9 @@ namespace ESPORTSNews.Models
 
         /// <summary>Hile şüphesiyle Pick'em'den çıkarıldı: tahmin yapamaz, liderlik tablosunda görünmez.</summary>
         public bool PickemBanned { get; set; }
+
+        /// <summary>Sitede seçtiği dil (ör. "en"); bildirimler ve push bu dille yazılır. Boşsa Türkçe.</summary>
+        [System.ComponentModel.DataAnnotations.MaxLength(8)]
+        public string? PreferredLanguage { get; set; }
     }
 }

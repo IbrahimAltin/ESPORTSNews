@@ -139,3 +139,10 @@
     .es-sidebar, .sb-toggle svg { transition: none; }
 }
 .es-sidebar { view-transition-name: es-sidebar; }
+
+/* Dil menüsü (Faz 9c) */
+.es-lang-btn { display: inline-flex !important; align-items: center; gap: 5px; padding: 6px 10px !important; border-radius: 999px; color: var(--es-text-2) !important; font-size: 13px; font-weight: 600; }
+.es-lang-btn:hover { color: #fff !important; background: var(--es-surface-2); }
+.es-lang-btn svg { width: 17px; height: 17px; }
+.es-lang .dropdown-menu { min-width: 170px; max-height: 70vh; overflow-y: auto; }
+.es-lang .dropdown-item.active { background: var(--es-surface-3); color: #fff; }

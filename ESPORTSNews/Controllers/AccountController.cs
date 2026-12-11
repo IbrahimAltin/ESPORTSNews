@@ -26,11 +26,11 @@ namespace ESPORTSNews.Controllers
             var authenticatedUser = await _userService.Authenticate(emailOrPhone, password);
             if (authenticatedUser == null)
             {
-                ViewBag.ErrorMessage = "E-posta, telefon numarası veya şifre hatalı.";
+                ViewBag.ErrorMessage = L.T("E-posta, telefon numarası veya şifre hatalı.");
                 return View();
             }
 
-            TempData["SuccessMessage"] = " Başarıyla hesaba giriş yapıldı! ";
+            TempData["SuccessMessage"] = L.T("Başarıyla hesaba giriş yapıldı!");
             HttpContext.Session.SetString("Username", authenticatedUser.Username); // Kullanıcı adını oturuma ekleyin
 
             return RedirectToAction("Index", "Home"); // Ana sayfaya yönlendir
@@ -48,13 +48,13 @@ namespace ESPORTSNews.Controllers
         {
             if (password != confirmPassword)
             {
-                ViewBag.ErrorMessage = "Şifreler uyuşmuyor.";
+                ViewBag.ErrorMessage = L.T("Şifreler uyuşmuyor.");
                 return View();
             }
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(email))
             {
-                ViewBag.ErrorMessage = "Kullanıcı adı, e-posta ve şifre boş olamaz.";
+                ViewBag.ErrorMessage = L.T("Kullanıcı adı, e-posta ve şifre boş olamaz.");
                 return View();
             }
 

@@ -23,7 +23,7 @@ namespace ESPORTSNews.Controllers
         {
             var userId = await _user.GetIdAsync(ct);
             if (userId == null) return RedirectToAction("Login", "Account");
-            ViewData["Title"] = "Favorilerim";
+            ViewData["Title"] = L.T("Favorilerim");
 
             var teams = await _db.FavoriteTeams.Where(f => f.UserId == userId)
                 .Include(f => f.Team).ThenInclude(t => t.Game)

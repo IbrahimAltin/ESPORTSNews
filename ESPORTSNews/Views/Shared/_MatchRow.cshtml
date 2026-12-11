@@ -4,7 +4,7 @@
     var opps = Model.Opponents.OrderBy(o => o.Position).ToList();
     var a = opps.ElementAtOrDefault(0);
     var b = opps.ElementAtOrDefault(1);
-    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var tr = System.Globalization.CultureInfo.CurrentCulture;
     var visibleStreams = Model.Status == MatchStatus.Live
         ? Model.Streams.Where(s => s.IsLive).ToList()
         : Model.Streams.ToList();

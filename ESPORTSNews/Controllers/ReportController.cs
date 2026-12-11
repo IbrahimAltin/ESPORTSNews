@@ -46,7 +46,7 @@ namespace ESPORTSNews.Controllers
                 how = "tarayıcı dili";
             }
 
-            ViewData["Title"] = "Haftalık yayıncı raporu";
+            ViewData["Title"] = L.T("Haftalık yayıncı raporu");
             var report = await _reports.BuildAsync(chosen, from, to, 25, ct);
             ViewBag.Available = available;
             ViewBag.How = how;

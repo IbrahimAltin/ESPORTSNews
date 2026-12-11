@@ -2,7 +2,7 @@
 @using ESPORTSNews.Services.Reports
 @{
     var r = Model.Report!;
-    string Num(long n) => n.ToString("N0", new System.Globalization.CultureInfo("tr-TR"));
+    string Num(long n) => n.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
     var maxVh = r.Languages.Count == 0 ? 1 : Math.Max(1, r.Languages.Max(l => l.ViewerHours));
 }
 <div class="es-main es-section">
@@ -17,7 +17,7 @@
             <li>
                 <span class="pk-rank">@l.Code.ToUpperInvariant()</span>
                 <div class="rp-main">
-                    <a class="rp-name" href="/Rapor?lang=@l.Code">@l.Name</a>
+                    <a class="rp-name" href="~/Rapor?lang=@l.Code">@l.Name</a>
                     <span class="es-muted">@l.Streamers yayıncı · @l.Hours.ToString("N0") yayın saati · tepe @Num(l.PeakViewers)</span>
                     <div class="rp-bar"><span style="width:@((int)Math.Round(100.0 * l.ViewerHours / maxVh))%"></span></div>
                 </div>

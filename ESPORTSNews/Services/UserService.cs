@@ -36,8 +36,10 @@ namespace ESPORTSNews.Services
             {
                 // Eski (düz metin) kayıtları ya da eski hash formatını ilk başarılı girişte güncelle.
                 user.Password = _passwordHasher.HashPassword(user, password);
-                await _context.SaveChangesAsync();
             }
+            // Bildirimler kullanıcının sitede kullandığı dille yazılır.
+            user.PreferredLanguage = L.Lang;
+            await _context.SaveChangesAsync();
 
             return user;
         }
@@ -48,28 +50,38 @@ namespace ESPORTSNews.Services
         public async Task<string> Register(User user, string plainPassword)
         {
             if (ReservedNames.Contains(user.Username.Trim().ToLowerInvariant()))
-                return "Bu kullanıcı adı ayrılmış, başka bir ad seç.";
+                return L.T("Bu kullanıcı adı ayrılmış, başka bir ad seç.");
 
             if (await _context.Users.AnyAsync(u => u.Username == user.Username))
-                return "Kullanıcı adı zaten kullanılıyor.";
+                return L.T("Kullanıcı adı zaten kullanılıyor.");
 
             if (user.Email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
-                return "Geçerli bir e-posta adresi gir.";
+                return L.T("Geçerli bir e-posta adresi gir.");
 
             if (await _context.Users.AnyAsync(u => u.Email == user.Email))
-                return "E-posta zaten kullanılıyor.";
+                return L.T("E-posta zaten kullanılıyor.");
 
             if (await _context.Users.AnyAsync(u => u.PhoneNumber == user.PhoneNumber))
-                return "Telefon numarası zaten kullanılıyor.";
+                return L.T("Telefon numarası zaten kullanılıyor.");
 
             user.Password = _passwordHasher.HashPassword(user, plainPassword);
             user.EnrollmentDate = DateTime.Now;
+            user.PreferredLanguage = L.Lang;
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
             return RegisterSuccess;
         }
 
         public const string RegisterSuccess = "Kayıt başarılı!";
+
+        /// <summary>Dil menüsünden seçilen dili üyeye kaydeder (bildirim ve push dili).</summary>
+        public async Task SetLanguageAsync(string username, string lang)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+            if (user == null || user.PreferredLanguage == lang) return;
+            user.PreferredLanguage = lang;
+            await _context.SaveChangesAsync();
+        }
 
         private PasswordVerificationResult VerifyPassword(User user, string password)
         {

@@ -1,34 +1,34 @@
 @model ESPORTSNews.Models.Esports.TournamentIndexViewModel
 @using ESPORTSNews.Models.Esports
 @{
-    ViewData["Title"] = "Turnuvalar";
+    ViewData["Title"] = T["Turnuvalar"];
 }
 
 <div class="es-main es-section">
-    <h1 class="es-heading">TURNUVALAR</h1>
+    <h1 class="es-heading">@T["TURNUVALAR"]</h1>
 
     <form method="get" asp-action="Index" class="es-search">
-        <input type="text" name="q" value="@Model.Query" class="center-input" placeholder="Turnuva, lig ya da takım ara..." />
+        <input type="text" name="q" value="@Model.Query" class="center-input" placeholder="@T["Turnuva, lig ya da takım ara..."]" />
         <select name="game" class="es-select">
-            <option value="">Tüm oyunlar</option>
+            <option value="">@T["Tüm oyunlar"]</option>
             @foreach (var g in Model.Games)
             {
                 <option value="@g.Slug" selected="@(Model.Game == g.Slug)">@g.Name</option>
             }
         </select>
         <select name="status" class="es-select">
-            <option value="">Tüm durumlar</option>
+            <option value="">@T["Tüm durumlar"]</option>
             @foreach (var s in Enum.GetValues<TournamentStatus>())
             {
                 <option value="@s" selected="@(Model.Status == s)">@EsportsDisplay.TournamentStatusName(s)</option>
             }
         </select>
-        <button type="submit" class="es-button">Filtrele</button>
+        <button type="submit" class="es-button">@T["Filtrele"]</button>
     </form>
 
     @if (Model.Tournaments.Count == 0)
     {
-        <div class="es-empty">Filtreyle eşleşen turnuva yok.</div>
+        <div class="es-empty">@T["Filtreyle eşleşen turnuva yok."]</div>
     }
 
     @foreach (var t in Model.Tournaments)
@@ -42,7 +42,7 @@
             }
             @if (liveViewers > 0)
             {
-                <span class="es-viewer-total">👁 @liveViewers.ToString("N0", new System.Globalization.CultureInfo("tr-TR")) izleyici</span>
+                <span class="es-viewer-total">👁 @T["{0} izleyici", liveViewers.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)]</span>
             }
         </h2>
         <div class="es-muted" style="text-align:center">
