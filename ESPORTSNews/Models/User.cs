@@ -16,9 +16,17 @@ namespace ESPORTSNews.Models
         [EmailAddress]
         public string Email { get; set; } = "";
 
-        [Required]
-        [Phone]
-        public string PhoneNumber { get; set; } = "";
+        /// <summary>
+        /// Telefon numarasının gizli anahtarlı özeti (HMAC-SHA256, PhoneHasher). Numaranın kendisi saklanmaz;
+        /// giriş ve "bu numara kullanılıyor mu" kontrolü özet karşılaştırılarak yapılır.
+        /// </summary>
+        [System.ComponentModel.DataAnnotations.MaxLength(64)]
+        public string? PhoneHash { get; set; }
+
+        /// <summary>
+        /// Eski kayıtlardaki düz metin numara (sütun adı "PhoneNumber"). Açılışta özete çevrilip silinir; yeni kayıtta hep boş.
+        /// </summary>
+        public string? LegacyPhoneNumber { get; set; }
 
         /// <summary>
         /// ASP.NET Core PasswordHasher ile üretilmiş şifre özeti (hash). Düz metin şifre tutulmaz.

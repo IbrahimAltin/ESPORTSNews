@@ -1,79 +1,38 @@
-@{
-    ViewData["Title"] = T["Giriş Yap"];
-}
+@model ESPORTSNews.Models.LoginForm
+@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 
-<style>
-    .main {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 82vh;
-        color: #FAFAFA;
-    }
+<div class="acc">
+    <partial name="_AuthAside" />
+    <section class="acc-card">
+        <h1>@T["Tekrar hoş geldin"]</h1>
+        <p class="acc-sub">@T["Maçları, tahminlerini ve topluluğunu kaldığın yerden takip et."]</p>
 
-    .login-container {
-        background: rgba(255, 255, 255, 0.1);
-        padding: 20px 30px;
-        border-radius: 15px;
-        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
-        text-align: center;
-        width: 100%;
-        max-width: 400px;
-    }
-
-        .login-container h2 {
-            margin-bottom: 20px;
-            color: #4caf50;
-        }
-
-        .login-container input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.2);
-            color: #FAFAFA;
-            font-size: 14px;
-        }
-
-            .login-container input::placeholder {
-                color: #FAFAFA; /* Gri renk */
-            }
-
-    .login {
-        width: 100%;
-        padding: 10px;
-        margin-top: 10px;
-        background-color: #4caf50;
-        color: #FAFAFA;
-        border: none;
-        border-radius: 5px;
-        font-size: 16px;
-        cursor: pointer;
-        transition: 0.3s;
-    }
-
-        .login:hover {
-            background-color: #45a049;
-        }
-
-</style>
-
-<div class="main">
-    <div class="login-container">
-        <h2>@T["Giriş Yap"]</h2>
-        <form method="post" asp-action="Login">
-            <input type="text" name="emailOrPhone" placeholder="@T["E-posta veya Telefon Numarası"]" required />
-            <input type="password" name="password" placeholder="@T["Şifre"]" required />
-            <button type="submit" class="login">@T["Giriş Yap"]</button>
-        </form>
-        @if (ViewBag.ErrorMessage != null)
+        @if (Model.Error != null)
         {
-            <div class="text-danger">@ViewBag.ErrorMessage</div>
+            <div class="acc-alert" role="alert">@Model.Error</div>
         }
-    </div>
+
+        <form method="post" asp-action="Login" class="acc-form" novalidate>
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+            <div class="acc-field">
+                <label for="identifier">@T["E-posta, kullanıcı adı veya telefon"]</label>
+                <input id="identifier" name="Identifier" type="text" value="@Model.Identifier" autocomplete="username"
+                       autocapitalize="none" spellcheck="false" required autofocus maxlength="256" />
+            </div>
+            <div class="acc-field">
+                <label for="password">@T["Şifre"]</label>
+                <div class="acc-pass">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" />
+                    <button type="button" class="acc-eye" data-show="@T["Şifreyi göster"]" data-hide="@T["Şifreyi gizle"]"
+                            aria-label="@T["Şifreyi göster"]" aria-controls="password"></button>
+                </div>
+            </div>
+            <button type="submit" class="acc-submit">@T["Giriş Yap"]</button>
+        </form>
+
+        <p class="acc-help">@T.Html("Şifreni mi unuttun? <a href=\"{0}\">Bize yaz</a>, hesabını doğrulayıp yardımcı olalım.", Url.Content("~/Contact"))</p>
+        <p class="acc-switch">@T["Hesabın yok mu?"] <a href="@Url.Action("Register", "Account", new { returnUrl = Model.ReturnUrl })">@T["Kayıt Ol"]</a></p>
+    </section>
 </div>
+
+@section Scripts { <script src="~/js/account.js" asp-append-version="true"></script> }

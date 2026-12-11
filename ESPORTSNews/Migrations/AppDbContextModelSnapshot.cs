@@ -1425,6 +1425,11 @@ namespace ESPORTSNews.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("LegacyPhoneNumber")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasColumnName("PhoneNumber");
+
                     b.Property<int>("LoyaltyPoints")
                         .HasColumnType("int");
 
@@ -1435,10 +1440,10 @@ namespace ESPORTSNews.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("nvarchar(32)");
+                    b.Property<string>("PhoneHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<bool>("PickemBanned")
                         .HasColumnType("bit");
@@ -1466,6 +1471,10 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("PhoneHash")
+                        .IsUnique()
+                        .HasFilter("[PhoneHash] IS NOT NULL");
 
                     b.HasIndex("Username")
                         .IsUnique();

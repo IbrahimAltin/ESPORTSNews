@@ -67,7 +67,9 @@ namespace ESPORTSNews.Data
             {
                 e.Property(u => u.Username).HasMaxLength(64);
                 e.Property(u => u.Email).HasMaxLength(256);
-                e.Property(u => u.PhoneNumber).HasMaxLength(32);
+                e.Property(u => u.LegacyPhoneNumber).HasColumnName("PhoneNumber").HasMaxLength(32);
+                e.Property(u => u.PhoneHash).HasMaxLength(64).IsUnicode(false);
+                e.HasIndex(u => u.PhoneHash).IsUnique().HasFilter("[PhoneHash] IS NOT NULL");
                 e.HasIndex(u => u.Username).IsUnique();
                 e.HasIndex(u => u.Email).IsUnique();
             });

@@ -1,87 +1,104 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using ESPORTSNews.Models;
 using ESPORTSNews.Services;
-using System.Threading.Tasks;
+using ESPORTSNews.Services.Live;
+using ESPORTSNews.Services.Security;
 
 namespace ESPORTSNews.Controllers
 {
     public class AccountController : Controller
     {
         private readonly UserService _userService;
+        private readonly LoginThrottle _throttle;
+        private readonly CurrentUser _current;
 
-        public AccountController(UserService userService)
+        public AccountController(UserService userService, LoginThrottle throttle, CurrentUser current)
         {
             _userService = userService;
+            _throttle = throttle;
+            _current = current;
         }
 
-        public IActionResult Login()
+        /// <summary>Yalnızca site içi dönüş adresleri kabul edilir (açık yönlendirme yok).</summary>
+        private string? SafeReturn(string? returnUrl) =>
+            !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) && !returnUrl.Contains("/Account/", StringComparison.OrdinalIgnoreCase)
+                ? returnUrl : null;
+
+        private IActionResult GoBack(string? returnUrl) =>
+            SafeReturn(returnUrl) is { } r ? LocalRedirect(r) : Redirect(Request.PathBase + "/");
+
+        [HttpGet]
+        public IActionResult Login(string? returnUrl)
         {
-            return View();
+            if (_current.Username != null) return GoBack(returnUrl);
+            ViewData["Title"] = L.T("Giriş Yap");
+            return View(new LoginForm { ReturnUrl = SafeReturn(returnUrl) });
         }
 
-        // Giriş işlemi
         [HttpPost]
-        public async Task<IActionResult> Login(string emailOrPhone, string password)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginForm form, string? password)
         {
-            var authenticatedUser = await _userService.Authenticate(emailOrPhone, password);
-            if (authenticatedUser == null)
+            ViewData["Title"] = L.T("Giriş Yap");
+            form.ReturnUrl = SafeReturn(form.ReturnUrl);
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            if (_throttle.BlockedMinutes(ip, form.Identifier) is int minutes)
             {
-                ViewBag.ErrorMessage = L.T("E-posta, telefon numarası veya şifre hatalı.");
-                return View();
+                form.Error = L.T("Çok fazla hatalı deneme. {0} dakika sonra tekrar dene.", minutes);
+                return View(form);
             }
 
+            var user = await _userService.Authenticate(form.Identifier ?? "", password ?? "");
+            if (user == null)
+            {
+                _throttle.Fail(ip, form.Identifier);
+                form.Error = L.T("E-posta, kullanıcı adı, telefon ya da şifre hatalı.");
+                return View(form);
+            }
+
+            _throttle.Success(form.Identifier);
+            HttpContext.Session.Clear();
+            HttpContext.Session.SetString("Username", user.Username);
             TempData["SuccessMessage"] = L.T("Başarıyla hesaba giriş yapıldı!");
-            HttpContext.Session.SetString("Username", authenticatedUser.Username); // Kullanıcı adını oturuma ekleyin
-
-            return RedirectToAction("Index", "Home"); // Ana sayfaya yönlendir
+            return GoBack(form.ReturnUrl);
         }
 
-        // Kayıt sayfasını göster
-        public IActionResult Register()
+        [HttpGet]
+        public IActionResult Register(string? returnUrl)
         {
-            return View();
+            if (_current.Username != null) return GoBack(returnUrl);
+            ViewData["Title"] = L.T("Kayıt Ol");
+            return View(new RegisterForm { ReturnUrl = SafeReturn(returnUrl) });
         }
 
-        // Kayıt işlemi
         [HttpPost]
-        public async Task<IActionResult> Register(string username, string fullName, string email, string phoneNumber, string password, string confirmPassword)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Register(RegisterForm form)
         {
-            if (password != confirmPassword)
+            ViewData["Title"] = L.T("Kayıt Ol");
+            form.ReturnUrl = SafeReturn(form.ReturnUrl);
+            var (user, errors) = await _userService.RegisterAsync(form);
+            if (user == null)
             {
-                ViewBag.ErrorMessage = L.T("Şifreler uyuşmuyor.");
-                return View();
+                form.Errors = errors;
+                form.Password = form.ConfirmPassword = null;
+                return View(form);
             }
 
-            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password) || string.IsNullOrEmpty(email))
-            {
-                ViewBag.ErrorMessage = L.T("Kullanıcı adı, e-posta ve şifre boş olamaz.");
-                return View();
-            }
-
-            var user = new User
-            {
-                Username = username,
-                FullName = fullName,
-                Email = email,
-                PhoneNumber = phoneNumber,
-                EnrollmentDate = DateTime.Now
-            };
-
-            var result = await _userService.Register(user, password); // Şifre servis içinde hash'lenir
-            if (result != UserService.RegisterSuccess)
-            {
-                ViewBag.ErrorMessage = result;
-                return View();
-            }
-
-            return RedirectToAction("Login"); // Giriş sayfasına yönlendir
+            // Kayıttan sonra doğrudan oturum açılır.
+            HttpContext.Session.Clear();
+            HttpContext.Session.SetString("Username", user.Username);
+            TempData["SuccessMessage"] = L.T("Hoş geldin, {0}! Hesabın oluşturuldu.", user.Username);
+            return GoBack(form.ReturnUrl);
         }
 
-        // Çıkış işlemi
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Logout()
         {
-            HttpContext.Session.Clear(); // Oturumu temizleyin
-            return RedirectToAction("Index", "Home"); // Ana sayfaya yönlendir
+            HttpContext.Session.Clear();
+            return Redirect(Request.PathBase + "/");
         }
     }
 }

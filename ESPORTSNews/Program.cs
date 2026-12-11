@@ -106,6 +106,8 @@ builder.Services.AddSingleton<ESPORTSNews.Services.Push.WebPushService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddSingleton<RoleSigningKey>();
+builder.Services.AddSingleton<PhoneHasher>();
+builder.Services.AddSingleton<ESPORTSNews.Services.Security.LoginThrottle>();
 builder.Services.AddScoped<RoleSecurity>();
 builder.Services.AddSingleton<AdminSetupState>();
 builder.Services.AddScoped<ContactService>();
@@ -150,6 +152,9 @@ using (var scope = app.Services.CreateScope())
 {
     var roles = scope.ServiceProvider.GetRequiredService<RoleSecurity>();
     await roles.RevokeInvalidAsync();
+    // Eski kayıtlardaki düz metin telefon numaralarını özete çevir (iş yoksa bir şey yapmaz).
+    await app.Services.GetRequiredService<PhoneHasher>().MigrateLegacyAsync(
+        scope.ServiceProvider.GetRequiredService<AppDbContext>(), app.Logger);
     // Otomatik konuların yazarı olan sistem hesabı (kayıtla alınamaz).
     await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.AutoPostService>().SystemUserAsync(CancellationToken.None);
     if (!await roles.HasSuperAdminAsync())

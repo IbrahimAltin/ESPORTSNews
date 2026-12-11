@@ -2,6 +2,18 @@
 
 ## Yayınlanmamış
 
+**Giriş ve kayıt yenilendi, telefon numaraları özetleniyor**
+- Giriş ve kayıt sayfaları baştan tasarlandı: solda üyelik avantajları, sağda form; etiketli alanlar, alan alan hata
+  mesajları, şifre göster/gizle, şifre gücü göstergesi, şifre eşleşme uyarısı, telefonda tek sütun.
+- E-posta, kullanıcı adı ya da telefonla giriş (telefon farklı biçimlerde yazılabilir: 0532..., +90 532...).
+- Kayıttan sonra otomatik giriş; giriş ve kayıttan sonra gelinen sayfaya dönülür.
+- Telefon numaraları artık düz metin saklanmıyor: gizli anahtarlı HMAC-SHA256 özeti (`Users.PhoneHash`, migration
+  `PhoneHash`). Eski kayıtlar açılışta özete çevrilip düz metin siliniyor. Anahtar: `Security:PhoneHashKey` ya da
+  `App_Data/phone-hash.key` (yedeklenmeli).
+- Güvenlik: giriş/kayıt/çıkış formlarında anti-forgery koruması, çıkış yalnızca POST, hatalı giriş sınırı (hesap başına
+  15 dakikada 5 deneme), kullanıcı adı kuralları (3-24 karakter), en az 8 karakterli şifre, 13 yaş ve gizlilik onayı.
+- Gizlilik politikasında telefon numarası ve giriş sınırı bilgisi güncellendi (11 dilde).
+
 **9 yeni dil (Faz 9c-2)**
 - Rusça, Portekizce (Brezilya), İspanyolca, Fransızca, Almanca, Lehçe, Ukraynaca, Japonca ve Çince (Basitleştirilmiş)
   eklendi; sitedeki 698 metnin tamamı her dilde çevrili. Dil menüsünde 11 dil var.

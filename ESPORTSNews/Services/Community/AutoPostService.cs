@@ -69,7 +69,7 @@ namespace ESPORTSNews.Services.Community
             user = new User
             {
                 Username = name, FullName = "ESPORTSNews", Email = SystemEmail,
-                PhoneNumber = "0000000000", EnrollmentDate = DateTime.UtcNow, Role = UserRole.Member
+                EnrollmentDate = DateTime.UtcNow, Role = UserRole.Member
             };
             user.Password = _hasher.HashPassword(user, Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)));
             _db.Users.Add(user);

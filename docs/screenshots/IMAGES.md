@@ -34,6 +34,8 @@ geçmiş veriler de test için üretilmiştir.
 27. [Dil menüsü](#dil-menusu)
 28. [İngilizce canlı maç panosu](#coklu-dil-ingilizce)
 29. [Japonca ana sayfa](#coklu-dil-japonca)
+30. [Giriş sayfası](#giris)
+31. [Kayıt sayfası](#kayit)
 
 ---
 
@@ -367,5 +369,27 @@ Dosya: `coklu-dil-japonca.png`
 `/ja/`: sitenin Japonca sürümü. Japonca ve Çince sayfalarda yazı tipi sistemdeki CJK yazı tipine düşer.
 
 ![Japonca ana sayfa](coklu-dil-japonca.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="giris"></a>
+## 30. Giriş sayfası
+
+Dosya: `giris.png`
+
+E-posta, kullanıcı adı ya da telefonla giriş. Solda üyelik avantajları; hatalı denemeler sınırlıdır.
+
+![Giriş sayfası](giris.png)
+
+[↑ İçindekiler](#içindekiler)
+
+<a name="kayit"></a>
+## 31. Kayıt sayfası
+
+Dosya: `kayit.png`
+
+Alan alan doğrulama, şifre gücü göstergesi ve şifre göster/gizle. Telefon numarası yalnızca özet olarak saklanır.
+
+![Kayıt sayfası](kayit.png)
 
 [↑ İçindekiler](#içindekiler)

@@ -11,21 +11,38 @@ namespace ESPORTSNews.Services
     {
         private readonly AppDbContext _context;
         private readonly IPasswordHasher<User> _passwordHasher;
+        private readonly ESPORTSNews.Services.Security.PhoneHasher _phones;
 
-        public UserService(AppDbContext context, IPasswordHasher<User> passwordHasher)
+        public UserService(AppDbContext context, IPasswordHasher<User> passwordHasher, ESPORTSNews.Services.Security.PhoneHasher phones)
         {
             _context = context;
             _passwordHasher = passwordHasher;
+            _phones = phones;
         }
 
-        public async Task<User?> Authenticate(string emailOrPhone, string password)
+        /// <summary>Hesabı e-posta, telefon numarası ya da kullanıcı adıyla bulur (telefon özetiyle karşılaştırılır).</summary>
+        public async Task<User?> FindByLoginAsync(string? identifier)
         {
-            if (string.IsNullOrWhiteSpace(emailOrPhone) || string.IsNullOrEmpty(password))
+            var id = identifier?.Trim();
+            if (string.IsNullOrEmpty(id)) return null;
+            if (id.Contains('@'))
+                return await _context.Users.FirstOrDefaultAsync(u => u.Email == id);
+            var phoneHash = _phones.Hash(id);
+            if (phoneHash != null)
+            {
+                var byPhone = await _context.Users.FirstOrDefaultAsync(u => u.PhoneHash == phoneHash);
+                if (byPhone != null) return byPhone;
+            }
+            return await _context.Users.FirstOrDefaultAsync(u => u.Username == id);
+        }
+
+        public async Task<User?> Authenticate(string identifier, string password)
+        {
+            if (string.IsNullOrWhiteSpace(identifier) || string.IsNullOrEmpty(password))
                 return null;
 
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == emailOrPhone || u.PhoneNumber == emailOrPhone);
-            if (user == null)
+            var user = await FindByLoginAsync(identifier);
+            if (user == null || user.Email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
                 return null;
 
             var result = VerifyPassword(user, password);
@@ -47,32 +64,77 @@ namespace ESPORTSNews.Services
         /// <summary>Sistem ve yönetim için ayrılmış kullanıcı adları (taklit edilmesin).</summary>
         private static readonly string[] ReservedNames = { "esportsnews", "esportsnews-sistem", "admin", "administrator", "yonetim", "yönetim", "sistem", "moderator", "moderatör" };
 
-        public async Task<string> Register(User user, string plainPassword)
+        private static readonly System.Text.RegularExpressions.Regex UsernamePattern =
+            new(@"^(?=.*\p{L})[\p{L}\p{N}_.\-]{3,24}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        /// <summary>
+        /// Kayıt formunu doğrular ve hesabı açar. Hatalar alan adıyla döner (ör. "username"); boşsa kayıt başarılıdır.
+        /// Telefon numarası yalnızca özet olarak saklanır.
+        /// </summary>
+        public async Task<(User? User, Dictionary<string, string> Errors)> RegisterAsync(RegisterForm f)
         {
-            if (ReservedNames.Contains(user.Username.Trim().ToLowerInvariant()))
-                return L.T("Bu kullanıcı adı ayrılmış, başka bir ad seç.");
+            var errors = new Dictionary<string, string>();
+            var username = (f.Username ?? "").Trim();
+            var fullName = (f.FullName ?? "").Trim();
+            var email = (f.Email ?? "").Trim();
+            var phoneHash = _phones.Hash(f.PhoneNumber);
 
-            if (await _context.Users.AnyAsync(u => u.Username == user.Username))
-                return L.T("Kullanıcı adı zaten kullanılıyor.");
+            if (!UsernamePattern.IsMatch(username))
+                errors["username"] = L.T("Kullanıcı adı 3-24 karakter olmalı; harf, rakam, nokta, tire ve alt çizgi kullanabilirsin.");
+            else if (ReservedNames.Contains(username.ToLowerInvariant()))
+                errors["username"] = L.T("Bu kullanıcı adı ayrılmış, başka bir ad seç.");
+            else if (await _context.Users.AnyAsync(u => u.Username == username))
+                errors["username"] = L.T("Kullanıcı adı zaten kullanılıyor.");
 
-            if (user.Email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
-                return L.T("Geçerli bir e-posta adresi gir.");
+            if (fullName.Length < 2 || fullName.Length > 100)
+                errors["fullName"] = L.T("Adını ve soyadını gir.");
 
-            if (await _context.Users.AnyAsync(u => u.Email == user.Email))
-                return L.T("E-posta zaten kullanılıyor.");
+            if (email.Length > 256 || !new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(email)
+                || email.EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
+                errors["email"] = L.T("Geçerli bir e-posta adresi gir.");
+            else if (await _context.Users.AnyAsync(u => u.Email == email))
+                errors["email"] = L.T("E-posta zaten kullanılıyor.");
 
-            if (await _context.Users.AnyAsync(u => u.PhoneNumber == user.PhoneNumber))
-                return L.T("Telefon numarası zaten kullanılıyor.");
+            if (phoneHash == null)
+                errors["phoneNumber"] = L.T("Geçerli bir telefon numarası gir (ör. 0532 123 45 67 ya da +49 151 2345678).");
+            else if (await _context.Users.AnyAsync(u => u.PhoneHash == phoneHash))
+                errors["phoneNumber"] = L.T("Telefon numarası zaten kullanılıyor.");
 
-            user.Password = _passwordHasher.HashPassword(user, plainPassword);
-            user.EnrollmentDate = DateTime.Now;
-            user.PreferredLanguage = L.Lang;
+            var password = f.Password ?? "";
+            if (password.Length < 8 || password.Length > 128)
+                errors["password"] = L.T("Şifre en az 8 karakter olmalı.");
+            else if (password != f.ConfirmPassword)
+                errors["confirmPassword"] = L.T("Şifreler uyuşmuyor.");
+
+            if (!f.Consent)
+                errors["consent"] = L.T("Devam etmek için onay kutusunu işaretle.");
+
+            if (errors.Count > 0) return (null, errors);
+
+            var user = new User
+            {
+                Username = username,
+                FullName = fullName,
+                Email = email,
+                PhoneHash = phoneHash,
+                EnrollmentDate = DateTime.UtcNow,
+                PreferredLanguage = L.Lang
+            };
+            user.Password = _passwordHasher.HashPassword(user, password);
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-            return RegisterSuccess;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Aynı anda iki kayıt: benzersiz indeks yakaladı.
+                _context.Entry(user).State = EntityState.Detached;
+                errors["username"] = L.T("Kullanıcı adı zaten kullanılıyor.");
+                return (null, errors);
+            }
+            return (user, errors);
         }
-
-        public const string RegisterSuccess = "Kayıt başarılı!";
 
         /// <summary>Dil menüsünden seçilen dili üyeye kaydeder (bildirim ve push dili).</summary>
         public async Task SetLanguageAsync(string username, string lang)

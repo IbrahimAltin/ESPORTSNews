@@ -117,7 +117,9 @@ Görüntüler örnek (test) verisiyle alınmıştır. Tüm görseller ve açıkl
 - Birleşik arama (`/Search` ve üst menüdeki arama kutusu): takım, oyuncu, koç, turnuva ve organizasyonlarda tek
   seferde arama; türe ve oyuna göre filtre. Eski oyuncular "Eski: takım" bilgisiyle bulunur.
 - JSON REST API ve Swagger arayüzü.
-- Kullanıcı kaydı ve girişi (hash'lenmiş şifrelerle).
+- Kullanıcı kaydı ve girişi: e-posta, kullanıcı adı ya da telefonla giriş; alan alan doğrulama, şifre göster/gizle,
+  şifre gücü göstergesi, hatalı deneme sınırı, girişten sonra aynı sayfaya dönüş. Şifre ve telefon numarası yalnızca
+  geri çevrilemez özet olarak saklanır.
 - Canlı güncelleme (SignalR): yeni maç ya da izleyici verisi geldiğinde açık sayfalar kendiliğinden yenilenir.
 - İzleyici grafikleri: oyun sayfasında 6 saat / 24 saat / 7 gün, ana sayfada her canlı maç için Twitch ve Kick
   kırılımlı grafik; üzerine gelince ipucu, tablo görünümü.
@@ -276,6 +278,10 @@ Aşağıdaki tablo hepsini listeler. Altındaki bölüm ise her birinin **bu pro
 
 - **PasswordHasher (PBKDF2):** Şifreler geri çevrilemez biçimde saklanıyor; okul sürümündeki düz metin şifreler ilk
   girişte otomatik dönüştürüldü.
+- **Telefon numarası özeti (HMAC-SHA256):** Telefon numaraları düz metin saklanmıyor; gizli anahtarlı özet tutuluyor.
+  Telefonla giriş ve "bu numara kullanılıyor mu" kontrolü özet karşılaştırılarak yapılıyor. Anahtarsız hash yerine
+  anahtarlı özet seçildi, çünkü telefon numaraları az sayıda olasılıktan oluşur ve anahtarsız hash denenerek çözülebilir.
+- **Hatalı giriş sınırı:** Aynı hesaba 15 dakikada 5, aynı bağlantıdan 20 hatalı denemeden sonra giriş 15 dakika kapanır.
 - **HMAC imzalı roller:** Biri veritabanına erişip kendini elle "Süper Admin" yapsa bile imza tutmadığı için yetki
   alamıyor. Her rol değişikliği denetim kaydına yazılıyor.
 - **Anti-forgery token, hız sınırları, bot tuzağı:** Formlar başka sitelerden tetiklenemiyor; yorum ve iletişim formu
@@ -570,6 +576,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `LiveStreams:MatchByTitle` | `true` | Başlığında iki takımın da adı geçen yayınları canlı maça bağlar |
 | `LiveStreams:Categories` | cs2, valorant, lol | Oyun slug'ı → Twitch oyun adı / Kick kategori adı |
 | `Security:RoleSigningKey` | boş | Rol imzalama anahtarı (base64, en az 32 bayt). Boşsa ilk açılışta `App_Data/role-signing.key` üretilir (git'e girmez). Canlı ortamda ortam değişkeniyle verin; anahtar değişirse tüm roller geçersiz olur |
+| `Security:PhoneHashKey` | boş | Telefon numarası özet anahtarı (base64, en az 32 bayt). Boşsa ilk açılışta `App_Data/phone-hash.key` üretilir. Yedekleyin; değişirse kayıtlı numaralarla giriş yapılamaz |
 | `News:Feeds` | 4 akış | Haber kaynakları (`Name`, `Url`, isteğe bağlı varsayılan oyun `Game`). RSS 2.0 ve Atom |
 | `News:IntervalMinutes` | `30` | Haber toplama aralığı |
 | `News:MaxNewPerRun` | `15` | Bir turda özetlenecek en fazla yeni haber (yapay zekâ maliyetini sınırlar) |
@@ -825,6 +832,11 @@ repoya dahil edilmez (`.gitignore`).
 
 - Şifreler ASP.NET Core `PasswordHasher` (PBKDF2) ile hash'lenir, düz metin saklanmaz.
 - Eski sürümden kalan düz metin şifreli hesaplar, ilk başarılı girişte otomatik olarak hash'e çevrilir.
+- Telefon numaraları gizli anahtarlı HMAC-SHA256 özeti olarak saklanır (`Users.PhoneHash`). Eski kayıtlardaki düz metin
+  numaralar uygulama açılışında özete çevrilip silinir. Anahtar `Security:PhoneHashKey`, boşsa `App_Data/phone-hash.key`.
+  **Bu anahtarı yedekleyin:** kaybolursa telefonla giriş çalışmaz (e-posta ve kullanıcı adıyla giriş etkilenmez).
+- Giriş, kayıt ve çıkış formları anti-forgery token ile korunur; çıkış yalnızca POST ile yapılır. Dönüş adresi yalnızca
+  site içi olabilir (açık yönlendirme yok).
 - Sunucu adı, veritabanı adı, şifreler ve API anahtarları yalnızca `appsettings.Local.json` (geliştirme) ya da
   ortam değişkenleri (sunucu) ile verilir. Bu dosya `.gitignore`'dadır; `appsettings.json` içine gizli bilgi
   yazılmamalıdır.

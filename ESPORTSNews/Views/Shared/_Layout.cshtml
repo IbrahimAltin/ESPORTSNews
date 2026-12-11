@@ -1,6 +1,11 @@
 @inject ESPORTSNews.Services.Live.CurrentUser CurrentUser
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject ESPORTSNews.Services.I18n.TranslationStore LangStore
+@{
+    // Giriş/kayıt sonrası aynı sayfaya dönülür (giriş ve kayıt sayfalarının kendisi hariç).
+    string? authReturn = Context.Request.Path.StartsWithSegments("/Account") ? null
+        : Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
 <!DOCTYPE html>
 <html lang="@T.Lang">
 <head>
@@ -48,6 +53,7 @@
     </script>
     <script src="~/js/motion.js" asp-append-version="true" defer></script>
     <script src="~/js/pwa.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body>
@@ -107,14 +113,14 @@
                                         <li><a class="dropdown-item" href="~/Admin">@T["🛡 Yönetim"]</a></li>
                                     }
                                     <li><hr class="dropdown-divider" /></li>
-                                    <li><a class="dropdown-item" href="@Url.Action("Logout", "Account")">@T["Çıkış"]</a></li>
+                                    <li><form method="post" action="@Url.Action("Logout", "Account")" class="m-0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item">@T["Çıkış"]</button></form></li>
                                 </ul>
                             </li>
                         }
                         else
                         {
-                            <li class="auth-links"><a href="@Url.Action("Login", "Account")">@T["Giriş Yap"]</a></li>
-                            <li class="auth-links"><a class="primary" href="@Url.Action("Register", "Account")">@T["Kayıt Ol"]</a></li>
+                            <li class="auth-links"><a href="@Url.Action("Login", "Account", new { returnUrl = authReturn })">@T["Giriş Yap"]</a></li>
+                            <li class="auth-links"><a class="primary" href="@Url.Action("Register", "Account", new { returnUrl = authReturn })">@T["Kayıt Ol"]</a></li>
                         }
                     </ul>
                 </div>

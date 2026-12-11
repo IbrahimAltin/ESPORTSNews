@@ -1,83 +1,96 @@
+@model ESPORTSNews.Models.RegisterForm
+@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
 @{
-    ViewData["Title"] = T["Kayıt Ol"];
+    string? Err(string field) => Model.Errors.TryGetValue(field, out var e) ? e : null;
+    string Invalid(string field) => Model.Errors.ContainsKey(field) ? "true" : "false";
 }
 
-<style>
-    .main {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 82vh;
-        color: #FAFAFA;
-    }
+<div class="acc acc-register">
+    <partial name="_AuthAside" />
+    <section class="acc-card">
+        <h1>@T["Yeni Hesap Oluştur"]</h1>
+        <p class="acc-sub">@T["Ücretsiz; bir dakikadan kısa sürer."]</p>
 
-    .register-container {
-        background: rgba(255, 255, 255, 0.1);
-        padding: 20px 30px;
-        border-radius: 15px;
-        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
-        text-align: center;
-        width: 100%;
-        max-width: 400px;
-    }
-
-        .register-container h2 {
-            margin-bottom: 20px;
-            color: #4caf50;
-        }
-
-        .register-container input {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.2);
-            color: #FAFAFA;
-            font-size: 14px;
-        }
-
-            .register-container input::placeholder {
-                color: #FAFAFA; /* Gri renk */
-            }
-
-    .register {
-        width: 100%;
-        padding: 10px;
-        margin-top: 10px;
-        background-color: #4caf50;
-        color: #FAFAFA;
-        border: none;
-        border-radius: 5px;
-        font-size: 16px;
-        cursor: pointer;
-        transition: 0.3s;
-    }
-
-        .register:hover {
-            background-color: #45a049;
-        }
-
-</style>
-
-<div class="main">
-    <div class="register-container">
-        <h2>@T["Yeni Hesap Oluştur"]</h2>
-        <form method="post" asp-action="Register">
-            <input type="text" name="username" placeholder="@T["Kullanıcı Adı"]" required />
-            <input type="text" name="fullName" placeholder="@T["Ad Soyad"]" required />
-            <input type="email" name="email" placeholder="@T["E-posta"]" required />
-            <input type="tel" name="phoneNumber" placeholder="@T["Telefon Numarası"]" required />
-            <input type="password" name="password" placeholder="@T["Şifre"]" required />
-            <input type="password" name="confirmPassword" placeholder="@T["Şifreyi Doğrula"]" required />
-            <button type="submit" class="register">@T["Kayıt Ol"]</button>
-        </form>
-        @if (ViewBag.ErrorMessage != null)
+        @if (Model.Errors.Count > 0)
         {
-            <div class="text-danger">@ViewBag.ErrorMessage</div>
+            <div class="acc-alert" role="alert">@T["Lütfen işaretli alanları düzelt."]</div>
         }
-    </div>
+
+        <form method="post" asp-action="Register" class="acc-form" novalidate>
+            <input type="hidden" name="ReturnUrl" value="@Model.ReturnUrl" />
+
+            <div class="acc-field">
+                <label for="username">@T["Kullanıcı Adı"]</label>
+                <input id="username" name="Username" type="text" value="@Model.Username" autocomplete="username" autocapitalize="none"
+                       spellcheck="false" required minlength="3" maxlength="24"
+                       aria-invalid="@Invalid("username")" aria-describedby="username-hint" autofocus />
+                <small id="username-hint" class="acc-hint">@T["Toplulukta görünen adın. 3-24 karakter: harf, rakam, nokta, tire, alt çizgi."]</small>
+                @if (Err("username") is { } e1) { <small class="acc-err">@e1</small> }
+            </div>
+
+            <div class="acc-row">
+                <div class="acc-field">
+                    <label for="fullName">@T["Ad Soyad"]</label>
+                    <input id="fullName" name="FullName" type="text" value="@Model.FullName" autocomplete="name" required maxlength="100"
+                           aria-invalid="@Invalid("fullName")" aria-describedby="fullname-hint" />
+                    <small id="fullname-hint" class="acc-hint">@T["Kimseye gösterilmez."]</small>
+                    @if (Err("fullName") is { } e2) { <small class="acc-err">@e2</small> }
+                </div>
+                <div class="acc-field">
+                    <label for="email">@T["E-posta"]</label>
+                    <input id="email" name="Email" type="email" value="@Model.Email" autocomplete="email" autocapitalize="none"
+                           spellcheck="false" required maxlength="256" aria-invalid="@Invalid("email")" />
+                    @if (Err("email") is { } e3) { <small class="acc-err">@e3</small> }
+                </div>
+            </div>
+
+            <div class="acc-field">
+                <label for="phone">@T["Telefon Numarası"]</label>
+                <input id="phone" name="PhoneNumber" type="tel" inputmode="tel" value="@Model.PhoneNumber" autocomplete="tel" required
+                       maxlength="24" placeholder="+90 532 123 45 67" aria-invalid="@Invalid("phoneNumber")" aria-describedby="phone-hint" />
+                <small id="phone-hint" class="acc-hint">🔒 @T["Telefonun yalnızca geri döndürülemez bir özet (hash) olarak saklanır; kimseye gösterilmez. Türkiye dışı numaralar için + ile başla."]</small>
+                @if (Err("phoneNumber") is { } e4) { <small class="acc-err">@e4</small> }
+            </div>
+
+            <div class="acc-row">
+                <div class="acc-field">
+                    <label for="password">@T["Şifre"]</label>
+                    <div class="acc-pass">
+                        <input id="password" name="Password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"
+                               aria-invalid="@Invalid("password")" aria-describedby="pass-meter" />
+                        <button type="button" class="acc-eye" data-show="@T["Şifreyi göster"]" data-hide="@T["Şifreyi gizle"]"
+                                aria-label="@T["Şifreyi göster"]" aria-controls="password"></button>
+                    </div>
+                    <div class="acc-meter" id="pass-meter" data-weak="@T["Zayıf"]" data-medium="@T["Orta"]" data-strong="@T["Güçlü"]"
+                         data-hint="@T["En az 8 karakter."]" aria-live="polite">
+                        <span class="acc-meter-bar"><i></i></span><small class="acc-hint">@T["En az 8 karakter."]</small>
+                    </div>
+                    @if (Err("password") is { } e5) { <small class="acc-err">@e5</small> }
+                </div>
+                <div class="acc-field">
+                    <label for="confirmPassword">@T["Şifreyi Doğrula"]</label>
+                    <div class="acc-pass">
+                        <input id="confirmPassword" name="ConfirmPassword" type="password" autocomplete="new-password" required maxlength="128"
+                               aria-invalid="@Invalid("confirmPassword")" data-mismatch="@T["Şifreler uyuşmuyor."]" />
+                        <button type="button" class="acc-eye" data-show="@T["Şifreyi göster"]" data-hide="@T["Şifreyi gizle"]"
+                                aria-label="@T["Şifreyi göster"]" aria-controls="confirmPassword"></button>
+                    </div>
+                    <small class="acc-err acc-live-err" hidden></small>
+                    @if (Err("confirmPassword") is { } e6) { <small class="acc-err">@e6</small> }
+                </div>
+            </div>
+
+            <label class="acc-check">
+                <input type="checkbox" name="Consent" value="true" @(Model.Consent ? "checked" : "") aria-invalid="@Invalid("consent")" />
+                <span>@T.Html("13 yaşından büyüğüm, 18 yaşından küçüksem velimin onayı var. <a href=\"{0}\" target=\"_blank\">Gizlilik Politikası</a>'nı okudum.", Url.Action("Privacy", "Home"))</span>
+            </label>
+            @if (Err("consent") is { } e7) { <small class="acc-err">@e7</small> }
+
+            <button type="submit" class="acc-submit">@T["Kayıt Ol"]</button>
+        </form>
+
+        <p class="acc-switch">@T["Zaten hesabın var mı?"] <a href="@Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl })">@T["Giriş Yap"]</a></p>
+    </section>
 </div>
+
+@section Scripts { <script src="~/js/account.js" asp-append-version="true"></script> }
