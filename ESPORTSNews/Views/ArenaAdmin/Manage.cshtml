@@ -64,16 +64,18 @@
                 <div class="ar-members">
                     @foreach (var m in matches)
                     {
-                        var need = TournamentService.WinsNeeded(m.BestOf);
+                        var goals = TournamentService.IsGoals(t);
+                        var need = goals ? TournamentService.MaxGoals : TournamentService.WinsNeeded(m.BestOf);
+                        var two = goals && t.TwoLegs;
                         <div class="ar-card" id="mac-@m.Id" style="margin:0;@(m.Status == ArenaMatchStatus.Disputed ? "border-color:var(--es-red)" : "")">
                             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
                                 <strong style="color:#fff">@TournamentService.RoundName(m, Model.Shape) · @N(m.Entry1Id) – @N(m.Entry2Id)</strong>
-                                <span class="es-muted small">Bo@(m.BestOf) · @TournamentService.PhaseLabel(m)@(m.Status == ArenaMatchStatus.Completed ? $" · {m.Score1}-{m.Score2}" : "")</span>
+                                <span class="es-muted small">@(goals ? (two ? "Rövanşlı" : "Tek maç") : "Bo" + m.BestOf) · @TournamentService.PhaseLabel(m)@(m.Status == ArenaMatchStatus.Completed ? $" · {m.Score1}-{m.Score2} {TournamentService.ScoreDetail(m)}" : "")</span>
                             </div>
                             @if (m.Status == ArenaMatchStatus.Disputed) { <div class="cm-alert error small" style="margin:8px 0">İtiraz: @(m.DisputeNote ?? "Bildirilen skorlar uyuşmuyor.")</div> }
                             @foreach (var r in m.Reports.OrderByDescending(r => r.CreatedAt).Take(4))
                             {
-                                <div class="small es-muted">@N(r.EntryId) bildirdi: <strong>@r.Score1-@r.Score2</strong> · @CommunityDisplay.Ago(r.CreatedAt)
+                                <div class="small es-muted">@N(r.EntryId) bildirdi: <strong>@r.Score1-@r.Score2 @TournamentService.ScoreDetail(r)</strong> · @CommunityDisplay.Ago(r.CreatedAt)
                                     @if (r.Screenshot != null) { <a href="~/Arena/Mac/@m.Id/Kanit/@r.Screenshot" target="_blank" rel="noopener">ekran görüntüsü</a> }
                                     @if (r.Note != null) { <span>· “@r.Note”</span> }</div>
                             }
@@ -82,8 +84,21 @@
                                 <form method="post" action="~/Admin/Turnuvalar/@t.Id/Karar" class="ar-inline" style="margin-top:8px">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="matchId" value="@m.Id" />
-                                    <input type="number" name="score1" min="0" max="@need" class="form-control" style="max-width:70px" value="@m.Score1" required aria-label="@N(m.Entry1Id)" />
-                                    <input type="number" name="score2" min="0" max="@need" class="form-control" style="max-width:70px" value="@m.Score2" required aria-label="@N(m.Entry2Id)" />
+                                    @if (two) { <span class="small es-muted">1. maç</span> }
+                                    <input type="number" name="score1" min="0" max="@need" class="form-control" style="max-width:70px" value="@(two ? m.Leg1Score1 : m.Score1)" required aria-label="@N(m.Entry1Id)" />
+                                    <input type="number" name="score2" min="0" max="@need" class="form-control" style="max-width:70px" value="@(two ? m.Leg1Score2 : m.Score2)" required aria-label="@N(m.Entry2Id)" />
+                                    @if (two)
+                                    {
+                                        <span class="small es-muted">rövanş</span>
+                                        <input type="number" name="leg2Score1" min="0" max="@need" class="form-control" style="max-width:70px" value="@(m.Leg1Score1 == null ? null : m.Score1 - m.Leg1Score1)" aria-label="Rövanş @N(m.Entry1Id)" />
+                                        <input type="number" name="leg2Score2" min="0" max="@need" class="form-control" style="max-width:70px" value="@(m.Leg1Score2 == null ? null : m.Score2 - m.Leg1Score2)" aria-label="Rövanş @N(m.Entry2Id)" />
+                                    }
+                                    @if (goals)
+                                    {
+                                        <span class="small es-muted">pen.</span>
+                                        <input type="number" name="pen1" min="0" max="50" class="form-control" style="max-width:62px" value="@m.Pen1" aria-label="Penaltı @N(m.Entry1Id)" />
+                                        <input type="number" name="pen2" min="0" max="50" class="form-control" style="max-width:62px" value="@m.Pen2" aria-label="Penaltı @N(m.Entry2Id)" />
+                                    }
                                     <label style="display:flex;gap:4px;align-items:center;font-size:13px"><input type="checkbox" name="forfeit" value="true" /> hükmen</label>
                                     <input type="text" name="note" maxlength="500" class="form-control" placeholder="Karar notu (iki takım görür)" />
                                     <button class="ar-mini ok" type="submit">Sonucu kaydet</button>

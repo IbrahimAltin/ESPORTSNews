@@ -35,6 +35,15 @@ namespace ESPORTSNews.Models.Arena
         GroupStage = 2
     }
 
+    /// <summary>Skor biçimi (Faz 10e-3): harita/oyun sayısı (seri) ya da gol (EA FC).</summary>
+    public enum ArenaScoreMode
+    {
+        /// <summary>Bo1/Bo3/Bo5 seri: kazanan gereken harita sayısını alır.</summary>
+        Maps = 0,
+        /// <summary>Gol skoru: tek maç ya da rövanşlı (iki maçın toplamı); eşitlikte penaltılar.</summary>
+        Goals = 1
+    }
+
     /// <summary>Maçın ağaçtaki yeri. Tek elemede bütün maçlar Upper'dır.</summary>
     public enum ArenaBracket
     {
@@ -143,6 +152,12 @@ namespace ESPORTSNews.Models.Arena
         public int GroupCount { get; set; } = 2;
         public int AdvancePerGroup { get; set; } = 2;
         public ArenaFormat PlayoffFormat { get; set; } = ArenaFormat.SingleElimination;
+
+        /// <summary>Skor biçimi: seri (harita) ya da gol (EA FC). Gol biçiminde seri uzunluğu ve harita seçimi kullanılmaz.</summary>
+        public ArenaScoreMode ScoreMode { get; set; }
+
+        /// <summary>Gol biçiminde rövanşlı eşleşme: iki maç oynanır (ilkinde üstteki, rövanşta alttaki takım ev sahibi), toplam skor geçerlidir.</summary>
+        public bool TwoLegs { get; set; }
 
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
@@ -260,6 +275,14 @@ namespace ESPORTSNews.Models.Arena
         public int? Score2 { get; set; }
 
         public int? WinnerEntryId { get; set; }
+
+        /// <summary>Gol biçimi, rövanşlı: ilk maçın skoru (Score1/Score2 toplamdır; rövanş = toplam - ilk maç).</summary>
+        public int? Leg1Score1 { get; set; }
+        public int? Leg1Score2 { get; set; }
+
+        /// <summary>Gol biçimi: toplam eşitse penaltı atışları.</summary>
+        public int? Pen1 { get; set; }
+        public int? Pen2 { get; set; }
 
         /// <summary>Rakipsiz geçiş (bay).</summary>
         public bool IsBye { get; set; }
@@ -379,6 +402,12 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Skor her zaman maçın sırasıyla: Score1 = Entry1, Score2 = Entry2.</summary>
         public int Score1 { get; set; }
         public int Score2 { get; set; }
+
+        /// <summary>Gol biçimi: rövanşlı eşleşmede ilk maç ve eşitlikte penaltılar (maçtaki alanlarla aynı anlam).</summary>
+        public int? Leg1Score1 { get; set; }
+        public int? Leg1Score2 { get; set; }
+        public int? Pen1 { get; set; }
+        public int? Pen2 { get; set; }
 
         /// <summary>Ekran görüntüsü dosya adı (App_Data/arena-uploads/private).</summary>
         [MaxLength(80)]

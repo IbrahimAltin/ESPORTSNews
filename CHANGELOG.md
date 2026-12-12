@@ -125,6 +125,21 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Yönetim: kontenjan dolmasa da turnuva başlatılabildiği düğmede yazıyor (doluluk ve en az takım sayısı).
 - Migration `ArenaGroupStage`. 20 yeni metin 11 dile çevrildi (1203/1203).
 
+**Tek kişilik turnuvalar ve EA SPORTS FC gol skoru (Faz 10e-3a)**
+- Asıl oyuncu sayısı 1 olan turnuvalarda (EA FC 1v1 gibi) oyuncular takım kurmadan "Tek başına katıl" ile oyun içi
+  adlarını yazarak kaydolur. Arka planda oyuncu adına gizli tek kişilik bir kayıt açılır; bu kayıt takım listelerinde,
+  takım bul panosunda ve oyun başına 3 takım sınırında görünmez. Oyun içi ad oyun hesabına da yazılır ve turnuva
+  başlayana kadar değiştirilebilir. Davetli tek kişilik turnuvaya yönetici oyuncuyu kullanıcı adıyla davet eder.
+- Yeni skor biçimi: gol skoru. Yönetici seri (Bo1/Bo3/Bo5, harita sayısı) ya da gol skoru seçer; EA SPORTS FC seçilince
+  gol skoru kendiliğinden gelir. Gol biçiminde eşleşme tek maç ya da rövanşlıdır (ilk maçta üstteki, rövanşta
+  alttaki oyuncu ev sahibi; toplam skor geçerli, deplasman golü kuralı yok). Skor ya da toplam berabereyse penaltı
+  sonucu girilir. Seri uzunluğu ve harita seçimi bu biçimde kullanılmaz; hükmen sonuç 3-0 yazılır.
+- Kaptanlar iki maçın skorunu ve gerekirse penaltıları bildirir; iki bildirim her alanda uyuşursa maç biter,
+  uyuşmazsa yönetici karar verir (yönetim formunda ilk maç, rövanş ve penaltı alanları). Ağaçta penaltılar parantez
+  içinde, maç sayfasında maç maç ayrıntı gösterilir; grup tablosunda "+/−" averajdır.
+- Migration `ArenaSoloAndGoals` (`Squads.IsSolo`, `ArenaTournaments.ScoreMode/TwoLegs`, maç ve bildirimde
+  `Leg1Score1/2`, `Pen1/2`; takım adı tekilliği gizli kayıtları kapsamaz). 38 yeni metin 11 dile çevrildi (1239/1239).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

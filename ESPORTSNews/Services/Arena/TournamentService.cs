@@ -47,6 +47,8 @@ namespace ESPORTSNews.Services.Arena
         public int GroupCount { get; set; } = 2;
         public int AdvancePerGroup { get; set; } = 2;
         public ArenaFormat PlayoffFormat { get; set; } = ArenaFormat.SingleElimination;
+        public ArenaScoreMode ScoreMode { get; set; } = ArenaScoreMode.Maps;
+        public bool TwoLegs { get; set; }
     }
 
     /// <summary>
@@ -179,6 +181,14 @@ namespace ESPORTSNews.Services.Arena
                 if (f.MaxTeams < f.GroupCount * 2) return "Takım sınırı grup sayısının en az iki katı olmalı.";
                 if (f.GroupCount * f.AdvancePerGroup < 2) return "Playoff'a en az 2 takım çıkmalı.";
             }
+            if (!Enum.IsDefined(f.ScoreMode)) return "Geçersiz skor biçimi.";
+            if (f.ScoreMode == ArenaScoreMode.Goals)
+            {
+                // Gol biçiminde seri ve harita seçimi yok: her eşleşme tek maç (ya da rövanşlı iki maç).
+                f.BestOf = f.SemiFinalBestOf = f.FinalBestOf = 1;
+                f.MapVeto = false;
+            }
+            else f.TwoLegs = false;
             if (f.Format == ArenaFormat.DoubleElimination && f.MaxTeams < 3) return "Çift eleme için takım sınırı en az 3 olmalı.";
             if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto)
                 return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in ya da harita seçimi açık olmalı.";
@@ -266,6 +276,10 @@ namespace ESPORTSNews.Services.Arena
             if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.Format != f.Format || t.GrandFinalReset != f.GrandFinalReset
                     || t.GroupCount != f.GroupCount || t.AdvancePerGroup != f.AdvancePerGroup || t.PlayoffFormat != f.PlayoffFormat))
                 return ("Başlamış turnuvada biçim değiştirilemez.", null);
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.ScoreMode != f.ScoreMode || t.TwoLegs != f.TwoLegs))
+                return ("Başlamış turnuvada skor biçimi değiştirilemez.", null);
+            t.ScoreMode = f.ScoreMode;
+            t.TwoLegs = f.TwoLegs;
             t.Format = f.Format;
             var dblPlayoff = f.Format == ArenaFormat.DoubleElimination || (f.Format == ArenaFormat.GroupStage && f.PlayoffFormat == ArenaFormat.DoubleElimination);
             t.GrandFinalReset = dblPlayoff && f.GrandFinalReset;
@@ -440,8 +454,9 @@ namespace ESPORTSNews.Services.Arena
             if (t.Status >= ArenaTournamentStatus.Running) return "Başlamış turnuvaya takım davet edilemez.";
             var name = SquadService.Clean(squadName);
             var squad = await _db.Squads.Include(s => s.Captain)
-                .FirstOrDefaultAsync(s => s.DisbandedAt == null && s.GameId == t.GameId && (s.Name == name || s.Tag == name.ToUpper()), ct);
-            if (squad == null) return "Bu oyunda bu ad ya da etiketle bir takım bulunamadı.";
+                .FirstOrDefaultAsync(s => s.DisbandedAt == null && !s.IsSolo && s.GameId == t.GameId && (s.Name == name || s.Tag == name.ToUpper()), ct);
+            if (squad == null && IsSoloTournament(t)) squad = await SoloSquadForInviteAsync(t, name, ct);
+            if (squad == null) return IsSoloTournament(t) ? "Bu oyunda bu ad ya da etiketle bir takım ya da bu kullanıcı adıyla bir üye bulunamadı." : "Bu oyunda bu ad ya da etiketle bir takım bulunamadı.";
             var entry = await _db.ArenaEntries.FirstOrDefaultAsync(e => e.TournamentId == t.Id && e.SquadId == squad.Id, ct);
             if (entry != null && entry.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Invited)
                 return "Bu takım zaten davetli ya da kayıtlı.";
@@ -563,7 +578,7 @@ namespace ESPORTSNews.Services.Arena
             int? winner = dq.Contains(m.Entry1Id.Value) ? (dq.Contains(m.Entry2Id.Value) ? null : m.Entry2Id) : m.Entry1Id;
             m.ResolvedById = adminId;
             m.AdminNote ??= "Hükmen: rakip turnuvadan çıkarıldı.";
-            var need = WinsNeeded(m.BestOf);
+            var need = ForfeitScore(await _db.ArenaTournaments.AsNoTracking().FirstAsync(x => x.Id == m.TournamentId, ct), m);
             await CompleteAsync(m, winner, winner == m.Entry1Id ? need : 0, winner == m.Entry2Id ? need : 0, forfeit: true, ct);
             return true;
         }
@@ -576,6 +591,7 @@ namespace ESPORTSNews.Services.Arena
             m.Score1 = s1;
             m.Score2 = s2;
             m.IsForfeit = forfeit;
+            if (forfeit) ApplyScore(m, null);
             m.CompletedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync(ct);
             await SettlePointsAsync(m, ct);
@@ -636,14 +652,6 @@ namespace ESPORTSNews.Services.Arena
 
         // ---------- Maç: lobi, skor bildirimi, itiraz ----------
 
-        private static string? ValidateScore(ArenaMatch m, int s1, int s2)
-        {
-            var need = WinsNeeded(m.BestOf);
-            if (s1 < 0 || s2 < 0 || Math.Max(s1, s2) != need || Math.Min(s1, s2) >= need)
-                return L.T("Geçersiz skor: Bo{0} seride kazanan {1} harita almalı.", m.BestOf, need);
-            return null;
-        }
-
         public async Task<string?> SetLobbyAsync(int matchId, int userId, string? lobby, CancellationToken ct)
         {
             var m = await LoadMatchAsync(matchId, ct);
@@ -661,7 +669,7 @@ namespace ESPORTSNews.Services.Arena
         }
 
         /// <summary>Kaptan skoru bildirir (Score1 her zaman üstteki takımın). İki bildirim uyuşursa maç biter, uyuşmazsa itiraz açılır.</summary>
-        public async Task<string?> ReportAsync(int matchId, int userId, int s1, int s2, IFormFile? screenshot, string? note, CancellationToken ct)
+        public async Task<string?> ReportAsync(int matchId, int userId, ArenaScoreInput input, IFormFile? screenshot, string? note, CancellationToken ct)
         {
             var m = await LoadMatchAsync(matchId, ct);
             if (m == null) return L.T("Maç bulunamadı.");
@@ -670,8 +678,9 @@ namespace ESPORTSNews.Services.Arena
             if (m.Status is not (ArenaMatchStatus.Ready or ArenaMatchStatus.Reported))
                 return m.Status == ArenaMatchStatus.Disputed ? L.T("Bu maçta itiraz var; yönetici karar verecek.") : L.T("Bu maç için şu an skor bildirilemez.");
             if (Phase(m) != ArenaMatchPhase.Play) return L.T("Skor, check-in ve harita seçimi bittikten sonra bildirilir.");
-            var err = ValidateScore(m, s1, s2);
+            var (err, score) = ParseScore(m.Tournament, m, input);
             if (err != null) return err;
+            int s1 = score!.S1, s2 = score.S2;
             note = note?.Trim();
             if (note?.Length > 300) return L.T("Not en fazla 300 karakter olabilir.");
             var (upErr, shot) = await _uploads.SaveAsync(screenshot, false, ct);
@@ -680,6 +689,7 @@ namespace ESPORTSNews.Services.Arena
             _db.ArenaScoreReports.Add(new ArenaScoreReport
             {
                 MatchId = m.Id, EntryId = side.Id, ReportedById = userId, Score1 = s1, Score2 = s2,
+                Leg1Score1 = score.Leg1S1, Leg1Score2 = score.Leg1S2, Pen1 = score.Pen1, Pen2 = score.Pen2,
                 Screenshot = shot, Note = string.IsNullOrEmpty(note) ? null : note
             });
             await _db.SaveChangesAsync(ct);
@@ -695,9 +705,10 @@ namespace ESPORTSNews.Services.Arena
                     await NotifyAsync(cap, NotificationType.ArenaMatch, L.Key("{0} skoru bildirdi ({1}-{2}); onayla ya da itiraz et."), $"/Arena/Mac/{m.Id}", ct, side.Name, s1, s2);
                 return null;
             }
-            if (otherReport.Score1 == s1 && otherReport.Score2 == s2)
+            if (score.Same(otherReport))
             {
-                await CompleteAsync(m, s1 > s2 ? m.Entry1Id : m.Entry2Id, s1, s2, forfeit: false, ct);
+                ApplyScore(m, score);
+                await CompleteAsync(m, score.WinnerSlot == 1 ? m.Entry1Id : m.Entry2Id, s1, s2, forfeit: false, ct);
                 return null;
             }
             m.Status = ArenaMatchStatus.Disputed;
@@ -735,22 +746,27 @@ namespace ESPORTSNews.Services.Arena
         /// Yönetici kararı: skoru belirler (itiraz, düzeltme ya da hükmen). Bitmiş bir maçın kazananı değişirse
         /// sonraki maç henüz oynanmamış olmalıdır.
         /// </summary>
-        public async Task<string?> ResolveAsync(int matchId, int s1, int s2, bool forfeit, string? note, int adminId, CancellationToken ct)
+        public async Task<string?> ResolveAsync(int matchId, ArenaScoreInput input, bool forfeit, string? note, int adminId, CancellationToken ct)
         {
             var m = await LoadMatchAsync(matchId, ct);
             if (m == null) return "Maç bulunamadı.";
             if (m.Entry1Id == null || m.Entry2Id == null) return "Maçın iki takımı da belli değil.";
+            int s1 = input.S1, s2 = input.S2;
+            ArenaScore? score = null;
+            int? winner;
             if (!forfeit)
             {
-                var need = WinsNeeded(m.BestOf);
-                if (s1 < 0 || s2 < 0 || Math.Max(s1, s2) != need || Math.Min(s1, s2) >= need)
-                    return $"Geçersiz skor: Bo{m.BestOf} seride kazanan {need} harita almalı.";
+                string? err;
+                (err, score) = ParseScore(m.Tournament, m, input);
+                if (err != null) return err;
+                (s1, s2) = (score!.S1, score.S2);
+                winner = score.WinnerSlot == 1 ? m.Entry1Id : m.Entry2Id;
             }
-            else if (s1 == s2) return "Hükmen kararda kazanan seçilmeli.";
-            var winner = s1 > s2 ? m.Entry1Id : m.Entry2Id;
-            if (forfeit)
+            else
             {
-                var need = WinsNeeded(m.BestOf);
+                if (s1 == s2) return "Hükmen kararda kazanan seçilmeli.";
+                winner = s1 > s2 ? m.Entry1Id : m.Entry2Id;
+                var need = ForfeitScore(m.Tournament, m);
                 (s1, s2) = winner == m.Entry1Id ? (need, 0) : (0, need);
             }
 
@@ -765,6 +781,7 @@ namespace ESPORTSNews.Services.Arena
             {
                 // Kazanan aynı: yalnızca skoru düzelt.
                 m.Score1 = s1; m.Score2 = s2; m.IsForfeit = forfeit;
+                ApplyScore(m, score);
                 m.AdminNote = string.IsNullOrWhiteSpace(note) ? m.AdminNote : note.Trim();
                 m.ResolvedById = adminId;
                 await _db.SaveChangesAsync(ct);
@@ -773,6 +790,7 @@ namespace ESPORTSNews.Services.Arena
 
             m.AdminNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim()[..Math.Min(note.Trim().Length, 500)];
             m.ResolvedById = adminId;
+            ApplyScore(m, score);
             await CompleteAsync(m, winner, s1, s2, forfeit, ct);
             foreach (var e in new[] { m.Entry1, m.Entry2 })
             {

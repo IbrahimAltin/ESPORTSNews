@@ -150,7 +150,7 @@ namespace ESPORTSNews.Controllers
         public async Task<IActionResult> Squad(int id, CancellationToken ct)
         {
             var squad = await _squads.LoadAsync(id, ct);
-            if (squad == null || squad.DisbandedAt != null) return NotFound();
+            if (squad == null || squad.DisbandedAt != null || squad.IsSolo) return NotFound();
             var user = await _current.GetAsync(ct);
             ViewData["Title"] = squad.Name;
             var now = DateTime.UtcNow;

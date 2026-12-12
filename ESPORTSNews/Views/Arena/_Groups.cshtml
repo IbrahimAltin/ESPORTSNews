@@ -15,7 +15,7 @@
             <div class="table-responsive">
                 <table class="ar-gtable">
                     <thead>
-                        <tr><th>#</th><th>@T["Takım"]</th><th title="@T["Oynanan"]">@T["O"]</th><th title="@T["Galibiyet"]">@T["G"]</th><th title="@T["Mağlubiyet"]">@T["M"]</th><th title="@T["Harita farkı"]">+/−</th></tr>
+                        <tr><th>#</th><th>@T["Takım"]</th><th title="@T["Oynanan"]">@T["O"]</th><th title="@T["Galibiyet"]">@T["G"]</th><th title="@T["Mağlubiyet"]">@T["M"]</th><th title="@(TournamentService.IsGoals(Model.Tournament) ? T["Averaj"] : T["Harita farkı"])">+/−</th></tr>
                     </thead>
                     <tbody>
                         @foreach (var r in g.Rows)
@@ -37,13 +37,13 @@
             @foreach (var rd in g.Rounds)
             {
                 <div class="ar-ground">
-                    <div class="ar-round-head">@T["{0}. tur", rd.Round] <span>Bo@(rd.BestOf)</span></div>
+                    <div class="ar-round-head">@T["{0}. tur", rd.Round] <span>@TournamentService.SeriesLabel(Model.Tournament, rd.BestOf)</span></div>
                     @foreach (var m in rd.Matches)
                     {
                         var done = m.Status == ArenaMatchStatus.Completed;
                         <a class="ar-gmatch @(Mine(m.Entry1Id) || Mine(m.Entry2Id) ? "mine" : "") @(m.Status == ArenaMatchStatus.Disputed ? "disputed" : "")" href="~/Arena/Mac/@m.Id" id="mac-@m.Id">
                             <span class="@(done && m.WinnerEntryId == m.Entry1Id ? "win" : "")">@Name(m.Entry1Id)</span>
-                            <b>@(done ? $"{(m.IsForfeit && m.Score1 == 0 ? "✕" : m.Score1?.ToString())} : {(m.IsForfeit && m.Score2 == 0 ? "✕" : m.Score2?.ToString())}" : m.Status == ArenaMatchStatus.Waiting ? T["sırada"] : TournamentService.PhaseLabel(m))</b>
+                            <b>@(done ? $"{(m.IsForfeit && m.Score1 == 0 ? "✕" : m.Score1?.ToString())} : {(m.IsForfeit && m.Score2 == 0 ? "✕" : m.Score2?.ToString())}{(m.Pen1 != null ? $" ({m.Pen1}-{m.Pen2} p)" : "")}" : m.Status == ArenaMatchStatus.Waiting ? T["sırada"] : TournamentService.PhaseLabel(m))</b>
                             <span class="@(done && m.WinnerEntryId == m.Entry2Id ? "win" : "")">@Name(m.Entry2Id)</span>
                         </a>
                     }

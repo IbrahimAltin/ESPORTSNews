@@ -38,6 +38,10 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Takım dağıtıldıysa dolu; dağıtılan takım listelerde görünmez, adı yeniden kullanılabilir.</summary>
         public DateTime? DisbandedAt { get; set; }
 
+        /// <summary>Tek kişilik turnuvalar (EA FC 1v1 gibi) için oyuncu adına otomatik açılan gizli takım.
+        /// Takım listelerinde, takım bul panosunda ve oyun başına takım sınırında sayılmaz.</summary>
+        public bool IsSolo { get; set; }
+
         public List<SquadMember> Members { get; set; } = new();
         public List<SquadInvite> Invites { get; set; } = new();
     }

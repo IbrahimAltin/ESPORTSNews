@@ -18,6 +18,13 @@
     string Iso(DateTime d) => DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o");
     string NameOf(int? entryId) => entryId == m.Entry1Id ? m.Entry1?.Name ?? "?" : entryId == m.Entry2Id ? m.Entry2?.Name ?? "?" : "";
     var pool = TournamentService.PoolOf(t);
+    var goals = TournamentService.IsGoals(t);
+    var maxIn = goals ? TournamentService.MaxGoals : need;
+    // Rövanşlıda bildirim toplamı saklar; formlar ilk maç + rövanş ister.
+    (int? a, int? b, int? c, int? d, int? p1, int? p2) Split(ArenaScoreReport? r) => r == null ? default
+        : r.Leg1Score1 != null ? (r.Leg1Score1, r.Leg1Score2, r.Score1 - r.Leg1Score1, r.Score2 - r.Leg1Score2, r.Pen1, r.Pen2)
+        : (r.Score1, r.Score2, null, null, r.Pen1, r.Pen2);
+    string RText(ArenaScoreReport r) => $"{r.Score1} – {r.Score2} {TournamentService.ScoreDetail(r)}".Trim();
     var turn = TournamentService.NextVetoTurn(m);
     var steps = new List<(bool On, string Label)>();
     var started = m.Status != ArenaMatchStatus.Waiting;
@@ -30,7 +37,7 @@
     <section class="ar-hero">
         <div>
             <a class="es-muted" href="~/Arena/Turnuva/@t.Id/@t.Slug#mac-@m.Id">← @t.Title</a>
-            <div class="es-muted small">@TournamentService.RoundName(m, Model.Shape) · Bo@(m.BestOf) · @t.Game.Name</div>
+            <div class="es-muted small">@TournamentService.RoundName(m, Model.Shape) · @TournamentService.SeriesLabel(t, m.BestOf) · @t.Game.Name</div>
         </div>
         <partial name="~/Views/Arena/_ArenaNav.cshtml" />
     </section>
@@ -45,7 +52,7 @@
             <div class="ar-vs-team side-@side @(win ? "win" : done ? "lose" : "")">
                 @if (e != null)
                 {
-                    <span class="ar-avatar lg" style="--h:@Hue(e.Name)">@e.Tag</span>
+                    <span class="ar-avatar lg @(e.Tag.Length > 4 ? "long" : "")" style="--h:@Hue(e.Name)">@e.Tag</span>
                     <strong>@e.Name</strong>
                     <small class="es-muted">@(side == 1 ? T["Ev sahibi (lobiyi kurar)"] : T["Deplasman"])</small>
                 }
@@ -61,6 +68,7 @@
                     @if (done && !m.IsBye)
                     {
                         <span>@m.Score1</span><i>:</i><span>@m.Score2</span>
+                        @if (goals && TournamentService.ScoreDetail(m) != "") { <small class="ar-score-detail">@TournamentService.ScoreDetail(m)</small> }
                     }
                     else
                     {
@@ -124,7 +132,7 @@
                     @foreach (var e in new[] { m.Entry1!, m.Entry2! })
                     {
                         <button class="ar-predict-btn @(mine?.EntryId == e.Id ? "on" : "")" name="entryId" value="@e.Id" type="submit">
-                            <span class="ar-avatar" style="--h:@Hue(e.Name)">@e.Tag</span>
+                            <span class="ar-avatar @(e.Tag.Length > 4 ? "long" : "")" style="--h:@Hue(e.Name)">@e.Tag</span>
                             <strong>@e.Name</strong>
                             @if (mine?.EntryId == e.Id) { <small>✓ @T["Tahminin"]</small> }
                         </button>
@@ -293,27 +301,56 @@
                     <h2>@T["Skoru bildir"]</h2>
                     @if (theirReport != null && myReport == null)
                     {
-                        <p>@T["Rakip kaptan skoru {0} – {1} olarak bildirdi.", theirReport.Score1, theirReport.Score2]</p>
+                        var th = Split(theirReport);
+                        <p>@T["Rakip kaptan skoru {0} olarak bildirdi.", RText(theirReport)]</p>
                         <form method="post" action="~/Arena/Mac/@m.Id/Skor" class="ar-inline" style="margin-bottom:12px">
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="score1" value="@theirReport.Score1" />
-                            <input type="hidden" name="score2" value="@theirReport.Score2" />
+                            <input type="hidden" name="score1" value="@th.a" />
+                            <input type="hidden" name="score2" value="@th.b" />
+                            @if (th.c != null) { <input type="hidden" name="leg2Score1" value="@th.c" /><input type="hidden" name="leg2Score2" value="@th.d" /> }
+                            @if (th.p1 != null) { <input type="hidden" name="pen1" value="@th.p1" /><input type="hidden" name="pen2" value="@th.p2" /> }
                             <button class="es-button primary">✓ @T["Onayla"]</button>
                         </form>
                         <p class="es-muted small">@T["Skor yanlışsa doğrusunu aşağıdan bildir ya da itiraz et."]</p>
                     }
                     else if (myReport != null)
                     {
-                        <p class="es-muted">@T["Bildirdiğin skor: {0} – {1}. Rakibin onayı bekleniyor.", myReport.Score1, myReport.Score2]</p>
+                        <p class="es-muted">@T["Bildirdiğin skor: {0}. Rakibin onayı bekleniyor.", RText(myReport)]</p>
                     }
                     <form method="post" action="~/Arena/Mac/@m.Id/Skor" enctype="multipart/form-data" class="ar-form">
                         @Html.AntiForgeryToken()
+                        @{ var myIn = Split(myReport); }
+                        @if (goals && t.TwoLegs) { <div class="ar-leg-title">@T["1. maç (ev sahibi: {0})", m.Entry1!.Name]</div> }
                         <div class="ar-score-inputs">
-                            <label>@m.Entry1!.Name<input type="number" name="score1" min="0" max="@need" class="form-control" required value="@(myReport?.Score1)" /></label>
+                            <label>@m.Entry1!.Name<input type="number" name="score1" min="0" max="@maxIn" class="form-control" required value="@myIn.a" /></label>
                             <span>–</span>
-                            <label>@m.Entry2!.Name<input type="number" name="score2" min="0" max="@need" class="form-control" required value="@(myReport?.Score2)" /></label>
+                            <label>@m.Entry2!.Name<input type="number" name="score2" min="0" max="@maxIn" class="form-control" required value="@myIn.b" /></label>
                         </div>
-                        <p class="es-muted small" style="margin:0">@T["Kazanılan harita sayısını yaz (Bo{0}: kazanan {1} harita alır).", m.BestOf, need]</p>
+                        @if (goals && t.TwoLegs)
+                        {
+                            <div class="ar-leg-title">@T["Rövanş (ev sahibi: {0})", m.Entry2!.Name]</div>
+                            <div class="ar-score-inputs">
+                                <label>@m.Entry1!.Name<input type="number" name="leg2Score1" min="0" max="@maxIn" class="form-control" required value="@myIn.c" /></label>
+                                <span>–</span>
+                                <label>@m.Entry2!.Name<input type="number" name="leg2Score2" min="0" max="@maxIn" class="form-control" required value="@myIn.d" /></label>
+                            </div>
+                        }
+                        @if (goals)
+                        {
+                            <details class="ar-pens" @(myIn.p1 != null ? "open" : "")>
+                                <summary>@(t.TwoLegs ? T["Toplam skor berabereyse: penaltılar"] : T["Skor berabereyse: penaltılar"])</summary>
+                                <div class="ar-score-inputs">
+                                    <label>@m.Entry1!.Name<input type="number" name="pen1" min="0" max="50" class="form-control" value="@myIn.p1" /></label>
+                                    <span>–</span>
+                                    <label>@m.Entry2!.Name<input type="number" name="pen2" min="0" max="50" class="form-control" value="@myIn.p2" /></label>
+                                </div>
+                            </details>
+                            <p class="es-muted small" style="margin:0">@(t.TwoLegs ? T["Her iki maçın skorunu yaz; toplam golü fazla olan tur atlar (deplasman golü kuralı yok)."] : T["Maçın gol skorunu yaz; uzatma dahil."])</p>
+                        }
+                        else
+                        {
+                            <p class="es-muted small" style="margin:0">@T["Kazanılan harita sayısını yaz (Bo{0}: kazanan {1} harita alır).", m.BestOf, need]</p>
+                        }
                         <label>@T["Ekran görüntüsü"] <span class="es-muted">@T["(isteğe bağlı; PNG, JPEG ya da WebP, en fazla 3 MB)"]</span>
                             <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp" class="form-control" /></label>
                         <label>@T["Not"] <span class="es-muted">@T["(isteğe bağlı, en fazla 300 karakter)"]</span>
@@ -363,7 +400,7 @@
                         @foreach (var r in m.Reports.OrderByDescending(r => r.CreatedAt))
                         {
                             <li>
-                                <strong>@(r.EntryId == m.Entry1Id ? m.Entry1?.Name : m.Entry2?.Name)</strong>: @r.Score1 – @r.Score2
+                                <strong>@(r.EntryId == m.Entry1Id ? m.Entry1?.Name : m.Entry2?.Name)</strong>: @RText(r)
                                 <span class="es-muted small">@@@r.ReportedBy.Username · @CommunityDisplay.Ago(r.CreatedAt)</span>
                                 @if (!string.IsNullOrEmpty(r.Screenshot)) { <a href="~/Arena/Mac/@m.Id/Kanit/@r.Screenshot" target="_blank" rel="noopener">🖼 @T["Ekran görüntüsü"]</a> }
                                 @if (!string.IsNullOrEmpty(r.Note)) { <div class="es-muted small">“@r.Note”</div> }

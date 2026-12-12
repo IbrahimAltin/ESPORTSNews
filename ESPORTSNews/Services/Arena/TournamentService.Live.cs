@@ -308,7 +308,7 @@ namespace ESPORTSNews.Services.Arena
                 {
                     var winner = m.CheckIn1At != null ? m.Entry1 : m.Entry2;
                     var loser = winner == m.Entry1 ? m.Entry2 : m.Entry1;
-                    var need = WinsNeeded(m.BestOf);
+                    var need = ForfeitScore(m.Tournament, m);
                     m.AdminNote = NoteNoShow;
                     await CompleteAsync(m, winner.Id, winner == m.Entry1 ? need : 0, winner == m.Entry2 ? need : 0, forfeit: true, ct);
                     foreach (var e in new[] { m.Entry1, m.Entry2 })

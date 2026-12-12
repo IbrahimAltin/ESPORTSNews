@@ -168,6 +168,12 @@ namespace ESPORTSNews.Migrations
                     b.Property<bool>("IsForfeit")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("Leg1Score1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Leg1Score2")
+                        .HasColumnType("int");
+
                     b.Property<string>("LobbyInfo")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -176,6 +182,12 @@ namespace ESPORTSNews.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("LoserToSlot")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Pen1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Pen2")
                         .HasColumnType("int");
 
                     b.Property<int>("Position")
@@ -293,12 +305,24 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("EntryId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Leg1Score1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Leg1Score2")
+                        .HasColumnType("int");
+
                     b.Property<int>("MatchId")
                         .HasColumnType("int");
 
                     b.Property<string>("Note")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<int?>("Pen1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Pen2")
+                        .HasColumnType("int");
 
                     b.Property<int>("ReportedById")
                         .HasColumnType("int");
@@ -425,6 +449,9 @@ namespace ESPORTSNews.Migrations
                         .HasMaxLength(8000)
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ScoreMode")
+                        .HasColumnType("int");
+
                     b.Property<int>("SemiFinalBestOf")
                         .HasColumnType("int");
 
@@ -449,6 +476,9 @@ namespace ESPORTSNews.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
+
+                    b.Property<bool>("TwoLegs")
+                        .HasColumnType("bit");
 
                     b.Property<int>("VetoTurnSeconds")
                         .HasColumnType("int");
@@ -624,6 +654,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("GameId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsSolo")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -640,7 +673,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("GameId", "Name")
                         .IsUnique()
-                        .HasFilter("[DisbandedAt] IS NULL");
+                        .HasFilter("[DisbandedAt] IS NULL AND [IsSolo] = 0");
 
                     b.ToTable("Squads");
                 });

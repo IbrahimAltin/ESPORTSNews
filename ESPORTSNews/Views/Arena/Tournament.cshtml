@@ -5,6 +5,8 @@
     ViewData["ArenaTab"] = "tournaments";
     var t = Model.Tournament;
     var registeredCount = Model.Registered.Count;
+    string Series(int bo) => TournamentService.SeriesLabel(t, bo);
+    var goals = TournamentService.IsGoals(t);
 }
 <div class="es-main ar-page" data-arena-watch data-t="@t.Id">
     <section class="ar-hero">
@@ -30,19 +32,30 @@
             <dl class="ar-facts">
                 <div><dt>@T["Başlangıç"]</dt><dd>@TournamentService.When(t.StartsAt)</dd></div>
                 @if (t.RegistrationClosesAt != null) { <div><dt>@T["Kayıt kapanışı"]</dt><dd>@TournamentService.When(t.RegistrationClosesAt.Value)</dd></div> }
-                <div><dt>@T["Takımlar"]</dt><dd>@registeredCount / @t.MaxTeams</dd></div>
-                <div><dt>@T["Kadro"]</dt><dd>@T["{0} asıl + en fazla {1} yedek", t.TeamSize, t.MaxSubstitutes]</dd></div>
-                @if (t.Format == ArenaFormat.GroupStage)
+                <div><dt>@(TournamentService.IsSoloTournament(t) ? T["Oyuncular"] : T["Takımlar"])</dt><dd>@registeredCount / @t.MaxTeams</dd></div>
+                @if (TournamentService.IsSoloTournament(t))
                 {
-                    <div><dt>@T["Biçim"]</dt><dd>@T["Grup aşaması: {0} grup, herkes herkesle; her gruptan ilk {1} takım playoff'a çıkar", t.GroupCount, t.AdvancePerGroup] · @T["Playoff"]: @TournamentService.FormatName(t.PlayoffFormat) · Bo@(t.BestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
-                }
-                else if (t.Format == ArenaFormat.DoubleElimination)
-                {
-                    <div><dt>@T["Biçim"]</dt><dd>@T["Çift eleme: iki kez kaybeden elenir"] · Bo@(t.BestOf) · @T["ağaç finalleri"] Bo@(t.SemiFinalBestOf) · @T["büyük final"] Bo@(t.FinalBestOf)@(t.GrandFinalReset ? " · " + T["alt ağaçtan gelen kazanırsa ağaç sıfırlanır"] : "")</dd></div>
+                    <div><dt>@T["Kadro"]</dt><dd>@T["Tek kişilik (1v1): takım kurmadan katılabilirsin"]</dd></div>
                 }
                 else
                 {
-                    <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · Bo@(t.BestOf) · @T["yarı final"] Bo@(t.SemiFinalBestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
+                    <div><dt>@T["Kadro"]</dt><dd>@T["{0} asıl + en fazla {1} yedek", t.TeamSize, t.MaxSubstitutes]</dd></div>
+                }
+                @if (TournamentService.IsGoals(t))
+                {
+                    <div><dt>@T["Skor"]</dt><dd>@(t.TwoLegs ? T["Gol skoru, rövanşlı: iki maçın toplamı; eşitlikte penaltılar"] : T["Gol skoru, tek maç; eşitlikte penaltılar"])</dd></div>
+                }
+                @if (t.Format == ArenaFormat.GroupStage)
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Grup aşaması: {0} grup, herkes herkesle; her gruptan ilk {1} takım playoff'a çıkar", t.GroupCount, t.AdvancePerGroup] · @T["Playoff"]: @TournamentService.FormatName(t.PlayoffFormat) · @Series(t.BestOf)@(goals ? "" : " · " + T["final"] + " " + Series(t.FinalBestOf))</dd></div>
+                }
+                else if (t.Format == ArenaFormat.DoubleElimination)
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Çift eleme: iki kez kaybeden elenir"] · @Series(t.BestOf)@(goals ? "" : " · " + T["ağaç finalleri"] + " " + Series(t.SemiFinalBestOf) + " · " + T["büyük final"] + " " + Series(t.FinalBestOf))@(t.GrandFinalReset ? " · " + T["alt ağaçtan gelen kazanırsa ağaç sıfırlanır"] : "")</dd></div>
+                }
+                else
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · @Series(t.BestOf)@(goals ? "" : " · " + T["yarı final"] + " " + Series(t.SemiFinalBestOf) + " · " + T["final"] + " " + Series(t.FinalBestOf))</dd></div>
                 }
                 @if (!string.IsNullOrEmpty(t.Region)) { <div><dt>@T["Sunucu / bölge"]</dt><dd>@t.Region</dd></div> }
                 <div><dt>@T["Check-in"]</dt><dd>@(t.CheckInMinutes > 0 ? T["Maç hazır olunca {0} dakika", t.CheckInMinutes] : T["Yok"])</dd></div>
@@ -72,7 +85,7 @@
     @if (Model.Champion != null)
     {
         <section class="ar-champion">
-            <span class="ar-avatar lg" style="--h:@(Model.Champion.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360))">@Model.Champion.Tag</span>
+            <span class="ar-avatar lg @(Model.Champion.Tag.Length > 4 ? "long" : "")" style="--h:@(Model.Champion.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360))">@Model.Champion.Tag</span>
             <div>
                 <span class="ar-soon">🏆 @T["Şampiyon"]</span>
                 <h2>@Model.Champion.Name</h2>
@@ -91,7 +104,9 @@
             }
             else if (Model.MyEntry != null)
             {
-                <p>@(Model.MyEntry.Status == ArenaEntryStatus.Waitlist ? T["{0} takımıyla yedek listesindesin.", Model.MyEntry.Name] : T["{0} takımıyla bu turnuvadasın.", Model.MyEntry.Name])</p>
+                <p>@(Model.MyEntry.Squad?.IsSolo == true
+                    ? (Model.MyEntry.Status == ArenaEntryStatus.Waitlist ? T["Yedek listesindesin."] : T["Bu turnuvadasın."])
+                    : Model.MyEntry.Status == ArenaEntryStatus.Waitlist ? T["{0} takımıyla yedek listesindesin.", Model.MyEntry.Name] : T["{0} takımıyla bu turnuvadasın.", Model.MyEntry.Name])</p>
                 @if (Model.MyNextMatch != null)
                 {
                     <a class="es-button primary" href="~/Arena/Mac/@Model.MyNextMatch.Id">⚔️ @T["Sıradaki maçın"] →</a>
@@ -99,10 +114,49 @@
             }
             else
             {
-                <p class="es-muted">@T["Bu turnuvada kayıtlı bir takımda değilsin."]</p>
+                <p class="es-muted">@(TournamentService.IsSoloTournament(t) ? T["Bu turnuvaya henüz kaydolmadın."] : T["Bu turnuvada kayıtlı bir takımda değilsin."])</p>
             }
 
-            @if (Model.MeId != null && t.Status < ArenaTournamentStatus.Running && t.Status != ArenaTournamentStatus.Draft)
+            @if (Model.MeId != null && t.Status < ArenaTournamentStatus.Running && t.Status != ArenaTournamentStatus.Draft && TournamentService.IsSoloTournament(t))
+            {
+                var solo = Model.MySoloEntry;
+                var soloActive = solo != null && solo.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Waitlist;
+                var soloInvited = solo?.Status == ArenaEntryStatus.Invited;
+                <div class="ar-solo" id="tek-basina">
+                    <h3>🎮 @T["Tek başına katıl"]</h3>
+                    @if (solo?.Status == ArenaEntryStatus.Disqualified)
+                    {
+                        <p class="es-muted">@T["Turnuvadan çıkarıldın."]</p>
+                    }
+                    else if (soloActive || soloInvited || (Model.RegistrationOpen && t.Kind == ArenaTournamentKind.Open))
+                    {
+                        <p class="es-muted small">@(soloActive ? T["Kayıtlısın. Oyun içi adını turnuva başlayana kadar değiştirebilirsin."] : soloInvited ? T["Davet edildin: oyun içi adını yazıp kaydı tamamla."] : T["Takım kurmana gerek yok: oyun içi adını yaz ve kaydol."])</p>
+                        <form method="post" action="~/Arena/Turnuva/@t.Id/TekKayit" class="ar-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="text" name="inGameName" class="form-control" required minlength="2" maxlength="64" value="@Model.SoloInGameName" placeholder="@T["Oyun içi ad"]" aria-label="@T["Oyun içi ad"]" />
+                            <button class="es-button primary" type="submit">@(soloActive ? T["Kaydet"] : T["Kaydol"])</button>
+                        </form>
+                        @if (soloActive)
+                        {
+                            <form method="post" action="~/Arena/Turnuva/@t.Id/Cekil" style="margin-top:8px" onsubmit="return confirm('@T["Turnuvadan çekilmek istiyor musun?"]')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="squadId" value="@solo!.SquadId" />
+                                <button class="ar-mini danger">@T["Çekil"]</button>
+                            </form>
+                        }
+                    }
+                    else if (t.Kind == ArenaTournamentKind.InviteOnly)
+                    {
+                        <p class="es-muted small">🔒 @T["Davetli turnuva: yalnızca yöneticinin davet ettiği oyuncular kaydolabilir."]</p>
+                    }
+                    else
+                    {
+                        <p class="es-muted small">@T["Kayıt şu an kapalı."]</p>
+                    }
+                </div>
+            }
+            @if (Model.MeId != null && t.Status < ArenaTournamentStatus.Running && t.Status != ArenaTournamentStatus.Draft
+                 && !(TournamentService.IsSoloTournament(t) && Model.MyCaptainSquads.Count == 0))
             {
                 @if (Model.MyCaptainSquads.Count == 0)
                 {
@@ -212,7 +266,7 @@
                 {
                     <details class="ar-entry @(Model.MyEntry?.Id == e.Id ? "mine" : "")">
                         <summary>
-                            <span class="ar-avatar" style="--h:@(e.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360))">@e.Tag</span>
+                            <span class="ar-avatar @(e.Tag.Length > 4 ? "long" : "")" style="--h:@(e.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360))">@e.Tag</span>
                             <span class="who"><strong>@e.Name</strong><small>@(e.Seed != null ? T["{0}. tohum", e.Seed] + " · " : "")@T["{0} oyuncu", e.Players.Count]</small></span>
                         </summary>
                         <ul>

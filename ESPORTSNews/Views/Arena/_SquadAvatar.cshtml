@@ -3,4 +3,4 @@
     var hue = Model.Name.Aggregate(0, (a, c) => (a * 31 + c) % 360);
     var size = ViewData["AvatarSize"] as string ?? "";
 }
-<span class="ar-avatar @size" style="--h:@hue" aria-hidden="true">@Model.Tag</span>
+<span class="ar-avatar @size @(Model.Tag.Length > 4 ? "long" : "")" style="--h:@hue" aria-hidden="true">@Model.Tag</span>

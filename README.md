@@ -216,6 +216,10 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
 - Grup aşaması + playoff (Faz 10e-2). Takımlar gruplara dağıtılır, gruplarda herkes herkesle oynar; puan tablosuna
   göre her gruptan ilk sıralar tek ya da çift eleme playoff ağacına çıkar.
 
+- Tek kişilik turnuvalar ve gol skoru (Faz 10e-3a). 1v1 turnuvalarda (EA SPORTS FC gibi) oyuncular takım kurmadan
+  "Tek başına katıl" ile kaydolur. Gol biçiminde eşleşme tek maç ya da rövanşlıdır (toplam skor), berabere biterse
+  penaltılarla kazanan belirlenir.
+
 - Turnuva rozetleri, konuları ve vitrini (Faz 10d). Tahminlerim sayfasında Arena rozetleri (ilk maç, ilk galibiyet,
   10 galibiyet, şampiyonluk, 3 şampiyonluk, 10 doğru tahmin); takım sayfasında turnuva geçmişi ve kupalar. Her turnuva
   yayımlanınca oyunun topluluğunda otomatik konu açılır; başlangıç, şampiyon ya da iptal konuya eklenir. Kayıtta ya da
@@ -926,7 +930,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
-| 10e | Çift eleme ✅, grup aşaması ✅, oyuna özel sistemler (EA SPORTS FC, LoL, Warzone / PUBG MOBILE), Discord duyuruları | Yapılıyor |
+| 10e | Çift eleme ✅, grup aşaması ✅, EA SPORTS FC: tek kişilik kayıt ve gol skoru ✅, LoL ve battle royale (Warzone / PUBG MOBILE), Discord duyuruları | Yapılıyor |
 | 11a | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, quiz geceleri, ortak yayınlar | Planlandı |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |

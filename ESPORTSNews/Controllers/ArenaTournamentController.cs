@@ -126,9 +126,15 @@ namespace ESPORTSNews.Controllers
             vm.Champion = t.ChampionEntryId != null && vm.EntriesById.TryGetValue(t.ChampionEntryId.Value, out var c) ? c : null;
             if (user != null)
             {
-                var mine = await _db.Squads.AsNoTracking().Where(s => s.DisbandedAt == null && s.GameId == t.GameId && s.CaptainId == user.Id)
+                var mine = await _db.Squads.AsNoTracking().Where(s => s.DisbandedAt == null && !s.IsSolo && s.GameId == t.GameId && s.CaptainId == user.Id)
                     .Include(s => s.Members).OrderBy(s => s.Name).ToListAsync(ct);
                 vm.MyCaptainSquads = mine.Select(s => (s, t.Entries.FirstOrDefault(e => e.SquadId == s.Id))).ToList();
+                if (TournamentService.IsSoloTournament(t))
+                {
+                    vm.MySoloEntry = t.Entries.FirstOrDefault(e => e.Squad.IsSolo && e.Squad.CaptainId == user.Id && e.Status != ArenaEntryStatus.Withdrawn);
+                    vm.SoloInGameName = vm.MySoloEntry?.Players.FirstOrDefault(p => p.UserId == user.Id)?.InGameName
+                        ?? await _db.GameAccounts.AsNoTracking().Where(a => a.UserId == user.Id && a.GameId == t.GameId).Select(a => a.InGameName).FirstOrDefaultAsync(ct);
+                }
                 vm.MyEntry = t.Entries.FirstOrDefault(e => e.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Waitlist
                                                            && e.Players.Any(p => p.UserId == user.Id));
                 if (vm.MyEntry != null)
@@ -170,6 +176,24 @@ namespace ESPORTSNews.Controllers
             return Back(TournamentService.TournamentUrl(t), null, entry!.Status == ArenaEntryStatus.Waitlist
                 ? L.T("Kontenjan dolu; takımın yedek listesine alındı. Yer açılırsa haber vereceğiz.")
                 : L.T("Kaydın tamam. Kadronu turnuva başlayana kadar değiştirebilirsin."));
+        }
+
+        // POST /Arena/Turnuva/{id}/TekKayit — tek kişilik turnuvaya takım kurmadan katılım
+        [HttpPost("Turnuva/{id:int}/TekKayit")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SoloRegister(int id, string? inGameName, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return ToLogin();
+            var t = await _db.ArenaTournaments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (t == null) return NotFound();
+            var already = await _db.ArenaEntries.AnyAsync(e => e.TournamentId == id && e.Squad.IsSolo && e.Squad.CaptainId == user.Id
+                && (e.Status == ArenaEntryStatus.Registered || e.Status == ArenaEntryStatus.Waitlist), ct);
+            var (err, entry) = await _tournaments.SoloRegisterAsync(id, user.Id, inGameName, ct);
+            if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
+            return Back(TournamentService.TournamentUrl(t) + "#tek-basina", err, already ? L.T("Oyun içi adın güncellendi.") : entry?.Status == ArenaEntryStatus.Waitlist
+                ? L.T("Kontenjan dolu; yedek listesine alındın. Yer açılırsa haber vereceğiz.")
+                : L.T("Kaydın tamam. Turnuva başlayınca ilk maçın burada görünecek."));
         }
 
         // POST /Arena/Turnuva/{id}/Cekil
@@ -228,11 +252,13 @@ namespace ESPORTSNews.Controllers
         [HttpPost("Mac/{id:int}/Skor")]
         [ValidateAntiForgeryToken]
         [RequestSizeLimit(4 * 1024 * 1024)]
-        public async Task<IActionResult> Score(int id, int score1, int score2, IFormFile? screenshot, string? note, CancellationToken ct)
+        public async Task<IActionResult> Score(int id, int score1, int score2, int? leg2Score1, int? leg2Score2, int? pen1, int? pen2,
+            IFormFile? screenshot, string? note, CancellationToken ct)
         {
             var user = await _current.GetAsync(ct);
             if (user == null) return ToLogin();
-            var err = await _tournaments.ReportAsync(id, user.Id, score1, score2, screenshot, note, ct);
+            var err = await _tournaments.ReportAsync(id, user.Id,
+                new ArenaScoreInput { S1 = score1, S2 = score2, Leg2S1 = leg2Score1, Leg2S2 = leg2Score2, Pen1 = pen1, Pen2 = pen2 }, screenshot, note, ct);
             if (err == null) await _tournaments.NotifyChangedAsync(null, id, ct);
             return Back($"/Arena/Mac/{id}", err, L.T("Skor bildirildi."));
         }

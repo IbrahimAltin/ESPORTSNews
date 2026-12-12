@@ -196,7 +196,7 @@ namespace ESPORTSNews.Data
 
             modelBuilder.Entity<ESPORTSNews.Models.Arena.Squad>(e =>
             {
-                e.HasIndex(q => new { q.GameId, q.Name }).IsUnique().HasFilter("[DisbandedAt] IS NULL");
+                e.HasIndex(q => new { q.GameId, q.Name }).IsUnique().HasFilter("[DisbandedAt] IS NULL AND [IsSolo] = 0");
                 e.HasIndex(q => q.CaptainId);
                 e.HasOne(q => q.Game).WithMany().HasForeignKey(q => q.GameId).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(q => q.Captain).WithMany().HasForeignKey(q => q.CaptainId).OnDelete(DeleteBehavior.Restrict);

@@ -129,6 +129,7 @@ namespace ESPORTSNews.Controllers
             PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints, PredictionMultiplier = t.PredictionMultiplier,
             Format = t.Format, GrandFinalReset = t.GrandFinalReset,
             GroupCount = t.GroupCount, AdvancePerGroup = t.AdvancePerGroup, PlayoffFormat = t.PlayoffFormat,
+            ScoreMode = t.ScoreMode, TwoLegs = t.TwoLegs,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };
@@ -191,11 +192,13 @@ namespace ESPORTSNews.Controllers
 
         [HttpPost("{id:int}/Karar")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Resolve(int id, int matchId, int score1, int score2, bool forfeit, string? note, CancellationToken ct)
+        public async Task<IActionResult> Resolve(int id, int matchId, int score1, int score2, int? leg2Score1, int? leg2Score2, int? pen1, int? pen2,
+            bool forfeit, string? note, CancellationToken ct)
         {
             var (deny, user) = await StaffAsync(ct);
             if (deny != null) return deny;
-            var err = await _tournaments.ResolveAsync(matchId, score1, score2, forfeit, note, user!.Id, ct);
+            var err = await _tournaments.ResolveAsync(matchId,
+                new ArenaScoreInput { S1 = score1, S2 = score2, Leg2S1 = leg2Score1, Leg2S2 = leg2Score2, Pen1 = pen1, Pen2 = pen2 }, forfeit, note, user!.Id, ct);
             if (err == null) await _tournaments.NotifyChangedAsync(id, matchId, ct);
             return Back(id, err, "Maç sonucu kaydedildi.", $"#mac-{matchId}");
         }

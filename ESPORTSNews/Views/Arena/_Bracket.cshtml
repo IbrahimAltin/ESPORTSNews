@@ -19,7 +19,7 @@
     @foreach (var r in rows)
         {
             <div class="ar-round" role="listitem">
-                <div class="ar-round-head">@r.Name <span>Bo@(r.BestOf)</span></div>
+                <div class="ar-round-head">@r.Name <span>@TournamentService.SeriesLabel(Model.Tournament, r.BestOf)</span></div>
                 <div class="ar-round-matches">
                     @foreach (var m in r.Matches)
                     {
@@ -27,7 +27,7 @@
                         <div class="ar-bm-wrap">
                             <a class="ar-bm @(m.Status == ArenaMatchStatus.Disputed ? "disputed" : "") @(m.IsBye ? "bye" : "") @(Mine(m.Entry1Id) || Mine(m.Entry2Id) ? "mine" : "")"
                                href="@(m.IsBye ? "#" : Url.Content($"~/Arena/Mac/{m.Id}"))" id="mac-@m.Id">
-                                @foreach (var (eid, score) in new[] { (m.Entry1Id, m.Score1), (m.Entry2Id, m.Score2) })
+                                @foreach (var (eid, score, pen) in new[] { (m.Entry1Id, m.Score1, m.Pen1), (m.Entry2Id, m.Score2, m.Pen2) })
                                 {
                                     var win = done && m.WinnerEntryId != null && m.WinnerEntryId == eid;
                                     var lose = done && eid != null && m.WinnerEntryId != eid;
@@ -41,7 +41,7 @@
                                         {
                                             <span class="ar-bm-name tbd">@(m.IsBye || (done && m.Round == 1) ? T["— boş —"] : T["Belli olacak"])</span>
                                         }
-                                        <span class="ar-bm-score">@(done && !m.IsBye ? (m.IsForfeit && score == 0 ? "✕" : score?.ToString()) : "")</span>
+                                        <span class="ar-bm-score">@(done && !m.IsBye ? (m.IsForfeit && score == 0 ? "✕" : score?.ToString()) : "")@if (done && pen != null) {<sup title="@T["Penaltılar"]">(@pen)</sup>}</span>
                                     </span>
                                 }
                                 @if (!done && m.Status != ArenaMatchStatus.Waiting)

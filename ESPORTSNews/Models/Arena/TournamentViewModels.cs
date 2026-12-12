@@ -48,6 +48,9 @@ namespace ESPORTSNews.Models.Arena
         public Dictionary<int, ArenaEntry> EntriesById { get; set; } = new();
         /// <summary>Kullanıcının kaptanı olduğu, bu oyundaki takımlar ve (varsa) kayıtları.</summary>
         public List<(Squad Squad, ArenaEntry? Entry)> MyCaptainSquads { get; set; } = new();
+        /// <summary>Tek kişilik turnuvada kullanıcının kendi kaydı ve oyun içi adı.</summary>
+        public ArenaEntry? MySoloEntry { get; set; }
+        public string? SoloInGameName { get; set; }
         /// <summary>Kullanıcının oynadığı kayıt (kaptan değilse de).</summary>
         public ArenaEntry? MyEntry { get; set; }
         public ArenaMatch? MyNextMatch { get; set; }

@@ -82,7 +82,7 @@ namespace ESPORTSNews.Services.Arena
 
         // ---------- Sorgular ----------
 
-        public IQueryable<Squad> Active() => _db.Squads.Where(s => s.DisbandedAt == null);
+        public IQueryable<Squad> Active() => _db.Squads.Where(s => s.DisbandedAt == null && !s.IsSolo);
 
         public Task<Squad?> LoadAsync(int id, CancellationToken ct) =>
             _db.Squads.Include(s => s.Game).Include(s => s.Captain)

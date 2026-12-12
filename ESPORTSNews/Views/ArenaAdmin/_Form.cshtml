@@ -18,7 +18,7 @@
                 {
                     var r = SquadService.RuleFor(g.Slug);
                     TournamentService.DefaultMapPools.TryGetValue(g.Slug, out var defPool);
-                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" data-pool="@(defPool == null ? "" : string.Join("|", defPool))" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" data-pool="@(defPool == null ? "" : string.Join("|", defPool))" data-goals="@(g.Slug == "ea-sports-fc" ? "1" : "0")" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
                 }
             </select>
             @if (started) { <input type="hidden" name="GameId" value="@f.GameId" /> }
@@ -81,7 +81,22 @@
     </div>
     <p class="es-muted small" style="margin:-4px 0 8px">Gruplarda herkes herkesle bir kez oynar (maçlar "Turlar" ayarıyla); sıralama galibiyet, harita farkı, alınan harita ve aralarındaki maça göre. Grup birincileri ve ikincileri playoff'ta çapraz eşleşir.
         Çift elemede "Yarı final" ayarı üst ve alt ağaç finallerine, "Final" ayarı büyük finale uygulanır.</p>
-    <div class="ar-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="ar-row">
+        <label>Skor biçimi
+            <select name="ScoreMode" id="ar-tscore" class="form-select" disabled="@(started ? "disabled" : null)">
+                <option value="0" selected="@(f.ScoreMode == ArenaScoreMode.Maps ? "selected" : null)">Seri: harita / oyun sayısı (Bo1, Bo3, Bo5)</option>
+                <option value="1" selected="@(f.ScoreMode == ArenaScoreMode.Goals ? "selected" : null)">Gol skoru (EA FC): eşitlikte penaltılar</option>
+            </select>
+            @if (started) { <input type="hidden" name="ScoreMode" value="@((int)f.ScoreMode)" /> }
+        </label>
+        <label id="ar-ttwolegs" style="align-self:end" hidden="@(f.ScoreMode == ArenaScoreMode.Goals ? null : "hidden")">
+            <span><input type="checkbox" name="TwoLegs" value="true" checked="@(f.TwoLegs ? "checked" : null)" disabled="@(started ? "disabled" : null)" /> Rövanşlı eşleşmeler (iki maç, toplam skor)</span>
+            @if (started) { <input type="hidden" name="TwoLegs" value="@(f.TwoLegs ? "true" : "false")" /> }
+            <span class="es-muted small">İlk maçta üstteki, rövanşta alttaki takım ev sahibi. Deplasman golü kuralı yok; toplam berabereyse penaltılar.</span>
+        </label>
+    </div>
+    <p class="es-muted small" style="margin:-4px 0 8px">Gol biçiminde seri uzunluğu ve harita seçimi kullanılmaz. Tek kişilik turnuva için asıl oyuncu sayısını 1 yapın (EA FC 1v1): oyuncular takım kurmadan "Tek başına katıl" ile kaydolur.</p>
+    <div class="ar-row" id="ar-tbo" style="grid-template-columns:repeat(3,1fr)" hidden="@(f.ScoreMode == ArenaScoreMode.Goals ? "hidden" : null)">
         @foreach (var (name, label, val) in new[] { ("BestOf", "Turlar", f.BestOf), ("SemiFinalBestOf", "Yarı final", f.SemiFinalBestOf), ("FinalBestOf", "Final", f.FinalBestOf) })
         {
             <label>@label
@@ -151,6 +166,11 @@
     var fm = document.getElementById('ar-tformat'), gr = document.getElementById('ar-tgfr'), gs = document.getElementById('ar-tgroups'), po = document.getElementById('ar-tplayoff');
     function sync() { if (gs) gs.hidden = fm.value !== '2'; if (gr) gr.hidden = !(fm.value === '1' || (fm.value === '2' && po && po.value === '1')); }
     if (fm) { fm.addEventListener('change', sync); if (po) po.addEventListener('change', sync); }
+    var sc = document.getElementById('ar-tscore'), tl = document.getElementById('ar-ttwolegs'), bo = document.getElementById('ar-tbo');
+    function syncScore() { var gl = sc.value === '1'; tl.hidden = !gl; bo.hidden = gl; }
+    if (sc) { sc.addEventListener('change', syncScore); }
+    var gm = document.getElementById('ar-tgame');
+    if (gm && sc && !sc.disabled) gm.addEventListener('change', function () { var o = gm.selectedOptions[0]; if (o) { sc.value = o.dataset.goals === '1' ? '1' : '0'; syncScore(); } });
 })();
 (function () {
     var g = document.getElementById('ar-tgame'), s = document.getElementById('ar-tsize'), b = document.getElementById('ar-tsubs');
