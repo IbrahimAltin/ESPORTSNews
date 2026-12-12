@@ -112,6 +112,19 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Migration `ArenaDoubleElimination` (`ArenaMatches.Bracket`, `WinnerToMatchId/Slot`, `LoserToMatchId/Slot`,
   `ArenaTournaments.GrandFinalReset`). 14 yeni metin 11 dile çevrildi (1183/1183).
 
+**Grup aşaması + playoff (Faz 10e-2)**
+- Üçüncü biçim: grup aşaması + playoff. Yönetici grup sayısını (1, 2, 3, 4, 6, 8), her gruptan çıkacak takım sayısını
+  (1-4) ve playoff biçimini (tek ya da çift eleme) seçer.
+- Takımlar tohum sırasıyla gruplara yılan düzeninde dağıtılır; gruplarda herkes herkesle bir kez oynar. Maçlar tur tur
+  açılır: grubun bir turu bitince sonraki turu hazırlanır.
+- Puan tablosu: galibiyet, harita farkı, alınan harita, aralarındaki maç, en son tohum. Çıkarılan takım tablonun sonuna
+  düşer ve playoff'a çıkamaz. Bütün grup maçları bitince playoff ağacı kendiliğinden kurulur (grup birincileri
+  ikincilerle çapraz eşleşir).
+- Turnuva sayfasında "Gruplar" bölümü: grup tabloları (çıkan sıralar yeşil) ve tur tur maçlar; altında playoff ağacı.
+  Playoff başladıktan sonra grup maçının kazananı değiştirilemez.
+- Yönetim: kontenjan dolmasa da turnuva başlatılabildiği düğmede yazıyor (doluluk ve en az takım sayısı).
+- Migration `ArenaGroupStage`. 20 yeni metin 11 dile çevrildi (1203/1203).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

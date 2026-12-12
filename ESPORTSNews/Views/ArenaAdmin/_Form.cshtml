@@ -47,16 +47,40 @@
             <select name="Format" class="form-select" id="ar-tformat" disabled="@(started ? "disabled" : null)">
                 <option value="0" selected="@(f.Format == ArenaFormat.SingleElimination ? "selected" : null)">Tek eleme (kaybeden elenir)</option>
                 <option value="1" selected="@(f.Format == ArenaFormat.DoubleElimination ? "selected" : null)">Çift eleme (iki kez kaybeden elenir)</option>
+                <option value="2" selected="@(f.Format == ArenaFormat.GroupStage ? "selected" : null)">Grup aşaması + playoff</option>
             </select>
             @if (started) { <input type="hidden" name="Format" value="@((int)f.Format)" /> }
         </label>
-        <label id="ar-tgfr" style="align-self:end" hidden="@(f.Format != ArenaFormat.DoubleElimination ? "hidden" : null)">
+        <label id="ar-tgfr" style="align-self:end" hidden="@(f.Format == ArenaFormat.DoubleElimination || (f.Format == ArenaFormat.GroupStage && f.PlayoffFormat == ArenaFormat.DoubleElimination) ? null : "hidden")">
             <span><input type="checkbox" name="GrandFinalReset" value="true" checked="@(f.GrandFinalReset ? "checked" : null)" disabled="@(started ? "disabled" : null)" /> Büyük finalde ağaç sıfırlama</span>
             <input type="hidden" name="GrandFinalReset" value="@(started && f.GrandFinalReset ? "true" : "false")" />
             <small class="es-muted">Alt ağaçtan gelen takım büyük finali kazanırsa bir maç daha oynanır.</small>
         </label>
     </div>
-    <p class="es-muted small" style="margin:-4px 0 8px">Çift elemede "Yarı final" ayarı üst ve alt ağaç finallerine, "Final" ayarı büyük finale uygulanır.</p>
+    <div class="ar-row" id="ar-tgroups" style="grid-template-columns:repeat(3,1fr)" hidden="@(f.Format != ArenaFormat.GroupStage ? "hidden" : null)">
+        <label>Grup sayısı
+            <select name="GroupCount" class="form-select" disabled="@(started ? "disabled" : null)">
+                @foreach (var g in TournamentService.AllowedGroupCounts) { <option value="@g" selected="@(g == f.GroupCount ? "selected" : null)">@g</option> }
+            </select>
+        </label>
+        <label>Gruptan çıkan
+            <select name="AdvancePerGroup" class="form-select" disabled="@(started ? "disabled" : null)">
+                @for (var a = 1; a <= 4; a++) { <option value="@a" selected="@(a == f.AdvancePerGroup ? "selected" : null)">İlk @a</option> }
+            </select>
+        </label>
+        <label>Playoff
+            <select name="PlayoffFormat" id="ar-tplayoff" class="form-select" disabled="@(started ? "disabled" : null)">
+                <option value="0" selected="@(f.PlayoffFormat == ArenaFormat.SingleElimination ? "selected" : null)">Tek eleme</option>
+                <option value="1" selected="@(f.PlayoffFormat == ArenaFormat.DoubleElimination ? "selected" : null)">Çift eleme</option>
+            </select>
+        </label>
+        @if (started)
+        {
+            <input type="hidden" name="GroupCount" value="@f.GroupCount" /><input type="hidden" name="AdvancePerGroup" value="@f.AdvancePerGroup" /><input type="hidden" name="PlayoffFormat" value="@((int)f.PlayoffFormat)" />
+        }
+    </div>
+    <p class="es-muted small" style="margin:-4px 0 8px">Gruplarda herkes herkesle bir kez oynar (maçlar "Turlar" ayarıyla); sıralama galibiyet, harita farkı, alınan harita ve aralarındaki maça göre. Grup birincileri ve ikincileri playoff'ta çapraz eşleşir.
+        Çift elemede "Yarı final" ayarı üst ve alt ağaç finallerine, "Final" ayarı büyük finale uygulanır.</p>
     <div class="ar-row" style="grid-template-columns:repeat(3,1fr)">
         @foreach (var (name, label, val) in new[] { ("BestOf", "Turlar", f.BestOf), ("SemiFinalBestOf", "Yarı final", f.SemiFinalBestOf), ("FinalBestOf", "Final", f.FinalBestOf) })
         {
@@ -124,8 +148,9 @@
 </form>
 <script>
 (function () {
-    var fm = document.getElementById('ar-tformat'), gr = document.getElementById('ar-tgfr');
-    if (fm && gr) fm.addEventListener('change', function () { gr.hidden = fm.value !== '1'; });
+    var fm = document.getElementById('ar-tformat'), gr = document.getElementById('ar-tgfr'), gs = document.getElementById('ar-tgroups'), po = document.getElementById('ar-tplayoff');
+    function sync() { if (gs) gs.hidden = fm.value !== '2'; if (gr) gr.hidden = !(fm.value === '1' || (fm.value === '2' && po && po.value === '1')); }
+    if (fm) { fm.addEventListener('change', sync); if (po) po.addEventListener('change', sync); }
 })();
 (function () {
     var g = document.getElementById('ar-tgame'), s = document.getElementById('ar-tsize'), b = document.getElementById('ar-tsubs');

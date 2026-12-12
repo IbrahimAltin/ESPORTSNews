@@ -47,7 +47,11 @@
                     <option value="random">Tohumlama: rastgele</option>
                     <option value="order">Tohumlama: kayıt sırası</option>
                 </select>
-                <button class="es-button primary" type="submit">▶ Turnuvayı başlat (@registered takım)</button>
+                <button class="es-button primary" type="submit">▶ Turnuvayı başlat (@registered / @t.MaxTeams takım)</button>
+                @if (registered < t.MaxTeams)
+                {
+                    <small class="es-muted" style="display:block;margin-top:6px">Kontenjan dolmasa da başlatabilirsin: eksik yerler boş geçer (bay). En az @(t.Format == ArenaFormat.GroupStage ? t.GroupCount * 2 : t.Format == ArenaFormat.DoubleElimination ? 3 : 2) kayıtlı takım gerekir.</small>
+                }
             </form>
         }
     </div>

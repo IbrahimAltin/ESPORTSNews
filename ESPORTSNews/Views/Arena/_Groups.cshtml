@@ -1,0 +1,54 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaTournamentViewModel
+@{
+    string Name(int? id) => id != null && Model.EntriesById.TryGetValue(id.Value, out var e) ? e.Name : "?";
+    string Tag(int? id) => id != null && Model.EntriesById.TryGetValue(id.Value, out var e) ? e.Tag : "";
+    bool Mine(int? id) => id != null && Model.MyEntry?.Id == id;
+    var playoffStarted = Model.Rounds.Count > 0;
+}
+<div class="ar-groups">
+    @foreach (var g in Model.Groups)
+    {
+        <div class="ar-card ar-group">
+            <h3>@TournamentService.GroupName(g.No)</h3>
+            <div class="table-responsive">
+                <table class="ar-gtable">
+                    <thead>
+                        <tr><th>#</th><th>@T["Takım"]</th><th title="@T["Oynanan"]">@T["O"]</th><th title="@T["Galibiyet"]">@T["G"]</th><th title="@T["Mağlubiyet"]">@T["M"]</th><th title="@T["Harita farkı"]">+/−</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in g.Rows)
+                        {
+                            var elim = r.Entry.Status is ArenaEntryStatus.Disqualified or ArenaEntryStatus.Withdrawn;
+                            <tr class="@(r.Advances ? "adv" : "") @(Mine(r.Entry.Id) ? "mine" : "") @(elim ? "out" : "")">
+                                <td>@r.Rank</td>
+                                <td><span class="ar-bm-tag">@r.Entry.Tag</span> @r.Entry.Name</td>
+                                <td>@r.Played</td>
+                                <td>@r.Wins</td>
+                                <td>@r.Losses</td>
+                                <td>@(r.MapDiff > 0 ? "+" : "")@r.MapDiff</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="es-muted small" style="margin:6px 0 10px">@(playoffStarted ? T["Yeşil satırlar playoff'a çıktı."] : T["Yeşil satırlar şu an playoff'a çıkacak sırada."])</p>
+            @foreach (var rd in g.Rounds)
+            {
+                <div class="ar-ground">
+                    <div class="ar-round-head">@T["{0}. tur", rd.Round] <span>Bo@(rd.BestOf)</span></div>
+                    @foreach (var m in rd.Matches)
+                    {
+                        var done = m.Status == ArenaMatchStatus.Completed;
+                        <a class="ar-gmatch @(Mine(m.Entry1Id) || Mine(m.Entry2Id) ? "mine" : "") @(m.Status == ArenaMatchStatus.Disputed ? "disputed" : "")" href="~/Arena/Mac/@m.Id" id="mac-@m.Id">
+                            <span class="@(done && m.WinnerEntryId == m.Entry1Id ? "win" : "")">@Name(m.Entry1Id)</span>
+                            <b>@(done ? $"{(m.IsForfeit && m.Score1 == 0 ? "✕" : m.Score1?.ToString())} : {(m.IsForfeit && m.Score2 == 0 ? "✕" : m.Score2?.ToString())}" : m.Status == ArenaMatchStatus.Waiting ? T["sırada"] : TournamentService.PhaseLabel(m))</b>
+                            <span class="@(done && m.WinnerEntryId == m.Entry2Id ? "win" : "")">@Name(m.Entry2Id)</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

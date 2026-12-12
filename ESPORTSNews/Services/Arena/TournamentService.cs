@@ -44,6 +44,9 @@ namespace ESPORTSNews.Services.Arena
         public int PredictionMultiplier { get; set; } = 2;
         public ArenaFormat Format { get; set; } = ArenaFormat.SingleElimination;
         public bool GrandFinalReset { get; set; } = true;
+        public int GroupCount { get; set; } = 2;
+        public int AdvancePerGroup { get; set; } = 2;
+        public ArenaFormat PlayoffFormat { get; set; } = ArenaFormat.SingleElimination;
     }
 
     /// <summary>
@@ -168,6 +171,14 @@ namespace ESPORTSNews.Services.Arena
             if (f.PredictionPoints < 0 || f.PredictionPoints > 500) return "Tahmin ücreti 0-500 arasında olmalı.";
             if (f.PredictionMultiplier < 2 || f.PredictionMultiplier > 5) return "Kazanç katsayısı 2-5 arasında olmalı.";
             if (!Enum.IsDefined(f.Format)) return "Geçersiz turnuva biçimi.";
+            if (f.Format == ArenaFormat.GroupStage)
+            {
+                if (!AllowedGroupCounts.Contains(f.GroupCount)) return "Grup sayısı 1, 2, 3, 4, 6 ya da 8 olmalı.";
+                if (f.AdvancePerGroup < 1 || f.AdvancePerGroup > 4) return "Gruptan çıkan takım sayısı 1-4 arasında olmalı.";
+                if (f.PlayoffFormat is not (ArenaFormat.SingleElimination or ArenaFormat.DoubleElimination)) return "Playoff tek ya da çift eleme olmalı.";
+                if (f.MaxTeams < f.GroupCount * 2) return "Takım sınırı grup sayısının en az iki katı olmalı.";
+                if (f.GroupCount * f.AdvancePerGroup < 2) return "Playoff'a en az 2 takım çıkmalı.";
+            }
             if (f.Format == ArenaFormat.DoubleElimination && f.MaxTeams < 3) return "Çift eleme için takım sınırı en az 3 olmalı.";
             if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto)
                 return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in ya da harita seçimi açık olmalı.";
@@ -252,10 +263,15 @@ namespace ESPORTSNews.Services.Arena
             t.PredictionsEnabled = f.PredictionsEnabled;
             t.PredictionPoints = f.PredictionPoints;
             t.PredictionMultiplier = f.PredictionMultiplier;
-            if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.Format != f.Format || t.GrandFinalReset != f.GrandFinalReset))
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.Format != f.Format || t.GrandFinalReset != f.GrandFinalReset
+                    || t.GroupCount != f.GroupCount || t.AdvancePerGroup != f.AdvancePerGroup || t.PlayoffFormat != f.PlayoffFormat))
                 return ("Başlamış turnuvada biçim değiştirilemez.", null);
             t.Format = f.Format;
-            t.GrandFinalReset = f.Format == ArenaFormat.DoubleElimination && f.GrandFinalReset;
+            var dblPlayoff = f.Format == ArenaFormat.DoubleElimination || (f.Format == ArenaFormat.GroupStage && f.PlayoffFormat == ArenaFormat.DoubleElimination);
+            t.GrandFinalReset = dblPlayoff && f.GrandFinalReset;
+            t.GroupCount = f.Format == ArenaFormat.GroupStage ? f.GroupCount : 2;
+            t.AdvancePerGroup = f.Format == ArenaFormat.GroupStage ? f.AdvancePerGroup : 2;
+            t.PlayoffFormat = f.Format == ArenaFormat.GroupStage ? f.PlayoffFormat : ArenaFormat.SingleElimination;
             await _db.SaveChangesAsync(ct);
             if (id != null) await ChangedAsync(t.Id, null);
             return (null, t);
@@ -497,25 +513,26 @@ namespace ESPORTSNews.Services.Arena
                 e.Status = ArenaEntryStatus.Withdrawn;
 
             if (t.Format == ArenaFormat.DoubleElimination && entries.Count < 3) return "Çift eleme için en az 3 kayıtlı takım gerekir.";
+            if (t.Format == ArenaFormat.GroupStage)
+            {
+                var gErr = await BuildGroupsAsync(t, entries, ct);
+                if (gErr != null) return gErr;
+                t.Status = ArenaTournamentStatus.Running;
+                t.StartedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync(ct);
+                await NotifyPlayersAsync(t.Id, null, ArenaTournamentKindKey.Started, t, ct);
+                return null;
+            }
             var size = 2;
             while (size < entries.Count) size *= 2;
             if (t.Format == ArenaFormat.DoubleElimination) size = Math.Max(size, 4);
             var bySeed = entries.ToDictionary(e => e.Seed!.Value);
             t.Status = ArenaTournamentStatus.Running;
             t.StartedAt = DateTime.UtcNow;
-            var matches = await BuildBracketAsync(t, size, bySeed, ct);
+            var matches = await BuildBracketAsync(t, size, bySeed, t.Format == ArenaFormat.DoubleElimination, ct);
 
             // Boş geçişler (bay) ve hazır maçlar.
-            foreach (var m in matches.Where(m => m.Bracket == ArenaBracket.Upper && m.Round == 1).OrderBy(m => m.Position))
-            {
-                if (m.Entry1Id != null && m.Entry2Id != null) await MarkReadyAsync(m, ct);
-                else
-                {
-                    m.IsBye = true;
-                    await CompleteAsync(m, m.Entry1Id ?? m.Entry2Id, null, null, forfeit: false, ct);
-                }
-            }
-            await _db.SaveChangesAsync(ct);
+            await StartFirstRoundAsync(matches, ct);
             await NotifyPlayersAsync(t.Id, null, ArenaTournamentKindKey.Started, t, ct);
             return null;
         }
@@ -564,6 +581,11 @@ namespace ESPORTSNews.Services.Arena
             await SettlePointsAsync(m, ct);
 
             var t = await _db.ArenaTournaments.FirstAsync(x => x.Id == m.TournamentId, ct);
+            if (m.Bracket == ArenaBracket.Group)
+            {
+                await AfterGroupMatchAsync(m, t, ct);
+                return;
+            }
             // Çift eleme: alt ağaçtan gelen takım büyük finali kazanırsa ağaç sıfırlanır, bir maç daha oynanır.
             if (m.Bracket == ArenaBracket.GrandFinal && m.Round == 1 && t.GrandFinalReset && !forfeit && !m.IsBye
                 && winnerId != null && winnerId == m.Entry2Id)

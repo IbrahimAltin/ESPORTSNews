@@ -313,3 +313,26 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 /* Faz 10e-1: çift eleme ağacı başlıkları */
 .ar-bracket-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--es-text-2); margin: 14px 0 6px; }
 .ar-bracket-title:first-child { margin-top: 0; }
+
+/* Faz 10e-2: grup aşaması */
+.ar-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.ar-group h3 { font-size: 16px; margin: 0 0 10px; }
+.ar-gtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ar-gtable th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--es-muted); font-weight: 700; text-align: center; padding: 4px 6px; }
+.ar-gtable th:nth-child(2) { text-align: left; }
+.ar-gtable td { padding: 7px 6px; border-top: 1px solid var(--es-border); text-align: center; color: var(--es-text-2); }
+.ar-gtable td:nth-child(2) { text-align: left; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.ar-gtable tr.adv td { background: rgba(76, 175, 80, .10); }
+.ar-gtable tr.adv td:first-child { box-shadow: inset 3px 0 0 var(--es-green); }
+.ar-gtable tr.mine td:nth-child(2) { color: var(--es-green-2, #7bd67f); }
+.ar-gtable tr.out td { opacity: .5; text-decoration: line-through; }
+.ar-ground { margin-top: 10px; }
+.ar-ground .ar-round-head { margin-bottom: 6px; }
+.ar-gmatch { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 7px 10px; border: 1px solid var(--es-border); border-radius: 10px; margin-bottom: 6px; color: var(--es-text-2); text-decoration: none; font-size: 14px; }
+.ar-gmatch span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-gmatch span:last-child { text-align: right; }
+.ar-gmatch span.win { color: #fff; font-weight: 700; }
+.ar-gmatch b { font-size: 12px; color: var(--es-muted); font-weight: 700; white-space: nowrap; }
+.ar-gmatch:hover { border-color: var(--es-green); color: var(--es-text-2); }
+.ar-gmatch.mine { border-color: rgba(76, 175, 80, .6); }
+.ar-gmatch.disputed { border-color: var(--es-red); }

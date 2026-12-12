@@ -128,6 +128,7 @@ namespace ESPORTSNews.Controllers
             PointsEnabled = t.PointsEnabled, PointsPerWin = t.PointsPerWin, ChampionPoints = t.ChampionPoints,
             PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints, PredictionMultiplier = t.PredictionMultiplier,
             Format = t.Format, GrandFinalReset = t.GrandFinalReset,
+            GroupCount = t.GroupCount, AdvancePerGroup = t.AdvancePerGroup, PlayoffFormat = t.PlayoffFormat,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };

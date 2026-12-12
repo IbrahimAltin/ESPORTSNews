@@ -33,6 +33,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("GroupNo")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -154,6 +157,9 @@ namespace ESPORTSNews.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("Entry2Id")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("GroupNo")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsBye")
@@ -324,6 +330,9 @@ namespace ESPORTSNews.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AdvancePerGroup")
+                        .HasColumnType("int");
+
                     b.Property<int>("BestOf")
                         .HasColumnType("int");
 
@@ -357,6 +366,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<bool>("GrandFinalReset")
                         .HasColumnType("bit");
 
+                    b.Property<int>("GroupCount")
+                        .HasColumnType("int");
+
                     b.Property<bool>("HasPrize")
                         .HasColumnType("bit");
 
@@ -374,6 +386,9 @@ namespace ESPORTSNews.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("MaxTeams")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlayoffFormat")
                         .HasColumnType("int");
 
                     b.Property<bool>("PointsEnabled")

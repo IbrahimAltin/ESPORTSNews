@@ -101,7 +101,18 @@ namespace ESPORTSNews.Controllers
             };
             var shape = TournamentService.Shape(t, t.Matches);
             vm.Shape = shape;
-            vm.Rounds = t.Matches.GroupBy(m => new { m.Bracket, m.Round })
+            vm.Groups = t.Matches.Where(m => m.Bracket == ArenaBracket.Group).GroupBy(m => m.GroupNo ?? 1).OrderBy(g => g.Key)
+                .Select(g => new ArenaGroupView
+                {
+                    No = g.Key,
+                    Rows = TournamentService.Standings(t.Entries.Where(e => e.GroupNo == g.Key), g, t.AdvancePerGroup),
+                    Rounds = g.GroupBy(m => m.Round).OrderBy(r => r.Key).Select(r => new BracketRound
+                    {
+                        Bracket = ArenaBracket.Group, Round = r.Key, Name = TournamentService.RoundName(r.First(), shape),
+                        BestOf = r.First().BestOf, Matches = r.OrderBy(m => m.Position).ToList()
+                    }).ToList()
+                }).ToList();
+            vm.Rounds = t.Matches.Where(m => m.Bracket != ArenaBracket.Group).GroupBy(m => new { m.Bracket, m.Round })
                 .OrderBy(g => g.Key.Bracket == ArenaBracket.Lower ? 1 : 0).ThenBy(g => g.Key.Bracket).ThenBy(g => g.Key.Round)
                 .Select(g => new BracketRound
                 {

@@ -32,7 +32,11 @@
                 @if (t.RegistrationClosesAt != null) { <div><dt>@T["Kayıt kapanışı"]</dt><dd>@TournamentService.When(t.RegistrationClosesAt.Value)</dd></div> }
                 <div><dt>@T["Takımlar"]</dt><dd>@registeredCount / @t.MaxTeams</dd></div>
                 <div><dt>@T["Kadro"]</dt><dd>@T["{0} asıl + en fazla {1} yedek", t.TeamSize, t.MaxSubstitutes]</dd></div>
-                @if (t.Format == ArenaFormat.DoubleElimination)
+                @if (t.Format == ArenaFormat.GroupStage)
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Grup aşaması: {0} grup, herkes herkesle; her gruptan ilk {1} takım playoff'a çıkar", t.GroupCount, t.AdvancePerGroup] · @T["Playoff"]: @TournamentService.FormatName(t.PlayoffFormat) · Bo@(t.BestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
+                }
+                else if (t.Format == ArenaFormat.DoubleElimination)
                 {
                     <div><dt>@T["Biçim"]</dt><dd>@T["Çift eleme: iki kez kaybeden elenir"] · Bo@(t.BestOf) · @T["ağaç finalleri"] Bo@(t.SemiFinalBestOf) · @T["büyük final"] Bo@(t.FinalBestOf)@(t.GrandFinalReset ? " · " + T["alt ağaçtan gelen kazanırsa ağaç sıfırlanır"] : "")</dd></div>
                 }
@@ -162,16 +166,32 @@
     </section>
 
     <nav class="ar-anchors">
-        <a href="#agac">@T["Turnuva ağacı"]</a>
+        @if (t.Format == ArenaFormat.GroupStage) { <a href="#gruplar">@T["Gruplar"]</a> }
+        <a href="#agac">@(t.Format == ArenaFormat.GroupStage ? T["Playoff"] : T["Turnuva ağacı"])</a>
         <a href="#takimlar">@T["Takımlar"] (@registeredCount)</a>
         @if (Model.RulesHtml != null) { <a href="#kurallar">@T["Kurallar"]</a> }
     </nav>
 
+    @if (t.Format == ArenaFormat.GroupStage)
+    {
+        <section id="gruplar" class="ar-section">
+            <h2 class="es-subheading">@T["Gruplar"]</h2>
+            @if (Model.Groups.Count == 0)
+            {
+                <div class="es-empty">@T["Gruplar, turnuva başlayınca kayıtlı takımlarla oluşturulur: {0} grup, her gruptan ilk {1} takım playoff'a çıkar.", t.GroupCount, t.AdvancePerGroup]</div>
+            }
+            else
+            {
+                <partial name="~/Views/Arena/_Groups.cshtml" model="Model" />
+            }
+        </section>
+    }
+
     <section id="agac" class="ar-section">
-        <h2 class="es-subheading">@T["Turnuva ağacı"]</h2>
+        <h2 class="es-subheading">@(t.Format == ArenaFormat.GroupStage ? T["Playoff"] : T["Turnuva ağacı"])</h2>
         @if (Model.Rounds.Count == 0)
         {
-            <div class="es-empty">@T["Ağaç, turnuva başlayınca kayıtlı takımlarla oluşturulur."]</div>
+            <div class="es-empty">@(t.Format == ArenaFormat.GroupStage ? T["Playoff ağacı bütün grup maçları bitince oluşturulur."] : T["Ağaç, turnuva başlayınca kayıtlı takımlarla oluşturulur."])</div>
         }
         else
         {

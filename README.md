@@ -213,6 +213,9 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   düşer, iki kez kaybeden elenir; üst ve alt ağacın kazananları büyük finalde karşılaşır. Alt ağaçtan gelen takım büyük
   finali kazanırsa (seçiliyse) ağaç sıfırlanır ve bir maç daha oynanır.
 
+- Grup aşaması + playoff (Faz 10e-2). Takımlar gruplara dağıtılır, gruplarda herkes herkesle oynar; puan tablosuna
+  göre her gruptan ilk sıralar tek ya da çift eleme playoff ağacına çıkar.
+
 - Turnuva rozetleri, konuları ve vitrini (Faz 10d). Tahminlerim sayfasında Arena rozetleri (ilk maç, ilk galibiyet,
   10 galibiyet, şampiyonluk, 3 şampiyonluk, 10 doğru tahmin); takım sayfasında turnuva geçmişi ve kupalar. Her turnuva
   yayımlanınca oyunun topluluğunda otomatik konu açılır; başlangıç, şampiyon ya da iptal konuya eklenir. Kayıtta ya da
@@ -923,7 +926,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
-| 10e | Çift eleme ✅, grup aşaması, oyuna özel sistemler (EA SPORTS FC, LoL, Warzone / PUBG MOBILE), Discord duyuruları | Yapılıyor |
+| 10e | Çift eleme ✅, grup aşaması ✅, oyuna özel sistemler (EA SPORTS FC, LoL, Warzone / PUBG MOBILE), Discord duyuruları | Yapılıyor |
 | 11a | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, quiz geceleri, ortak yayınlar | Planlandı |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |

@@ -30,7 +30,9 @@ namespace ESPORTSNews.Models.Arena
     {
         SingleElimination = 0,
         /// <summary>Çift eleme (Faz 10e): üst ve alt ağaç, büyük final; iki kez kaybeden elenir.</summary>
-        DoubleElimination = 1
+        DoubleElimination = 1,
+        /// <summary>Grup aşaması + playoff (Faz 10e-2): gruplarda herkes herkesle oynar, ilk sıralar playoff ağacına çıkar.</summary>
+        GroupStage = 2
     }
 
     /// <summary>Maçın ağaçtaki yeri. Tek elemede bütün maçlar Upper'dır.</summary>
@@ -38,7 +40,9 @@ namespace ESPORTSNews.Models.Arena
     {
         Upper = 0,
         Lower = 1,
-        GrandFinal = 2
+        GrandFinal = 2,
+        /// <summary>Grup maçı (GroupNo ile).</summary>
+        Group = 3
     }
 
     /// <summary>Topluluk turnuvası (Arena).</summary>
@@ -135,6 +139,11 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Çift elemede alt ağaçtan gelen takım büyük finali kazanırsa ağaç sıfırlanır ve bir maç daha oynanır.</summary>
         public bool GrandFinalReset { get; set; } = true;
 
+        /// <summary>Grup aşaması: grup sayısı, gruptan çıkan takım sayısı ve playoff biçimi (tek ya da çift eleme).</summary>
+        public int GroupCount { get; set; } = 2;
+        public int AdvancePerGroup { get; set; } = 2;
+        public ArenaFormat PlayoffFormat { get; set; } = ArenaFormat.SingleElimination;
+
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
     }
@@ -171,6 +180,8 @@ namespace ESPORTSNews.Models.Arena
 
         /// <summary>Tohum (1 = en yüksek). Ağaç oluşturulunca verilir.</summary>
         public int? Seed { get; set; }
+        /// <summary>Grup aşamalı turnuvada takımın grubu (1 = A).</summary>
+        public int? GroupNo { get; set; }
 
         public int? RegisteredById { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -222,6 +233,8 @@ namespace ESPORTSNews.Models.Arena
         public ArenaTournament Tournament { get; set; } = null!;
 
         public ArenaBracket Bracket { get; set; }
+        /// <summary>Grup maçıysa grup numarası (1 = A).</summary>
+        public int? GroupNo { get; set; }
         public int Round { get; set; }
         public int Position { get; set; }
 

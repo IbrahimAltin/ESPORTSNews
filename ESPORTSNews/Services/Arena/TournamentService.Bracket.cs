@@ -20,12 +20,14 @@ namespace ESPORTSNews.Services.Arena
         {
             var list = matches as ICollection<ArenaMatch> ?? matches.ToList();
             int Max(ArenaBracket b) => list.Where(m => m.Bracket == b).Select(m => m.Round).DefaultIfEmpty(0).Max();
-            return new BracketShape(t.Format == ArenaFormat.DoubleElimination, Max(ArenaBracket.Upper), Max(ArenaBracket.Lower));
+            var dbl = t.Format == ArenaFormat.DoubleElimination || (t.Format == ArenaFormat.GroupStage && t.PlayoffFormat == ArenaFormat.DoubleElimination);
+            return new BracketShape(dbl, Max(ArenaBracket.Upper), Max(ArenaBracket.Lower));
         }
 
         /// <summary>Maçın tur adı (çevrilmiş): tek elemede Final, Yarı final...; çift elemede üst/alt ağaç turları ve büyük final.</summary>
         public static string RoundName(ArenaMatch m, BracketShape s)
         {
+            if (m.Bracket == ArenaBracket.Group) return L.T("{0} Grubu · {1}. tur", GroupLetter(m.GroupNo ?? 1), m.Round);
             if (!s.Double) return RoundName(m.Round, s.Upper);
             return m.Bracket switch
             {
@@ -38,6 +40,7 @@ namespace ESPORTSNews.Services.Arena
         public static string FormatName(ArenaFormat f) => f switch
         {
             ArenaFormat.DoubleElimination => L.T("Çift eleme"),
+            ArenaFormat.GroupStage => L.T("Grup aşaması + playoff"),
             _ => L.T("Tek eleme")
         };
 
@@ -57,10 +60,10 @@ namespace ESPORTSNews.Services.Arena
         /// Çift eleme: üst ağaç k tur, alt ağaç 2k-2 tur, büyük final. Üst ağacın ilk turunu kaybedenler alt ağacın ilk
         /// turuna; sonraki üst turları kaybedenler alt ağacın çift turlarına (rövanşı geciktirmek için sırası ters) düşer.
         /// </summary>
-        private async Task<List<ArenaMatch>> BuildBracketAsync(ArenaTournament t, int size, Dictionary<int, ArenaEntry> bySeed, CancellationToken ct)
+        private async Task<List<ArenaMatch>> BuildBracketAsync(ArenaTournament t, int size, Dictionary<int, ArenaEntry> bySeed, bool doubleElim, CancellationToken ct)
         {
             var k = (int)Math.Log2(size);
-            var dbl = t.Format == ArenaFormat.DoubleElimination && size >= 4;
+            var dbl = doubleElim && size >= 4;
             var order = SeedOrder(size);
             var all = new List<ArenaMatch>();
             ArenaMatch New(ArenaBracket b, int r, int p, int bo)
@@ -166,6 +169,13 @@ namespace ESPORTSNews.Services.Arena
         /// <summary>Kazananı değişecek maçın sonraki maçlarını geri alır. Sonraki maç oynandıysa hata döner.</summary>
         private async Task<string?> UnwindAsync(ArenaMatch m, CancellationToken ct)
         {
+            if (m.Bracket == ArenaBracket.Group)
+            {
+                // Grup maçı: puan tablosu sonuçlardan hesaplanır; playoff kurulduysa değiştirilemez.
+                if (await _db.ArenaMatches.AnyAsync(x => x.TournamentId == m.TournamentId && x.Bracket != ArenaBracket.Group, ct))
+                    return "Playoff başladığı için grup maçının kazananı değiştirilemez.";
+                return null;
+            }
             var ids = new[] { m.WinnerToMatchId, m.LoserToMatchId }.Where(x => x != null).Select(x => x!.Value).ToList();
             var isGrand1 = m.Bracket == ArenaBracket.GrandFinal && m.Round == 1;
             var nexts = await _db.ArenaMatches.Include(x => x.Reports).Include(x => x.Vetoes)

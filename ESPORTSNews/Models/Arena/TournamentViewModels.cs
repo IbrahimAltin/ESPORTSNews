@@ -24,8 +24,16 @@ namespace ESPORTSNews.Models.Arena
         public List<ArenaMatch> Matches { get; set; } = new();
     }
 
+    public class ArenaGroupView
+    {
+        public int No { get; set; }
+        public List<ESPORTSNews.Services.Arena.ArenaGroupRow> Rows { get; set; } = new();
+        public List<BracketRound> Rounds { get; set; } = new();
+    }
+
     public class ArenaTournamentViewModel
     {
+        public List<ArenaGroupView> Groups { get; set; } = new();
         public ArenaTournament Tournament { get; set; } = null!;
         public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
         /// <summary>Turnuva için otomatik açılan topluluk konusu (varsa).</summary>
