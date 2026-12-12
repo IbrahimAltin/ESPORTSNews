@@ -348,3 +348,14 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 .ar-pens[open] summary { margin-bottom: 8px; }
 .ar-vs-score .ar-score-detail { font-size: 12px; color: var(--es-muted); }
 .ar-bm-score sup { font-size: 10px; color: var(--es-muted); margin-left: 2px; }
+
+/* Faz 10e-3b: LoL taraf seçimi ve fearless draft */
+.ar-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.ar-side-box { border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--es-border); }
+.ar-side-box strong { color: #fff; }
+.ar-side-box span { color: var(--es-text-2); font-size: 13px; }
+.ar-side-box.blue { background: linear-gradient(135deg, rgba(59, 130, 246, .28), rgba(59, 130, 246, .08)); border-color: rgba(59, 130, 246, .5); }
+.ar-side-box.red { background: linear-gradient(135deg, rgba(239, 68, 68, .28), rgba(239, 68, 68, .08)); border-color: rgba(239, 68, 68, .5); }
+.ar-side-btn.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+.ar-side-btn.red { background: #dc2626; border-color: #dc2626; color: #fff; }
+.ar-rule { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(249, 115, 22, .45); background: rgba(249, 115, 22, .1); color: var(--es-text); font-size: 14px; }

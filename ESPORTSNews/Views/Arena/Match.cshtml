@@ -30,6 +30,7 @@
     var started = m.Status != ArenaMatchStatus.Waiting;
     if (m.CheckInDeadline != null) { steps.Add((phase != ArenaMatchPhase.CheckIn, T["Check-in"])); }
     if (t.MapVeto) { steps.Add((m.VetoDone, T["Harita seçimi"])); }
+    else if (t.SideChoice) { steps.Add((m.VetoDone, T["Taraf seçimi"])); }
     steps.Add((m.Status is ArenaMatchStatus.Reported or ArenaMatchStatus.Disputed or ArenaMatchStatus.Completed, T["Skor bildirildi"]));
     steps.Add((m.Status == ArenaMatchStatus.Completed, T["Bitti"]));
 }
@@ -291,6 +292,55 @@
                 </ol>
             }
         </section>
+    }
+
+    @if (TournamentService.SideOnly(t) && phase != ArenaMatchPhase.Waiting && phase != ArenaMatchPhase.CheckIn)
+    {
+        var sideStep = m.Vetoes.FirstOrDefault(v => v.Kind == ArenaVetoKind.Side);
+        var myTurnSide = turn != null && turn.Value.Team == mySide;
+        <section class="ar-card ar-veto ar-sidepick @(myTurnSide ? "accent" : "")" id="taraf">
+            <div class="ar-phase-head">
+                <h2>⚔️ @T["Taraf seçimi"]</h2>
+                @if (phase == ArenaMatchPhase.Veto && m.VetoDeadline != null)
+                {
+                    <span class="ar-countdown" title="@T["Kalan süre"]">⏱ <span data-deadline="@Iso(m.VetoDeadline.Value)">--:--</span></span>
+                }
+            </div>
+            @if (sideStep?.Side != null)
+            {
+                var other = sideStep.EntryId == m.Entry1Id ? m.Entry2 : m.Entry1;
+                var otherSide = sideStep.Side == "blue" ? "red" : "blue";
+                <div class="ar-sides">
+                    <div class="ar-side-box @sideStep.Side"><strong>@TournamentService.SideName(sideStep.Side)</strong><span>@NameOf(sideStep.EntryId)</span></div>
+                    <div class="ar-side-box @otherSide"><strong>@TournamentService.SideName(otherSide)</strong><span>@(other?.Name ?? "?")</span></div>
+                </div>
+                <p class="es-muted small" style="margin:8px 0 0">@(sideStep.IsAuto ? T["Süre dolduğu için taraf rastgele seçildi."] : T["{0} ilk oyunun tarafını seçti.", NameOf(sideStep.EntryId)])</p>
+            }
+            else if (turn != null)
+            {
+                var who = turn.Value.Team == 1 ? m.Entry1?.Name : m.Entry2?.Name;
+                <p class="ar-veto-turn @(myTurnSide ? "mine" : "")">@(myTurnSide ? T["Sıra sende"] : T["Sıra rakipte"]): <strong>@who</strong> @T["ilk oyunun tarafını seçiyor (üst tohum seçer)"]</p>
+                @if (myTurnSide)
+                {
+                    <form method="post" action="~/Arena/Mac/@m.Id/Veto" class="ar-inline">
+                        @Html.AntiForgeryToken()
+                        @foreach (var code in TournamentService.SideCodes(t.Game.Slug))
+                        {
+                            <button class="es-button ar-side-btn @code" name="side" value="@code">@TournamentService.SideName(code)</button>
+                        }
+                    </form>
+                }
+            }
+            @if (m.BestOf > 1)
+            {
+                <p class="es-muted small" style="margin:8px 0 0">@T["Sonraki oyunlarda tarafı bir önceki oyunu kaybeden takım seçer."]</p>
+            }
+        </section>
+    }
+
+    @if (t.FearlessDraft && phase != ArenaMatchPhase.Waiting)
+    {
+        <div class="ar-rule" role="note">🔥 @T["Fearless draft: bu seride oynanan şampiyonlar seri boyunca iki takım tarafından da tekrar seçilemez."]</div>
     }
 
     <div class="ar-two @(!canReport && !(Model.IsParticipant || Model.IsStaff) ? "solo" : "")">

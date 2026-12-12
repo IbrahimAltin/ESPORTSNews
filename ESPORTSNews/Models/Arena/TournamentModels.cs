@@ -159,6 +159,13 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Gol biçiminde rövanşlı eşleşme: iki maç oynanır (ilkinde üstteki, rövanşta alttaki takım ev sahibi), toplam skor geçerlidir.</summary>
         public bool TwoLegs { get; set; }
 
+        /// <summary>LoL (Faz 10e-3b): maç başında üst tohumlu takımın kaptanı ilk oyunun tarafını (mavi/kırmızı) seçer;
+        /// sonraki oyunlarda bir önceki oyunu kaybeden seçer. Harita seçimiyle birlikte kullanılmaz.</summary>
+        public bool SideChoice { get; set; }
+
+        /// <summary>LoL fearless draft: bir seride oynanan şampiyonlar aynı seride iki takım tarafından da tekrar seçilemez (kural olarak gösterilir).</summary>
+        public bool FearlessDraft { get; set; }
+
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
     }

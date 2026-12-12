@@ -62,6 +62,8 @@
                 <div><dt>@T["Sadakat puanı"]</dt><dd>@(t.PointsEnabled ? T["Galibiyet başına +{0}, şampiyonluk +{1} (takımdaki her oyuncuya)", t.PointsPerWin, t.ChampionPoints] : T["Puansız turnuva"])</dd></div>
                 @if (t.PredictionsEnabled) { <div><dt>@T["Seyirci tahminleri"]</dt><dd>@(t.PointsEnabled && t.PredictionPoints > 0 ? T["Açık: ücret {0} puan, tutarsa {1} puan", t.PredictionPoints, t.PredictionPoints * t.PredictionMultiplier] : T["Açık (puansız)"])</dd></div> }
                 @if (Model.Thread != null) { <div><dt>@T["Topluluk"]</dt><dd><a href="@ESPORTSNews.Services.Community.CommunityService.PostUrl(Model.Thread)">💬 @T["Turnuva konusu ({0} yorum)", Model.Thread.CommentCount]</a></dd></div> }
+                @if (t.SideChoice && !t.MapVeto) { <div><dt>@T["Taraf seçimi"]</dt><dd>@T["İlk oyunda üst tohum mavi ya da kırmızı tarafı seçer; sonraki oyunlarda önceki oyunu kaybeden seçer"]</dd></div> }
+                @if (t.FearlessDraft) { <div><dt>@T["Draft"]</dt><dd>🔥 @T["Fearless draft: seride oynanan şampiyonlar tekrar seçilemez"]</dd></div> }
                 @if (t.MapVeto) { <div><dt>@T["Harita havuzu"]</dt><dd>@string.Join(", ", TournamentService.PoolOf(t)) · @T["kaptanlar sırayla yasaklar ve seçer"]</dd></div> }
             </dl>
         </div>

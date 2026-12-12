@@ -140,6 +140,17 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Migration `ArenaSoloAndGoals` (`Squads.IsSolo`, `ArenaTournaments.ScoreMode/TwoLegs`, maç ve bildirimde
   `Leg1Score1/2`, `Pen1/2`; takım adı tekilliği gizli kayıtları kapsamaz). 38 yeni metin 11 dile çevrildi (1239/1239).
 
+**League of Legends: taraf seçimi ve fearless draft (Faz 10e-3b)**
+- Yeni turnuva ayarı "Taraf seçimi" (LoL seçilince kendiliğinden işaretlenir): maç hazır olunca (check-in varsa
+  sonrasında) üst tohumlu takımın kaptanı ilk oyunun tarafını mavi ya da kırmızı olarak seçer. Süre dolarsa taraf
+  rastgele seçilir. Sonraki oyunlarda tarafı önceki oyunu kaybeden takım seçer (kural olarak gösterilir).
+  Seyirci tahminleri taraf seçimi bitince kapanır. Harita seçimi açık turnuvada bu ayar kullanılmaz.
+- "Fearless draft" seçeneği: seride oynanan şampiyonlar aynı seride iki takım tarafından da tekrar seçilemez; turnuva
+  bilgilerinde ve maç sayfasında kural olarak gösterilir.
+- Maç sayfasında "Taraf seçimi" kartı (sıra, geri sayım, mavi/kırmızı düğmeler, sonuç kutuları); taraf seçildiğinde
+  iki oyuncuya da bildirim gider.
+- Migration `ArenaSideChoice` (`ArenaTournaments.SideChoice`, `FearlessDraft`). 13 yeni metin 11 dile çevrildi (1252/1252).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

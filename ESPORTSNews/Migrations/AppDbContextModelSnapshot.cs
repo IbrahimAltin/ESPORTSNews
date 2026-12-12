@@ -375,6 +375,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("CreatedById")
                         .HasColumnType("int");
 
+                    b.Property<bool>("FearlessDraft")
+                        .HasColumnType("bit");
+
                     b.Property<int>("FinalBestOf")
                         .HasColumnType("int");
 
@@ -454,6 +457,9 @@ namespace ESPORTSNews.Migrations
 
                     b.Property<int>("SemiFinalBestOf")
                         .HasColumnType("int");
+
+                    b.Property<bool>("SideChoice")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Slug")
                         .IsRequired()

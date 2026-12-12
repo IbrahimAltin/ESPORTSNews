@@ -49,6 +49,8 @@ namespace ESPORTSNews.Services.Arena
         public ArenaFormat PlayoffFormat { get; set; } = ArenaFormat.SingleElimination;
         public ArenaScoreMode ScoreMode { get; set; } = ArenaScoreMode.Maps;
         public bool TwoLegs { get; set; }
+        public bool SideChoice { get; set; }
+        public bool FearlessDraft { get; set; }
     }
 
     /// <summary>
@@ -189,9 +191,10 @@ namespace ESPORTSNews.Services.Arena
                 f.MapVeto = false;
             }
             else f.TwoLegs = false;
+            if (f.MapVeto) f.SideChoice = false; // harita seçiminde taraf zaten veto içinde seçilir
             if (f.Format == ArenaFormat.DoubleElimination && f.MaxTeams < 3) return "Çift eleme için takım sınırı en az 3 olmalı.";
-            if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto)
-                return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in ya da harita seçimi açık olmalı.";
+            if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto && !f.SideChoice)
+                return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in, harita seçimi ya da taraf seçimi açık olmalı.";
             return null;
         }
 
@@ -278,6 +281,10 @@ namespace ESPORTSNews.Services.Arena
                 return ("Başlamış turnuvada biçim değiştirilemez.", null);
             if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.ScoreMode != f.ScoreMode || t.TwoLegs != f.TwoLegs))
                 return ("Başlamış turnuvada skor biçimi değiştirilemez.", null);
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && t.SideChoice != f.SideChoice)
+                return ("Başlamış turnuvada taraf seçimi değiştirilemez.", null);
+            t.SideChoice = f.SideChoice;
+            t.FearlessDraft = f.FearlessDraft;
             t.ScoreMode = f.ScoreMode;
             t.TwoLegs = f.TwoLegs;
             t.Format = f.Format;

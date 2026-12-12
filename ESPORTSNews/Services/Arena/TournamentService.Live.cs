@@ -37,13 +37,36 @@ namespace ESPORTSNews.Services.Arena
             (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
-        public static string[] SideCodes(string? gameSlug) => gameSlug == "cs2" ? new[] { "ct", "t" } : new[] { "atk", "def" };
+        public static string[] SideCodes(string? gameSlug) => gameSlug switch
+        {
+            "cs2" => new[] { "ct", "t" },
+            "lol" => new[] { "blue", "red" },
+            _ => new[] { "atk", "def" }
+        };
+
+        /// <summary>Yalnızca taraf seçimi olan maçlarda adımın "harita" alanına yazılan ad.</summary>
+        public static string SideOnlyMap(string? gameSlug) => gameSlug == "lol" ? "Summoner's Rift" : "—";
+
+        /// <summary>Taraf seçimi açık ama harita seçimi kapalı: tek adım, üst tohumlu takım seçer.</summary>
+        public static bool SideOnly(ArenaTournament t) => t.SideChoice && !t.MapVeto;
+
+        /// <summary>Maçın veto/taraf adımları: harita seçimi varsa veto sırası, yalnızca taraf seçimi varsa tek adım.</summary>
+        public static List<ArenaVetoTurn> TurnSequence(ArenaMatch m, ArenaTournament t)
+        {
+            if (t.MapVeto) return VetoSequence(PoolOf(t).Count, m.BestOf);
+            if (!t.SideChoice) return new List<ArenaVetoTurn>();
+            var s1 = m.Entry1?.Seed ?? int.MaxValue;
+            var s2 = m.Entry2?.Seed ?? int.MaxValue;
+            return new List<ArenaVetoTurn> { new(ArenaVetoKind.Side, s2 < s1 ? 2 : 1) };
+        }
 
         public static string SideName(string? code) => code switch
         {
             "ct" => "CT",
             "t" => "T",
             "atk" => L.T("Saldırı"),
+            "blue" => L.T("Mavi taraf"),
+            "red" => L.T("Kırmızı taraf"),
             "def" => L.T("Savunma"),
             _ => ""
         };
@@ -80,7 +103,7 @@ namespace ESPORTSNews.Services.Arena
             if (m.Status == ArenaMatchStatus.Waiting || m.Entry1Id == null || m.Entry2Id == null) return ArenaMatchPhase.Waiting;
             if (m.Status == ArenaMatchStatus.Disputed) return ArenaMatchPhase.Play;
             if (m.CheckInDeadline != null && (m.CheckIn1At == null || m.CheckIn2At == null)) return ArenaMatchPhase.CheckIn;
-            if (m.Tournament.MapVeto && !m.VetoDone) return ArenaMatchPhase.Veto;
+            if ((m.Tournament.MapVeto || m.Tournament.SideChoice) && !m.VetoDone) return ArenaMatchPhase.Veto;
             return ArenaMatchPhase.Play;
         }
 
@@ -88,7 +111,7 @@ namespace ESPORTSNews.Services.Arena
         public static string PhaseLabel(ArenaMatch m) => m.Tournament == null ? MatchStatusName(m.Status) : Phase(m) switch
         {
             ArenaMatchPhase.CheckIn => L.T("Check-in"),
-            ArenaMatchPhase.Veto => L.T("Harita seçimi"),
+            ArenaMatchPhase.Veto => SideOnly(m.Tournament) ? L.T("Taraf seçimi") : L.T("Harita seçimi"),
             _ => MatchStatusName(m.Status)
         };
 
@@ -102,8 +125,8 @@ namespace ESPORTSNews.Services.Arena
         /// <summary>Sıradaki veto adımı (yoksa null).</summary>
         public static ArenaVetoTurn? NextVetoTurn(ArenaMatch m)
         {
-            if (!m.Tournament.MapVeto || m.VetoDone) return null;
-            var seq = VetoSequence(PoolOf(m.Tournament).Count, m.BestOf);
+            if (!(m.Tournament.MapVeto || m.Tournament.SideChoice) || m.VetoDone) return null;
+            var seq = TurnSequence(m, m.Tournament);
             var i = m.Vetoes.Count;
             return i < seq.Count ? seq[i] : null;
         }
@@ -145,8 +168,8 @@ namespace ESPORTSNews.Services.Arena
 
         private async Task StartVetoAsync(ArenaMatch m, ArenaTournament t, CancellationToken ct)
         {
-            if (!t.MapVeto) return;
-            var seq = VetoSequence(PoolOf(t).Count, m.BestOf);
+            if (!t.MapVeto && !t.SideChoice) return;
+            var seq = TurnSequence(m, t);
             if (seq.Count == 0)
             {
                 m.VetoDone = true;
@@ -165,7 +188,9 @@ namespace ESPORTSNews.Services.Arena
                 .FirstOrDefaultAsync(p => p.EntryId == entryId && p.IsCaptain, ct);
             var other = await _db.ArenaEntries.Where(e => e.Id == (team == 1 ? m.Entry2Id : m.Entry1Id)).Select(e => e.Name).FirstOrDefaultAsync(ct);
             if (cap != null)
-                await NotifyAsync(cap.User, NotificationType.ArenaMatch, L.Key("Harita seçiminde sıra sende: {0} – {1}"), $"/Arena/Mac/{m.Id}", ct, cap.Entry.Name, other ?? "?");
+                await NotifyAsync(cap.User, NotificationType.ArenaMatch,
+                    m.Tournament != null && SideOnly(m.Tournament) ? L.Key("Taraf seçiminde sıra sende: {0} – {1}") : L.Key("Harita seçiminde sıra sende: {0} – {1}"),
+                    $"/Arena/Mac/{m.Id}", ct, cap.Entry.Name, other ?? "?");
         }
 
         // ---------- Check-in ----------
@@ -191,7 +216,7 @@ namespace ESPORTSNews.Services.Arena
 
             if (m.CheckIn1At != null && m.CheckIn2At != null)
             {
-                if (m.Tournament.MapVeto) await StartVetoAsync(m, m.Tournament, ct);
+                if (m.Tournament.MapVeto || m.Tournament.SideChoice) await StartVetoAsync(m, m.Tournament, ct);
                 else
                     foreach (var e in new[] { m.Entry1!, m.Entry2! })
                     {
@@ -222,7 +247,7 @@ namespace ESPORTSNews.Services.Arena
             if (turn.Value.Kind == ArenaVetoKind.Side)
             {
                 if (side == null || !SideCodes(m.Tournament.Game.Slug).Contains(side)) return L.T("Bir taraf seç.");
-                chosenMap = m.Vetoes.OrderBy(v => v.Step).Last(v => v.Kind == ArenaVetoKind.Pick).Map;
+                chosenMap = SideOnly(m.Tournament) ? SideOnlyMap(m.Tournament.Game.Slug) : m.Vetoes.OrderBy(v => v.Step).Last(v => v.Kind == ArenaVetoKind.Pick).Map;
                 chosenSide = side;
             }
             else
@@ -253,7 +278,7 @@ namespace ESPORTSNews.Services.Arena
             m.Vetoes.Add(step);
             await _db.SaveChangesAsync(ct);
 
-            var seq = VetoSequence(PoolOf(m.Tournament).Count, m.BestOf);
+            var seq = TurnSequence(m, m.Tournament);
             var next = m.Vetoes.Count < seq.Count ? seq[m.Vetoes.Count] : (ArenaVetoTurn?)null;
             if (next == null || next.Value.Kind == ArenaVetoKind.Decider)
             {
@@ -266,9 +291,17 @@ namespace ESPORTSNews.Services.Arena
                 var maps = string.Join(", ", m.Vetoes.Where(v => v.Kind is ArenaVetoKind.Pick or ArenaVetoKind.Decider).OrderBy(v => v.Step).Select(v => v.Map));
                 var players = await _db.ArenaEntryPlayers.Include(p => p.User)
                     .Where(p => p.EntryId == m.Entry1Id || p.EntryId == m.Entry2Id).ToListAsync(ct);
+                var sideStep = SideOnly(m.Tournament) ? m.Vetoes.FirstOrDefault(v => v.Kind == ArenaVetoKind.Side) : null;
+                var chooser = sideStep?.EntryId == m.Entry1Id ? m.Entry1 : m.Entry2;
                 foreach (var p in players)
-                    await NotifyAsync(p.User, NotificationType.ArenaMatch, L.Key("Haritalar belli: {0} – {1} · {2}"), $"/Arena/Mac/{m.Id}", ct,
-                        m.Entry1!.Name, m.Entry2!.Name, maps);
+                {
+                    if (sideStep != null)
+                        await NotifyAsync(p.User, NotificationType.ArenaMatch, L.Key("Taraf seçildi: {0} ilk oyun için {1} ({2} – {3})."), $"/Arena/Mac/{m.Id}", ct,
+                            chooser?.Name ?? "?", L.For(p.User.PreferredLanguage, sideStep.Side == "red" ? "Kırmızı taraf" : "Mavi taraf"), m.Entry1!.Name, m.Entry2!.Name);
+                    else
+                        await NotifyAsync(p.User, NotificationType.ArenaMatch, L.Key("Haritalar belli: {0} – {1} · {2}"), $"/Arena/Mac/{m.Id}", ct,
+                            m.Entry1!.Name, m.Entry2!.Name, maps);
+                }
             }
             else
             {
@@ -335,7 +368,7 @@ namespace ESPORTSNews.Services.Arena
                 if (turn.Value.Kind == ArenaVetoKind.Side)
                 {
                     var codes = SideCodes(m.Tournament.Game.Slug);
-                    var pick = m.Vetoes.OrderBy(v => v.Step).Last(v => v.Kind == ArenaVetoKind.Pick).Map;
+                    var pick = SideOnly(m.Tournament) ? SideOnlyMap(m.Tournament.Game.Slug) : m.Vetoes.OrderBy(v => v.Step).Last(v => v.Kind == ArenaVetoKind.Pick).Map;
                     await ApplyVetoAsync(m, turn.Value, pick, codes[Random.Shared.Next(codes.Length)], auto: true, ct);
                 }
                 else
