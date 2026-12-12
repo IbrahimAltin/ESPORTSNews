@@ -342,6 +342,7 @@ namespace ESPORTSNews.Data
                 e.HasOne(p => p.Team).WithMany().HasForeignKey(p => p.TeamId).OnDelete(DeleteBehavior.SetNull);
                 e.HasOne(p => p.Tournament).WithMany().HasForeignKey(p => p.TournamentId).OnDelete(DeleteBehavior.NoAction);
                 e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(p => p.ArenaTournament).WithMany().HasForeignKey(p => p.ArenaTournamentId).OnDelete(DeleteBehavior.NoAction);
             });
             b.Entity<PostFollow>(e =>
             {

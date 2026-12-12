@@ -303,3 +303,9 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 .ar-two.solo > div:first-child { display: none; }
 .ar-two.solo .ar-rosters { grid-template-columns: 1fr 1fr; }
 @media (max-width: 560px) { .ar-two.solo .ar-rosters { grid-template-columns: 1fr; } }
+
+/* Faz 10d: takım sayfasında turnuva geçmişi */
+.ar-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ar-history li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--es-border, rgba(255,255,255,.08)); }
+.ar-history li:last-child { border-bottom: 0; }
+.ar-history a { color: inherit; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }

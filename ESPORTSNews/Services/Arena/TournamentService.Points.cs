@@ -3,6 +3,7 @@ using ESPORTSNews.Models.Arena;
 using ESPORTSNews.Models.Esports;
 using ESPORTSNews.Models.Pickem;
 using ESPORTSNews.Services.I18n;
+using ESPORTSNews.Services.Pickem;
 using Microsoft.EntityFrameworkCore;
 
 namespace ESPORTSNews.Services.Arena
@@ -24,6 +25,8 @@ namespace ESPORTSNews.Services.Arena
         public int Payout { get; set; }
         /// <summary>Üyenin şu anki sadakat puanı; ücreti karşılamıyorsa yeni tahmin yapamaz.</summary>
         public int Balance { get; set; }
+        /// <summary>Yeni hesap kısıtı mesajı (kayıttan sonraki ilk saatler); null ise kısıt yok.</summary>
+        public string? WaitMessage { get; set; }
         public bool CanAfford => Mine != null || Stake == 0 || Balance >= Stake;
     }
 
@@ -43,6 +46,12 @@ namespace ESPORTSNews.Services.Arena
             m.Entry1?.Players.Any(p => p.UserId == userId) == true || m.Entry2?.Players.Any(p => p.UserId == userId) == true
             || IsCaptainOf(m.Entry1, userId) || IsCaptainOf(m.Entry2, userId);
 
+        private string? NewAccountBlock(User u)
+        {
+            var left = PickemService.NewAccountWait(u, _pickemOptions.NewAccountWaitHours, DateTime.UtcNow);
+            return left == null ? null : PickemService.NewAccountMessage(left.Value, _pickemOptions.NewAccountWaitHours);
+        }
+
         public async Task<ArenaPredictionSummary> PredictionSummaryAsync(ArenaMatch m, int? meId, CancellationToken ct)
         {
             var t = m.Tournament;
@@ -61,9 +70,10 @@ namespace ESPORTSNews.Services.Arena
             if (meId != null)
             {
                 s.Mine = await _db.ArenaPredictions.FirstOrDefaultAsync(p => p.MatchId == m.Id && p.UserId == meId, ct);
-                var me = await _db.Users.Where(u => u.Id == meId).Select(u => new { u.PickemBanned, u.LoyaltyPoints }).FirstOrDefaultAsync(ct);
+                var me = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == meId, ct);
                 s.Balance = me?.LoyaltyPoints ?? 0;
                 s.CanPredict = me != null && !me.PickemBanned && !PlaysIn(m, meId.Value);
+                if (s.CanPredict && me != null) s.WaitMessage = NewAccountBlock(me);
             }
             return s;
         }
@@ -77,6 +87,8 @@ namespace ESPORTSNews.Services.Arena
             if (PlaysIn(m, userId)) return L.T("Oynadığın maça tahmin yapamazsın.");
             var user = await _db.Users.FirstAsync(u => u.Id == userId, ct);
             if (user.PickemBanned) return L.T("Tahmin yapman engellendi.");
+            var wait = NewAccountBlock(user);
+            if (wait != null) return wait;
             if (entryId != m.Entry1Id && entryId != m.Entry2Id) return L.T("Bir takım seç.");
             var p = await _db.ArenaPredictions.FirstOrDefaultAsync(x => x.MatchId == matchId && x.UserId == userId, ct);
             if (p != null)

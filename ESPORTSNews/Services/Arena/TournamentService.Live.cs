@@ -365,6 +365,7 @@ namespace ESPORTSNews.Services.Arena
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
+            var tick = 0;
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
@@ -372,6 +373,9 @@ namespace ESPORTSNews.Services.Arena
                     using var scope = _scopes.CreateScope();
                     var svc = scope.ServiceProvider.GetRequiredService<TournamentService>();
                     await svc.ProcessTimersAsync(stoppingToken);
+                    // Topluluk konuları yaklaşık 20 saniyede bir (Faz 10d).
+                    if (tick++ % 5 == 0)
+                        await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.AutoPostService>().ProcessArenaTournamentThreadsAsync(stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
                 catch (Exception ex) { _logger.LogWarning(ex, "Arena süre denetimi başarısız."); }

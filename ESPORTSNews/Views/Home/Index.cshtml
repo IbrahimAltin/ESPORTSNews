@@ -26,6 +26,24 @@
         <div class="home-stat accent"><span class="value" id="stat-viewers">–</span><span class="label">@T["anlık izleyici"]</span></div>
     </section>
 
+    @if (ViewBag.ArenaTournaments is List<ESPORTSNews.Models.Arena.ArenaTournament> arena && arena.Count > 0)
+    {
+        var counts = (Dictionary<int, int>)ViewBag.ArenaTeamCounts;
+        <section class="es-section home-arena" id="turnuvalar">
+            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+                <h2 class="es-subheading" style="margin:0">🏆 @T["Topluluk turnuvaları"]</h2>
+                <a href="~/Arena/Turnuvalar" class="es-muted">@T["Tüm turnuvalar →"]</a>
+            </div>
+            <div class="ar-tgrid" style="margin-top:12px">
+                @foreach (var t in arena)
+                {
+                    ViewData["TeamCount"] = counts.TryGetValue(t.Id, out var c) ? c : 0;
+                    <partial name="~/Views/Arena/_TournamentCard.cshtml" model="t" view-data="ViewData" />
+                }
+            </div>
+        </section>
+    }
+
     <section class="es-section">
         <h2 class="es-subheading" id="canli"><span class="es-live">●</span> @T["Şu an canlı"]</h2>
         <div class="es-muted" style="text-align:center">@T["Yeni veri gelince kendiliğinden yenilenir ·"] <span id="updated-at"></span> · <a href="~/Canli">@T["Canlı panoyu aç →"]</a></div>

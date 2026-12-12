@@ -17,8 +17,13 @@ namespace ESPORTSNews.Services.Layout
     public record SidebarTournamentItem(int Id, string Name, string GameSlug, string GameName, string? Tier,
         string? ImageUrl, string Query, TournamentStatus Status, int LiveMatches, DateTime? BeginAt);
 
+    /// <summary>Topluluk turnuvası (Arena) kenar çubuğu öğesi; State: 0 kayıt açık, 1 kayıt kapandı, 2 devam ediyor, 3 canlı maç var.</summary>
+    public record SidebarArenaItem(int Id, string Title, string Slug, string GameName, string? GameImage, int State, int Teams, DateTime StartsAt);
+
     public class SidebarModel
     {
+        public List<SidebarArenaItem> Arena { get; init; } = new();
+        public int ArenaTotal { get; init; }
         public List<SidebarLiveMatch> Live { get; init; } = new();
         public int LiveTotal { get; init; }
         public List<SidebarTeamItem> Teams { get; init; } = new();
@@ -162,8 +167,29 @@ namespace ESPORTSNews.Services.Layout
                     t.ImageUrl, t.LeagueName ?? t.Name, t.Status, t.Live, t.BeginAt))
                 .ToList();
 
+            // Topluluk turnuvaları (Faz 10d): yalnızca etkin olanlar; bölüm hiç etkin turnuva yoksa gizlenir.
+            var arenaRows = await _db.ArenaTournaments.AsNoTracking()
+                .Where(t => t.Status == ESPORTSNews.Models.Arena.ArenaTournamentStatus.Registration
+                            || t.Status == ESPORTSNews.Models.Arena.ArenaTournamentStatus.RegistrationClosed
+                            || t.Status == ESPORTSNews.Models.Arena.ArenaTournamentStatus.Running)
+                .Select(t => new
+                {
+                    t.Id, t.Title, t.Slug, t.Status, t.StartsAt, GameName = t.Game.Name, GameImage = t.Game.ImageUrl,
+                    Teams = t.Entries.Count(e => e.Status == ESPORTSNews.Models.Arena.ArenaEntryStatus.Registered),
+                    Live = t.Matches.Any(m => !m.IsBye && (m.Status == ESPORTSNews.Models.Arena.ArenaMatchStatus.Ready
+                                                           || m.Status == ESPORTSNews.Models.Arena.ArenaMatchStatus.Reported))
+                })
+                .ToListAsync(ct);
+            var arena = arenaRows
+                .Select(t => new SidebarArenaItem(t.Id, t.Title, t.Slug, t.GameName, t.GameImage,
+                    t.Status == ESPORTSNews.Models.Arena.ArenaTournamentStatus.Running ? (t.Live ? 3 : 2)
+                    : t.Status == ESPORTSNews.Models.Arena.ArenaTournamentStatus.RegistrationClosed ? 1 : 0, t.Teams, t.StartsAt))
+                .OrderByDescending(t => t.State).ThenBy(t => t.StartsAt).ToList();
+
             return new SidebarModel
             {
+                Arena = arena.Take(TopCount).ToList(),
+                ArenaTotal = arena.Count,
                 Live = live.Take(LiveLimit).ToList(),
                 LiveTotal = live.Count,
                 Teams = teams,

@@ -36,6 +36,10 @@
             {
                 <div class="cm-alert error">@T.Html("Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan <a href=\"{0}\">bize yaz</a>.", Url.Content("~/Contact"))</div>
             }
+            else if (Model.WaitMessage != null)
+            {
+                <div class="cm-alert" role="status">⏳ @Model.WaitMessage</div>
+            }
 
             @if ((message ?? error) != null && !Model.Matches.Any(m => m.Id == focus))
             {
@@ -69,7 +73,7 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="matchId" value="@m.Id" />
                             <input type="hidden" name="game" value="@Model.Game" />
-                            <fieldset class="pk-sides" disabled="@(!Model.SignedIn || Model.Banned)">
+                            <fieldset class="pk-sides" disabled="@(!Model.SignedIn || Model.Banned || Model.WaitMessage != null)">
                                 <legend class="visually-hidden">@T["Kazananı seç"]</legend>
                                 @foreach (var o in sides)
                                 {
@@ -81,7 +85,7 @@
                                     @if (o.Position == sides[0].Position) { <span class="pk-vs">@(m.BestOf != null ? "Bo" + m.BestOf : "VS")</span> }
                                 }
                             </fieldset>
-                            @if (Model.SignedIn && !Model.Banned)
+                            @if (Model.SignedIn && !Model.Banned && Model.WaitMessage == null)
                             {
                                 <div class="pk-actions">
                                     @if (scores.Count > 0)

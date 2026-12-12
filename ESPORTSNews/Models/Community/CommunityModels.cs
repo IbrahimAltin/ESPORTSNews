@@ -79,6 +79,9 @@ namespace ESPORTSNews.Models.Community
         public Tournament? Tournament { get; set; }
         public int? MatchId { get; set; }
         public Match? Match { get; set; }
+        /// <summary>Topluluk turnuvası (Arena) için otomatik açılan konu (Faz 10d).</summary>
+        public int? ArenaTournamentId { get; set; }
+        public ESPORTSNews.Models.Arena.ArenaTournament? ArenaTournament { get; set; }
 
         public bool IsPinned { get; set; }
         /// <summary>Kilitli konuya yeni yorum yazılamaz.</summary>

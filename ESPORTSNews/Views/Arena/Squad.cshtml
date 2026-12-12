@@ -220,8 +220,25 @@
                 </div>
             }
             <div class="ar-card">
-                <h2>@T["Turnuvalar"]</h2>
-                <p class="es-muted" style="margin:0">@T["Topluluk turnuvaları yakında Arena'da. Takımın hazır olduğunda kayıt tek tıkla yapılacak."]</p>
+                <h2>@T["Turnuvalar"] @if (Model.Titles > 0) { <span class="ar-tstatus done">🏆 × @Model.Titles</span> }</h2>
+                @if (Model.Entries.Count == 0)
+                {
+                    <p class="es-muted" style="margin:0">@T["Bu takım henüz bir turnuvaya katılmadı."] <a href="~/Arena/Turnuvalar">@T["Turnuvalara göz at →"]</a></p>
+                }
+                else
+                {
+                    <ul class="ar-history">
+                        @foreach (var e in Model.Entries)
+                        {
+                            var tt = e.Tournament;
+                            var champ = tt.ChampionEntryId == e.Id && tt.Status == ArenaTournamentStatus.Finished;
+                            <li>
+                                <a href="~/Arena/Turnuva/@tt.Id">@tt.Title</a>
+                                <span class="es-muted small">@(champ ? "🏆 " + T["Şampiyon"] : tt.Status == ArenaTournamentStatus.Finished ? T["Tamamlandı"] : tt.Status == ArenaTournamentStatus.Running ? T["Devam ediyor"] : tt.Status == ArenaTournamentStatus.Cancelled ? T["İptal edildi"] : T["Kayıtlı"])</span>
+                            </li>
+                        }
+                    </ul>
+                }
             </div>
         </aside>
     </div>

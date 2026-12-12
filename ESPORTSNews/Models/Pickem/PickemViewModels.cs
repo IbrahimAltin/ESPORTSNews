@@ -11,6 +11,8 @@ namespace ESPORTSNews.Models.Pickem
         public string? Game { get; set; }
         public bool SignedIn { get; set; }
         public bool Banned { get; set; }
+        /// <summary>Yeni hesap kısıtı (kayıttan sonraki ilk saatler) mesajı.</summary>
+        public string? WaitMessage { get; set; }
         public User? Me { get; set; }
         public PickemLevel? Level { get; set; }
         public int? WeekRank { get; set; }

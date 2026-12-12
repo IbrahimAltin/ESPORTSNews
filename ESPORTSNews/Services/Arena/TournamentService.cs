@@ -6,6 +6,8 @@ using ESPORTSNews.Models.Esports;
 using ESPORTSNews.Services.Esports;
 using ESPORTSNews.Services.I18n;
 using ESPORTSNews.Services.Live;
+using ESPORTSNews.Services.Pickem;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 
 namespace ESPORTSNews.Services.Arena
@@ -57,8 +59,11 @@ namespace ESPORTSNews.Services.Arena
         private readonly ArenaUploads _uploads;
         private readonly ILogger<TournamentService> _logger;
 
-        public TournamentService(AppDbContext db, LiveNotifier notifier, ArenaUploads uploads, ILogger<TournamentService> logger)
+        private readonly PickemOptions _pickemOptions;
+
+        public TournamentService(AppDbContext db, LiveNotifier notifier, ArenaUploads uploads, IOptions<PickemOptions> pickemOptions, ILogger<TournamentService> logger)
         {
+            _pickemOptions = pickemOptions.Value;
             _db = db;
             _notifier = notifier;
             _uploads = uploads;

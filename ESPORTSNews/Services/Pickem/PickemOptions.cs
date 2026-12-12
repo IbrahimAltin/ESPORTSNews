@@ -19,6 +19,9 @@ namespace ESPORTSNews.Services.Pickem
         public int CommentPoints { get; set; } = 2;
         public int CommentDailyCap { get; set; } = 10;
 
+        /// <summary>Yeni hesaplar kayıttan sonra bu kadar saat tahmin yapamaz (çoklu hesapla torpili önlemek için). 0 = kısıt yok.</summary>
+        public int NewAccountWaitHours { get; set; } = 5;
+
         /// <summary>Tahmin listesinde gösterilecek en uzak maç (gün).</summary>
         public int OpenDaysAhead { get; set; } = 7;
     }

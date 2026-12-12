@@ -207,6 +207,12 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   yetmeyen tahmin yapamaz; seçimi maç başlayana kadar ücretsiz değiştirebilir. Hükmen biten maçta ve iptal edilen
   turnuvada ücret iade edilir. Para yatırma, puan satın alma ya da puanı paraya çevirme yoktur. Puanlar Tahmin Ligi'nin
   defterine yazılır, liderlik tablosu ve seviyeler ortaktır. Yönetici bir sonucu değiştirirse puanlar yeniden hesaplanır.
+  Yeni hesaplar kayıttan sonraki ilk 5 saat tahmin yapamaz (Arena ve Tahmin Ligi), böylece çoklu hesapla torpil önlenir.
+
+- Turnuva rozetleri, konuları ve vitrini (Faz 10d). Tahminlerim sayfasında Arena rozetleri (ilk maç, ilk galibiyet,
+  10 galibiyet, şampiyonluk, 3 şampiyonluk, 10 doğru tahmin); takım sayfasında turnuva geçmişi ve kupalar. Her turnuva
+  yayımlanınca oyunun topluluğunda otomatik konu açılır; başlangıç, şampiyon ya da iptal konuya eklenir. Kayıtta ya da
+  devam eden turnuva varken ana sayfada "Topluluk turnuvaları" bölümü ve kenar çubuğunda "Arena turnuvaları" görünür.
 
 ## Teknolojiler
 
@@ -621,6 +627,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `Pickem:CommentPoints` / `Pickem:CommentDailyCap` | `2` / `10` | Topluluk yorumu puanı ve 24 saatlik üst sınır |
 | `Pickem:OpenDaysAhead` | `7` | Tahmine açık maçların en uzak tarihi (gün) |
 | `AutoPosts:MatchThreads` / `AutoPosts:MinTier` / `AutoPosts:HoursBefore` | `true` / `b` / `3` | Otomatik maç konuları, en düşük turnuva seviyesi, kaç saat önce açılacağı |
+| `AutoPosts:ArenaTournamentThreads` | `true` | Yayımlanan her Arena turnuvası için otomatik topluluk konusu |
+| `Pickem:NewAccountWaitHours` | `5` | Yeni hesapların tahmin yapabilmesi için kayıttan sonra geçmesi gereken saat (0 = kısıt yok) |
 | `AutoPosts:WeeklyReportLanguages` | `["tr"]` | Her pazartesi "Genel" topluluğunda paylaşılan rapor dilleri |
 | `WebPush:PublicKey` / `WebPush:PrivateKey` / `WebPush:Subject` | boş | VAPID anahtarları. Boşsa `App_Data/vapid.json` otomatik üretilir (gitignore'da); canlıda ayarlayın, değişirse abonelikler geçersiz olur. Subject: `mailto:` adresi |
 | `LiveStreams:DailyStatRetentionDays` | `180` | Yayıncı raporu için günlük yayın özetlerinin saklanma süresi |
@@ -910,8 +918,8 @@ repoya dahil edilmez (`.gitignore`).
 | 10a | Arena (v0.9'a dahil): site takımları, davetler, oyun hesapları, takım bul panosu | ✅ Tamamlandı |
 | 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
-| 10d | Turnuva puanları (puanlı/puansız, galibiyet ve şampiyonluk puanı) ve seyirci tahminleri | ✅ Tamamlandı (ilk bölüm) |
-| 10d-e | Rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu, çift eleme / gruplar, Discord | Sırada |
+| 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
+| 10e | Çift eleme / gruplar, oyuna özel sistemler, Discord | Sırada |
 | 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

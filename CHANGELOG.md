@@ -84,6 +84,19 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   önce hukuki görüş alınacak.
 - Migration `ArenaPredictionStakes`. 14 yeni metin 11 dile çevrildi (1153/1153).
 
+**Yeni hesap kısıtı, rozetler, turnuva konuları, ana sayfa ve kenar çubuğu (Faz 10d)**
+- Yeni hesaplar kayıttan sonraki ilk 5 saat tahmin yapamaz (Arena tahminleri ve Tahmin Ligi); kalan süre gösterilir.
+  Çoklu hesapla torpili önlemek için. Süre `Pickem:NewAccountWaitHours` ile değiştirilebilir (0 = kısıt yok).
+- Arena rozetleri Tahminlerim sayfasında: Arenaya çıktı, İlk galibiyet, Arena savaşçısı (10 galibiyet), Şampiyon,
+  Hanedan (3 şampiyonluk), Arena kahini (10 doğru tahmin). Puanlı ya da puansız fark etmez, sonuçlardan hesaplanır.
+- Takım sayfasında turnuva geçmişi ve kupa sayısı (eski "yakında" yazısının yerine).
+- Turnuva yayımlanınca oyunun topluluğunda sistem hesabıyla konu açılır (oyun, başlangıç, biçim, ödül, puan ve tahmin
+  ayarları, kayıt bağlantısı). Turnuva başlayınca, bitince (şampiyon) ya da iptal edilince konuya bir kez not eklenir.
+  Turnuva sayfasında konuya bağlantı. `AutoPosts:ArenaTournamentThreads` ile kapatılabilir.
+- Ana sayfada "Topluluk turnuvaları" bölümü ve kenar çubuğunda "Arena turnuvaları": yalnızca kayıtta ya da devam eden
+  turnuva varken görünür (canlı maçı olan önce).
+- Migration `ArenaTournamentPosts` (`Posts.ArenaTournamentId`). 17 yeni metin 11 dile çevrildi (1169/1169).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

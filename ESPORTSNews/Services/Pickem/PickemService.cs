@@ -1,5 +1,6 @@
 using ESPORTSNews.Data;
 using ESPORTSNews.Models;
+using ESPORTSNews.Models.Arena;
 using ESPORTSNews.Models.Esports;
 using ESPORTSNews.Models.Pickem;
 using ESPORTSNews.Services.Live;
@@ -29,6 +30,8 @@ namespace ESPORTSNews.Services.Pickem
         public double Accuracy => Correct + Wrong == 0 ? 0 : (double)Correct / (Correct + Wrong);
         public int? WeekRank { get; set; }
         public List<PickemBadge> Badges { get; set; } = new();
+        public int ArenaWins { get; set; }
+        public int ArenaTitles { get; set; }
         public List<Prediction> Recent { get; set; } = new();
         public List<PointTransaction> Transactions { get; set; } = new();
     }
@@ -95,6 +98,8 @@ namespace ESPORTSNews.Services.Pickem
             var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
             if (user == null) return L.T("Giriş yapmalısın.");
             if (user.PickemBanned) return L.T("Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan İletişim sayfasından yaz.");
+            var wait = NewAccountBlock(user);
+            if (wait != null) return wait;
 
             var match = await _db.Matches.Include(m => m.Opponents).FirstOrDefaultAsync(m => m.Id == matchId, ct);
             if (match == null) return L.T("Maç bulunamadı.");
@@ -392,7 +397,53 @@ namespace ESPORTSNews.Services.Pickem
                 new("💬", L.T("Topluluğun sesi"), L.T("Topluluğa 20 yorumla katkı."), profile.RewardedComments >= 20),
                 new("👑", L.T("Efsane"), L.T("3000 sadakat puanı."), user.LoyaltyPoints >= 3000)
             };
+
+            // Arena (topluluk turnuvaları) rozetleri: puanlı ya da puansız fark etmez, sonuçlardan hesaplanır.
+            var myEntries = _db.ArenaEntryPlayers.Where(p => p.UserId == userId).Select(p => p.EntryId);
+            var played = await _db.ArenaMatches.CountAsync(m => m.Status == ArenaMatchStatus.Completed && !m.IsBye
+                && ((m.Entry1Id != null && myEntries.Contains(m.Entry1Id.Value)) || (m.Entry2Id != null && myEntries.Contains(m.Entry2Id.Value))), ct);
+            var wins = await _db.ArenaMatches.CountAsync(m => m.Status == ArenaMatchStatus.Completed && !m.IsBye
+                && m.WinnerEntryId != null && myEntries.Contains(m.WinnerEntryId.Value), ct);
+            var titles = await _db.ArenaTournaments.CountAsync(t => t.Status == ArenaTournamentStatus.Finished
+                && t.ChampionEntryId != null && myEntries.Contains(t.ChampionEntryId.Value), ct);
+            var arenaCorrect = await _db.ArenaPredictions.CountAsync(p => p.UserId == userId && p.IsCorrect == true, ct);
+            profile.ArenaWins = wins;
+            profile.ArenaTitles = titles;
+            profile.Badges.AddRange(new[]
+            {
+                new PickemBadge("🎮", L.T("Arenaya çıktı"), L.T("Bir topluluk turnuvasında maç oynadın."), played >= 1),
+                new PickemBadge("⚔", L.T("İlk galibiyet"), L.T("Topluluk turnuvasında ilk maçını kazandın."), wins >= 1),
+                new PickemBadge("🛡", L.T("Arena savaşçısı"), L.T("Topluluk turnuvalarında 10 maç kazandın."), wins >= 10),
+                new PickemBadge("🏆", L.T("Şampiyon"), L.T("Bir topluluk turnuvasını kazandın."), titles >= 1),
+                new PickemBadge("💎", L.T("Hanedan"), L.T("3 topluluk turnuvası kazandın."), titles >= 3),
+                new PickemBadge("🔭", L.T("Arena kahini"), L.T("Topluluk turnuvalarında 10 doğru tahmin."), arenaCorrect >= 10)
+            });
             return profile;
+        }
+
+        /// <summary>Hesap henüz yeniyse tahmin açılana kadar kalan süre; değilse null.</summary>
+        public static TimeSpan? NewAccountWait(User user, int hours, DateTime nowUtc)
+        {
+            if (hours <= 0) return null;
+            var until = user.EnrollmentDate.AddHours(hours);
+            return until > nowUtc ? until - nowUtc : null;
+        }
+
+        /// <summary>Yeni hesap kısıtı mesajı (kullanıcının dilinde).</summary>
+        public static string NewAccountMessage(TimeSpan left, int hours)
+        {
+            var h = (int)left.TotalHours;
+            var m = (int)Math.Ceiling(left.TotalMinutes - h * 60);
+            if (m >= 60) { h++; m = 0; }
+            var dur = h > 0 ? L.T("{0} sa {1} dk", h, m) : L.T("{0} dk", Math.Max(1, m));
+            return L.T("Yeni hesaplar kayıttan sonraki ilk {0} saat tahmin yapamaz. Kalan süre: {1}.", hours, dur);
+        }
+
+        /// <summary>Kullanıcı için yeni hesap kısıtı mesajı ya da null.</summary>
+        public string? NewAccountBlock(User user)
+        {
+            var left = NewAccountWait(user, _options.NewAccountWaitHours, DateTime.UtcNow);
+            return left == null ? null : NewAccountMessage(left.Value, _options.NewAccountWaitHours);
         }
 
         public static string ReasonName(PointReason r) => r switch

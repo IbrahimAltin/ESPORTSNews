@@ -107,6 +107,7 @@ namespace ESPORTSNews.Controllers
                 BestOf = g.First().BestOf,
                 Matches = g.OrderBy(m => m.Position).ToList()
             }).ToList();
+            vm.Thread = await _db.Posts.AsNoTracking().Where(p => p.ArenaTournamentId == t.Id && !p.IsHidden).OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
             vm.Champion = t.ChampionEntryId != null && vm.EntriesById.TryGetValue(t.ChampionEntryId.Value, out var c) ? c : null;
             if (user != null)
             {

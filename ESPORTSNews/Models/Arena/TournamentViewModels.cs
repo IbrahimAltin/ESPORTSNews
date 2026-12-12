@@ -26,6 +26,8 @@ namespace ESPORTSNews.Models.Arena
     public class ArenaTournamentViewModel
     {
         public ArenaTournament Tournament { get; set; } = null!;
+        /// <summary>Turnuva için otomatik açılan topluluk konusu (varsa).</summary>
+        public ESPORTSNews.Models.Community.Post? Thread { get; set; }
         public int? MeId { get; set; }
         public bool IsStaff { get; set; }
         public bool RegistrationOpen { get; set; }

@@ -48,6 +48,9 @@ namespace ESPORTSNews.Models.Arena
         public List<SquadInvite> PendingRequests { get; set; } = new();
         /// <summary>Kaptan e-postayla davet ettiyse paylaşabileceği bağlantı (bir kez gösterilir).</summary>
         public string? InviteLink { get; set; }
+        /// <summary>Takımın katıldığı topluluk turnuvaları (en yeni önce) ve kazandıkları.</summary>
+        public List<ArenaEntry> Entries { get; set; } = new();
+        public int Titles => Entries.Count(e => e.Tournament.ChampionEntryId == e.Id && e.Tournament.Status == ArenaTournamentStatus.Finished);
     }
 
     public class GameAccountsViewModel

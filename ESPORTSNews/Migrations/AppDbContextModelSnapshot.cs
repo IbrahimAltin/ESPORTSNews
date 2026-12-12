@@ -1028,6 +1028,9 @@ namespace ESPORTSNews.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ArenaTournamentId")
+                        .HasColumnType("int");
+
                     b.Property<int>("AuthorId")
                         .HasColumnType("int");
 
@@ -1078,6 +1081,8 @@ namespace ESPORTSNews.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ArenaTournamentId");
 
                     b.HasIndex("AuthorId");
 
@@ -2544,6 +2549,11 @@ namespace ESPORTSNews.Migrations
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Post", b =>
                 {
+                    b.HasOne("ESPORTSNews.Models.Arena.ArenaTournament", "ArenaTournament")
+                        .WithMany()
+                        .HasForeignKey("ArenaTournamentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("ESPORTSNews.Models.User", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
@@ -2570,6 +2580,8 @@ namespace ESPORTSNews.Migrations
                         .WithMany()
                         .HasForeignKey("TournamentId")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ArenaTournament");
 
                     b.Navigation("Author");
 

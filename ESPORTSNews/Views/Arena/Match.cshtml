@@ -108,7 +108,11 @@
                 <h2>🔮 @T["Kim kazanır?"]</h2>
                 <span class="es-muted small">@(pr.Open ? (pr.Stake > 0 ? T["Ücret {0} puan · tutarsa {1} puan", pr.Stake, pr.Payout] : T["Puansız tahmin"]) : T["Tahminler kapandı"])</span>
             </div>
-            @if (pr.Open && pr.CanPredict && !pr.CanAfford)
+            @if (pr.Open && pr.WaitMessage != null && pr.Mine == null)
+            {
+                <p class="es-muted">⏳ @pr.WaitMessage</p>
+            }
+            else if (pr.Open && pr.CanPredict && !pr.CanAfford)
             {
                 <p class="es-muted">@T["Bu tahmin için en az {0} sadakat puanın olmalı (şu an {1}).", pr.Stake, pr.Balance]</p>
                 <p class="es-muted small"><a href="~/Tahmin">@T["Tahmin Ligi'nde ve toplulukta puan kazanabilirsin."]</a></p>

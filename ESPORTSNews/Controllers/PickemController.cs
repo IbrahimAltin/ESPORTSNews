@@ -46,6 +46,7 @@ namespace ESPORTSNews.Controllers
                     .Where(p => p.UserId == user.Id && ids.Contains(p.MatchId)).ToDictionaryAsync(p => p.MatchId, ct);
                 vm.Me = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == user.Id, ct);
                 vm.Banned = vm.Me?.PickemBanned == true;
+                if (vm.Me != null && !vm.Banned) vm.WaitMessage = _pickem.NewAccountBlock(vm.Me);
                 vm.Level = PickemService.LevelFor(vm.Me?.LoyaltyPoints ?? 0);
             }
             var week = await _pickem.LeaderboardAsync(LeaderboardPeriod.Week, 500, ct);

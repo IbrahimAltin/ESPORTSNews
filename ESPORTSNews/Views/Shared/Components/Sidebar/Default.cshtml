@@ -143,4 +143,40 @@
         </ul>
         <a class="sb-all" href="~/Tournament">@T["Tümünü göster"]</a>
     </section>
+
+    @if (Model.Arena.Count > 0)
+    {
+        <section class="sb-sec" aria-label="@T["Topluluk turnuvaları"]">
+            <a class="sb-head" href="~/Arena/Turnuvalar" title="@T["Topluluk turnuvaları"]">
+                <span class="sb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l4 4-3 3-4-4V3h3zM18 3h3v3l-4 4-3-3 4-4zM9 12l-5 5 3 3 5-5M15 12l5 5-3 3-5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                <span class="sb-label">@T["Arena turnuvaları"]</span>
+            </a>
+            <ul class="sb-list">
+                @foreach (var a in Model.Arena)
+                {
+                    var state = a.State switch { 3 => T["Canlı"], 2 => T["Devam ediyor"], 1 => T["Kayıt kapandı"], _ => T["Kayıt açık"] };
+                    <li>
+                        <a class="sb-item" href="~/Arena/Turnuva/@a.Id/@a.Slug" title="@a.Title · @a.GameName · @state">
+                            <span class="sb-thumb sb-thumb-sq">
+                                @if (!string.IsNullOrEmpty(a.GameImage))
+                                {
+                                    <img src="@Url.Content(a.GameImage)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                                }
+                                else
+                                {
+                                    <span class="sb-initials">@Initials(a.Title)</span>
+                                }
+                                @if (a.State == 3) { <span class="sb-dot"></span> }
+                            </span>
+                            <span class="sb-text">
+                                <b>@a.Title</b>
+                                <small>@a.GameName · @state · @T["{0} takım", a.Teams]</small>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+            <a class="sb-all" href="~/Arena/Turnuvalar">@T["Tümünü göster"]@(Model.ArenaTotal > Model.Arena.Count ? $" ({Model.ArenaTotal})" : "")</a>
+        </section>
+    }
 </div>

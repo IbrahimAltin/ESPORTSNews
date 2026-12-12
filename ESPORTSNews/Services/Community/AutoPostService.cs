@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using ESPORTSNews.Data;
 using ESPORTSNews.Models;
+using ESPORTSNews.Models.Arena;
 using ESPORTSNews.Models.Community;
 using ESPORTSNews.Models.Esports;
 using ESPORTSNews.Services.Reports;
@@ -29,6 +30,9 @@ namespace ESPORTSNews.Services.Community
 
         /// <summary>Otomatik konuların yazarı olarak görünen sistem hesabı.</summary>
         public string SystemUsername { get; set; } = "ESPORTSNews";
+
+        /// <summary>Her topluluk turnuvası (Arena) yayımlanınca otomatik konu açılsın mı?</summary>
+        public bool ArenaTournamentThreads { get; set; } = true;
     }
 
     /// <summary>
@@ -162,6 +166,83 @@ namespace ESPORTSNews.Services.Community
             if (finished.Count > 0) await _db.SaveChangesAsync(ct);
             if (created + finished.Count > 0)
                 _logger.LogInformation("Maç konuları: {Created} yeni konu, {Finished} sonuç eklendi.", created, finished.Count);
+            return created;
+        }
+
+        private const string ArenaStarted = "**Turnuva başladı.**";
+        private const string ArenaChampion = "**Şampiyon:**";
+        private const string ArenaCancelled = "**Turnuva iptal edildi.**";
+
+        /// <summary>
+        /// Topluluk turnuvaları (Faz 10d): yayımlanan (taslak olmayan) her turnuva için oyunun topluluğunda bir konu açar;
+        /// turnuva başlayınca, bitince (şampiyon) ya da iptal edilince konuya bir kez not ekler.
+        /// </summary>
+        public async Task<int> ProcessArenaTournamentThreadsAsync(CancellationToken ct)
+        {
+            if (!_options.ArenaTournamentThreads) return 0;
+            var now = DateTime.UtcNow;
+            var fresh = await _db.ArenaTournaments.Include(t => t.Game)
+                .Where(t => t.Status != ArenaTournamentStatus.Draft && !_db.Posts.Any(p => p.ArenaTournamentId == t.Id))
+                .OrderBy(t => t.Id).Take(20).ToListAsync(ct);
+            var created = 0;
+            if (fresh.Count > 0)
+            {
+                var system = await SystemUserAsync(ct);
+                var communities = await _db.Communities.AsNoTracking().ToListAsync(ct);
+                foreach (var t in fresh)
+                {
+                    var community = communities.FirstOrDefault(c => c.GameId == t.GameId) ?? communities.FirstOrDefault(c => c.Slug == "genel");
+                    if (community == null) continue;
+                    var link = $"/Arena/Turnuva/{t.Id}";
+                    var lines = new List<string>
+                    {
+                        $"- Oyun: **{t.Game.Name}** · {(t.Kind == ArenaTournamentKind.InviteOnly ? "davetli turnuva" : "herkese açık")}",
+                        $"- Başlangıç: {Local(t.StartsAt)}" + (t.RegistrationClosesAt != null ? $" · kayıtlar {Local(t.RegistrationClosesAt)} tarihinde kapanır" : ""),
+                        $"- Biçim: tek eleme, en fazla {t.MaxTeams} takım, {t.TeamSize} kişilik kadro · maçlar Bo{t.BestOf}, yarı final Bo{t.SemiFinalBestOf}, final Bo{t.FinalBestOf}"
+                    };
+                    if (t.HasPrize && !string.IsNullOrWhiteSpace(t.PrizeText)) lines.Add($"- Ödül: {t.PrizeText!.Trim()}");
+                    if (t.PointsEnabled) lines.Add($"- Sadakat puanı: galibiyet başına {t.PointsPerWin}, şampiyona {t.ChampionPoints}");
+                    if (t.PredictionsEnabled) lines.Add(t.PointsEnabled && t.PredictionPoints > 0
+                        ? $"- Seyirci tahminleri açık: tahmin ücreti {t.PredictionPoints} puan, tutarsa {t.PredictionPoints * t.PredictionMultiplier} puan"
+                        : "- Seyirci tahminleri açık (puansız)");
+                    var body = $"**{t.Title}** turnuvası Arena'da açıldı.\n\n" + string.Join("\n", lines) +
+                               $"\n\nAyrıntılar, ağaç ve canlı maçlar: [Turnuva sayfası]({link})" +
+                               (t.Kind == ArenaTournamentKind.Open && t.Status == ArenaTournamentStatus.Registration ? $"\nTakımınla katıl: [Kayıt ol]({link}/Kayit)" : "") +
+                               "\n\nTurnuva hakkındaki yorumlarını, takım arayışını ve tahminlerini buraya yazabilirsin. Lütfen saygılı ol.";
+                    var title = $"Turnuva: {t.Title} ({t.Game.Name})";
+                    _db.Posts.Add(new Post
+                    {
+                        CommunityId = community.Id, AuthorId = system.Id, ArenaTournamentId = t.Id,
+                        Title = title.Length > 200 ? title[..200] : title, Body = body, CreatedAt = now, LastActivityAt = now
+                    });
+                    created++;
+                }
+                await _db.SaveChangesAsync(ct);
+            }
+
+            // Durum değişikliklerini konuya bir kez ekle.
+            var posts = await _db.Posts.Include(p => p.ArenaTournament!)
+                .Where(p => p.ArenaTournamentId != null && !p.Body.Contains(ArenaCancelled) && !p.Body.Contains(ArenaChampion)
+                            && (p.ArenaTournament!.Status == ArenaTournamentStatus.Cancelled || p.ArenaTournament.Status == ArenaTournamentStatus.Finished
+                                || (p.ArenaTournament.Status == ArenaTournamentStatus.Running && !p.Body.Contains(ArenaStarted))))
+                .Take(50).ToListAsync(ct);
+            foreach (var p in posts)
+            {
+                var t = p.ArenaTournament!;
+                if (t.Status == ArenaTournamentStatus.Cancelled) p.Body += $"\n\n---\n{ArenaCancelled}";
+                else if (t.Status == ArenaTournamentStatus.Finished)
+                {
+                    var champ = t.ChampionEntryId == null ? null
+                        : await _db.ArenaEntries.Where(e => e.Id == t.ChampionEntryId).Select(e => e.Name).FirstOrDefaultAsync(ct);
+                    p.Body += champ != null ? $"\n\n---\n{ArenaChampion} **{champ}** 🏆 Tebrikler!" : $"\n\n---\n{ArenaChampion} belirlenmedi.";
+                }
+                else p.Body += $"\n\n---\n{ArenaStarted} Maçları canlı izle: [Turnuva sayfası](/Arena/Turnuva/{t.Id})";
+                p.UpdatedAt = now;
+                p.LastActivityAt = now;
+            }
+            if (posts.Count > 0) await _db.SaveChangesAsync(ct);
+            if (created + posts.Count > 0)
+                _logger.LogInformation("Turnuva konuları: {Created} yeni konu, {Updated} güncelleme.", created, posts.Count);
             return created;
         }
 

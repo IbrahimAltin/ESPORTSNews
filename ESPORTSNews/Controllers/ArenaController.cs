@@ -169,6 +169,10 @@ namespace ESPORTSNews.Controllers
                 vm.PendingRequests = pending.Where(i => i.Kind == InviteKind.JoinRequest).ToList();
             }
             if (user != null) vm.MyInGameName = await _squads.InGameNameAsync(user.Id, squad.GameId, ct);
+            vm.Entries = await _db.ArenaEntries.AsNoTracking().Include(e => e.Tournament)
+                .Where(e => e.SquadId == id && e.Tournament.Status != ArenaTournamentStatus.Draft
+                    && (e.Status == ArenaEntryStatus.Registered || e.Tournament.Status >= ArenaTournamentStatus.Running))
+                .OrderByDescending(e => e.Tournament.StartsAt).Take(20).ToListAsync(ct);
             return View(vm);
         }
 
