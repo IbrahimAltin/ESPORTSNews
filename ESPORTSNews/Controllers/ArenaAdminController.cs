@@ -21,6 +21,8 @@ namespace ESPORTSNews.Controllers
         public List<Models.Esports.Game> Games { get; set; } = new();
         public string? Error { get; set; }
         public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
+        /// <summary>Battle royale oyunları (sonuçlarıyla).</summary>
+        public List<ArenaBrGame> BrGames { get; set; } = new();
     }
 
     /// <summary>Yönetim: topluluk turnuvaları (Faz 10b). Admin ve üstü. Yönetim paneli Türkçedir.</summary>
@@ -115,7 +117,8 @@ namespace ESPORTSNews.Controllers
                 Tournament = t,
                 Games = await GamesAsync(ct),
                 Shape = TournamentService.Shape(t, t.Matches),
-                Form = FormOf(t)
+                Form = FormOf(t),
+                BrGames = await _db.ArenaBrGames.AsNoTracking().Include(g => g.Results).Where(g => g.TournamentId == t.Id).OrderBy(g => g.No).ToListAsync(ct)
             });
         }
 
@@ -130,6 +133,7 @@ namespace ESPORTSNews.Controllers
             Format = t.Format, GrandFinalReset = t.GrandFinalReset,
             GroupCount = t.GroupCount, AdvancePerGroup = t.AdvancePerGroup, PlayoffFormat = t.PlayoffFormat,
             ScoreMode = t.ScoreMode, TwoLegs = t.TwoLegs, SideChoice = t.SideChoice, FearlessDraft = t.FearlessDraft,
+            BrGames = t.BrGames, KillPoints = t.KillPoints, PlacementPoints = t.PlacementPoints, BrMap = t.BrMap,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };
@@ -188,6 +192,48 @@ namespace ESPORTSNews.Controllers
             var err = await _tournaments.DisqualifyAsync(entryId, user!.Id, ct);
             if (err == null) await _tournaments.NotifyChangedAsync(id, null, ct);
             return Back(id, err, "Takım diskalifiye edildi.", "#takimlar");
+        }
+
+        // ---------- Battle royale (Faz 10e-3c) ----------
+
+        [HttpPost("{id:int}/Oyun/{gameId:int}/Lobi")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BrLobby(int id, int gameId, string? lobby, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.BrSetLobbyAsync(gameId, lobby, ct);
+            return Back(id, err, "Lobi bilgisi kaydedildi.", $"#oyun-{gameId}");
+        }
+
+        [HttpPost("{id:int}/Oyun/{gameId:int}/Onay")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BrReview(int id, int gameId, int resultId, bool approve, int? placement, int? kills, string? note, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.BrReviewAsync(resultId, approve, placement, kills, note, ct);
+            return Back(id, err, approve ? "Sonuç onaylandı." : "Sonuç reddedildi; kaptana bildirim gitti.", $"#oyun-{gameId}");
+        }
+
+        [HttpPost("{id:int}/Oyun/{gameId:int}/Ekle")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BrAdd(int id, int gameId, int entryId, int placement, int kills, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.BrAdminAddAsync(gameId, entryId, placement, kills, ct);
+            return Back(id, err, "Sonuç eklendi.", $"#oyun-{gameId}");
+        }
+
+        [HttpPost("{id:int}/Oyun/{gameId:int}/Kapat")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BrClose(int id, int gameId, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            var err = await _tournaments.BrCloseGameAsync(gameId, ct);
+            return Back(id, err, "Oyun kapatıldı.", "#oyunlar");
         }
 
         [HttpPost("{id:int}/Karar")]

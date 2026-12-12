@@ -20,7 +20,7 @@
                             <td>@t.Game.Name</td>
                             <td>@TournamentService.StatusName(t.Status)</td>
                             <td>@TournamentService.WhenShort(t.StartsAt)</td>
-                            <td>@(Model.TeamCounts.TryGetValue(t.Id, out var c) ? c : 0)/@t.MaxTeams</td>
+                            <td>@(Model.TeamCounts.TryGetValue(t.Id, out var c) ? c : 0)/@TournamentService.Cap(t)</td>
                             <td>@(t.Kind == ArenaTournamentKind.InviteOnly ? "Davetli" : "Açık") · @(t.HasPrize ? "Ödüllü" : "Ödülsüz")</td>
                             <td>@if (Model.Disputes.TryGetValue(t.Id, out var d)) { <span class="cm-flag warn">@d</span> }</td>
                         </tr>

@@ -359,3 +359,16 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 .ar-side-btn.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
 .ar-side-btn.red { background: #dc2626; border-color: #dc2626; color: #fff; }
 .ar-rule { margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(249, 115, 22, .45); background: rgba(249, 115, 22, .1); color: var(--es-text); font-size: 14px; }
+
+/* Faz 10e-3c: battle royale */
+.ar-brgames { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.ar-brgame { margin: 0; }
+.ar-brresults { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.ar-brresults li { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.03); font-size: 14px; }
+.ar-brresults li .n { width: 28px; color: var(--es-text-2); font-variant-numeric: tabular-nums; }
+.ar-brresults li b { margin-left: auto; color: var(--es-green-2); font-variant-numeric: tabular-nums; }
+.ar-brresults li.mine { outline: 1px solid var(--es-green); }
+.ar-brform { margin-top: 10px; }
+.ar-brtable td:last-child, .ar-brtable th:last-child { text-align: right; }
+.ar-brres { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--es-border); }
+.ar-brres.rejected { opacity: .65; }

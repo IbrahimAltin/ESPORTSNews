@@ -18,7 +18,7 @@
                 {
                     var r = SquadService.RuleFor(g.Slug);
                     TournamentService.DefaultMapPools.TryGetValue(g.Slug, out var defPool);
-                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" data-pool="@(defPool == null ? "" : string.Join("|", defPool))" data-goals="@(g.Slug == "ea-sports-fc" ? "1" : "0")" data-lol="@(g.Slug == "lol" ? "1" : "0")" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                    <option value="@g.Id" data-size="@r.Starters" data-subs="@Math.Min(r.Substitutes, 5)" data-pool="@(defPool == null ? "" : string.Join("|", defPool))" data-goals="@(g.Slug == "ea-sports-fc" ? "1" : "0")" data-lol="@(g.Slug == "lol" ? "1" : "0")" data-br="@(g.Slug == "pubg-mobile" ? "1" : "0")" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
                 }
             </select>
             @if (started) { <input type="hidden" name="GameId" value="@f.GameId" /> }
@@ -35,7 +35,7 @@
         <label>Kayıt kapanışı (TSİ, isteğe bağlı) <input type="datetime-local" name="RegistrationClosesAtLocal" class="form-control" value="@Dt(f.RegistrationClosesAtLocal)" /></label>
     </div>
     <div class="ar-row">
-        <label>Takım sınırı (2-64) <input type="number" name="MaxTeams" min="2" max="64" class="form-control" value="@f.MaxTeams" readonly="@(started ? "readonly" : null)" /></label>
+        <label>Takım sınırı (2-64; battle royale'de 0 = sınırsız, en fazla 100) <input type="number" name="MaxTeams" min="0" max="100" class="form-control" value="@f.MaxTeams" readonly="@(started ? "readonly" : null)" /></label>
         <label>Sunucu / bölge <input name="Region" class="form-control" maxlength="40" value="@f.Region" placeholder="ör. Avrupa (İstanbul)" /></label>
     </div>
     <div class="ar-row">
@@ -48,6 +48,7 @@
                 <option value="0" selected="@(f.Format == ArenaFormat.SingleElimination ? "selected" : null)">Tek eleme (kaybeden elenir)</option>
                 <option value="1" selected="@(f.Format == ArenaFormat.DoubleElimination ? "selected" : null)">Çift eleme (iki kez kaybeden elenir)</option>
                 <option value="2" selected="@(f.Format == ArenaFormat.GroupStage ? "selected" : null)">Grup aşaması + playoff</option>
+                <option value="3" selected="@(f.Format == ArenaFormat.BattleRoyale ? "selected" : null)">Battle royale (Warzone, PUBG MOBILE): lobi oyunları, puan tablosu</option>
             </select>
             @if (started) { <input type="hidden" name="Format" value="@((int)f.Format)" /> }
         </label>
@@ -56,6 +57,16 @@
             <input type="hidden" name="GrandFinalReset" value="@(started && f.GrandFinalReset ? "true" : "false")" />
             <small class="es-muted">Alt ağaçtan gelen takım büyük finali kazanırsa bir maç daha oynanır.</small>
         </label>
+    </div>
+    <div id="ar-tbr" hidden="@(f.Format != ArenaFormat.BattleRoyale ? "hidden" : null)">
+        <div class="ar-row" style="grid-template-columns:repeat(3,1fr)">
+            <label>Oyun sayısı (1-@TournamentService.MaxBrGames) <input type="number" name="BrGames" min="1" max="@TournamentService.MaxBrGames" class="form-control" value="@f.BrGames" readonly="@(started ? "readonly" : null)" /></label>
+            <label>Öldürme başına puan <input type="number" name="KillPoints" min="0" max="10" class="form-control" value="@f.KillPoints" /></label>
+            <label>Harita <input name="BrMap" class="form-control" maxlength="40" value="@f.BrMap" placeholder="ör. Erangel, Verdansk" /></label>
+        </div>
+        <label>Sıralama puanları <span class="es-muted">(1. sıradan başlayarak virgülle; listede olmayan sıralar 0 puan)</span>
+            <input name="PlacementPoints" class="form-control" maxlength="300" value="@(f.PlacementPoints ?? TournamentService.DefaultPlacementPoints)" /></label>
+        <p class="es-muted small" style="margin:-4px 0 8px">Takım boyu 1-4 (solo, ikili, üçlü, dörtlü). Bütün takımlar aynı lobide oynar; kaptanlar her oyundan sonra sıralamayı ve öldürme sayısını ekran görüntüsüyle bildirir, siz onaylarsınız. Oyunu kapatınca sıradaki açılır; son oyun kapanınca puan tablosunun birincisi şampiyon olur. Bu biçimde check-in, harita seçimi ve seyirci tahmini kullanılmaz; galibiyet puanı her oyunu kazanan takıma verilir.</p>
     </div>
     <div class="ar-row" id="ar-tgroups" style="grid-template-columns:repeat(3,1fr)" hidden="@(f.Format != ArenaFormat.GroupStage ? "hidden" : null)">
         <label>Grup sayısı
@@ -171,7 +182,8 @@
 <script>
 (function () {
     var fm = document.getElementById('ar-tformat'), gr = document.getElementById('ar-tgfr'), gs = document.getElementById('ar-tgroups'), po = document.getElementById('ar-tplayoff');
-    function sync() { if (gs) gs.hidden = fm.value !== '2'; if (gr) gr.hidden = !(fm.value === '1' || (fm.value === '2' && po && po.value === '1')); }
+    var br = document.getElementById('ar-tbr');
+    function sync() { if (br) br.hidden = fm.value !== '3'; if (gs) gs.hidden = fm.value !== '2'; if (gr) gr.hidden = !(fm.value === '1' || (fm.value === '2' && po && po.value === '1')); }
     if (fm) { fm.addEventListener('change', sync); if (po) po.addEventListener('change', sync); }
     var sc = document.getElementById('ar-tscore'), tl = document.getElementById('ar-ttwolegs'), bo = document.getElementById('ar-tbo');
     function syncScore() { var gl = sc.value === '1'; tl.hidden = !gl; bo.hidden = gl; }
@@ -180,6 +192,7 @@
     if (gm && sc && !sc.disabled) gm.addEventListener('change', function () { var o = gm.selectedOptions[0]; if (o) { sc.value = o.dataset.goals === '1' ? '1' : '0'; syncScore(); } });
     var sd = document.getElementById('ar-tside');
     if (gm && sd && !sd.disabled) gm.addEventListener('change', function () { var o = gm.selectedOptions[0]; if (o) sd.checked = o.dataset.lol === '1'; });
+    if (gm && fm && !fm.disabled) gm.addEventListener('change', function () { var o = gm.selectedOptions[0]; if (o && o.dataset.br === '1') { fm.value = '3'; sync(); } else if (fm.value === '3') { fm.value = '0'; sync(); } });
 })();
 (function () {
     var g = document.getElementById('ar-tgame'), s = document.getElementById('ar-tsize'), b = document.getElementById('ar-tsubs');

@@ -151,6 +151,21 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   iki oyuncuya da bildirim gider.
 - Migration `ArenaSideChoice` (`ArenaTournaments.SideChoice`, `FearlessDraft`). 13 yeni metin 11 dile çevrildi (1252/1252).
 
+**Battle royale: Warzone ve PUBG MOBILE (Faz 10e-3c)**
+- Yeni turnuva biçimi "Battle royale" (PUBG MOBILE ve Warzone seçilince kendiliğinden gelir). Eşleşme yok; tüm takımlar
+  aynı lobide birkaç oyun oynar (1-12 oyun, varsayılan 3). Takım boyu solo, ikili, üçlü ya da dörtlü; takım sınırı
+  0 (sınırsız) ile 100 arası. Harita adı isteğe bağlı.
+- Puanlama: sıralama puanları yöneticinin yazdığı listeden (varsayılan 10,6,5,4,3,2,1,1) ve öldürme başına puan
+  (varsayılan 1). Liderlik tablosu toplam puan, birincilik, öldürme ve en iyi sıralamaya göre sıralanır.
+- Oyun akışı: turnuva başlayınca 1. oyun açılır; yönetici lobi bilgisini (oda kodu, şifre) yazar, yalnızca
+  katılımcılar ve yöneticiler görür. Kaptan sıralama, öldürme ve zorunlu ekran görüntüsüyle sonucu bildirir.
+  Yönetici onaylar, düzelterek onaylar ya da reddeder (gerekçeyle bildirim gider); eksik sonucu kendisi ekleyebilir.
+  Aynı sıralama iki kez onaylanamaz. Bekleyen sonuç kalmayınca oyun kapanır, sıradaki açılır; son oyunla şampiyon belli olur.
+- Sadakat puanları: puanlı turnuvada her oyunun birincisine galibiyet puanı, şampiyona şampiyonluk puanı.
+  Battle royale turnuvalarında check-in, harita seçimi ve seyirci tahmini yok.
+- Kanıt görselleri yalnızca o takımın oyuncularına ve yöneticilere açık.
+- Yeni tablolar `ArenaBrGames`, `ArenaBrResults` (migration `ArenaBattleRoyale`). 41 yeni metin 11 dile çevrildi (1293/1293).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

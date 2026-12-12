@@ -51,6 +51,10 @@ namespace ESPORTSNews.Services.Arena
         public bool TwoLegs { get; set; }
         public bool SideChoice { get; set; }
         public bool FearlessDraft { get; set; }
+        public int BrGames { get; set; } = 3;
+        public int KillPoints { get; set; } = 1;
+        public string? PlacementPoints { get; set; }
+        public string? BrMap { get; set; }
     }
 
     /// <summary>
@@ -152,7 +156,23 @@ namespace ESPORTSNews.Services.Arena
         {
             f.Title = SquadService.Clean(f.Title);
             if (f.Title.Length < 4 || f.Title.Length > 80) return "Başlık 4-80 karakter olmalı.";
-            if (f.MaxTeams < 2 || f.MaxTeams > 64) return "Takım sınırı 2-64 arasında olmalı.";
+            if (f.Format == ArenaFormat.BattleRoyale)
+            {
+                // Battle royale: tek lobi, kontenjan 0 (sınırsız) ya da 2-100; takım boyu solo/ikili/üçlü/dörtlü.
+                if (f.MaxTeams != 0 && (f.MaxTeams < 2 || f.MaxTeams > 100)) return "Battle royale'de takım sınırı 0 (sınırsız) ya da 2-100 olmalı.";
+                if (f.TeamSize < 1 || f.TeamSize > 4) return "Battle royale'de takım boyu 1-4 (solo, ikili, üçlü, dörtlü) olmalı.";
+                if (f.BrGames < 1 || f.BrGames > MaxBrGames) return $"Oyun sayısı 1-{MaxBrGames} arasında olmalı.";
+                if (f.KillPoints < 0 || f.KillPoints > 10) return "Öldürme puanı 0-10 arasında olmalı.";
+                var table = ParsePlacementPoints(f.PlacementPoints);
+                if (table.Count == 0 || table.Count > 100 || table.Any(x => x < 0 || x > 100))
+                    return "Sıralama puanları virgülle ayrılmış 0-100 arası sayılar olmalı (en fazla 100 sıra).";
+                f.PlacementPoints = string.Join(",", table);
+                f.BrMap = string.IsNullOrWhiteSpace(f.BrMap) ? null : f.BrMap.Trim();
+                if (f.BrMap?.Length > 40) return "Harita adı en fazla 40 karakter olabilir.";
+                f.CheckInMinutes = 0; f.MapVeto = false; f.SideChoice = false; f.PredictionsEnabled = false;
+                f.ScoreMode = ArenaScoreMode.Maps; f.TwoLegs = false;
+            }
+            else if (f.MaxTeams < 2 || f.MaxTeams > 64) return "Takım sınırı 2-64 arasında olmalı.";
             if (f.TeamSize < 1 || f.TeamSize > 11) return "Asıl oyuncu sayısı 1-11 arasında olmalı.";
             if (f.MaxSubstitutes < 0 || f.MaxSubstitutes > 5) return "Yedek sayısı 0-5 arasında olmalı.";
             if (!AllowedBestOf.Contains(f.BestOf) || !AllowedBestOf.Contains(f.SemiFinalBestOf) || !AllowedBestOf.Contains(f.FinalBestOf))
@@ -283,6 +303,12 @@ namespace ESPORTSNews.Services.Arena
                 return ("Başlamış turnuvada skor biçimi değiştirilemez.", null);
             if (id != null && t.Status >= ArenaTournamentStatus.Running && t.SideChoice != f.SideChoice)
                 return ("Başlamış turnuvada taraf seçimi değiştirilemez.", null);
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && t.BrGames != f.BrGames && f.Format == ArenaFormat.BattleRoyale)
+                return ("Başlamış turnuvada oyun sayısı değiştirilemez.", null);
+            t.BrGames = f.BrGames;
+            t.KillPoints = f.KillPoints;
+            t.PlacementPoints = f.Format == ArenaFormat.BattleRoyale ? f.PlacementPoints : null;
+            t.BrMap = f.Format == ArenaFormat.BattleRoyale ? f.BrMap : null;
             t.SideChoice = f.SideChoice;
             t.FearlessDraft = f.FearlessDraft;
             t.ScoreMode = f.ScoreMode;
@@ -387,7 +413,7 @@ namespace ESPORTSNews.Services.Arena
             {
                 if (t.Status != ArenaTournamentStatus.Registration) return (L.T("Bu turnuvanın kaydı açık değil."), null);
                 var registered = await _db.ArenaEntries.CountAsync(e => e.TournamentId == t.Id && e.Status == ArenaEntryStatus.Registered, ct);
-                entry.Status = wasInvited || registered < t.MaxTeams ? ArenaEntryStatus.Registered : ArenaEntryStatus.Waitlist;
+                entry.Status = wasInvited || t.MaxTeams == 0 || registered < t.MaxTeams ? ArenaEntryStatus.Registered : ArenaEntryStatus.Waitlist;
                 entry.CreatedAt = DateTime.UtcNow;
             }
             entry.Name = squad.Name;
@@ -439,7 +465,7 @@ namespace ESPORTSNews.Services.Arena
         private async Task PromoteWaitlistAsync(ArenaTournament t, CancellationToken ct)
         {
             var registered = await _db.ArenaEntries.CountAsync(e => e.TournamentId == t.Id && e.Status == ArenaEntryStatus.Registered, ct);
-            if (registered >= t.MaxTeams) return;
+            if (t.MaxTeams > 0 && registered >= t.MaxTeams) return;
             var next = await _db.ArenaEntries.Include(e => e.Squad).ThenInclude(s => s.Captain)
                 .Where(e => e.TournamentId == t.Id && e.Status == ArenaEntryStatus.Waitlist)
                 .OrderBy(e => e.CreatedAt).FirstOrDefaultAsync(ct);
@@ -535,6 +561,12 @@ namespace ESPORTSNews.Services.Arena
                 e.Status = ArenaEntryStatus.Withdrawn;
 
             if (t.Format == ArenaFormat.DoubleElimination && entries.Count < 3) return "Çift eleme için en az 3 kayıtlı takım gerekir.";
+            if (t.Format == ArenaFormat.BattleRoyale)
+            {
+                await StartBattleRoyaleAsync(t, ct);
+                await NotifyPlayersAsync(t.Id, null, ArenaTournamentKindKey.Started, t, ct);
+                return null;
+            }
             if (t.Format == ArenaFormat.GroupStage)
             {
                 var gErr = await BuildGroupsAsync(t, entries, ct);

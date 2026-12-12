@@ -41,6 +41,7 @@ namespace ESPORTSNews.Services.Arena
         {
             ArenaFormat.DoubleElimination => L.T("Çift eleme"),
             ArenaFormat.GroupStage => L.T("Grup aşaması + playoff"),
+            ArenaFormat.BattleRoyale => L.T("Battle royale"),
             _ => L.T("Tek eleme")
         };
 

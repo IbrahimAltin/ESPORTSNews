@@ -34,6 +34,9 @@ namespace ESPORTSNews.Models.Arena
     public class ArenaTournamentViewModel
     {
         public List<ArenaGroupView> Groups { get; set; } = new();
+        /// <summary>Battle royale: lobi oyunları (sonuçlarıyla) ve liderlik tablosu.</summary>
+        public List<ArenaBrGame> BrGames { get; set; } = new();
+        public List<ESPORTSNews.Services.Arena.ArenaBrRow> BrRows { get; set; } = new();
         public ArenaTournament Tournament { get; set; } = null!;
         public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
         /// <summary>Turnuva için otomatik açılan topluluk konusu (varsa).</summary>

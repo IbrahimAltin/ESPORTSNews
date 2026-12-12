@@ -32,7 +32,10 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Çift eleme (Faz 10e): üst ve alt ağaç, büyük final; iki kez kaybeden elenir.</summary>
         DoubleElimination = 1,
         /// <summary>Grup aşaması + playoff (Faz 10e-2): gruplarda herkes herkesle oynar, ilk sıralar playoff ağacına çıkar.</summary>
-        GroupStage = 2
+        GroupStage = 2,
+        /// <summary>Battle royale (Faz 10e-3c, Warzone / PUBG MOBILE): bütün takımlar aynı lobide birkaç oyun oynar;
+        /// sıralama ve öldürme puanlarının toplamı liderlik tablosunu belirler.</summary>
+        BattleRoyale = 3
     }
 
     /// <summary>Skor biçimi (Faz 10e-3): harita/oyun sayısı (seri) ya da gol (EA FC).</summary>
@@ -165,6 +168,16 @@ namespace ESPORTSNews.Models.Arena
 
         /// <summary>LoL fearless draft: bir seride oynanan şampiyonlar aynı seride iki takım tarafından da tekrar seçilemez (kural olarak gösterilir).</summary>
         public bool FearlessDraft { get; set; }
+
+        /// <summary>Battle royale: lobi oyunu sayısı, öldürme başına puan, sıralama puanları (1. sıradan başlayarak virgülle) ve harita.</summary>
+        public int BrGames { get; set; } = 3;
+        public int KillPoints { get; set; } = 1;
+        [MaxLength(300)]
+        public string? PlacementPoints { get; set; }
+        [MaxLength(40)]
+        public string? BrMap { get; set; }
+
+        public List<ArenaBrGame> BrGameList { get; set; } = new();
 
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
@@ -424,5 +437,73 @@ namespace ESPORTSNews.Models.Arena
         public string? Note { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    public enum ArenaBrGameStatus
+    {
+        Waiting = 0,
+        /// <summary>Oyun açık: kaptanlar sıralama ve öldürme sayısını bildirir.</summary>
+        Open = 1,
+        /// <summary>Yönetici oyunu kapattı; sonuçlar kesinleşti.</summary>
+        Done = 2
+    }
+
+    /// <summary>Battle royale lobi oyunu (1'den başlar).</summary>
+    public class ArenaBrGame
+    {
+        public int Id { get; set; }
+
+        public int TournamentId { get; set; }
+        public ArenaTournament Tournament { get; set; } = null!;
+
+        public int No { get; set; }
+        public ArenaBrGameStatus Status { get; set; }
+
+        /// <summary>Yöneticinin paylaştığı lobi bilgisi; yalnızca kayıtlı oyuncular ve yöneticiler görür.</summary>
+        [MaxLength(200)]
+        public string? LobbyInfo { get; set; }
+
+        public DateTime? OpenedAt { get; set; }
+        public DateTime? ClosedAt { get; set; }
+
+        public List<ArenaBrResult> Results { get; set; } = new();
+    }
+
+    public enum ArenaBrResultStatus { Pending = 0, Approved = 1, Rejected = 2 }
+
+    /// <summary>Bir takımın lobi oyunundaki sonucu: kaptan ekran görüntüsüyle bildirir, yönetici onaylar.</summary>
+    public class ArenaBrResult
+    {
+        public int Id { get; set; }
+
+        public int GameId { get; set; }
+        public ArenaBrGame Game { get; set; } = null!;
+
+        public int EntryId { get; set; }
+        public ArenaEntry Entry { get; set; } = null!;
+
+        /// <summary>Bitiş sırası (1 = oyunu kazandı).</summary>
+        public int Placement { get; set; }
+        public int Kills { get; set; }
+
+        /// <summary>Onaylanınca hesaplanan puan (sıralama + öldürme).</summary>
+        public int Points { get; set; }
+
+        public ArenaBrResultStatus Status { get; set; }
+
+        [MaxLength(80)]
+        public string? Screenshot { get; set; }
+
+        [MaxLength(300)]
+        public string? Note { get; set; }
+
+        [MaxLength(300)]
+        public string? AdminNote { get; set; }
+
+        public int? ReportedById { get; set; }
+        public User? ReportedBy { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? ReviewedAt { get; set; }
     }
 }

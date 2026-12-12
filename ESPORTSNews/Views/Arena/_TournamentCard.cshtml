@@ -13,7 +13,7 @@
     <span class="ar-tcard-title">@Model.Title</span>
     <span class="ar-tcard-meta">
         <span>📅 @TournamentService.WhenShort(Model.StartsAt)</span>
-        <span>👥 @T["{0}/{1} takım", count, Model.MaxTeams]</span>
+        <span>👥 @T["{0}/{1} takım", count, TournamentService.Cap(Model)]</span>
         <span>⚔️ @(Model.TeamSize)v@(Model.TeamSize)</span>
         @if (Model.Format == ArenaFormat.DoubleElimination) { <span>🔁 @T["Çift eleme"]</span> }
         @if (Model.Format == ArenaFormat.GroupStage) { <span>🧩 @T["Grup aşaması"]</span> }

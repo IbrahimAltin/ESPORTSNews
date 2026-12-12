@@ -32,7 +32,7 @@
             <dl class="ar-facts">
                 <div><dt>@T["Başlangıç"]</dt><dd>@TournamentService.When(t.StartsAt)</dd></div>
                 @if (t.RegistrationClosesAt != null) { <div><dt>@T["Kayıt kapanışı"]</dt><dd>@TournamentService.When(t.RegistrationClosesAt.Value)</dd></div> }
-                <div><dt>@(TournamentService.IsSoloTournament(t) ? T["Oyuncular"] : T["Takımlar"])</dt><dd>@registeredCount / @t.MaxTeams</dd></div>
+                <div><dt>@(TournamentService.IsSoloTournament(t) ? T["Oyuncular"] : T["Takımlar"])</dt><dd>@registeredCount / @TournamentService.Cap(t)</dd></div>
                 @if (TournamentService.IsSoloTournament(t))
                 {
                     <div><dt>@T["Kadro"]</dt><dd>@T["Tek kişilik (1v1): takım kurmadan katılabilirsin"]</dd></div>
@@ -48,6 +48,10 @@
                 @if (t.Format == ArenaFormat.GroupStage)
                 {
                     <div><dt>@T["Biçim"]</dt><dd>@T["Grup aşaması: {0} grup, herkes herkesle; her gruptan ilk {1} takım playoff'a çıkar", t.GroupCount, t.AdvancePerGroup] · @T["Playoff"]: @TournamentService.FormatName(t.PlayoffFormat) · @Series(t.BestOf)@(goals ? "" : " · " + T["final"] + " " + Series(t.FinalBestOf))</dd></div>
+                }
+                else if (TournamentService.IsBattleRoyale(t))
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Battle royale: {0} lobi oyunu; sıralama + öldürme puanı", t.BrGames]@(t.TeamSize <= 4 ? " · " + TournamentService.BrTeamLabel(t.TeamSize) : "")</dd></div>
                 }
                 else if (t.Format == ArenaFormat.DoubleElimination)
                 {
@@ -109,6 +113,10 @@
                 <p>@(Model.MyEntry.Squad?.IsSolo == true
                     ? (Model.MyEntry.Status == ArenaEntryStatus.Waitlist ? T["Yedek listesindesin."] : T["Bu turnuvadasın."])
                     : Model.MyEntry.Status == ArenaEntryStatus.Waitlist ? T["{0} takımıyla yedek listesindesin.", Model.MyEntry.Name] : T["{0} takımıyla bu turnuvadasın.", Model.MyEntry.Name])</p>
+                @if (TournamentService.IsBattleRoyale(t) && t.Status == ArenaTournamentStatus.Running && Model.BrGames.FirstOrDefault(g => g.Status == ArenaBrGameStatus.Open) is { } openGame)
+                {
+                    <a class="es-button primary" href="#oyun-@openGame.Id">🎯 @T["{0}. oyun açık: sonucu bildir", openGame.No] →</a>
+                }
                 @if (Model.MyNextMatch != null)
                 {
                     <a class="es-button primary" href="~/Arena/Mac/@Model.MyNextMatch.Id">⚔️ @T["Sıradaki maçın"] →</a>
@@ -223,7 +231,8 @@
 
     <nav class="ar-anchors">
         @if (t.Format == ArenaFormat.GroupStage) { <a href="#gruplar">@T["Gruplar"]</a> }
-        <a href="#agac">@(t.Format == ArenaFormat.GroupStage ? T["Playoff"] : T["Turnuva ağacı"])</a>
+        @if (TournamentService.IsBattleRoyale(t)) { <a href="#lobiler">@T["Puan tablosu"]</a> }
+        else { <a href="#agac">@(t.Format == ArenaFormat.GroupStage ? T["Playoff"] : T["Turnuva ağacı"])</a> }
         <a href="#takimlar">@T["Takımlar"] (@registeredCount)</a>
         @if (Model.RulesHtml != null) { <a href="#kurallar">@T["Kurallar"]</a> }
     </nav>
@@ -243,6 +252,15 @@
         </section>
     }
 
+    @if (TournamentService.IsBattleRoyale(t))
+    {
+        <section id="lobiler" class="ar-section">
+            <h2 class="es-subheading">@T["Lobi oyunları ve puan tablosu"]</h2>
+            <partial name="~/Views/Arena/_BattleRoyale.cshtml" model="Model" />
+        </section>
+    }
+    else
+    {
     <section id="agac" class="ar-section">
         <h2 class="es-subheading">@(t.Format == ArenaFormat.GroupStage ? T["Playoff"] : T["Turnuva ağacı"])</h2>
         @if (Model.Rounds.Count == 0)
@@ -254,6 +272,7 @@
             <partial name="~/Views/Arena/_Bracket.cshtml" model="Model" />
         }
     </section>
+    }
 
     <section id="takimlar" class="ar-section">
         <h2 class="es-subheading">@T["Takımlar"]</h2>

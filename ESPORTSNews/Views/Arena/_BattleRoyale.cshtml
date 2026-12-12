@@ -1,0 +1,110 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ArenaTournamentViewModel
+@{
+    var t = Model.Tournament;
+    var my = Model.MyEntry;
+    var amCaptain = my != null && Model.MeId != null && TournamentService.IsCaptainOf(my, Model.MeId.Value);
+    var canSeeLobby = Model.IsStaff || my != null;
+    var table = TournamentService.ParsePlacementPoints(t.PlacementPoints);
+    string Name(int id) => Model.EntriesById.TryGetValue(id, out var e) ? e.Name : "?";
+}
+<div class="ar-br">
+    <p class="es-muted small" style="margin:0 0 10px">
+        @T["Puan: sıralama puanı + öldürme başına {0}.", t.KillPoints]
+        @T["Sıralama puanları"]: @string.Join(" · ", table.Select((p, i) => $"{i + 1}. {p}"))
+        @if (!string.IsNullOrEmpty(t.BrMap)) { <text>· @T["Harita"]: <strong>@t.BrMap</strong></text> }
+    </p>
+
+    <div class="ar-card" style="margin-bottom:14px">
+        <h3 class="ar-h3" style="margin-top:0">🏆 @T["Puan tablosu"]</h3>
+        @if (Model.BrRows.Count == 0)
+        {
+            <div class="es-empty">@T["Puan tablosu, turnuva başlayınca kayıtlı takımlarla oluşur."]</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="ar-gtable ar-brtable">
+                    <thead>
+                        <tr><th>#</th><th>@T["Takım"]</th><th title="@T["Oynanan"]">@T["O"]</th><th title="@T["Kazanılan oyun"]">🏅</th><th title="@T["Öldürme"]">@T["Öldürme"]</th><th>@T["Puan"]</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.BrRows)
+                        {
+                            var elim = r.Entry.Status is ArenaEntryStatus.Disqualified or ArenaEntryStatus.Withdrawn;
+                            <tr class="@(r.Rank == 1 && r.Played > 0 && !elim ? "adv" : "") @(my?.Id == r.Entry.Id ? "mine" : "") @(elim ? "out" : "")">
+                                <td>@r.Rank</td>
+                                <td><span class="ar-bm-tag">@r.Entry.Tag</span> @r.Entry.Name</td>
+                                <td>@r.Played</td>
+                                <td>@r.Wins</td>
+                                <td>@r.Kills</td>
+                                <td><strong>@r.Points</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="es-muted small" style="margin:6px 0 0">@T["Eşitlikte sırasıyla kazanılan oyun, öldürme ve en iyi sıralama belirler. Tabloya yalnızca onaylanmış sonuçlar girer."]</p>
+        }
+    </div>
+
+    @if (Model.BrGames.Count == 0)
+    {
+        <div class="es-empty">@T["{0} lobi oyunu oynanacak. Oyunlar turnuva başlayınca açılır.", t.BrGames]</div>
+    }
+    <div class="ar-brgames">
+        @foreach (var g in Model.BrGames)
+        {
+            var mine = my == null ? null : g.Results.FirstOrDefault(r => r.EntryId == my.Id);
+            var shown = g.Results.Where(r => r.Status == ArenaBrResultStatus.Approved).OrderBy(r => r.Placement).ToList();
+            <div class="ar-card ar-brgame @(g.Status == ArenaBrGameStatus.Open ? "accent" : "")" id="oyun-@g.Id">
+                <div class="ar-phase-head">
+                    <h3 style="margin:0">@T["{0}. oyun", g.No]</h3>
+                    <span class="ar-tstatus @(g.Status == ArenaBrGameStatus.Open ? "live" : "")">@(g.Status switch { ArenaBrGameStatus.Open => T["Oynanıyor"], ArenaBrGameStatus.Done => T["Bitti"], _ => T["Sırada"] })</span>
+                </div>
+                @if (canSeeLobby && g.Status == ArenaBrGameStatus.Open)
+                {
+                    @if (!string.IsNullOrEmpty(g.LobbyInfo)) { <div class="ar-lobby" style="margin-top:8px">🔑 @g.LobbyInfo</div> }
+                    else { <p class="es-muted small" style="margin:8px 0 0">@T["Yönetici lobi bilgisini henüz paylaşmadı."]</p> }
+                }
+                @if (mine != null)
+                {
+                    <p class="small" style="margin:8px 0 0">
+                        @T["Bildirdiğin sonuç: {0}. sıra, {1} öldürme.", mine.Placement, mine.Kills]
+                        <strong>@(mine.Status switch { ArenaBrResultStatus.Approved => T["Onaylandı (+{0} puan)", mine.Points], ArenaBrResultStatus.Rejected => T["Reddedildi"], _ => T["Onay bekliyor"] })</strong>
+                        @if (!string.IsNullOrEmpty(mine.AdminNote)) { <span class="es-muted">· “@mine.AdminNote”</span> }
+                    </p>
+                }
+                @if (amCaptain && g.Status == ArenaBrGameStatus.Open && mine?.Status != ArenaBrResultStatus.Approved)
+                {
+                    <form method="post" action="~/Arena/Turnuva/@t.Id/Oyun/@g.Id/Sonuc" enctype="multipart/form-data" class="ar-form ar-brform">
+                        @Html.AntiForgeryToken()
+                        <div class="ar-row" style="grid-template-columns:1fr 1fr">
+                            <label>@T["Sıralama"] <input type="number" name="placement" min="1" max="100" required class="form-control" value="@mine?.Placement" /></label>
+                            <label>@T["Öldürme"] <input type="number" name="kills" min="0" max="@TournamentService.MaxKills" required class="form-control" value="@mine?.Kills" /></label>
+                        </div>
+                        <label>@T["Sonuç ekranı görüntüsü"] <span class="es-muted">@T["(zorunlu; PNG, JPEG ya da WebP, en fazla 3 MB)"]</span>
+                            <input type="file" name="screenshot" accept="image/png,image/jpeg,image/webp" required class="form-control" /></label>
+                        <label>@T["Not"] <span class="es-muted">@T["(isteğe bağlı, en fazla 300 karakter)"]</span>
+                            <input type="text" name="note" maxlength="300" class="form-control" /></label>
+                        <button class="es-button primary" type="submit">@(mine == null ? T["Sonucu bildir"] : T["Sonucu güncelle"])</button>
+                    </form>
+                }
+                @if (shown.Count > 0)
+                {
+                    <ol class="ar-brresults">
+                        @foreach (var r in shown)
+                        {
+                            <li class="@(my?.Id == r.EntryId ? "mine" : "")"><span class="n">@r.Placement.</span> <strong>@Name(r.EntryId)</strong> <span class="es-muted">@T["{0} öldürme", r.Kills]</span> <b>+@r.Points</b></li>
+                        }
+                    </ol>
+                }
+                else if (g.Status != ArenaBrGameStatus.Waiting)
+                {
+                    <p class="es-muted small" style="margin:8px 0 0">@T["Henüz onaylanmış sonuç yok."]</p>
+                }
+            </div>
+        }
+    </div>
+</div>

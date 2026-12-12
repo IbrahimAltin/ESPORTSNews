@@ -122,6 +122,11 @@ namespace ESPORTSNews.Controllers
                     BestOf = g.First().BestOf,
                     Matches = g.OrderBy(m => m.Position).ToList()
                 }).ToList();
+            if (TournamentService.IsBattleRoyale(t))
+            {
+                vm.BrGames = await _db.ArenaBrGames.AsNoTracking().Include(g => g.Results).Where(g => g.TournamentId == t.Id).OrderBy(g => g.No).ToListAsync(ct);
+                vm.BrRows = TournamentService.BrStandings(t.Entries.Where(e => e.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Disqualified), vm.BrGames);
+            }
             vm.Thread = await _db.Posts.AsNoTracking().Where(p => p.ArenaTournamentId == t.Id && !p.IsHidden).OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
             vm.Champion = t.ChampionEntryId != null && vm.EntriesById.TryGetValue(t.ChampionEntryId.Value, out var c) ? c : null;
             if (user != null)
@@ -176,6 +181,35 @@ namespace ESPORTSNews.Controllers
             return Back(TournamentService.TournamentUrl(t), null, entry!.Status == ArenaEntryStatus.Waitlist
                 ? L.T("Kontenjan dolu; takımın yedek listesine alındı. Yer açılırsa haber vereceğiz.")
                 : L.T("Kaydın tamam. Kadronu turnuva başlayana kadar değiştirebilirsin."));
+        }
+
+        // POST /Arena/Turnuva/{id}/Oyun/{gameId}/Sonuc — battle royale: kaptan sıralama ve öldürme sayısını bildirir
+        [HttpPost("Turnuva/{id:int}/Oyun/{gameId:int}/Sonuc")]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(4 * 1024 * 1024)]
+        public async Task<IActionResult> BrReport(int id, int gameId, int placement, int kills, IFormFile? screenshot, string? note, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return ToLogin();
+            var t = await _db.ArenaTournaments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (t == null || !await _db.ArenaBrGames.AnyAsync(g => g.Id == gameId && g.TournamentId == id, ct)) return NotFound();
+            var err = await _tournaments.BrReportAsync(gameId, user.Id, placement, kills, screenshot, note, ct);
+            return Back(TournamentService.TournamentUrl(t) + "#oyun-" + gameId, err, L.T("Sonuç bildirildi; yönetici onaylayınca puan tablosuna eklenir."));
+        }
+
+        // GET /Arena/Turnuva/{id}/Kanit/{name}: battle royale sonuç ekran görüntüsü (takımın oyuncuları ve yöneticiler)
+        [HttpGet("Turnuva/{id:int}/Kanit/{name}")]
+        public async Task<IActionResult> BrProof(int id, string name, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return ToLogin();
+            var r = await _db.ArenaBrResults.AsNoTracking().Include(x => x.Entry).ThenInclude(e => e.Players)
+                .FirstOrDefaultAsync(x => x.Screenshot == name && x.Game.TournamentId == id, ct);
+            if (r == null) return NotFound();
+            if (!user.CanModerate && !r.Entry.Players.Any(p => p.UserId == user.Id)) return StatusCode(403);
+            var f = _uploads.Find(name, false);
+            Response.Headers.CacheControl = "private, no-store";
+            return f == null ? NotFound() : PhysicalFile(f.Value.Path, f.Value.ContentType);
         }
 
         // POST /Arena/Turnuva/{id}/TekKayit — tek kişilik turnuvaya takım kurmadan katılım
