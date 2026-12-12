@@ -15,6 +15,7 @@
         <span>📅 @TournamentService.WhenShort(Model.StartsAt)</span>
         <span>👥 @T["{0}/{1} takım", count, Model.MaxTeams]</span>
         <span>⚔️ @(Model.TeamSize)v@(Model.TeamSize)</span>
+        @if (Model.Format == ArenaFormat.DoubleElimination) { <span>🔁 @T["Çift eleme"]</span> }
         @if (Model.Kind == ArenaTournamentKind.InviteOnly) { <span>🔒 @T["Davetli"]</span> }
         @if (Model.PointsEnabled) { <span>⭐ @T["+{0} puan / galibiyet", Model.PointsPerWin]</span> }
         @if (Model.PredictionsEnabled) { <span>🔮 @T["Tahmin"]</span> }

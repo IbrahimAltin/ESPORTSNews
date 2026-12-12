@@ -42,6 +42,21 @@
         <label>Asıl oyuncu <input type="number" name="TeamSize" id="ar-tsize" min="1" max="11" class="form-control" value="@f.TeamSize" readonly="@(started ? "readonly" : null)" /></label>
         <label>En fazla yedek <input type="number" name="MaxSubstitutes" id="ar-tsubs" min="0" max="5" class="form-control" value="@f.MaxSubstitutes" readonly="@(started ? "readonly" : null)" /></label>
     </div>
+    <div class="ar-row">
+        <label>Biçim
+            <select name="Format" class="form-select" id="ar-tformat" disabled="@(started ? "disabled" : null)">
+                <option value="0" selected="@(f.Format == ArenaFormat.SingleElimination ? "selected" : null)">Tek eleme (kaybeden elenir)</option>
+                <option value="1" selected="@(f.Format == ArenaFormat.DoubleElimination ? "selected" : null)">Çift eleme (iki kez kaybeden elenir)</option>
+            </select>
+            @if (started) { <input type="hidden" name="Format" value="@((int)f.Format)" /> }
+        </label>
+        <label id="ar-tgfr" style="align-self:end" hidden="@(f.Format != ArenaFormat.DoubleElimination ? "hidden" : null)">
+            <span><input type="checkbox" name="GrandFinalReset" value="true" checked="@(f.GrandFinalReset ? "checked" : null)" disabled="@(started ? "disabled" : null)" /> Büyük finalde ağaç sıfırlama</span>
+            <input type="hidden" name="GrandFinalReset" value="@(started && f.GrandFinalReset ? "true" : "false")" />
+            <small class="es-muted">Alt ağaçtan gelen takım büyük finali kazanırsa bir maç daha oynanır.</small>
+        </label>
+    </div>
+    <p class="es-muted small" style="margin:-4px 0 8px">Çift elemede "Yarı final" ayarı üst ve alt ağaç finallerine, "Final" ayarı büyük finale uygulanır.</p>
     <div class="ar-row" style="grid-template-columns:repeat(3,1fr)">
         @foreach (var (name, label, val) in new[] { ("BestOf", "Turlar", f.BestOf), ("SemiFinalBestOf", "Yarı final", f.SemiFinalBestOf), ("FinalBestOf", "Final", f.FinalBestOf) })
         {
@@ -108,6 +123,10 @@
     <div class="ar-inline"><button class="es-button primary" type="submit">Kaydet</button></div>
 </form>
 <script>
+(function () {
+    var fm = document.getElementById('ar-tformat'), gr = document.getElementById('ar-tgfr');
+    if (fm && gr) fm.addEventListener('change', function () { gr.hidden = fm.value !== '1'; });
+})();
 (function () {
     var g = document.getElementById('ar-tgame'), s = document.getElementById('ar-tsize'), b = document.getElementById('ar-tsubs');
     if (!g || g.disabled) return;

@@ -128,6 +128,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("BestOf")
                         .HasColumnType("int");
 
+                    b.Property<int>("Bracket")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("CheckIn1At")
                         .HasColumnType("datetime2");
 
@@ -163,6 +166,12 @@ namespace ESPORTSNews.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("LoserToMatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LoserToSlot")
+                        .HasColumnType("int");
+
                     b.Property<int>("Position")
                         .HasColumnType("int");
 
@@ -196,6 +205,12 @@ namespace ESPORTSNews.Migrations
                     b.Property<int?>("WinnerEntryId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("WinnerToMatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WinnerToSlot")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Entry1Id");
@@ -204,7 +219,7 @@ namespace ESPORTSNews.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("TournamentId", "Round", "Position")
+                    b.HasIndex("TournamentId", "Bracket", "Round", "Position")
                         .IsUnique();
 
                     b.ToTable("ArenaMatches");
@@ -338,6 +353,9 @@ namespace ESPORTSNews.Migrations
 
                     b.Property<int>("GameId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("GrandFinalReset")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("HasPrize")
                         .HasColumnType("bit");

@@ -30,7 +30,7 @@
     <section class="ar-hero">
         <div>
             <a class="es-muted" href="~/Arena/Turnuva/@t.Id/@t.Slug#mac-@m.Id">← @t.Title</a>
-            <div class="es-muted small">@TournamentService.RoundName(m.Round, Model.TotalRounds) · Bo@(m.BestOf) · @t.Game.Name</div>
+            <div class="es-muted small">@TournamentService.RoundName(m, Model.Shape) · Bo@(m.BestOf) · @t.Game.Name</div>
         </div>
         <partial name="~/Views/Arena/_ArenaNav.cshtml" />
     </section>

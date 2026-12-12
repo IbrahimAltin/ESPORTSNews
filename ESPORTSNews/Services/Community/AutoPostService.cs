@@ -198,7 +198,9 @@ namespace ESPORTSNews.Services.Community
                     {
                         $"- Oyun: **{t.Game.Name}** · {(t.Kind == ArenaTournamentKind.InviteOnly ? "davetli turnuva" : "herkese açık")}",
                         $"- Başlangıç: {Local(t.StartsAt)}" + (t.RegistrationClosesAt != null ? $" · kayıtlar {Local(t.RegistrationClosesAt)} tarihinde kapanır" : ""),
-                        $"- Biçim: tek eleme, en fazla {t.MaxTeams} takım, {t.TeamSize} kişilik kadro · maçlar Bo{t.BestOf}, yarı final Bo{t.SemiFinalBestOf}, final Bo{t.FinalBestOf}"
+                        t.Format == ArenaFormat.DoubleElimination
+                            ? $"- Biçim: çift eleme (iki kez kaybeden elenir), en fazla {t.MaxTeams} takım, {t.TeamSize} kişilik kadro · maçlar Bo{t.BestOf}, ağaç finalleri Bo{t.SemiFinalBestOf}, büyük final Bo{t.FinalBestOf}"
+                            : $"- Biçim: tek eleme, en fazla {t.MaxTeams} takım, {t.TeamSize} kişilik kadro · maçlar Bo{t.BestOf}, yarı final Bo{t.SemiFinalBestOf}, final Bo{t.FinalBestOf}"
                     };
                     if (t.HasPrize && !string.IsNullOrWhiteSpace(t.PrizeText)) lines.Add($"- Ödül: {t.PrizeText!.Trim()}");
                     if (t.PointsEnabled) lines.Add($"- Sadakat puanı: galibiyet başına {t.PointsPerWin}, şampiyona {t.ChampionPoints}");

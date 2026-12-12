@@ -17,6 +17,7 @@ namespace ESPORTSNews.Models.Arena
     /// <summary>Ağaçtaki bir tur.</summary>
     public class BracketRound
     {
+        public ArenaBracket Bracket { get; set; }
         public int Round { get; set; }
         public string Name { get; set; } = "";
         public int BestOf { get; set; }
@@ -26,6 +27,7 @@ namespace ESPORTSNews.Models.Arena
     public class ArenaTournamentViewModel
     {
         public ArenaTournament Tournament { get; set; } = null!;
+        public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
         /// <summary>Turnuva için otomatik açılan topluluk konusu (varsa).</summary>
         public ESPORTSNews.Models.Community.Post? Thread { get; set; }
         public int? MeId { get; set; }
@@ -57,7 +59,7 @@ namespace ESPORTSNews.Models.Arena
     {
         public ESPORTSNews.Services.Arena.ArenaPredictionSummary Prediction { get; set; } = new();
         public ArenaMatch Match { get; set; } = null!;
-        public int TotalRounds { get; set; }
+        public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
         public int? MeId { get; set; }
         public bool IsStaff { get; set; }
         /// <summary>1 ya da 2: kullanıcının kaptanı olduğu taraf; 0 değilse.</summary>

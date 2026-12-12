@@ -221,7 +221,7 @@ namespace ESPORTSNews.Services.Arena
             var predIds = await _db.ArenaPredictions.Where(p => p.MatchId == m.Id).Select(p => p.Id).ToListAsync(ct);
             var predRefs = predIds.Select(id => $"arena-pred:{id}").ToList();
             var matchRef = $"arena-match:{m.Id}";
-            var isFinal = !await _db.ArenaMatches.AnyAsync(x => x.TournamentId == m.TournamentId && x.Round > m.Round, ct);
+            var isFinal = m.WinnerToMatchId == null;
             var champRef = $"arena-t:{m.TournamentId}";
             var txs = await _db.PointTransactions.Include(x => x.User)
                 .Where(x => (x.Reason == PointReason.ArenaWin && x.RefId == matchRef)

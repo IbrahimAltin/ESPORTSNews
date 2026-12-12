@@ -99,14 +99,18 @@ namespace ESPORTSNews.Controllers
                 EntriesById = t.Entries.ToDictionary(e => e.Id),
                 RulesHtml = string.IsNullOrWhiteSpace(t.Rules) ? null : _formatter.RenderPost(t.Rules)
             };
-            var total = TournamentService.RoundCount(t.Matches.Count);
-            vm.Rounds = t.Matches.GroupBy(m => m.Round).OrderBy(g => g.Key).Select(g => new BracketRound
-            {
-                Round = g.Key,
-                Name = TournamentService.RoundName(g.Key, total),
-                BestOf = g.First().BestOf,
-                Matches = g.OrderBy(m => m.Position).ToList()
-            }).ToList();
+            var shape = TournamentService.Shape(t, t.Matches);
+            vm.Shape = shape;
+            vm.Rounds = t.Matches.GroupBy(m => new { m.Bracket, m.Round })
+                .OrderBy(g => g.Key.Bracket == ArenaBracket.Lower ? 1 : 0).ThenBy(g => g.Key.Bracket).ThenBy(g => g.Key.Round)
+                .Select(g => new BracketRound
+                {
+                    Bracket = g.Key.Bracket,
+                    Round = g.Key.Round,
+                    Name = TournamentService.RoundName(g.First(), shape),
+                    BestOf = g.First().BestOf,
+                    Matches = g.OrderBy(m => m.Position).ToList()
+                }).ToList();
             vm.Thread = await _db.Posts.AsNoTracking().Where(p => p.ArenaTournamentId == t.Id && !p.IsHidden).OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
             vm.Champion = t.ChampionEntryId != null && vm.EntriesById.TryGetValue(t.ChampionEntryId.Value, out var c) ? c : null;
             if (user != null)
@@ -118,7 +122,7 @@ namespace ESPORTSNews.Controllers
                                                            && e.Players.Any(p => p.UserId == user.Id));
                 if (vm.MyEntry != null)
                     vm.MyNextMatch = t.Matches.Where(m => m.Status != ArenaMatchStatus.Completed && (m.Entry1Id == vm.MyEntry.Id || m.Entry2Id == vm.MyEntry.Id))
-                        .OrderBy(m => m.Round).FirstOrDefault();
+                        .OrderBy(m => m.Bracket == ArenaBracket.GrandFinal ? 1 : 0).ThenBy(m => m.Round).FirstOrDefault();
             }
             return View("~/Views/Arena/Tournament.cshtml", vm);
         }
@@ -179,11 +183,12 @@ namespace ESPORTSNews.Controllers
             var m = await _tournaments.LoadMatchAsync(id, ct);
             if (m == null || (m.Tournament.Status == ArenaTournamentStatus.Draft && user?.CanModerate != true)) return NotFound();
             ViewData["Title"] = $"{m.Entry1?.Name ?? "?"} – {m.Entry2?.Name ?? "?"}";
-            var total = await _db.ArenaMatches.CountAsync(x => x.TournamentId == m.TournamentId, ct);
+            var all = await _db.ArenaMatches.AsNoTracking().Where(x => x.TournamentId == m.TournamentId)
+                .Select(x => new ArenaMatch { Bracket = x.Bracket, Round = x.Round }).ToListAsync(ct);
             var vm = new ArenaMatchViewModel
             {
                 Match = m,
-                TotalRounds = TournamentService.RoundCount(total),
+                Shape = TournamentService.Shape(m.Tournament, all),
                 MeId = user?.Id,
                 IsStaff = user?.CanModerate == true,
                 Report1 = m.Reports.Where(r => r.EntryId == m.Entry1Id).OrderByDescending(r => r.CreatedAt).FirstOrDefault(),

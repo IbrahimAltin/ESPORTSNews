@@ -28,7 +28,17 @@ namespace ESPORTSNews.Models.Arena
 
     public enum ArenaFormat
     {
-        SingleElimination = 0
+        SingleElimination = 0,
+        /// <summary>Çift eleme (Faz 10e): üst ve alt ağaç, büyük final; iki kez kaybeden elenir.</summary>
+        DoubleElimination = 1
+    }
+
+    /// <summary>Maçın ağaçtaki yeri. Tek elemede bütün maçlar Upper'dır.</summary>
+    public enum ArenaBracket
+    {
+        Upper = 0,
+        Lower = 1,
+        GrandFinal = 2
     }
 
     /// <summary>Topluluk turnuvası (Arena).</summary>
@@ -122,6 +132,9 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Kazanç katsayısı: tahmin tutarsa ücretin kaç katı geri verilir (2 = ücret 10, kazanç 20, net +10).</summary>
         public int PredictionMultiplier { get; set; } = 2;
 
+        /// <summary>Çift elemede alt ağaçtan gelen takım büyük finali kazanırsa ağaç sıfırlanır ve bir maç daha oynanır.</summary>
+        public bool GrandFinalReset { get; set; } = true;
+
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
     }
@@ -208,8 +221,17 @@ namespace ESPORTSNews.Models.Arena
         public int TournamentId { get; set; }
         public ArenaTournament Tournament { get; set; } = null!;
 
+        public ArenaBracket Bracket { get; set; }
         public int Round { get; set; }
         public int Position { get; set; }
+
+        /// <summary>Kazananın gideceği maç ve yer (1 = üst, 2 = alt). Boşsa bu maç turnuvanın son maçıdır.</summary>
+        public int? WinnerToMatchId { get; set; }
+        public int? WinnerToSlot { get; set; }
+
+        /// <summary>Çift elemede kaybedenin düşeceği alt ağaç maçı ve yeri.</summary>
+        public int? LoserToMatchId { get; set; }
+        public int? LoserToSlot { get; set; }
 
         /// <summary>Üstteki takım (ev sahibi: lobiyi kurar).</summary>
         public int? Entry1Id { get; set; }

@@ -20,7 +20,7 @@ namespace ESPORTSNews.Controllers
         public ArenaTournamentForm Form { get; set; } = new();
         public List<Models.Esports.Game> Games { get; set; } = new();
         public string? Error { get; set; }
-        public int TotalRounds { get; set; }
+        public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
     }
 
     /// <summary>Yönetim: topluluk turnuvaları (Faz 10b). Admin ve üstü. Yönetim paneli Türkçedir.</summary>
@@ -114,7 +114,7 @@ namespace ESPORTSNews.Controllers
             {
                 Tournament = t,
                 Games = await GamesAsync(ct),
-                TotalRounds = TournamentService.RoundCount(t.Matches.Count),
+                Shape = TournamentService.Shape(t, t.Matches),
                 Form = FormOf(t)
             });
         }
@@ -127,6 +127,7 @@ namespace ESPORTSNews.Controllers
             CheckInMinutes = t.CheckInMinutes, MapVeto = t.MapVeto, MapPool = t.MapPool, VetoTurnSeconds = t.VetoTurnSeconds,
             PointsEnabled = t.PointsEnabled, PointsPerWin = t.PointsPerWin, ChampionPoints = t.ChampionPoints,
             PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints, PredictionMultiplier = t.PredictionMultiplier,
+            Format = t.Format, GrandFinalReset = t.GrandFinalReset,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };

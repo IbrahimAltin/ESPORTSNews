@@ -97,6 +97,21 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   turnuva varken görünür (canlı maçı olan önce).
 - Migration `ArenaTournamentPosts` (`Posts.ArenaTournamentId`). 17 yeni metin 11 dile çevrildi (1169/1169).
 
+**Çift eleme (Faz 10e-1)**
+- Turnuva açılırken biçim seçilir: tek eleme ya da çift eleme (iki kez kaybeden elenir). Çift elemede üst ağaç, alt
+  ağaç ve büyük final kurulur; üst ağaçta kaybeden alt ağaca düşer (sonraki turlarda rövanşı geciktirmek için ters
+  sırayla). İsteğe bağlı ağaç sıfırlama: alt ağaçtan gelen takım büyük finali kazanırsa bir maç daha oynanır.
+- Seri uzunlukları: turlar için "Turlar", üst ve alt ağaç finalleri için "Yarı final", büyük final için "Final" ayarı.
+- Maçlar artık kazananı (ve çift elemede kaybedeni) gideceği maça ve yere yönlendirir; boş geçişler (bay) iki ağaçta da
+  kendiliğinden işlenir. Mevcut tek eleme turnuvalarının yönlendirmeleri migration'da dolduruldu.
+- Yönetici bir sonucu değiştirirse hem kazananın hem kaybedenin gittiği maçlar geri alınır; geri alınan maçtaki ödenmiş
+  tahmin ücretleri iade edilir (önceden silinip iade edilmiyordu).
+- Turnuva sayfasında "Üst ağaç" ve "Alt ağaç" ayrı gösterilir; tur adları: Üst ağaç 1. tur, Üst ağaç finali,
+  Alt ağaç finali, Büyük final, Büyük final (ağaç sıfırlandı). Turnuva kartında, bilgi kutusunda ve otomatik topluluk
+  konusunda biçim yazar.
+- Migration `ArenaDoubleElimination` (`ArenaMatches.Bracket`, `WinnerToMatchId/Slot`, `LoserToMatchId/Slot`,
+  `ArenaTournaments.GrandFinalReset`). 14 yeni metin 11 dile çevrildi (1183/1183).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

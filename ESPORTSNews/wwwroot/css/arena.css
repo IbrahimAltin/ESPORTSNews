@@ -309,3 +309,7 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 .ar-history li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--es-border, rgba(255,255,255,.08)); }
 .ar-history li:last-child { border-bottom: 0; }
 .ar-history a { color: inherit; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+/* Faz 10e-1: çift eleme ağacı başlıkları */
+.ar-bracket-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--es-text-2); margin: 14px 0 6px; }
+.ar-bracket-title:first-child { margin-top: 0; }

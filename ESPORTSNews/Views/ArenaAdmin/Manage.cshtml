@@ -8,7 +8,7 @@
     string N(int? id) => id != null && byId.TryGetValue(id.Value, out var e) ? e.Name : "—";
     var registered = t.Entries.Count(e => e.Status == ArenaEntryStatus.Registered);
     var matches = t.Matches.Where(m => !m.IsBye).OrderBy(m => m.Status == ArenaMatchStatus.Disputed ? 0 : m.Status == ArenaMatchStatus.Completed ? 3 : 1)
-        .ThenBy(m => m.Round).ThenBy(m => m.Position).ToList();
+        .ThenBy(m => m.Bracket == ArenaBracket.GrandFinal ? 2 : m.Bracket == ArenaBracket.Lower ? 1 : 0).ThenBy(m => m.Round).ThenBy(m => m.Position).ToList();
     ViewData["FormAction"] = $"~/Admin/Turnuvalar/{t.Id}";
 }
 <div class="es-main es-section ar-page">
@@ -63,7 +63,7 @@
                         var need = TournamentService.WinsNeeded(m.BestOf);
                         <div class="ar-card" id="mac-@m.Id" style="margin:0;@(m.Status == ArenaMatchStatus.Disputed ? "border-color:var(--es-red)" : "")">
                             <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                                <strong style="color:#fff">@TournamentService.RoundName(m.Round, Model.TotalRounds) · @N(m.Entry1Id) – @N(m.Entry2Id)</strong>
+                                <strong style="color:#fff">@TournamentService.RoundName(m, Model.Shape) · @N(m.Entry1Id) – @N(m.Entry2Id)</strong>
                                 <span class="es-muted small">Bo@(m.BestOf) · @TournamentService.PhaseLabel(m)@(m.Status == ArenaMatchStatus.Completed ? $" · {m.Score1}-{m.Score2}" : "")</span>
                             </div>
                             @if (m.Status == ArenaMatchStatus.Disputed) { <div class="cm-alert error small" style="margin:8px 0">İtiraz: @(m.DisputeNote ?? "Bildirilen skorlar uyuşmuyor.")</div> }

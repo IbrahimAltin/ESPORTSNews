@@ -209,6 +209,10 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   defterine yazılır, liderlik tablosu ve seviyeler ortaktır. Yönetici bir sonucu değiştirirse puanlar yeniden hesaplanır.
   Yeni hesaplar kayıttan sonraki ilk 5 saat tahmin yapamaz (Arena ve Tahmin Ligi), böylece çoklu hesapla torpil önlenir.
 
+- Çift eleme (Faz 10e-1). Yönetici turnuvayı tek ya da çift eleme açar. Çift elemede üst ağaçta kaybeden alt ağaca
+  düşer, iki kez kaybeden elenir; üst ve alt ağacın kazananları büyük finalde karşılaşır. Alt ağaçtan gelen takım büyük
+  finali kazanırsa (seçiliyse) ağaç sıfırlanır ve bir maç daha oynanır.
+
 - Turnuva rozetleri, konuları ve vitrini (Faz 10d). Tahminlerim sayfasında Arena rozetleri (ilk maç, ilk galibiyet,
   10 galibiyet, şampiyonluk, 3 şampiyonluk, 10 doğru tahmin); takım sayfasında turnuva geçmişi ve kupalar. Her turnuva
   yayımlanınca oyunun topluluğunda otomatik konu açılır; başlangıç, şampiyon ya da iptal konuya eklenir. Kayıtta ya da
@@ -404,7 +408,7 @@ User                                                       → site kullanıcıl
 | `Squads`, `SquadMembers`, `SquadInvites` | Arena takımları, oyuncular (oyun içi adla) ve davet / katılma istekleri. |
 | `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
 | `ArenaTournaments`, `ArenaEntries`, `ArenaEntryPlayers` | Arena turnuvaları, kayıtlı takımlar (yedek liste dahil) ve turnuva kadroları. |
-| `ArenaMatches`, `ArenaScoreReports` | Turnuva ağacındaki maçlar (tur, sıra, skor, itiraz, yönetici kararı, check-in) ve kaptanların skor bildirimleri. |
+| `ArenaMatches`, `ArenaScoreReports` | Turnuva ağacındaki maçlar (üst/alt ağaç ya da büyük final, tur, sıra, kazanan ve kaybedenin gideceği maç, skor, itiraz, yönetici kararı, check-in) ve kaptanların skor bildirimleri. |
 | `ArenaPredictions` | Seyirci tahminleri: maç, üye, seçilen takım, sonuç ve verilen puan. |
 | `ArenaVetoSteps` | Harita seçimi adımları: yasak, seçim, taraf ve son harita; süre dolunca sistemin seçtikleri işaretli. |
 
@@ -919,8 +923,9 @@ repoya dahil edilmez (`.gitignore`).
 | 10b | Arena turnuvaları: yönetici turnuva açar, takımla kayıt, tek eleme ağacı, maç sayfası, skor bildirme ve itiraz | ✅ Tamamlandı |
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
-| 10e | Çift eleme / gruplar, oyuna özel sistemler, Discord | Sırada |
-| 11 | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, bilgi yarışması, ortak izleme | Planlandı |
+| 10e | Çift eleme ✅, grup aşaması, oyuna özel sistemler (EA SPORTS FC, LoL, Warzone / PUBG MOBILE), Discord duyuruları | Yapılıyor |
+| 11a | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, quiz geceleri, ortak yayınlar | Planlandı |
+| 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 
 ## Sorun giderme

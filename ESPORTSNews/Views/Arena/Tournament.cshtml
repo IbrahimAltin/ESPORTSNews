@@ -32,7 +32,14 @@
                 @if (t.RegistrationClosesAt != null) { <div><dt>@T["Kayıt kapanışı"]</dt><dd>@TournamentService.When(t.RegistrationClosesAt.Value)</dd></div> }
                 <div><dt>@T["Takımlar"]</dt><dd>@registeredCount / @t.MaxTeams</dd></div>
                 <div><dt>@T["Kadro"]</dt><dd>@T["{0} asıl + en fazla {1} yedek", t.TeamSize, t.MaxSubstitutes]</dd></div>
-                <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · Bo@(t.BestOf) · @T["yarı final"] Bo@(t.SemiFinalBestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
+                @if (t.Format == ArenaFormat.DoubleElimination)
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Çift eleme: iki kez kaybeden elenir"] · Bo@(t.BestOf) · @T["ağaç finalleri"] Bo@(t.SemiFinalBestOf) · @T["büyük final"] Bo@(t.FinalBestOf)@(t.GrandFinalReset ? " · " + T["alt ağaçtan gelen kazanırsa ağaç sıfırlanır"] : "")</dd></div>
+                }
+                else
+                {
+                    <div><dt>@T["Biçim"]</dt><dd>@T["Tek eleme"] · Bo@(t.BestOf) · @T["yarı final"] Bo@(t.SemiFinalBestOf) · @T["final"] Bo@(t.FinalBestOf)</dd></div>
+                }
                 @if (!string.IsNullOrEmpty(t.Region)) { <div><dt>@T["Sunucu / bölge"]</dt><dd>@t.Region</dd></div> }
                 <div><dt>@T["Check-in"]</dt><dd>@(t.CheckInMinutes > 0 ? T["Maç hazır olunca {0} dakika", t.CheckInMinutes] : T["Yok"])</dd></div>
                 <div><dt>@T["Sadakat puanı"]</dt><dd>@(t.PointsEnabled ? T["Galibiyet başına +{0}, şampiyonluk +{1} (takımdaki her oyuncuya)", t.PointsPerWin, t.ChampionPoints] : T["Puansız turnuva"])</dd></div>

@@ -254,7 +254,7 @@ namespace ESPORTSNews.Data
             });
             modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaMatch>(e =>
             {
-                e.HasIndex(x => new { x.TournamentId, x.Round, x.Position }).IsUnique();
+                e.HasIndex(x => new { x.TournamentId, x.Bracket, x.Round, x.Position }).IsUnique();
                 e.HasIndex(x => x.Status);
                 e.HasOne(x => x.Tournament).WithMany(t => t.Matches).HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(x => x.Entry1).WithMany().HasForeignKey(x => x.Entry1Id).OnDelete(DeleteBehavior.NoAction);

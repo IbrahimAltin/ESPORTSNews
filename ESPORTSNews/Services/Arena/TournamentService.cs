@@ -42,6 +42,8 @@ namespace ESPORTSNews.Services.Arena
         public bool PredictionsEnabled { get; set; }
         public int PredictionPoints { get; set; } = 10;
         public int PredictionMultiplier { get; set; } = 2;
+        public ArenaFormat Format { get; set; } = ArenaFormat.SingleElimination;
+        public bool GrandFinalReset { get; set; } = true;
     }
 
     /// <summary>
@@ -165,6 +167,8 @@ namespace ESPORTSNews.Services.Arena
             if (f.ChampionPoints < 0 || f.ChampionPoints > 10000) return "Şampiyonluk puanı 0-10000 arasında olmalı.";
             if (f.PredictionPoints < 0 || f.PredictionPoints > 500) return "Tahmin ücreti 0-500 arasında olmalı.";
             if (f.PredictionMultiplier < 2 || f.PredictionMultiplier > 5) return "Kazanç katsayısı 2-5 arasında olmalı.";
+            if (!Enum.IsDefined(f.Format)) return "Geçersiz turnuva biçimi.";
+            if (f.Format == ArenaFormat.DoubleElimination && f.MaxTeams < 3) return "Çift eleme için takım sınırı en az 3 olmalı.";
             if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto)
                 return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in ya da harita seçimi açık olmalı.";
             return null;
@@ -248,6 +252,10 @@ namespace ESPORTSNews.Services.Arena
             t.PredictionsEnabled = f.PredictionsEnabled;
             t.PredictionPoints = f.PredictionPoints;
             t.PredictionMultiplier = f.PredictionMultiplier;
+            if (id != null && t.Status >= ArenaTournamentStatus.Running && (t.Format != f.Format || t.GrandFinalReset != f.GrandFinalReset))
+                return ("Başlamış turnuvada biçim değiştirilemez.", null);
+            t.Format = f.Format;
+            t.GrandFinalReset = f.Format == ArenaFormat.DoubleElimination && f.GrandFinalReset;
             await _db.SaveChangesAsync(ct);
             if (id != null) await ChangedAsync(t.Id, null);
             return (null, t);
@@ -488,36 +496,17 @@ namespace ESPORTSNews.Services.Arena
             foreach (var e in t.Entries.Where(e => e.Status is ArenaEntryStatus.Invited or ArenaEntryStatus.Waitlist))
                 e.Status = ArenaEntryStatus.Withdrawn;
 
+            if (t.Format == ArenaFormat.DoubleElimination && entries.Count < 3) return "Çift eleme için en az 3 kayıtlı takım gerekir.";
             var size = 2;
             while (size < entries.Count) size *= 2;
-            var rounds = (int)Math.Log2(size);
+            if (t.Format == ArenaFormat.DoubleElimination) size = Math.Max(size, 4);
             var bySeed = entries.ToDictionary(e => e.Seed!.Value);
-            var order = SeedOrder(size);
-            var matches = new List<ArenaMatch>();
-            for (var r = 1; r <= rounds; r++)
-            {
-                var count = size >> r;
-                var bo = r == rounds ? t.FinalBestOf : r == rounds - 1 ? t.SemiFinalBestOf : t.BestOf;
-                for (var p = 0; p < count; p++)
-                {
-                    var m = new ArenaMatch { TournamentId = t.Id, Round = r, Position = p, BestOf = bo, Status = ArenaMatchStatus.Waiting };
-                    if (r == 1)
-                    {
-                        bySeed.TryGetValue(order[2 * p], out var a);
-                        bySeed.TryGetValue(order[2 * p + 1], out var b);
-                        m.Entry1Id = a?.Id;
-                        m.Entry2Id = b?.Id;
-                    }
-                    matches.Add(m);
-                }
-            }
-            _db.ArenaMatches.AddRange(matches);
             t.Status = ArenaTournamentStatus.Running;
             t.StartedAt = DateTime.UtcNow;
-            await _db.SaveChangesAsync(ct);
+            var matches = await BuildBracketAsync(t, size, bySeed, ct);
 
             // Boş geçişler (bay) ve hazır maçlar.
-            foreach (var m in matches.Where(m => m.Round == 1).OrderBy(m => m.Position))
+            foreach (var m in matches.Where(m => m.Bracket == ArenaBracket.Upper && m.Round == 1).OrderBy(m => m.Position))
             {
                 if (m.Entry1Id != null && m.Entry2Id != null) await MarkReadyAsync(m, ct);
                 else
@@ -574,10 +563,23 @@ namespace ESPORTSNews.Services.Arena
             await _db.SaveChangesAsync(ct);
             await SettlePointsAsync(m, ct);
 
-            var next = await _db.ArenaMatches.FirstOrDefaultAsync(x => x.TournamentId == m.TournamentId && x.Round == m.Round + 1 && x.Position == m.Position / 2, ct);
-            if (next == null)
+            var t = await _db.ArenaTournaments.FirstAsync(x => x.Id == m.TournamentId, ct);
+            // Çift eleme: alt ağaçtan gelen takım büyük finali kazanırsa ağaç sıfırlanır, bir maç daha oynanır.
+            if (m.Bracket == ArenaBracket.GrandFinal && m.Round == 1 && t.GrandFinalReset && !forfeit && !m.IsBye
+                && winnerId != null && winnerId == m.Entry2Id)
             {
-                var t = await _db.ArenaTournaments.FirstAsync(x => x.Id == m.TournamentId, ct);
+                var reset = new ArenaMatch
+                {
+                    TournamentId = t.Id, Bracket = ArenaBracket.GrandFinal, Round = 2, Position = 0, BestOf = t.FinalBestOf,
+                    Status = ArenaMatchStatus.Waiting, Entry1Id = m.Entry1Id, Entry2Id = m.Entry2Id
+                };
+                _db.ArenaMatches.Add(reset);
+                await _db.SaveChangesAsync(ct);
+                await MarkReadyAsync(reset, ct);
+                return;
+            }
+            if (m.WinnerToMatchId == null)
+            {
                 t.Status = ArenaTournamentStatus.Finished;
                 t.FinishedAt = DateTime.UtcNow;
                 t.ChampionEntryId = winnerId;
@@ -586,19 +588,28 @@ namespace ESPORTSNews.Services.Arena
                 if (winnerId != null) await NotifyPlayersAsync(t.Id, winnerId, ArenaTournamentKindKey.Champion, t, ct);
                 return;
             }
-            if (m.Position % 2 == 0) next.Entry1Id = winnerId; else next.Entry2Id = winnerId;
-            await _db.SaveChangesAsync(ct);
 
-            // Kazanan yoksa (iki takım da çıkarıldı) karşı taraf boş geçer.
-            var sibling = await _db.ArenaMatches.FirstOrDefaultAsync(x => x.TournamentId == m.TournamentId && x.Round == m.Round && x.Position == (m.Position ^ 1), ct);
-            var siblingDone = sibling == null || sibling.Status == ArenaMatchStatus.Completed;
-            if (next.Entry1Id != null && next.Entry2Id != null) await MarkReadyAsync(next, ct);
-            else if (siblingDone && next.Status != ArenaMatchStatus.Completed)
+            // Kaybeden (çift elemede) alt ağaca düşer; turnuvadan çıkarılmış takım düşmez.
+            int? loserId = null;
+            if (m.LoserToMatchId != null && winnerId != null && !m.IsBye)
             {
-                next.IsBye = true;
-                var w = next.Entry1Id ?? next.Entry2Id;
-                await CompleteAsync(next, w, null, null, forfeit: false, ct);
+                loserId = winnerId == m.Entry1Id ? m.Entry2Id : m.Entry1Id;
+                if (loserId != null && await _db.ArenaEntries.AnyAsync(e => e.Id == loserId
+                        && (e.Status == ArenaEntryStatus.Disqualified || e.Status == ArenaEntryStatus.Withdrawn), ct))
+                    loserId = null;
             }
+            var targets = new List<ArenaMatch>();
+            var wt = await _db.ArenaMatches.FirstAsync(x => x.Id == m.WinnerToMatchId, ct);
+            Place(wt, m.WinnerToSlot, winnerId);
+            targets.Add(wt);
+            if (m.LoserToMatchId != null)
+            {
+                var lt = await _db.ArenaMatches.FirstAsync(x => x.Id == m.LoserToMatchId, ct);
+                Place(lt, m.LoserToSlot, loserId);
+                targets.Add(lt);
+            }
+            await _db.SaveChangesAsync(ct);
+            foreach (var x in targets) await AdvanceAsync(x, ct);
         }
 
         // ---------- Maç: lobi, skor bildirimi, itiraz ----------
@@ -723,28 +734,8 @@ namespace ESPORTSNews.Services.Arena
 
             if (m.Status == ArenaMatchStatus.Completed && m.WinnerEntryId != winner)
             {
-                var next = await _db.ArenaMatches.Include(x => x.Reports).Include(x => x.Vetoes).Include(x => x.Predictions)
-                    .FirstOrDefaultAsync(x => x.TournamentId == m.TournamentId && x.Round == m.Round + 1 && x.Position == m.Position / 2, ct);
-                if (next != null)
-                {
-                    if (next.Status == ArenaMatchStatus.Completed || next.Reports.Count > 0)
-                        return "Sonraki maç oynandığı için kazanan değiştirilemez; önce sonraki maçı düzelt.";
-                    if (m.Position % 2 == 0) next.Entry1Id = null; else next.Entry2Id = null;
-                    next.Status = ArenaMatchStatus.Waiting;
-                    next.ReadyAt = null;
-                    next.LobbyInfo = null;
-                    next.CheckInDeadline = next.CheckIn1At = next.CheckIn2At = next.VetoDeadline = null;
-                    next.VetoDone = false;
-                    _db.ArenaVetoSteps.RemoveRange(next.Vetoes);
-                    _db.ArenaPredictions.RemoveRange(next.Predictions);
-                }
-                else
-                {
-                    var tt = await _db.ArenaTournaments.FirstAsync(x => x.Id == m.TournamentId, ct);
-                    tt.Status = ArenaTournamentStatus.Running;
-                    tt.FinishedAt = null;
-                    tt.ChampionEntryId = null;
-                }
+                var unwind = await UnwindAsync(m, ct);
+                if (unwind != null) return unwind;
                 await RevertPointsAsync(m, ct);
                 await _db.SaveChangesAsync(ct);
             }
