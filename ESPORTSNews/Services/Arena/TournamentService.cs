@@ -38,7 +38,8 @@ namespace ESPORTSNews.Services.Arena
         public int PointsPerWin { get; set; } = 10;
         public int ChampionPoints { get; set; } = 100;
         public bool PredictionsEnabled { get; set; }
-        public int PredictionPoints { get; set; } = 5;
+        public int PredictionPoints { get; set; } = 10;
+        public int PredictionMultiplier { get; set; } = 2;
     }
 
     /// <summary>
@@ -157,7 +158,8 @@ namespace ESPORTSNews.Services.Arena
             f.MapPool = pool.Count == 0 ? null : string.Join("\n", pool);
             if (f.PointsPerWin < 0 || f.PointsPerWin > 1000) return "Galibiyet puanı 0-1000 arasında olmalı.";
             if (f.ChampionPoints < 0 || f.ChampionPoints > 10000) return "Şampiyonluk puanı 0-10000 arasında olmalı.";
-            if (f.PredictionPoints < 0 || f.PredictionPoints > 500) return "Tahmin puanı 0-500 arasında olmalı.";
+            if (f.PredictionPoints < 0 || f.PredictionPoints > 500) return "Tahmin ücreti 0-500 arasında olmalı.";
+            if (f.PredictionMultiplier < 2 || f.PredictionMultiplier > 5) return "Kazanç katsayısı 2-5 arasında olmalı.";
             if (f.PredictionsEnabled && f.CheckInMinutes == 0 && !f.MapVeto)
                 return "Seyirci tahminleri maç başlayınca kapanır; bunun için check-in ya da harita seçimi açık olmalı.";
             return null;
@@ -240,6 +242,7 @@ namespace ESPORTSNews.Services.Arena
             t.ChampionPoints = f.ChampionPoints;
             t.PredictionsEnabled = f.PredictionsEnabled;
             t.PredictionPoints = f.PredictionPoints;
+            t.PredictionMultiplier = f.PredictionMultiplier;
             await _db.SaveChangesAsync(ct);
             if (id != null) await ChangedAsync(t.Id, null);
             return (null, t);
@@ -260,6 +263,7 @@ namespace ESPORTSNews.Services.Arena
                     t.Status = ArenaTournamentStatus.Draft; break;
                 case "cancel" when t.Status != ArenaTournamentStatus.Finished:
                     t.Status = ArenaTournamentStatus.Cancelled;
+                    await RefundOpenPredictionsAsync(t, ct);
                     await NotifyPlayersAsync(t.Id, null, ArenaTournamentKindKey.Cancelled, t, ct);
                     break;
                 default:

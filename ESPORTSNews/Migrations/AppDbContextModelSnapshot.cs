@@ -230,11 +230,17 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("MatchId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Payout")
+                        .HasColumnType("int");
+
                     b.Property<int>("PointsAwarded")
                         .HasColumnType("int");
 
                     b.Property<bool>("Settled")
                         .HasColumnType("bit");
+
+                    b.Property<int>("Stake")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -356,6 +362,9 @@ namespace ESPORTSNews.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int>("PointsPerWin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PredictionMultiplier")
                         .HasColumnType("int");
 
                     b.Property<int>("PredictionPoints")

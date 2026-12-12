@@ -48,8 +48,12 @@ namespace ESPORTSNews.Models.Pickem
         ArenaWin = 5,
         /// <summary>Arena turnuvası şampiyonluğu.</summary>
         ArenaChampion = 6,
-        /// <summary>Arena maçında doğru seyirci tahmini.</summary>
-        ArenaPrediction = 7
+        /// <summary>Arena maçında tutan seyirci tahmininin kazancı.</summary>
+        ArenaPrediction = 7,
+        /// <summary>Arena tahmini yaparken ödenen puan (eksi).</summary>
+        ArenaPredictionStake = 8,
+        /// <summary>Geçersiz sayılan (hükmen biten) maçta tahmin ücretinin iadesi.</summary>
+        ArenaPredictionRefund = 9
     }
 
     /// <summary>

@@ -19,12 +19,18 @@ namespace ESPORTSNews.Services.Arena
         public ArenaPrediction? Mine { get; set; }
         /// <summary>Üye bu maçta tahmin yapabilir mi (oynamıyor, yasaklı değil).</summary>
         public bool CanPredict { get; set; }
-        public int Points { get; set; }
+        /// <summary>Tahmin ücreti (0 = puansız) ve tutarsa geri verilecek puan.</summary>
+        public int Stake { get; set; }
+        public int Payout { get; set; }
+        /// <summary>Üyenin şu anki sadakat puanı; ücreti karşılamıyorsa yeni tahmin yapamaz.</summary>
+        public int Balance { get; set; }
+        public bool CanAfford => Mine != null || Stake == 0 || Balance >= Stake;
     }
 
     /// <summary>
-    /// Faz 10d (ilk bölüm): turnuva sadakat puanı ve seyirci tahminleri. Puanlar Tahmin Ligi'nin defterine (PointTransactions)
-    /// yazılır; liderlik tablosu ve seviyeler ortaktır. Puan yatırılmaz, satın alınmaz; yanlış tahmin puan kaybettirmez.
+    /// Faz 10d: turnuva sadakat puanı ve seyirci tahminleri. Puanlar Tahmin Ligi'nin defterine (PointTransactions)
+    /// yazılır; liderlik tablosu ve seviyeler ortaktır. Tahmin yaparken ücret (sadakat puanı) ödenir, tutarsa katsayı kadar
+    /// geri verilir, tutmazsa ücret gider; hükmen biten maçta iade edilir. Puanlar parayla alınmaz ve paraya çevrilmez.
     /// </summary>
     public partial class TournamentService
     {
@@ -44,8 +50,9 @@ namespace ESPORTSNews.Services.Arena
             {
                 Enabled = t.PredictionsEnabled && m.Entry1Id != null && m.Entry2Id != null && !m.IsBye,
                 Open = PredictionsOpen(m),
-                Points = t.PointsEnabled ? t.PredictionPoints : 0
+                Stake = t.PointsEnabled ? t.PredictionPoints : 0
             };
+            s.Payout = s.Stake * t.PredictionMultiplier;
             if (!s.Enabled) return s;
             var counts = await _db.ArenaPredictions.Where(p => p.MatchId == m.Id).GroupBy(p => p.EntryId)
                 .Select(g => new { g.Key, N = g.Count() }).ToListAsync(ct);
@@ -54,8 +61,9 @@ namespace ESPORTSNews.Services.Arena
             if (meId != null)
             {
                 s.Mine = await _db.ArenaPredictions.FirstOrDefaultAsync(p => p.MatchId == m.Id && p.UserId == meId, ct);
-                var banned = await _db.Users.Where(u => u.Id == meId).Select(u => u.PickemBanned).FirstOrDefaultAsync(ct);
-                s.CanPredict = !banned && !PlaysIn(m, meId.Value);
+                var me = await _db.Users.Where(u => u.Id == meId).Select(u => new { u.PickemBanned, u.LoyaltyPoints }).FirstOrDefaultAsync(ct);
+                s.Balance = me?.LoyaltyPoints ?? 0;
+                s.CanPredict = me != null && !me.PickemBanned && !PlaysIn(m, meId.Value);
             }
             return s;
         }
@@ -71,19 +79,53 @@ namespace ESPORTSNews.Services.Arena
             if (user.PickemBanned) return L.T("Tahmin yapman engellendi.");
             if (entryId != m.Entry1Id && entryId != m.Entry2Id) return L.T("Bir takım seç.");
             var p = await _db.ArenaPredictions.FirstOrDefaultAsync(x => x.MatchId == matchId && x.UserId == userId, ct);
-            if (p == null) _db.ArenaPredictions.Add(new ArenaPrediction { MatchId = matchId, UserId = userId, EntryId = entryId });
-            else { p.EntryId = entryId; p.UpdatedAt = DateTime.UtcNow; }
-            try { await _db.SaveChangesAsync(ct); }
-            catch (DbUpdateException) { return L.T("Tahmin kaydedilemedi; sayfayı yenileyip tekrar dene."); }
+            if (p != null)
+            {
+                // Seçimi değiştirmek ücretsiz.
+                p.EntryId = entryId;
+                p.UpdatedAt = DateTime.UtcNow;
+                await _db.SaveChangesAsync(ct);
+            }
+            else
+            {
+                var t = m.Tournament;
+                var stake = t.PointsEnabled ? t.PredictionPoints : 0;
+                if (stake > 0 && user.LoyaltyPoints < stake)
+                    return L.T("Bu tahmin için en az {0} sadakat puanın olmalı (şu an {1}).", stake, user.LoyaltyPoints);
+                p = new ArenaPrediction { MatchId = matchId, UserId = userId, EntryId = entryId, Stake = stake, Payout = stake * t.PredictionMultiplier };
+                _db.ArenaPredictions.Add(p);
+                await using var tx = await _db.Database.BeginTransactionAsync(ct);
+                try
+                {
+                    await _db.SaveChangesAsync(ct);
+                    if (stake > 0)
+                    {
+                        _db.PointTransactions.Add(new PointTransaction
+                        {
+                            UserId = userId, Amount = -stake, Reason = PointReason.ArenaPredictionStake, RefId = $"arena-pred:{p.Id}",
+                            Note = Trim($"{t.Title}: {m.Entry1!.Name} – {m.Entry2!.Name}")
+                        });
+                        user.LoyaltyPoints -= stake;
+                        await _db.SaveChangesAsync(ct);
+                    }
+                    await tx.CommitAsync(ct);
+                }
+                catch (DbUpdateException)
+                {
+                    return L.T("Tahmin kaydedilemedi; sayfayı yenileyip tekrar dene.");
+                }
+            }
             await ChangedAsync(m.TournamentId, m.Id);
             return null;
         }
 
         /// <summary>Deftere puan yazar ve kullanıcının toplamını günceller (SaveChanges çağıran yapar).</summary>
+        private static string Trim(string note) => note.Length > 200 ? note[..200] : note;
+
         private void AwardPoints(User user, int amount, PointReason reason, string refId, string note)
         {
             if (amount <= 0) return;
-            _db.PointTransactions.Add(new PointTransaction { UserId = user.Id, Amount = amount, Reason = reason, RefId = refId, Note = note.Length > 200 ? note[..200] : note });
+            _db.PointTransactions.Add(new PointTransaction { UserId = user.Id, Amount = amount, Reason = reason, RefId = refId, Note = Trim(note) });
             user.LoyaltyPoints += amount;
         }
 
@@ -107,21 +149,28 @@ namespace ESPORTSNews.Services.Arena
             }
 
             var preds = await _db.ArenaPredictions.Include(p => p.User).Where(p => p.MatchId == m.Id && !p.Settled).ToListAsync(ct);
-            var winners = new List<User>();
+            var winners = new List<(User U, int Pts)>();
             foreach (var p in preds)
             {
                 p.Settled = true;
                 p.IsCorrect = valid ? p.EntryId == winner : null;
-                if (p.IsCorrect == true && t.PointsEnabled && t.PredictionPoints > 0 && !p.User.PickemBanned)
+                p.PointsAwarded = 0;
+                if (p.IsCorrect == null && p.Stake > 0)
                 {
-                    AwardPoints(p.User, t.PredictionPoints, PointReason.ArenaPrediction, $"arena-pred:{p.Id}", $"{t.Title}: {Vs()}");
-                    p.PointsAwarded = t.PredictionPoints;
-                    winners.Add(p.User);
+                    // Geçersiz maç: ücret iade.
+                    AwardPoints(p.User, p.Stake, PointReason.ArenaPredictionRefund, $"arena-pred:{p.Id}", $"{t.Title}: {Vs()}");
+                    p.PointsAwarded = p.Stake;
+                }
+                else if (p.IsCorrect == true && p.Payout > 0)
+                {
+                    AwardPoints(p.User, p.Payout, PointReason.ArenaPrediction, $"arena-pred:{p.Id}", $"{t.Title}: {Vs()}");
+                    p.PointsAwarded = p.Payout;
+                    winners.Add((p.User, p.Payout));
                 }
             }
             await _db.SaveChangesAsync(ct);
-            foreach (var u in winners)
-                await NotifyAsync(u, NotificationType.ArenaMatch, L.Key("Tahminin tuttu: {0} (+{1} puan)"), $"/Arena/Mac/{m.Id}", ct, Vs(), t.PredictionPoints);
+            foreach (var (u, pts) in winners)
+                await NotifyAsync(u, NotificationType.ArenaMatch, L.Key("Tahminin tuttu: {0} (+{1} puan)"), $"/Arena/Mac/{m.Id}", ct, Vs(), pts);
         }
 
         private async Task AwardChampionAsync(ArenaTournament t, int entryId, CancellationToken ct)
@@ -136,6 +185,24 @@ namespace ESPORTSNews.Services.Arena
             await _db.SaveChangesAsync(ct);
         }
 
+        /// <summary>Turnuva iptal edilince sonuçlanmamış tahminlerin ücretini iade eder.</summary>
+        private async Task RefundOpenPredictionsAsync(ArenaTournament t, CancellationToken ct)
+        {
+            var preds = await _db.ArenaPredictions.Include(p => p.User).Include(p => p.Match)
+                .Where(p => p.Match.TournamentId == t.Id && !p.Settled).ToListAsync(ct);
+            foreach (var p in preds)
+            {
+                p.Settled = true;
+                p.IsCorrect = null;
+                if (p.Stake > 0)
+                {
+                    AwardPoints(p.User, p.Stake, PointReason.ArenaPredictionRefund, $"arena-pred:{p.Id}", t.Title);
+                    p.PointsAwarded = p.Stake;
+                }
+            }
+            await _db.SaveChangesAsync(ct);
+        }
+
         /// <summary>Yönetici bitmiş bir maçın kazananını değiştirince verilen puanları geri alır (sonra yeniden hesaplanır).</summary>
         private async Task RevertPointsAsync(ArenaMatch m, CancellationToken ct)
         {
@@ -146,7 +213,7 @@ namespace ESPORTSNews.Services.Arena
             var champRef = $"arena-t:{m.TournamentId}";
             var txs = await _db.PointTransactions.Include(x => x.User)
                 .Where(x => (x.Reason == PointReason.ArenaWin && x.RefId == matchRef)
-                            || (x.Reason == PointReason.ArenaPrediction && predRefs.Contains(x.RefId))
+                            || ((x.Reason == PointReason.ArenaPrediction || x.Reason == PointReason.ArenaPredictionRefund) && predRefs.Contains(x.RefId))
                             || (isFinal && x.Reason == PointReason.ArenaChampion && x.RefId == champRef))
                 .ToListAsync(ct);
             foreach (var x in txs) x.User.LoyaltyPoints -= x.Amount;

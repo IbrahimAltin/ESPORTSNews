@@ -61,7 +61,7 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   geçişler galibiyet puanı vermez.
 - Seyirci tahminleri: maçta oynamayan üyeler kazananı seçer, maç başlayana kadar değiştirebilir. Tahminler check-in ve
   harita seçimi bitince kapanır (bu yüzden ikisinden biri açık olmalı). Doğru tahmin yöneticinin belirlediği puanı
-  (0-500) kazandırır; puan yatırılmaz, yanlış tahmin puan kaybettirmez. Para, bahis ya da puan satın alma yoktur.
+  (0-500) kazandırır (aşağıdaki "Tahmin ücreti" ile ücretli hale geldi). Para yatırma ya da puan satın alma yoktur.
   Tahmin Ligi'nden engellenen üyeler tahmin yapamaz. Dağılım, üye kendi tahminini yapınca görünür.
 - Hükmen biten maçta tahminler geçersiz sayılır. Yönetici bir maçın kazananını değiştirirse galibiyet, şampiyonluk ve
   tahmin puanları geri alınır ve yeniden hesaplanır.
@@ -70,6 +70,19 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Maçta oynamayan ziyaretçide maç sayfası tek sütun, kadrolar yan yana.
 - Yeni tablo `ArenaPredictions`; turnuvaya puan ve tahmin ayarları (migration `ArenaPointsPredictions`).
 - 30 yeni metin 11 dile çevrildi (1145/1145).
+
+**Tahmin ücreti (Faz 10d)**
+- Puanlı turnuvada seyirci tahmini ücretli: yönetici ücreti (0-500 puan) ve kazanç katsayısını (2-5×) belirler.
+  Tahmin yapan üye ücreti öder; tutarsa ücretin katsayı katını alır (10 puan, 2× ile 20 puan, net +10), tutmazsa
+  ücret gider. Puanı yetmeyen tahmin yapamaz, bakiye eksiye düşmez. Seçimi maç başlayana kadar değiştirmek ücretsiz.
+- Hükmen biten maçta ve iptal edilen turnuvada ücret iade edilir. Yönetici sonucu değiştirirse kazanç ve iadeler geri
+  alınıp yeniden hesaplanır (ödenen ücret yerinde kalır).
+- Ücret ve kazanç, tahmin anındaki ayarlarla tahmine yazılır. Yeni defter nedenleri: Arena tahmin ücreti, Arena tahmin
+  iadesi; "Arena maç tahmini" artık "Arena tahmin kazancı".
+- İptal edilen turnuvanın maçları kapanır: check-in, harita seçimi, skor ve tahmin yapılamaz, süreler işlenmez.
+- Para yatırma, puan satın alma ya da puanı paraya çevirme yoktur. Sadakat puanı ileride gerçek ödüle bağlanırsa
+  önce hukuki görüş alınacak.
+- Migration `ArenaPredictionStakes`. 14 yeni metin 11 dile çevrildi (1153/1153).
 
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 

@@ -404,7 +404,9 @@ namespace ESPORTSNews.Services.Pickem
             PointReason.AdminAdjustment => L.T("Yönetici düzeltmesi"),
             PointReason.ArenaWin => L.T("Arena galibiyeti"),
             PointReason.ArenaChampion => L.T("Arena şampiyonluğu"),
-            PointReason.ArenaPrediction => L.T("Arena maç tahmini"),
+            PointReason.ArenaPrediction => L.T("Arena tahmin kazancı"),
+            PointReason.ArenaPredictionStake => L.T("Arena tahmin ücreti"),
+            PointReason.ArenaPredictionRefund => L.T("Arena tahmin iadesi"),
             _ => r.ToString()
         };
     }

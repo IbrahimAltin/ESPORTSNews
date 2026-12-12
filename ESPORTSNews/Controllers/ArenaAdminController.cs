@@ -126,7 +126,7 @@ namespace ESPORTSNews.Controllers
             SemiFinalBestOf = t.SemiFinalBestOf, FinalBestOf = t.FinalBestOf, Region = t.Region,
             CheckInMinutes = t.CheckInMinutes, MapVeto = t.MapVeto, MapPool = t.MapPool, VetoTurnSeconds = t.VetoTurnSeconds,
             PointsEnabled = t.PointsEnabled, PointsPerWin = t.PointsPerWin, ChampionPoints = t.ChampionPoints,
-            PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints,
+            PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints, PredictionMultiplier = t.PredictionMultiplier,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };

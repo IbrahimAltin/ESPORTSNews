@@ -202,9 +202,11 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
 - Turnuva puanları ve seyirci tahminleri (Faz 10d). Yönetici turnuvayı açarken puanlı ya da puansız seçer; puanlıysa
   galibiyet başına ve şampiyonluk için verilecek sadakat puanını belirler (takımdaki her oyuncuya; hükmen ve bay
   geçişler puan vermez). Seyirci tahminleri açıksa maçta oynamayan üyeler kazananı seçer; tahminler maç başlayınca
-  (check-in ve harita seçimi bitince) kapanır, doğru tahmin yöneticinin belirlediği puanı kazandırır. Puan yatırılmaz,
-  yanlış tahmin puan kaybettirmez; para, bahis ya da puan satın alma yoktur. Puanlar Tahmin Ligi'nin defterine yazılır,
-  liderlik tablosu ve seviyeler ortaktır. Yönetici bir sonucu değiştirirse verilen puanlar geri alınıp yeniden hesaplanır.
+  (check-in ve harita seçimi bitince) kapanır. Puanlı turnuvada tahmin ücretlidir: üye yöneticinin belirlediği sadakat
+  puanını (ör. 10) öder, tutarsa katsayı kadar katını geri alır (2× ile 20, net +10), tutmazsa ücret gider. Puanı
+  yetmeyen tahmin yapamaz; seçimi maç başlayana kadar ücretsiz değiştirebilir. Hükmen biten maçta ve iptal edilen
+  turnuvada ücret iade edilir. Para yatırma, puan satın alma ya da puanı paraya çevirme yoktur. Puanlar Tahmin Ligi'nin
+  defterine yazılır, liderlik tablosu ve seviyeler ortaktır. Yönetici bir sonucu değiştirirse puanlar yeniden hesaplanır.
 
 ## Teknolojiler
 

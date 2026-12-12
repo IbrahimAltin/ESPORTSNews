@@ -113,11 +113,14 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Şampiyon takımın her oyuncusuna ek puan.</summary>
         public int ChampionPoints { get; set; } = 100;
 
-        /// <summary>Seyirci tahminleri: maçta oynamayan üyeler kazananı tahmin eder. Puan yatırılmaz, yanlış tahmin puan kaybettirmez.</summary>
+        /// <summary>Seyirci tahminleri: maçta oynamayan üyeler sadakat puanı ortaya koyarak kazananı tahmin eder.</summary>
         public bool PredictionsEnabled { get; set; }
 
-        /// <summary>Doğru tahmin başına puan (yalnızca puanlı turnuvada).</summary>
-        public int PredictionPoints { get; set; } = 5;
+        /// <summary>Tahmin ücreti: tahmin yaparken ortaya konan sadakat puanı (yalnızca puanlı turnuvada).</summary>
+        public int PredictionPoints { get; set; } = 10;
+
+        /// <summary>Kazanç katsayısı: tahmin tutarsa ücretin kaç katı geri verilir (2 = ücret 10, kazanç 20, net +10).</summary>
+        public int PredictionMultiplier { get; set; } = 2;
 
         public List<ArenaEntry> Entries { get; set; } = new();
         public List<ArenaMatch> Matches { get; set; } = new();
@@ -276,6 +279,12 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Sonuç: null = sonuçlanmadı ya da geçersiz (hükmen/bay), true/false = tuttu/tutmadı.</summary>
         public bool? IsCorrect { get; set; }
         public bool Settled { get; set; }
+
+        /// <summary>Tahmin yaparken ödenen puan ve tutarsa geri verilecek puan (tahmin anındaki turnuva ayarlarıyla).</summary>
+        public int Stake { get; set; }
+        public int Payout { get; set; }
+
+        /// <summary>Sonuçta geri verilen puan: tutarsa Payout, geçersizse Stake (iade), tutmazsa 0.</summary>
         public int PointsAwarded { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

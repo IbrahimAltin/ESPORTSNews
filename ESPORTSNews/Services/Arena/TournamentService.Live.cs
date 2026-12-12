@@ -76,7 +76,7 @@ namespace ESPORTSNews.Services.Arena
 
         public static ArenaMatchPhase Phase(ArenaMatch m)
         {
-            if (m.Status == ArenaMatchStatus.Completed) return ArenaMatchPhase.Done;
+            if (m.Status == ArenaMatchStatus.Completed || m.Tournament?.Status == ArenaTournamentStatus.Cancelled) return ArenaMatchPhase.Done;
             if (m.Status == ArenaMatchStatus.Waiting || m.Entry1Id == null || m.Entry2Id == null) return ArenaMatchPhase.Waiting;
             if (m.Status == ArenaMatchStatus.Disputed) return ArenaMatchPhase.Play;
             if (m.CheckInDeadline != null && (m.CheckIn1At == null || m.CheckIn2At == null)) return ArenaMatchPhase.CheckIn;
@@ -289,7 +289,7 @@ namespace ESPORTSNews.Services.Arena
             var done = 0;
 
             var noShow = await _db.ArenaMatches
-                .Where(m => m.Status == ArenaMatchStatus.Ready && m.CheckInDeadline != null && m.CheckInDeadline < now
+                .Where(m => m.Status == ArenaMatchStatus.Ready && m.Tournament.Status == ArenaTournamentStatus.Running && m.CheckInDeadline != null && m.CheckInDeadline < now
                             && (m.CheckIn1At == null || m.CheckIn2At == null))
                 .Select(m => m.Id).Take(50).ToListAsync(ct);
             foreach (var id in noShow)
@@ -324,7 +324,7 @@ namespace ESPORTSNews.Services.Arena
             }
 
             var vetoLate = await _db.ArenaMatches
-                .Where(m => m.Status == ArenaMatchStatus.Ready && !m.VetoDone && m.VetoDeadline != null && m.VetoDeadline < now)
+                .Where(m => m.Status == ArenaMatchStatus.Ready && m.Tournament.Status == ArenaTournamentStatus.Running && !m.VetoDone && m.VetoDeadline != null && m.VetoDeadline < now)
                 .Select(m => m.Id).Take(50).ToListAsync(ct);
             foreach (var id in vetoLate)
             {

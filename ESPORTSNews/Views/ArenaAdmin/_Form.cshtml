@@ -80,8 +80,15 @@
             <label>Şampiyonluk puanı (her oyuncuya) <input type="number" name="ChampionPoints" min="0" max="10000" class="form-control" value="@f.ChampionPoints" /></label>
         </div>
         <label><span><input type="checkbox" name="PredictionsEnabled" value="true" checked="@(f.PredictionsEnabled ? "checked" : null)" /> Seyirci tahminleri</span>
-            <span class="es-muted">Maçta oynamayan üyeler kazananı tahmin eder; tahminler maç başlayınca (check-in ve harita seçimi bitince) kapanır, bu yüzden ikisinden biri açık olmalı. Puan yatırılmaz, yanlış tahmin puan kaybettirmez; para, bahis ya da puan satın alma yoktur.</span></label>
-        <label style="max-width:320px">Doğru tahmin puanı (yalnızca puanlı turnuvada) <input type="number" name="PredictionPoints" min="0" max="500" class="form-control" value="@f.PredictionPoints" /></label>
+            <span class="es-muted">Maçta oynamayan üyeler kazananı tahmin eder; tahminler maç başlayınca (check-in ve harita seçimi bitince) kapanır, bu yüzden ikisinden biri açık olmalı. Puanlı turnuvada tahmin yapan üye ücret olarak sadakat puanı öder; tutarsa ücretin katsayı kadar katını alır, tutmazsa ücret gider. Hükmen biten maçta ve iptal edilen turnuvada ücret iade edilir. Puanlar parayla alınmaz, paraya çevrilmez.</span></label>
+        <div class="ar-row">
+            <label>Tahmin ücreti (puan, yalnızca puanlı turnuvada) <input type="number" name="PredictionPoints" min="0" max="500" class="form-control" value="@f.PredictionPoints" /></label>
+            <label>Kazanç katsayısı
+                <select name="PredictionMultiplier" class="form-select">
+                    @for (var x = 2; x <= 5; x++) { <option value="@x" selected="@(x == f.PredictionMultiplier ? "selected" : null)">@(x)× (ücret 10 ise tutarsa @(10 * x), net +@(10 * x - 10))</option> }
+                </select>
+            </label>
+        </div>
     </fieldset>
     <label><span><input type="checkbox" name="HasPrize" value="true" checked="@(f.HasPrize ? "checked" : null)" /> Ödüllü turnuva</span>
         <span class="es-muted">Ödül sponsor karşılar. Katılım ücreti, para yatırma ya da bahis yoktur.</span></label>

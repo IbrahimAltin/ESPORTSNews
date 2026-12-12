@@ -106,9 +106,14 @@
         <section class="ar-card ar-predict" id="tahmin">
             <div class="ar-phase-head">
                 <h2>🔮 @T["Kim kazanır?"]</h2>
-                <span class="es-muted small">@(pr.Open ? (pr.Points > 0 ? T["Doğru tahmin +{0} puan", pr.Points] : T["Puansız tahmin"]) : T["Tahminler kapandı"])</span>
+                <span class="es-muted small">@(pr.Open ? (pr.Stake > 0 ? T["Ücret {0} puan · tutarsa {1} puan", pr.Stake, pr.Payout] : T["Puansız tahmin"]) : T["Tahminler kapandı"])</span>
             </div>
-            @if (pr.Open && pr.CanPredict)
+            @if (pr.Open && pr.CanPredict && !pr.CanAfford)
+            {
+                <p class="es-muted">@T["Bu tahmin için en az {0} sadakat puanın olmalı (şu an {1}).", pr.Stake, pr.Balance]</p>
+                <p class="es-muted small"><a href="~/Tahmin">@T["Tahmin Ligi'nde ve toplulukta puan kazanabilirsin."]</a></p>
+            }
+            else if (pr.Open && pr.CanPredict)
             {
                 <form method="post" action="~/Arena/Mac/@m.Id/Tahmin" class="ar-predict-pick">
                     @Html.AntiForgeryToken()
@@ -121,7 +126,11 @@
                         </button>
                     }
                 </form>
-                <p class="es-muted small" style="margin:8px 0 0">@T["Maç başlayana kadar değiştirebilirsin. Puan yatırılmaz; yanlış tahmin puan kaybettirmez."]</p>
+                <p class="es-muted small" style="margin:8px 0 0">
+                    @if (pr.Stake > 0 && mine == null) { @T["Tahmin yapınca {0} puan ödersin. Tutarsa {1} puan geri alırsın (net +{2}), tutmazsa {0} puan gider. Puanın: {3}.", pr.Stake, pr.Payout, pr.Payout - pr.Stake, pr.Balance] }
+                    else if (mine != null && mine.Stake > 0) { @T["{0} puan ödedin; tutarsa {1} puan alırsın. Maç başlayana kadar seçimini ücretsiz değiştirebilirsin.", mine.Stake, mine.Payout] }
+                    else { @T["Maç başlayana kadar seçimini değiştirebilirsin."] }
+                </p>
             }
             else if (pr.Open && Model.MeId == null)
             {
@@ -136,9 +145,9 @@
                 var pick = mine.EntryId == m.Entry1Id ? m.Entry1?.Name : m.Entry2?.Name;
                 <p class="ar-predict-result @(mine.IsCorrect == true ? "ok" : mine.IsCorrect == false ? "bad" : "")">
                     @if (mine.IsCorrect == true) { @T["Tahminin tuttu: {0}", pick ?? ""] @(mine.PointsAwarded > 0 ? " (+" + mine.PointsAwarded + ")" : "") }
-                    else if (mine.IsCorrect == false) { @T["Tahminin tutmadı: {0}", pick ?? ""] }
-                    else if (mine.Settled) { @T["Maç hükmen bittiği için tahminler geçersiz sayıldı."] }
-                    else { @T["Tahminin: {0}", pick ?? ""] }
+                    else if (mine.IsCorrect == false) { @T["Tahminin tutmadı: {0}", pick ?? ""] @(mine.Stake > 0 ? " (−" + mine.Stake + ")" : "") }
+                    else if (mine.Settled) { @(mine.Stake > 0 ? T["Tahminler geçersiz sayıldı (maç hükmen bitti ya da turnuva iptal edildi); {0} puan iade edildi.", mine.Stake] : T["Tahminler geçersiz sayıldı (maç hükmen bitti ya da turnuva iptal edildi)."]) }
+                    else { @T["Tahminin: {0}", pick ?? ""] @(mine.Stake > 0 ? " · " + T["{0} puan ödendi, tutarsa +{1}", mine.Stake, mine.Payout] : "") }
                 </p>
             }
             @if (pr.Total > 0 && (mine != null || !pr.Open || !pr.CanPredict))
