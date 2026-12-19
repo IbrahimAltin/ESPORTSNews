@@ -155,6 +155,10 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   tablosu, seviyeler (Çaylak → Efsane), rozetler, "Tahminlerim" sayfası ve sonuç bildirimleri. Yönetim panelinde puan
   düzeltme (açıklamalı, deftere yazılır) ve hile şüphesinde ligden çıkarma. **Puanların parasal değeri yoktur:** para
   yatırma, puan satın alma, bahis ya da puanı paraya çevirme yoktur.
+- Aylık sezonlar (`/Arena/Sezonlar`): yönetici her oyun için aylık sezon açar, turnuvaları sezona bağlar. Biten her
+  turnuva takımlara sezon puanı verir (katılım, galibiyet, ikincilik, şampiyonluk); sezon sıralaması canlı hesaplanır.
+  Sezon bitince ilk sıralar davetli sezon finaline çağrılır, kazanan sezon şampiyonu olur. Sezon puanı sadakat
+  puanından ayrıdır, yalnızca sıralama içindir.
 - Turnuva ağacı tahmini (`/Tahmin/Agac`): S ve A seviye turnuvaların playoff ağacı PandaScore'dan gelir; üye ilk maç
   başlamadan şampiyona kadar bütün ağacı doldurur. Her tur bir öncekinin iki katı puan (+10, +20, +40...), kilitten
   sonra canlı sıralama, turnuva bitince puanlar, bildirim ve "Ağaç ustası" / "Şampiyonu bildi" rozetleri.
@@ -697,6 +701,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Arena/Turnuva/{id}/{slug}` | Turnuva sayfası: bilgiler, kurallar, ödül, kayıtlı takımlar, turnuva ağacı, şampiyon |
 | `/Arena/Turnuva/{id}/Kayit` | Kaptanın takımıyla kayıt olması ve kadro seçimi (giriş gerekir) |
 | `/Arena/Mac/{id}` | Maç sayfası: check-in, harita seçimi, lobi bilgisi, skor bildirme ve onay, itiraz, kadrolar (canlı yenilenir) |
+| `/Arena/Sezonlar`, `/Arena/Sezon/{id}` | Aylık sezonlar: sezon sıralaması, sezonun turnuvaları, sezon finali ve şampiyonu |
+| `/Admin/Sezonlar` | Yönetim: sezon açma/düzenleme, sonraki ayın sezonu, sezon finalini oluşturma |
 | `/Admin/Turnuvalar` | Yönetim: turnuva açma/düzenleme, kaydı açma/kapama, davet, diskalifiye, başlatma, itiraz kararı |
 | `/Favorites` | Favori takımlar ve maçları (giriş gerekir) |
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
@@ -956,7 +962,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
 | 10e | Çift eleme ✅, grup aşaması ✅, EA SPORTS FC: tek kişilik kayıt ve gol skoru ✅, LoL taraf seçimi ve fearless draft ✅, battle royale (Warzone / PUBG MOBILE) ✅, Discord duyuruları ✅ | Tamamlandı |
-| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon, haftanın klibi, quiz geceleri, ortak yayınlar | Sürüyor |
+| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi, quiz geceleri, ortak yayınlar | Sürüyor |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

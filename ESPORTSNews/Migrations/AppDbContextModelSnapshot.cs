@@ -446,6 +446,73 @@ namespace ESPORTSNews.Migrations
                     b.ToTable("ArenaScoreReports");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaSeason", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ChampionPoints")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FinalTeams")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FinalTournamentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GameId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("ParticipationPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RunnerUpPoints")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(70)
+                        .HasColumnType("nvarchar(70)");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WinPoints")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinalTournamentId");
+
+                    b.HasIndex("GameId", "StartsAt");
+
+                    b.ToTable("ArenaSeasons");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaTournament", b =>
                 {
                     b.Property<int>("Id")
@@ -579,6 +646,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<int>("ScoreMode")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SeasonId")
+                        .HasColumnType("int");
+
                     b.Property<int>("SemiFinalBestOf")
                         .HasColumnType("int");
 
@@ -618,6 +688,8 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("GameId");
+
+                    b.HasIndex("SeasonId");
 
                     b.HasIndex("Status", "StartsAt");
 
@@ -2610,6 +2682,17 @@ namespace ESPORTSNews.Migrations
                     b.Navigation("ReportedBy");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaSeason", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Esports.Game", "Game")
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaTournament", b =>
                 {
                     b.HasOne("ESPORTSNews.Models.User", "CreatedBy")
@@ -2624,9 +2707,16 @@ namespace ESPORTSNews.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("ESPORTSNews.Models.Arena.ArenaSeason", "Season")
+                        .WithMany("Tournaments")
+                        .HasForeignKey("SeasonId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Game");
+
+                    b.Navigation("Season");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaVetoStep", b =>
@@ -3267,6 +3357,11 @@ namespace ESPORTSNews.Migrations
                     b.Navigation("Reports");
 
                     b.Navigation("Vetoes");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaSeason", b =>
+                {
+                    b.Navigation("Tournaments");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Arena.ArenaTournament", b =>

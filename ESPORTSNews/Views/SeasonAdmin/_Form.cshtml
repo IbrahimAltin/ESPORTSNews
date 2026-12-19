@@ -1,0 +1,41 @@
+@model ESPORTSNews.Controllers.SeasonAdminViewModel
+@{
+    var f = Model.Form;
+    var action = ViewData["FormAction"] as string ?? "~/Admin/Sezonlar/Yeni";
+    string Dt(DateTime d) => d.ToString("yyyy-MM-ddTHH:mm");
+}
+@if (Model.Error != null) { <div class="cm-alert error">@Model.Error</div> }
+<form method="post" action="@Url.Content(action)" class="ar-card ar-form" id="se-form">
+    @Html.AntiForgeryToken()
+    <label>Sezon adı <input name="Name" class="form-control" maxlength="60" required value="@f.Name" placeholder="ör. CS2 Ocak 2027 Sezonu" /></label>
+    <div class="ar-row">
+        <label>Oyun
+            <select name="GameId" class="form-select" required>
+                @foreach (var g in Model.Games)
+                {
+                    <option value="@g.Id" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                }
+            </select>
+        </label>
+        <label>Finale çıkan takım (2-16) <input type="number" name="FinalTeams" min="2" max="16" class="form-control" value="@f.FinalTeams" /></label>
+    </div>
+    <div class="ar-row">
+        <label>Başlangıç (TSİ) <input type="datetime-local" name="StartsAtLocal" class="form-control" required value="@Dt(f.StartsAtLocal)" /></label>
+        <label>Bitiş (TSİ) <input type="datetime-local" name="EndsAtLocal" class="form-control" required value="@Dt(f.EndsAtLocal)" /></label>
+    </div>
+    <fieldset class="ar-fieldset">
+        <legend>Sezon puanları (turnuva başına, takıma; yalnızca sıralama içindir, sadakat puanı değildir)</legend>
+        <div class="ar-row">
+            <label>Katılım <input type="number" name="ParticipationPoints" min="0" max="1000" class="form-control" value="@f.ParticipationPoints" /></label>
+            <label>Her galibiyet <input type="number" name="WinPoints" min="0" max="1000" class="form-control" value="@f.WinPoints" /></label>
+        </div>
+        <div class="ar-row">
+            <label>İkinci <input type="number" name="RunnerUpPoints" min="0" max="1000" class="form-control" value="@f.RunnerUpPoints" /></label>
+            <label>Şampiyon <input type="number" name="ChampionPoints" min="0" max="1000" class="form-control" value="@f.ChampionPoints" /></label>
+        </div>
+        <div class="es-muted small">Hükmen ve bay geçişler galibiyet sayılmaz. Battle royale'de her oyun birinciliği bir galibiyettir.</div>
+    </fieldset>
+    <label>Açıklama (isteğe bağlı) <textarea name="Description" class="form-control" rows="3" maxlength="2000">@f.Description</textarea></label>
+    <label><span><input type="checkbox" name="IsPublished" value="true" checked="@(f.IsPublished ? "checked" : null)" /> Yayında (sitede görünsün)</span><input type="hidden" name="IsPublished" value="false" /></label>
+    <div><button class="es-button" type="submit">Kaydet</button></div>
+</form>

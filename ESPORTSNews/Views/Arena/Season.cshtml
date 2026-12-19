@@ -1,0 +1,131 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.ArenaSeasonViewModel
+@{
+    ViewData["ArenaTab"] = "seasons";
+    var st = Model.Standings;
+    var s = st.Season;
+    var cls = st.State switch { ArenaSeasonState.Active => "live", ArenaSeasonState.Final => "open", ArenaSeasonState.Done => "done", _ => "" };
+    var left = s.EndsAt - DateTime.UtcNow;
+    var finalVisible = st.Final != null && st.Final.Status != ArenaTournamentStatus.Draft && st.Final.Status != ArenaTournamentStatus.Cancelled;
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div><a class="es-muted" href="~/Arena/Sezonlar">← @T["Sezonlar"]</a></div>
+        <partial name="~/Views/Arena/_ArenaNav.cshtml" />
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+    @if (!s.IsPublished)
+    {
+        <div class="cm-alert">@T["Bu sezon taslak; yalnızca yöneticiler görüyor."]</div>
+    }
+
+    <section class="ar-thead se-head">
+        <div class="ar-thead-main">
+            <div class="ar-tcard-top" style="justify-content:flex-start;gap:8px">
+                <span class="ar-game-chip">@if (!string.IsNullOrEmpty(s.Game.ImageUrl)) {<img src="@Url.Content(s.Game.ImageUrl)" alt="" />}@s.Game.Name</span>
+                <span class="ar-tstatus @cls">@SeasonService.StateName(st.State)</span>
+            </div>
+            <h1>🏅 @s.Name</h1>
+            <dl class="ar-facts">
+                <div><dt>@T["Başlangıç"]</dt><dd>@TournamentService.When(s.StartsAt)</dd></div>
+                <div><dt>@T["Bitiş"]</dt><dd>@TournamentService.When(s.EndsAt)@if (st.State == ArenaSeasonState.Active) { <text> · </text><span class="es-muted">@(left.TotalDays >= 1 ? T["{0} gün kaldı", (int)left.TotalDays] : T["{0} saat kaldı", Math.Max(1, (int)Math.Ceiling(left.TotalHours))])</span> }</dd></div>
+                <div><dt>@T["Turnuvalar"]</dt><dd>@st.Tournaments.Count</dd></div>
+                <div><dt>@T["Sezon finali"]</dt><dd>@T["Sıralamanın ilk {0} takımı davet edilir", s.FinalTeams]</dd></div>
+            </dl>
+            @if (!string.IsNullOrEmpty(s.Description)) { <p class="es-muted" style="white-space:pre-line;margin-top:10px">@s.Description</p> }
+        </div>
+        <aside class="ar-card se-rules">
+            <h3>@T["Sezon puanı nasıl kazanılır?"]</h3>
+            <ul class="se-points">
+                <li><span>@T["Turnuvaya katılım"]</span><strong>+@s.ParticipationPoints</strong></li>
+                <li><span>@T["Her galibiyet"]</span><strong>+@s.WinPoints</strong></li>
+                <li><span>@T["İkincilik"]</span><strong>+@s.RunnerUpPoints</strong></li>
+                <li><span>@T["Şampiyonluk"]</span><strong>+@s.ChampionPoints</strong></li>
+            </ul>
+            <div class="es-muted small">@T["Puanlar turnuva bitince takıma yazılır. Hükmen ve bay geçişler galibiyet sayılmaz; battle royale'de her oyun birinciliği bir galibiyettir. Sezon puanı yalnızca sıralama içindir, sadakat puanından ayrıdır."]</div>
+        </aside>
+    </section>
+
+    @if (st.Champion != null)
+    {
+        <section class="ar-champion">
+            <span class="ar-avatar lg" style="--h:@(st.Champion.Aggregate(0, (a, c) => (a * 31 + c) % 360))">👑</span>
+            <div>
+                <span class="ar-soon">👑 @T["Sezon şampiyonu"]</span>
+                <h2>@st.Champion</h2>
+                @if (st.Final != null) { <a class="es-muted" href="@Url.Content("~" + TournamentService.TournamentUrl(st.Final))">@st.Final.Title →</a> }
+            </div>
+        </section>
+    }
+    else if (finalVisible)
+    {
+        <section class="ar-card accent se-final">
+            <div>
+                <span class="ar-soon">🏆 @T["Sezon finali"]</span>
+                <h2>@st.Final!.Title</h2>
+                <div class="es-muted">@TournamentService.When(st.Final.StartsAt) · @TournamentService.StatusName(st.Final.Status)</div>
+            </div>
+            <a class="es-button primary" href="@Url.Content("~" + TournamentService.TournamentUrl(st.Final))">@T["Finale git"]</a>
+        </section>
+    }
+
+    <section class="ar-two se-body">
+        <div class="ar-card" id="siralama">
+            <h2>@T["Sezon sıralaması"]</h2>
+            @if (st.Rows.Count == 0)
+            {
+                <div class="es-muted">@T["Sezonun ilk turnuvası bitince sıralama burada oluşur."]</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="se-table">
+                        <thead><tr><th>#</th><th>@T["Takım"]</th><th title="@T["Turnuva"]">@T["T"]</th><th title="@T["Galibiyet"]">@T["G"]</th><th title="@T["Şampiyonluk"]">🏆</th><th>@T["Puan"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in st.Rows)
+                            {
+                                var zone = r.Rank <= s.FinalTeams;
+                                <tr class="@(zone ? "zone" : "") @(Model.MySquadIds.Contains(r.SquadId) ? "mine" : "") @(r.Rank == s.FinalTeams ? "cut" : "")">
+                                    <td class="rank">@r.Rank</td>
+                                    <td class="name">
+                                        @if (r.IsSolo) { <span>@r.Name</span> }
+                                        else { <a href="~/Arena/Takim/@r.SquadId">@r.Name</a> <span class="es-muted">[@r.Tag]</span> }
+                                        @if (r.SquadId == st.ChampionSquadId) { <span class="se-chip">👑 @T["Sezon şampiyonu"]</span> }
+                                        else if (r.Finalist) { <span class="se-chip">@T["Finalde"]</span> }
+                                    </td>
+                                    <td>@r.Tournaments</td>
+                                    <td>@r.Wins</td>
+                                    <td>@r.Titles</td>
+                                    <td class="pts">@r.Points</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="es-muted small" style="margin-top:8px">@T["Yeşil bölgedeki takımlar sezon finaline davet edilir. Eşitlikte şampiyonluk, ikincilik ve galibiyet sayısına bakılır."]</div>
+            }
+        </div>
+        <div class="ar-card" id="turnuvalar">
+            <h2>@T["Sezonun turnuvaları"]</h2>
+            @if (st.Tournaments.Count == 0)
+            {
+                <div class="es-muted">@T["Bu sezona henüz turnuva eklenmedi."]</div>
+            }
+            else
+            {
+                <ul class="se-tlist">
+                    @foreach (var t in st.Tournaments)
+                    {
+                        var r = st.Results.FirstOrDefault(x => x.Tournament.Id == t.Id);
+                        <li>
+                            <a href="@Url.Content("~" + TournamentService.TournamentUrl(t))"><strong>@t.Title</strong></a>
+                            <span class="es-muted">@TournamentService.WhenShort(t.StartsAt) · @TournamentService.StatusName(t.Status) · @T["{0} takım", Model.TeamCounts.TryGetValue(t.Id, out var c) ? c : 0]</span>
+                            @if (r?.Champion != null) { <span class="se-result">🏆 @r.Champion@if (r.RunnerUp != null) {<text> · 🥈 @r.RunnerUp</text>}</span> }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+</div>

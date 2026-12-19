@@ -185,6 +185,10 @@ namespace ESPORTSNews.Models.Arena
         /// <summary>Gönderilen duyurular (bit maskesi, <see cref="ArenaDiscordState"/>).</summary>
         public ArenaDiscordState DiscordState { get; set; }
 
+        /// <summary>Faz 11a-2: turnuvanın puan verdiği aylık sezon (yoksa null).</summary>
+        public int? SeasonId { get; set; }
+        public ArenaSeason? Season { get; set; }
+
         public List<ArenaBrGame> BrGameList { get; set; } = new();
 
         public List<ArenaEntry> Entries { get; set; } = new();

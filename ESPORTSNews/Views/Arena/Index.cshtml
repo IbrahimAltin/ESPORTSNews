@@ -44,6 +44,22 @@
         </section>
     }
 
+    @if (Model.Seasons.Count > 0)
+    {
+        <section class="ar-section" style="margin-top:0;margin-bottom:18px">
+            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+                <h2 class="es-subheading" style="margin:0">🏅 @T["Sezonlar"]</h2>
+                <a href="~/Arena/Sezonlar" class="es-muted">@T["Tüm sezonlar →"]</a>
+            </div>
+            <div class="ar-tgrid" style="margin-top:12px">
+                @foreach (var c in Model.Seasons)
+                {
+                    <partial name="~/Views/Arena/_SeasonCard.cshtml" model="c" />
+                }
+            </div>
+        </section>
+    }
+
     <section class="ar-stats home-stats">
         <div class="home-stat accent"><span class="value" data-countup="@Model.SquadCount">@Model.SquadCount</span><span class="label">@T["takım"]</span></div>
         <div class="home-stat"><span class="value" data-countup="@Model.PlayerCount">@Model.PlayerCount</span><span class="label">@T["takımlı oyuncu"]</span></div>

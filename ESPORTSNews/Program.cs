@@ -95,6 +95,7 @@ builder.Services.AddScoped<ESPORTSNews.Services.Pickem.PickemService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Pickem.BracketService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Arena.SquadService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Arena.TournamentService>();
+builder.Services.AddScoped<ESPORTSNews.Services.Arena.SeasonService>();
 builder.Services.AddSingleton<ESPORTSNews.Services.Arena.ArenaUploads>();
 builder.Services.AddHostedService<ESPORTSNews.Services.Arena.ArenaTimerWorker>();
 // Otomatik maç konuları, yayıncı raporu ve anlık bildirimler (Faz 9)

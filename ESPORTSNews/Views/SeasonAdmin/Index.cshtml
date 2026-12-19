@@ -1,0 +1,30 @@
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.SeasonAdminViewModel
+<div class="es-main es-section ar-page">
+    <partial name="_Head" />
+    @if (Model.Seasons.Count == 0)
+    {
+        <div class="es-empty">Henüz sezon yok. <a href="~/Admin/Sezonlar/Yeni">Bu ayın sezonunu aç →</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="es-history cm-table">
+                <thead><tr><th>Sezon</th><th>Oyun</th><th>Tarihler</th><th>Durum</th><th>Yayında</th><th>Final</th></tr></thead>
+                <tbody>
+                    @foreach (var (s, state, final) in Model.Seasons)
+                    {
+                        <tr>
+                            <td><a href="~/Admin/Sezonlar/@s.Id"><strong>@s.Name</strong></a></td>
+                            <td>@s.Game.Name</td>
+                            <td>@TournamentService.WhenShort(s.StartsAt) - @TournamentService.WhenShort(s.EndsAt)</td>
+                            <td>@SeasonService.StateName(state)</td>
+                            <td>@(s.IsPublished ? "Evet" : "Taslak")</td>
+                            <td>@if (final != null) { <a href="~/Admin/Turnuvalar/@final.Id">@TournamentService.StatusName(final.Status)</a> } else { <span class="es-muted">—</span> }</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -407,6 +407,13 @@ namespace ESPORTSNews.Services.Pickem
             var titles = await _db.ArenaTournaments.CountAsync(t => t.Status == ArenaTournamentStatus.Finished
                 && t.ChampionEntryId != null && myEntries.Contains(t.ChampionEntryId.Value), ct);
             var arenaCorrect = await _db.ArenaPredictions.CountAsync(p => p.UserId == userId && p.IsCorrect == true, ct);
+            // Faz 11a-2: sezon finali oynayan ve kazanan oyuncular (kadroda yer alan, yedekler dahil).
+            var finalIds = _db.ArenaSeasons.Where(x => x.FinalTournamentId != null).Select(x => x.FinalTournamentId!.Value);
+            var seasonFinals = await _db.ArenaEntryPlayers.CountAsync(p => p.UserId == userId && finalIds.Contains(p.TournamentId)
+                && p.Entry.Status == ArenaEntryStatus.Registered && p.Entry.Tournament.Status >= ArenaTournamentStatus.Running
+                && p.Entry.Tournament.Status != ArenaTournamentStatus.Cancelled, ct);
+            var seasonTitles = await _db.ArenaTournaments.CountAsync(t => finalIds.Contains(t.Id) && t.Status == ArenaTournamentStatus.Finished
+                && t.ChampionEntryId != null && t.Entries.Any(e => e.Id == t.ChampionEntryId && e.Players.Any(p => p.UserId == userId)), ct);
             profile.ArenaWins = wins;
             profile.ArenaTitles = titles;
             profile.Badges.AddRange(new[]
@@ -416,7 +423,9 @@ namespace ESPORTSNews.Services.Pickem
                 new PickemBadge("🛡", L.T("Arena savaşçısı"), L.T("Topluluk turnuvalarında 10 maç kazandın."), wins >= 10),
                 new PickemBadge("🏆", L.T("Şampiyon"), L.T("Bir topluluk turnuvasını kazandın."), titles >= 1),
                 new PickemBadge("💎", L.T("Hanedan"), L.T("3 topluluk turnuvası kazandın."), titles >= 3),
-                new PickemBadge("🔭", L.T("Arena kahini"), L.T("Topluluk turnuvalarında 10 doğru tahmin."), arenaCorrect >= 10)
+                new PickemBadge("🔭", L.T("Arena kahini"), L.T("Topluluk turnuvalarında 10 doğru tahmin."), arenaCorrect >= 10),
+                new PickemBadge("🏅", L.T("Sezon finalisti"), L.T("Bir sezon finalinde oynadın."), seasonFinals >= 1),
+                new PickemBadge("👑", L.T("Sezon şampiyonu"), L.T("Bir sezon finalini kazandın."), seasonTitles >= 1)
             });
 
             // Turnuva ağacı tahmini rozetleri (Faz 11a-1).

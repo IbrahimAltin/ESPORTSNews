@@ -127,6 +127,8 @@ namespace ESPORTSNews.Controllers
                 vm.BrGames = await _db.ArenaBrGames.AsNoTracking().Include(g => g.Results).Where(g => g.TournamentId == t.Id).OrderBy(g => g.No).ToListAsync(ct);
                 vm.BrRows = TournamentService.BrStandings(t.Entries.Where(e => e.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Disqualified), vm.BrGames);
             }
+            vm.Season = t.SeasonId == null ? null : await _db.ArenaSeasons.AsNoTracking().FirstOrDefaultAsync(x => x.Id == t.SeasonId && x.IsPublished, ct);
+            vm.FinalOfSeason = await _db.ArenaSeasons.AsNoTracking().FirstOrDefaultAsync(x => x.FinalTournamentId == t.Id && x.IsPublished, ct);
             vm.Thread = await _db.Posts.AsNoTracking().Where(p => p.ArenaTournamentId == t.Id && !p.IsHidden).OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
             vm.Champion = t.ChampionEntryId != null && vm.EntriesById.TryGetValue(t.ChampionEntryId.Value, out var c) ? c : null;
             if (user != null)

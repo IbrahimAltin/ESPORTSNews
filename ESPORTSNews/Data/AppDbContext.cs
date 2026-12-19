@@ -72,6 +72,7 @@ namespace ESPORTSNews.Data
         public DbSet<ESPORTSNews.Models.Arena.ArenaBrGame> ArenaBrGames => Set<ESPORTSNews.Models.Arena.ArenaBrGame>();
         public DbSet<ESPORTSNews.Models.Arena.ArenaBrResult> ArenaBrResults => Set<ESPORTSNews.Models.Arena.ArenaBrResult>();
         public DbSet<ESPORTSNews.Models.Arena.ArenaPrediction> ArenaPredictions => Set<ESPORTSNews.Models.Arena.ArenaPrediction>();
+        public DbSet<ESPORTSNews.Models.Arena.ArenaSeason> ArenaSeasons => Set<ESPORTSNews.Models.Arena.ArenaSeason>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -256,6 +257,13 @@ namespace ESPORTSNews.Data
                 e.HasIndex(t => t.GameId);
                 e.HasOne(t => t.Game).WithMany().HasForeignKey(t => t.GameId).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(t => t.CreatedBy).WithMany().HasForeignKey(t => t.CreatedById).OnDelete(DeleteBehavior.Restrict);
+                e.HasOne(t => t.Season).WithMany(x => x.Tournaments).HasForeignKey(t => t.SeasonId).OnDelete(DeleteBehavior.SetNull);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaSeason>(e =>
+            {
+                e.HasIndex(x => new { x.GameId, x.StartsAt });
+                e.HasIndex(x => x.FinalTournamentId);
+                e.HasOne(x => x.Game).WithMany().HasForeignKey(x => x.GameId).OnDelete(DeleteBehavior.Restrict);
             });
             modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaEntry>(e =>
             {

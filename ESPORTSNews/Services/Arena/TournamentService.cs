@@ -57,6 +57,8 @@ namespace ESPORTSNews.Services.Arena
         public string? BrMap { get; set; }
         public bool DiscordAnnounce { get; set; } = true;
         public string? DiscordWebhookUrl { get; set; }
+        /// <summary>Faz 11a-2: turnuvanın puan verdiği sezon.</summary>
+        public int? SeasonId { get; set; }
     }
 
     /// <summary>
@@ -223,7 +225,25 @@ namespace ESPORTSNews.Services.Arena
             return null;
         }
 
-        private static DateTime ToUtc(DateTime local) =>
+        /// <summary>Turnuvadan form (düzenleme sayfası ve sezon finali şablonu).</summary>
+        public static ArenaTournamentForm FormOf(ArenaTournament t) => new()
+        {
+            GameId = t.GameId, Title = t.Title, Rules = t.Rules, Kind = t.Kind, HasPrize = t.HasPrize, PrizeText = t.PrizeText,
+            MaxTeams = t.MaxTeams, TeamSize = t.TeamSize, MaxSubstitutes = t.MaxSubstitutes, BestOf = t.BestOf,
+            SemiFinalBestOf = t.SemiFinalBestOf, FinalBestOf = t.FinalBestOf, Region = t.Region,
+            CheckInMinutes = t.CheckInMinutes, MapVeto = t.MapVeto, MapPool = t.MapPool, VetoTurnSeconds = t.VetoTurnSeconds,
+            PointsEnabled = t.PointsEnabled, PointsPerWin = t.PointsPerWin, ChampionPoints = t.ChampionPoints,
+            PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints, PredictionMultiplier = t.PredictionMultiplier,
+            Format = t.Format, GrandFinalReset = t.GrandFinalReset,
+            GroupCount = t.GroupCount, AdvancePerGroup = t.AdvancePerGroup, PlayoffFormat = t.PlayoffFormat,
+            ScoreMode = t.ScoreMode, TwoLegs = t.TwoLegs, SideChoice = t.SideChoice, FearlessDraft = t.FearlessDraft,
+            BrGames = t.BrGames, KillPoints = t.KillPoints, PlacementPoints = t.PlacementPoints, BrMap = t.BrMap,
+            DiscordAnnounce = t.DiscordAnnounce, DiscordWebhookUrl = t.DiscordWebhookUrl, SeasonId = t.SeasonId,
+            StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, Tz),
+            RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, Tz)
+        };
+
+        public static DateTime ToUtc(DateTime local) =>
             TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), Tz);
 
         public async Task<(string? Error, ArenaTournament? T)> SaveAsync(int? id, ArenaTournamentForm f, IFormFile? prizeImage, int adminId, CancellationToken ct)
@@ -326,6 +346,17 @@ namespace ESPORTSNews.Services.Arena
             t.GroupCount = f.Format == ArenaFormat.GroupStage ? f.GroupCount : 2;
             t.AdvancePerGroup = f.Format == ArenaFormat.GroupStage ? f.AdvancePerGroup : 2;
             t.PlayoffFormat = f.Format == ArenaFormat.GroupStage ? f.PlayoffFormat : ArenaFormat.SingleElimination;
+            if (f.SeasonId != null)
+            {
+                var season = await _db.ArenaSeasons.AsNoTracking().FirstOrDefaultAsync(x => x.Id == f.SeasonId, ct);
+                if (season == null) return ("Sezon bulunamadı.", null);
+                if (season.GameId != t.GameId) return ("Sezon ve turnuva aynı oyunun olmalı.", null);
+                if (t.StartsAt < season.StartsAt || t.StartsAt >= season.EndsAt)
+                    return ($"Turnuva sezon tarihleri içinde başlamalı ({WhenShort(season.StartsAt)} - {WhenShort(season.EndsAt)}).", null);
+                if (id != null && await _db.ArenaSeasons.AnyAsync(x => x.FinalTournamentId == id, ct))
+                    return ("Sezon finali bir sezona puan veremez.", null);
+            }
+            t.SeasonId = f.SeasonId;
             await _db.SaveChangesAsync(ct);
             if (id != null) await ChangedAsync(t.Id, null);
             return (null, t);
@@ -497,6 +528,13 @@ namespace ESPORTSNews.Services.Arena
                 .FirstOrDefaultAsync(s => s.DisbandedAt == null && !s.IsSolo && s.GameId == t.GameId && (s.Name == name || s.Tag == name.ToUpper()), ct);
             if (squad == null && IsSoloTournament(t)) squad = await SoloSquadForInviteAsync(t, name, ct);
             if (squad == null) return IsSoloTournament(t) ? "Bu oyunda bu ad ya da etiketle bir takım ya da bu kullanıcı adıyla bir üye bulunamadı." : "Bu oyunda bu ad ya da etiketle bir takım bulunamadı.";
+            return await InviteAsync(t, squad, ct);
+        }
+
+        /// <summary>Takımı davetli turnuvaya çağırır ve kaptana bildirir (sezon finali de bunu kullanır).</summary>
+        public async Task<string?> InviteAsync(ArenaTournament t, Squad squad, CancellationToken ct)
+        {
+            if (squad.Captain == null) await _db.Entry(squad).Reference(s => s.Captain).LoadAsync(ct);
             var entry = await _db.ArenaEntries.FirstOrDefaultAsync(e => e.TournamentId == t.Id && e.SquadId == squad.Id, ct);
             if (entry != null && entry.Status is ArenaEntryStatus.Registered or ArenaEntryStatus.Invited)
                 return "Bu takım zaten davetli ya da kayıtlı.";

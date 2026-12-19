@@ -189,6 +189,24 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
   Yönetim sayfaları gösterilmez.
 
+**Aylık sezon (Faz 11a-2)**
+- Arena'da yeni "Sezonlar" sekmesi (`/Arena/Sezonlar`, `/Arena/Sezon/{id}`): yönetici her oyun için aylık sezon açar
+  (Yönetim > Sezonlar; ad, tarih, finale çıkan takım sayısı, puan tablosu, yayında/taslak). Aynı oyunda tarihleri
+  çakışan iki sezon açılamaz. "Sonraki ayın sezonunu aç" aynı ayarlarla bir sonraki ayı taslak olarak hazırlar.
+- Turnuva formunda "Sezon" alanı: sezon tarihleri içinde başlayan, aynı oyunun turnuvası sezona bağlanır. Biten her
+  turnuva takımlara sezon puanı verir: katılım +10, her galibiyet +15, ikincilik +30, şampiyonluk +60 (sezon başına
+  ayarlanır). Hükmen ve bay geçişler galibiyet sayılmaz; battle royale'de her oyun birinciliği bir galibiyettir.
+- Sezon puanı yalnızca sıralama içindir, sadakat puanından ayrıdır ve harcanmaz. Sıralama sonuçlardan her açılışta
+  hesaplanır; yönetici bir sonucu düzeltirse sıralama da kendiliğinden düzelir.
+- Sezon sayfası: puan tablosu, sezon sıralaması (finale çıkacak yeşil bölge, üyenin kendi takımı vurgulu), sezonun
+  turnuvaları ve şampiyonları, kalan gün. Arena ana sayfasında süren sezonların kartı, turnuva sayfasında ve kartında
+  sezon bilgisi.
+- Sezon bitince "Sezon finalini oluştur": sezonun son turnuvasının ayarlarıyla davetli bir taslak final açılır ve
+  sıralamanın ilk takımları davet edilir (kaptanlara bildirim). Finali kazanan sezon şampiyonu olur.
+- Yeni rozetler: "Sezon finalisti" ve "Sezon şampiyonu".
+- Yeni tablo `ArenaSeasons`, `ArenaTournaments.SeasonId` (migration `ArenaSeasons`). 40 yeni metin 11 dile çevrildi
+  (1377/1377). Ekran görüntüleri 53 (sezon sayfası) ve 54 (sezonlar).
+
 **Turnuva ağacı tahmini (Faz 11a-1)**
 - Tahmin Ligi'ne "Ağaç tahmini" sekmesi (`/Tahmin/Agac`): S ve A seviye turnuvaların playoff ağacı PandaScore'dan
   (`/tournaments/{id}/brackets`) 30 dakikada bir alınır; maçlar ve hangi maçın kazananının (ya da kaybedeninin) hangi

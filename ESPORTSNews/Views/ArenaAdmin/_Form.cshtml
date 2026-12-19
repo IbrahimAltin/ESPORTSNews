@@ -38,6 +38,15 @@
         <label>Takım sınırı (2-64; battle royale'de 0 = sınırsız, en fazla 100) <input type="number" name="MaxTeams" min="0" max="100" class="form-control" value="@f.MaxTeams" readonly="@(started ? "readonly" : null)" /></label>
         <label>Sunucu / bölge <input name="Region" class="form-control" maxlength="40" value="@f.Region" placeholder="ör. Avrupa (İstanbul)" /></label>
     </div>
+    <label>Sezon (isteğe bağlı; turnuva bitince takımlara sezon puanı verir)
+        <select name="SeasonId" class="form-select" id="ar-tseason">
+            <option value="">Sezona bağlı değil</option>
+            @foreach (var se in Model.Seasons)
+            {
+                <option value="@se.Id" data-game="@se.GameId" selected="@(se.Id == f.SeasonId ? "selected" : null)">@se.Name (@se.Game.Name, @TournamentService.WhenShort(se.StartsAt) - @TournamentService.WhenShort(se.EndsAt))@(se.IsPublished ? "" : " · taslak")</option>
+            }
+        </select>
+    </label>
     <div class="ar-row">
         <label>Asıl oyuncu <input type="number" name="TeamSize" id="ar-tsize" min="1" max="11" class="form-control" value="@f.TeamSize" readonly="@(started ? "readonly" : null)" /></label>
         <label>En fazla yedek <input type="number" name="MaxSubstitutes" id="ar-tsubs" min="0" max="5" class="form-control" value="@f.MaxSubstitutes" readonly="@(started ? "readonly" : null)" /></label>

@@ -26,6 +26,8 @@ namespace ESPORTSNews.Controllers
         public ESPORTSNews.Services.Arena.BracketShape Shape { get; set; } = ESPORTSNews.Services.Arena.BracketShape.Empty;
         /// <summary>Battle royale oyunları (sonuçlarıyla).</summary>
         public List<ArenaBrGame> BrGames { get; set; } = new();
+        /// <summary>Faz 11a-2: turnuvanın bağlanabileceği sezonlar.</summary>
+        public List<ArenaSeason> Seasons { get; set; } = new();
     }
 
     /// <summary>Yönetim: topluluk turnuvaları (Faz 10b). Admin ve üstü. Yönetim paneli Türkçedir.</summary>
@@ -63,6 +65,10 @@ namespace ESPORTSNews.Controllers
             else if (ok != null) TempData["ArenaMessage"] = ok;
             return Redirect($"{Request.PathBase}/Admin/Turnuvalar/{id}{anchor}");
         }
+
+        private Task<List<ArenaSeason>> SeasonsAsync(CancellationToken ct) =>
+            _db.ArenaSeasons.AsNoTracking().Include(x => x.Game).Where(x => x.EndsAt > DateTime.UtcNow.AddDays(-62))
+                .OrderByDescending(x => x.StartsAt).ToListAsync(ct);
 
         private Task<List<Models.Esports.Game>> GamesAsync(CancellationToken ct) =>
             _db.Games.AsNoTracking().OrderBy(g => g.DisplayOrder).ToListAsync(ct);
@@ -126,7 +132,7 @@ namespace ESPORTSNews.Controllers
             var start = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TournamentService.Tz).Date.AddDays(7).AddHours(20);
             return View("~/Views/ArenaAdmin/Edit.cshtml", new ArenaAdminEditViewModel
             {
-                Games = await GamesAsync(ct),
+                Games = await GamesAsync(ct), Seasons = await SeasonsAsync(ct),
                 Form = new ArenaTournamentForm { StartsAtLocal = start, RegistrationClosesAtLocal = start.AddHours(-1) }
             });
         }
@@ -142,7 +148,7 @@ namespace ESPORTSNews.Controllers
             if (err != null)
             {
                 ViewData["Title"] = "Yönetim: Yeni turnuva";
-                return View("~/Views/ArenaAdmin/Edit.cshtml", new ArenaAdminEditViewModel { Games = await GamesAsync(ct), Form = form, Error = err });
+                return View("~/Views/ArenaAdmin/Edit.cshtml", new ArenaAdminEditViewModel { Games = await GamesAsync(ct), Seasons = await SeasonsAsync(ct), Form = form, Error = err });
             }
             return Back(t!.Id, null, "Turnuva taslak olarak oluşturuldu. Hazır olunca kaydı aç.");
         }
@@ -159,29 +165,13 @@ namespace ESPORTSNews.Controllers
             {
                 DiscordWebhook = _discord.HasGlobalWebhook,
                 Tournament = t,
-                Games = await GamesAsync(ct),
+                Games = await GamesAsync(ct), Seasons = await SeasonsAsync(ct),
                 Shape = TournamentService.Shape(t, t.Matches),
-                Form = FormOf(t),
+                Form = TournamentService.FormOf(t),
                 BrGames = await _db.ArenaBrGames.AsNoTracking().Include(g => g.Results).Where(g => g.TournamentId == t.Id).OrderBy(g => g.No).ToListAsync(ct)
             });
         }
 
-        private static ArenaTournamentForm FormOf(ArenaTournament t) => new()
-        {
-            GameId = t.GameId, Title = t.Title, Rules = t.Rules, Kind = t.Kind, HasPrize = t.HasPrize, PrizeText = t.PrizeText,
-            MaxTeams = t.MaxTeams, TeamSize = t.TeamSize, MaxSubstitutes = t.MaxSubstitutes, BestOf = t.BestOf,
-            SemiFinalBestOf = t.SemiFinalBestOf, FinalBestOf = t.FinalBestOf, Region = t.Region,
-            CheckInMinutes = t.CheckInMinutes, MapVeto = t.MapVeto, MapPool = t.MapPool, VetoTurnSeconds = t.VetoTurnSeconds,
-            PointsEnabled = t.PointsEnabled, PointsPerWin = t.PointsPerWin, ChampionPoints = t.ChampionPoints,
-            PredictionsEnabled = t.PredictionsEnabled, PredictionPoints = t.PredictionPoints, PredictionMultiplier = t.PredictionMultiplier,
-            Format = t.Format, GrandFinalReset = t.GrandFinalReset,
-            GroupCount = t.GroupCount, AdvancePerGroup = t.AdvancePerGroup, PlayoffFormat = t.PlayoffFormat,
-            ScoreMode = t.ScoreMode, TwoLegs = t.TwoLegs, SideChoice = t.SideChoice, FearlessDraft = t.FearlessDraft,
-            BrGames = t.BrGames, KillPoints = t.KillPoints, PlacementPoints = t.PlacementPoints, BrMap = t.BrMap,
-            DiscordAnnounce = t.DiscordAnnounce, DiscordWebhookUrl = t.DiscordWebhookUrl,
-            StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
-            RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
-        };
 
         [HttpPost("{id:int}")]
         [ValidateAntiForgeryToken]

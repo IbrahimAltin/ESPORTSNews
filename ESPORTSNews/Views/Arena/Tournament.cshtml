@@ -27,6 +27,7 @@
                 <span class="ar-game-chip">@if (!string.IsNullOrEmpty(t.Game.ImageUrl)) {<img src="@Url.Content(t.Game.ImageUrl)" alt="" />}@t.Game.Name</span>
                 <span class="ar-tstatus @(t.Status == ArenaTournamentStatus.Registration ? "open" : t.Status == ArenaTournamentStatus.Running ? "live" : "")">@TournamentService.StatusName(t.Status)</span>
                 @if (t.Kind == ArenaTournamentKind.InviteOnly) { <span class="ar-tstatus">🔒 @T["Davetli"]</span> }
+                @if (Model.FinalOfSeason != null) { <a class="ar-tstatus open" href="@Url.Content("~" + SeasonService.SeasonUrl(Model.FinalOfSeason))">👑 @T["Sezon finali"]</a> }
             </div>
             <h1>@t.Title</h1>
             <dl class="ar-facts">
@@ -63,6 +64,10 @@
                 }
                 @if (!string.IsNullOrEmpty(t.Region)) { <div><dt>@T["Sunucu / bölge"]</dt><dd>@t.Region</dd></div> }
                 <div><dt>@T["Check-in"]</dt><dd>@(t.CheckInMinutes > 0 ? T["Maç hazır olunca {0} dakika", t.CheckInMinutes] : T["Yok"])</dd></div>
+                @if (Model.Season != null)
+                {
+                    <div><dt>@T["Sezon"]</dt><dd><a href="@Url.Content("~" + SeasonService.SeasonUrl(Model.Season))">🏅 @Model.Season.Name</a> · @T["katılım +{0}, galibiyet +{1}, şampiyonluk +{2} sezon puanı", Model.Season.ParticipationPoints, Model.Season.WinPoints, Model.Season.ChampionPoints]</dd></div>
+                }
                 <div><dt>@T["Sadakat puanı"]</dt><dd>@(t.PointsEnabled ? T["Galibiyet başına +{0}, şampiyonluk +{1} (takımdaki her oyuncuya)", t.PointsPerWin, t.ChampionPoints] : T["Puansız turnuva"])</dd></div>
                 @if (t.PredictionsEnabled) { <div><dt>@T["Seyirci tahminleri"]</dt><dd>@(t.PointsEnabled && t.PredictionPoints > 0 ? T["Açık: ücret {0} puan, tutarsa {1} puan", t.PredictionPoints, t.PredictionPoints * t.PredictionMultiplier] : T["Açık (puansız)"])</dd></div> }
                 @if (Model.Thread != null) { <div><dt>@T["Topluluk"]</dt><dd><a href="@ESPORTSNews.Services.Community.CommunityService.PostUrl(Model.Thread)">💬 @T["Turnuva konusu ({0} yorum)", Model.Thread.CommentCount]</a></dd></div> }

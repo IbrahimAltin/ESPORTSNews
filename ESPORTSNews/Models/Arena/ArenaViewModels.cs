@@ -5,6 +5,8 @@ namespace ESPORTSNews.Models.Arena
 {
     public class ArenaHubViewModel
     {
+        /// <summary>Faz 11a-2: süren sezonlar.</summary>
+        public List<ESPORTSNews.Controllers.ArenaSeasonCard> Seasons { get; set; } = new();
         public bool SignedIn { get; set; }
         public List<Squad> MySquads { get; set; } = new();
         public int PendingInvites { get; set; }

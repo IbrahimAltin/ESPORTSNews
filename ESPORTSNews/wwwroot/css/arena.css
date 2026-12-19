@@ -377,3 +377,31 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 .ar-discord-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 14px; }
 .ar-discord-admin strong { color: #fff; margin-right: 8px; }
 .ar-hero .ar-discord { margin-top: 8px; }
+
+/* ---------- Faz 11a-2: aylık sezonlar ---------- */
+.se-rules h3 { margin: 0 0 10px; }
+.se-points { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.se-points li { display: flex; justify-content: space-between; gap: 12px; }
+.se-points strong { color: var(--es-green); }
+.se-final { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.se-final h2 { margin: 4px 0; }
+.se-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: .95rem; }
+.se-table th { color: var(--es-muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; padding: 4px 10px; text-align: left; }
+.se-table td { padding: 9px 10px; background: rgba(255, 255, 255, .025); }
+.se-table td:first-child { border-radius: 10px 0 0 10px; }
+.se-table td:last-child { border-radius: 0 10px 10px 0; }
+.se-table td.rank { width: 38px; color: var(--es-muted); font-weight: 700; }
+.se-table td.pts { font-weight: 800; color: #fff; text-align: right; }
+.se-table th:last-child { text-align: right; }
+.se-table tr.zone td { background: var(--es-green-bg, rgba(76, 175, 80, .1)); }
+.se-table tr.zone td.rank { color: var(--es-green); }
+.se-table tr.cut td { border-bottom: 2px dashed rgba(76, 175, 80, .55); }
+.se-table tr.mine td.name { box-shadow: inset 3px 0 0 var(--es-green); }
+.se-table td.name a { color: #fff; font-weight: 600; }
+.se-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; background: rgba(76, 175, 80, .18); color: var(--es-green); font-weight: 700; }
+.se-tlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.se-tlist li { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--es-border); border-radius: 12px; }
+.se-tlist a { color: #fff; }
+.se-result { font-size: .9rem; }
+.se-admin-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.se-final-zone td { background: rgba(76, 175, 80, .08); }

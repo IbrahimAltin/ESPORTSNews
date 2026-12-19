@@ -84,6 +84,8 @@ bilerek gösterilmez.
 48. [Takımlarım](#48-takimlarim)
 49. [Turnuva sayfası (mobil)](#49-mobil-turnuva)
 50. [Battle royale (mobil)](#50-mobil-battle-royale)
+53. [Sezon sayfası](#53-sezon)
+54. [Sezonlar](#54-sezonlar)
 
 ## Giriş: ilk bakış
 
@@ -464,3 +466,15 @@ Takımın kadrosu, oyun içi adlar, turnuva geçmişi ve kupaları.
 ### Battle royale (mobil)
 
 <img src="50-mobil-battle-royale.png" alt="Battle royale (mobil)" width="390">
+
+<a id="53-sezon"></a>
+### Sezon sayfası
+
+Aylık sezon: turnuvalardan toplanan sezon puanları, finale çıkacak yeşil bölge, sezonun turnuvaları ve sezon şampiyonu.
+
+![Sezon sayfası](53-sezon.png)
+
+<a id="54-sezonlar"></a>
+### Sezonlar
+
+![Sezonlar](54-sezonlar.png)

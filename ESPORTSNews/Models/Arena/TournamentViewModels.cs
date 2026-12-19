@@ -33,6 +33,9 @@ namespace ESPORTSNews.Models.Arena
 
     public class ArenaTournamentViewModel
     {
+        /// <summary>Faz 11a-2: turnuvanın puan verdiği sezon ya da finali olduğu sezon (yayındaysa).</summary>
+        public ArenaSeason? Season { get; set; }
+        public ArenaSeason? FinalOfSeason { get; set; }
         public List<ArenaGroupView> Groups { get; set; } = new();
         /// <summary>Battle royale: lobi oyunları (sonuçlarıyla) ve liderlik tablosu.</summary>
         public List<ArenaBrGame> BrGames { get; set; } = new();

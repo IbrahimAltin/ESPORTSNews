@@ -1,0 +1,30 @@
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.ArenaSeasonCard
+@{
+    var s = Model.Season;
+    var cls = Model.State switch { ArenaSeasonState.Active => "live", ArenaSeasonState.Final => "open", ArenaSeasonState.Done => "done", _ => "" };
+}
+<a class="ar-tcard se-card" href="@Url.Content("~" + SeasonService.SeasonUrl(s))">
+    <span class="ar-tcard-top">
+        <span class="ar-game-chip">@if (!string.IsNullOrEmpty(s.Game.ImageUrl)) {<img src="@Url.Content(s.Game.ImageUrl)" alt="" />}@s.Game.Name</span>
+        <span class="ar-tstatus @cls">@SeasonService.StateName(Model.State)</span>
+    </span>
+    <span class="ar-tcard-title">🏅 @s.Name</span>
+    <span class="ar-tcard-meta">
+        <span>📅 @TournamentService.WhenShort(s.StartsAt) - @TournamentService.WhenShort(s.EndsAt)</span>
+        <span>🏆 @T["{0} turnuva", Model.Tournaments]</span>
+        <span>👥 @T["{0} takım", Model.Teams]</span>
+    </span>
+    @if (Model.Champion != null)
+    {
+        <span class="ar-prize-line">👑 @T["Sezon şampiyonu"]: @Model.Champion</span>
+    }
+    else if (Model.Leader != null)
+    {
+        <span class="ar-prize-line">🥇 @T["Lider"]: @Model.Leader · @T["{0} puan", Model.LeaderPoints]</span>
+    }
+    else
+    {
+        <span class="ar-prize-line muted">@T["Finale ilk {0} takım çıkar", s.FinalTeams]</span>
+    }
+</a>

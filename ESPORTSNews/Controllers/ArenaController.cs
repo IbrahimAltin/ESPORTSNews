@@ -16,9 +16,11 @@ namespace ESPORTSNews.Controllers
         private readonly AppDbContext _db;
         private readonly CurrentUser _current;
         private readonly SquadService _squads;
+        private readonly SeasonService _seasons;
 
-        public ArenaController(AppDbContext db, CurrentUser current, SquadService squads)
+        public ArenaController(AppDbContext db, CurrentUser current, SquadService squads, SeasonService seasons)
         {
+            _seasons = seasons;
             _db = db;
             _current = current;
             _squads = squads;
@@ -63,6 +65,7 @@ namespace ESPORTSNews.Controllers
             var tids = vm.ActiveTournaments.Select(t => t.Id).ToList();
             vm.TournamentTeamCounts = await _db.ArenaEntries.Where(e => tids.Contains(e.TournamentId) && e.Status == ArenaEntryStatus.Registered)
                 .GroupBy(e => e.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
+            vm.Seasons = await ArenaSeasonController.CardsAsync(_seasons, (await _seasons.CurrentAsync(ct)).Take(3), ct);
             vm.PlayerCount = await _db.SquadMembers.Where(m => m.Squad.DisbandedAt == null).Select(m => m.UserId).Distinct().CountAsync(ct);
             vm.OpenPostCount = await _squads.OpenPosts().CountAsync(ct);
             return View(vm);

@@ -18,6 +18,7 @@
         @if (Model.Format == ArenaFormat.DoubleElimination) { <span>🔁 @T["Çift eleme"]</span> }
         @if (Model.Format == ArenaFormat.GroupStage) { <span>🧩 @T["Grup aşaması"]</span> }
         @if (Model.Kind == ArenaTournamentKind.InviteOnly) { <span>🔒 @T["Davetli"]</span> }
+        @if (Model.SeasonId != null) { <span>🏅 @T["Sezon puanı"]</span> }
         @if (Model.PointsEnabled) { <span>⭐ @T["+{0} puan / galibiyet", Model.PointsPerWin]</span> }
         @if (Model.PredictionsEnabled) { <span>🔮 @T["Tahmin"]</span> }
     </span>

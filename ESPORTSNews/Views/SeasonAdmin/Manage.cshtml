@@ -1,0 +1,90 @@
+@using ESPORTSNews.Models.Arena
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.SeasonAdminViewModel
+@{
+    var st = Model.Standings!;
+    var s = st.Season;
+    ViewData["FormAction"] = $"~/Admin/Sezonlar/{s.Id}";
+    var open = st.Tournaments.Count(t => t.Status is ArenaTournamentStatus.Registration or ArenaTournamentStatus.RegistrationClosed or ArenaTournamentStatus.Running);
+}
+<div class="es-main es-section ar-page">
+    <partial name="_Head" />
+    <div class="ar-card" id="durum">
+        <h2>@s.Name</h2>
+        <div class="es-muted">
+            @s.Game.Name · @TournamentService.WhenShort(s.StartsAt) - @TournamentService.WhenShort(s.EndsAt) · @SeasonService.StateName(st.State) · @(s.IsPublished ? "yayında" : "taslak")
+            @if (s.IsPublished) { <text>· </text><a href="@Url.Content("~" + SeasonService.SeasonUrl(s))">sitede aç</a> }
+        </div>
+        <div class="ar-actions" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            @if (st.Final != null && st.Final.Status != ArenaTournamentStatus.Cancelled)
+            {
+                <a class="es-button" href="~/Admin/Turnuvalar/@st.Final.Id">Sezon finali: @TournamentService.StatusName(st.Final.Status)</a>
+            }
+            else if (DateTime.UtcNow >= s.EndsAt)
+            {
+                <form method="post" action="~/Admin/Sezonlar/@s.Id/Final">
+                    @Html.AntiForgeryToken()
+                    <button class="es-button" type="submit" disabled="@(open > 0 || st.Rows.Count < 2 ? "disabled" : null)">Sezon finalini oluştur (ilk @Math.Min(s.FinalTeams, st.Rows.Count) takım)</button>
+                </form>
+                @if (open > 0) { <span class="es-muted">Önce sezonda bitmemiş @open turnuvayı bitir ya da iptal et.</span> }
+                else if (st.Rows.Count < 2) { <span class="es-muted">Finale en az 2 takım gerekir.</span> }
+            }
+            else
+            {
+                <span class="es-muted">Sezon finali @TournamentService.WhenShort(s.EndsAt) sonrasında oluşturulabilir.</span>
+            }
+            <form method="post" action="~/Admin/Sezonlar/@s.Id/SonrakiAy">
+                @Html.AntiForgeryToken()
+                <button class="es-button" type="submit">Sonraki ayın sezonunu aç</button>
+            </form>
+            @if (st.Tournaments.Count == 0 && s.FinalTournamentId == null)
+            {
+                <form method="post" action="~/Admin/Sezonlar/@s.Id/Sil">
+                    @Html.AntiForgeryToken()
+                    <button class="es-button" type="submit">Sezonu sil</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="ar-card" id="turnuvalar">
+        <h2>Sezona bağlı turnuvalar (@st.Tournaments.Count)</h2>
+        @if (st.Tournaments.Count == 0)
+        {
+            <div class="es-muted">Henüz bağlı turnuva yok. Turnuva formundaki "Sezon" alanından bağla (turnuva sezon tarihleri içinde başlamalı).</div>
+        }
+        else
+        {
+            <ul class="se-admin-list">
+                @foreach (var t in st.Tournaments)
+                {
+                    var r = st.Results.FirstOrDefault(x => x.Tournament.Id == t.Id);
+                    <li><a href="~/Admin/Turnuvalar/@t.Id">@t.Title</a> · @TournamentService.StatusName(t.Status) · @TournamentService.WhenShort(t.StartsAt)@if (r?.Champion != null) {<text> · Şampiyon: @r.Champion</text>}</li>
+                }
+            </ul>
+        }
+    </div>
+
+    <div class="ar-card" id="siralama">
+        <h2>Sıralama</h2>
+        @if (st.Rows.Count == 0)
+        {
+            <div class="es-muted">Biten turnuva olunca sıralama burada oluşur.</div>
+        }
+        else
+        {
+            <table class="es-history cm-table">
+                <thead><tr><th>#</th><th>Takım</th><th>Puan</th><th>Turnuva</th><th>Galibiyet</th><th>Şampiyonluk</th><th>İkincilik</th></tr></thead>
+                <tbody>
+                    @foreach (var r in st.Rows)
+                    {
+                        <tr class="@(r.Rank <= s.FinalTeams ? "se-final-zone" : "")"><td>@r.Rank</td><td>@r.Name <span class="es-muted">[@r.Tag]</span>@if (r.Finalist) {<text> · finalde</text>}</td><td><strong>@r.Points</strong></td><td>@r.Tournaments</td><td>@r.Wins</td><td>@r.Titles</td><td>@r.RunnerUps</td></tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <h2 class="es-subheading" id="duzenle">Düzenle</h2>
+    <partial name="_Form" model="Model" />
+</div>

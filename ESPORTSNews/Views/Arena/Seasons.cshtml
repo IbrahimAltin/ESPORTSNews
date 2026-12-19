@@ -1,0 +1,30 @@
+@model ESPORTSNews.Controllers.ArenaSeasonListViewModel
+@{
+    ViewData["ArenaTab"] = "seasons";
+}
+<div class="es-main ar-page">
+    <section class="ar-hero">
+        <div>
+            <h1 class="es-heading">@T["Sezonlar"]</h1>
+            <p class="es-muted">@T["Her ay her oyun için bir sezon: sezona bağlı turnuvalarda oynayan takımlar sezon puanı toplar. Sezon bitince ilk sıralar sezon finalinde şampiyonluk için karşılaşır."]</p>
+        </div>
+        <partial name="~/Views/Arena/_ArenaNav.cshtml" />
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+    @if (Model.Seasons.Count == 0)
+    {
+        <div class="es-empty">
+            <p>@T["Henüz sezon başlamadı."]</p>
+            <p>@T["İlk sezon açıldığında burada görünecek. Bu sırada takımını kur ve turnuvalara hazırlan."] <a href="~/Arena/Takim/Yeni">@T["Takım kur"]</a></p>
+        </div>
+    }
+    else
+    {
+        <div class="ar-tgrid">
+            @foreach (var c in Model.Seasons)
+            {
+                <partial name="~/Views/Arena/_SeasonCard.cshtml" model="c" />
+            }
+        </div>
+    }
+</div>
