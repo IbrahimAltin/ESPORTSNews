@@ -1,0 +1,50 @@
+@model ESPORTSNews.Controllers.QuizListViewModel
+@{
+    ViewData["MyReminders"] = Model.MyReminders;
+    ViewData["LoggedIn"] = Model.LoggedIn;
+}
+<div class="es-main qz-page">
+    <section class="cm-hero">
+        <div>
+            <div class="es-muted"><a href="~/Community">@T["Topluluk"]</a> /</div>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0">🧠 @T["Quiz geceleri"]</h1>
+            <p class="es-muted">@T["E-spor bilgi yarışması: belirli saatte canlı başlar, sorular süreli gelir, sıralama her sorudan sonra güncellenir. Hızlı ve doğru cevap daha çok puan getirir; ilk üçe sadakat puanı."]</p>
+        </div>
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    @if (Model.Live.Count > 0)
+    {
+        <h2 class="es-subheading">● @T["Şu an canlı"]</h2>
+        <div class="qz-grid">
+            @foreach (var x in Model.Live) { <partial name="~/Views/Quiz/_QuizCard.cshtml" model="x" view-data="ViewData" /> }
+        </div>
+    }
+
+    <h2 class="es-subheading">@T["Yaklaşan quizler"]</h2>
+    @if (Model.Upcoming.Count == 0)
+    {
+        <div class="es-empty">@T["Şu an planlanmış bir quiz gecesi yok. Yenisi açılınca ana sayfada ve toplulukta duyurulur."]</div>
+    }
+    else
+    {
+        <div class="qz-grid">
+            @foreach (var x in Model.Upcoming) { <partial name="~/Views/Quiz/_QuizCard.cshtml" model="x" view-data="ViewData" /> }
+        </div>
+    }
+
+    @if (Model.Past.Count > 0)
+    {
+        <h2 class="es-subheading">@T["Geçmiş quizler"]</h2>
+        <div class="qz-grid">
+            @foreach (var x in Model.Past)
+            {
+                var vd = new ViewDataDictionary(ViewData) { ["Winner"] = x.Winner };
+                <partial name="~/Views/Quiz/_QuizCard.cshtml" model="(x.Quiz, x.Count, x.State)" view-data="vd" />
+            }
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/quiz.js" asp-append-version="true"></script>
+}

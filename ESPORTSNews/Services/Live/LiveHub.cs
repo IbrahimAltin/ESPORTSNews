@@ -19,6 +19,11 @@ namespace ESPORTSNews.Services.Live
         public static string UserGroup(int userId) => $"user-{userId}";
         public static string ArenaTournamentGroup(int id) => $"arena-t-{id}";
         public static string ArenaMatchGroup(int id) => $"arena-m-{id}";
+        public static string QuizGroup(int id) => $"quiz-{id}";
+
+        /// <summary>Quiz sayfası açık (Faz 11a-4): cevap sayısı ve değişiklik haberleri.</summary>
+        public Task WatchQuiz(int quizId) =>
+            quizId > 0 ? Groups.AddToGroupAsync(Context.ConnectionId, QuizGroup(quizId)) : Task.CompletedTask;
 
         /// <summary>Arena turnuva ya da maç sayfası açık: değişiklik haberlerini almak için gruba katıl (Faz 10c).
         /// Haber yalnızca "değişti" der; sayfa içeriği yetkiye göre sunucudan yeniden alınır.</summary>
@@ -82,6 +87,13 @@ namespace ESPORTSNews.Services.Live
             {
                 _logger.LogDebug(ex, "arenaUpdated gönderilemedi.");
             }
+        }
+
+        /// <summary>Quiz değişti ya da yeni cevap geldi (Faz 11a-4).</summary>
+        public async Task QuizChangedAsync(int quizId, object payload, CancellationToken ct = default)
+        {
+            try { await _hub.Clients.Group(LiveHub.QuizGroup(quizId)).SendAsync("quizUpdated", payload, ct); }
+            catch (Exception ex) { _logger.LogDebug(ex, "quizUpdated gönderilemedi."); }
         }
 
         public async Task NotifyUserAsync(int userId, object payload, CancellationToken ct = default)

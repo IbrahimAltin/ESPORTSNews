@@ -415,6 +415,8 @@ namespace ESPORTSNews.Services.Arena
                     // Haftanın klibi (Faz 11a-3): biten haftaları dakikada bir kontrol et.
                     if (tick % 15 == 1)
                         await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.ClipService>().SettleAsync(stoppingToken);
+                    // Quiz geceleri (Faz 11a-4): hatırlatma ve biten quizlerin sonuçları, her turda (4 sn).
+                    await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.QuizService>().ProcessAsync(stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
                 catch (Exception ex) { _logger.LogWarning(ex, "Arena süre denetimi başarısız."); }

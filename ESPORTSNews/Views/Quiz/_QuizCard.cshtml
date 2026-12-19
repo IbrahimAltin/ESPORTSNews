@@ -1,0 +1,44 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model (ESPORTSNews.Models.Community.QuizNight Quiz, int Count, QuizState State)
+@{
+    var q = Model.Quiz;
+    var reminders = ViewData["MyReminders"] as HashSet<int>;
+    var winner = ViewData["Winner"] as string;
+    var loggedIn = ViewData["LoggedIn"] as bool? == true;
+}
+<article class="qz-card @(Model.State == QuizState.Live ? "live" : "")">
+    <div class="qz-card-top">
+        <span class="qz-pill @Model.State.ToString().ToLowerInvariant()">@(Model.State == QuizState.Live ? "● " : "")@QuizService.StateName(Model.State)</span>
+        @if (q.Game != null) { <span class="es-muted small">@q.Game.Name</span> }
+    </div>
+    <h3><a href="@Url.Content("~" + QuizService.Url(q))">@q.Title</a></h3>
+    <div class="qz-card-meta">
+        <span>🗓 @TournamentService.When(q.StartsAt)</span>
+        <span>❓ @T["{0} soru", Model.Count]</span>
+        <span>⏱ @T["{0} sn", q.QuestionSeconds]</span>
+    </div>
+    @if (Model.State == QuizState.Upcoming)
+    {
+        <div class="qz-card-foot">
+            <span class="qz-count" data-countdown="@q.StartsAt.ToString("o")"></span>
+            @if (loggedIn)
+            {
+                var on = reminders?.Contains(q.Id) == true;
+                <form method="post" action="~/Quiz/@q.Id/Hatirlat">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path)" />
+                    <button class="es-button @(on ? "" : "primary")" type="submit">@(on ? "🔔 " + T["Hatırlatma açık"] : T["Hatırlat"])</button>
+                </form>
+            }
+        </div>
+    }
+    else if (Model.State == QuizState.Live)
+    {
+        <div class="qz-card-foot"><a class="es-button primary" href="@Url.Content("~" + QuizService.Url(q))">@T["Hemen katıl"]</a></div>
+    }
+    else if (winner != null)
+    {
+        <div class="qz-card-foot"><span>🧠 @T["Birinci: {0}", winner]</span><a href="@Url.Content("~" + QuizService.Url(q))">@T["Sonuçlar"] →</a></div>
+    }
+</article>

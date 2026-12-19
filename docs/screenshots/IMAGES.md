@@ -88,6 +88,8 @@ bilerek gösterilmez.
 54. [Sezonlar](#54-sezonlar)
 55. [Haftanın klibi](#55-haftanin-klibi)
 56. [Ana sayfa: haftanın klibi](#56-ana-sayfa-klip)
+57. [Quiz gecesi: canlı](#57-quiz-canli)
+58. [Quiz gecesi: sonuçlar](#58-quiz-sonuc)
 
 ## Giriş: ilk bakış
 
@@ -494,3 +496,17 @@ Bu haftanın klipleri: Twitch, YouTube ve Kick bağlantıları, oy sayıları, k
 Geçen haftanın kazanan klibi ana sayfada; oynatıcı tıklanınca yüklenir.
 
 ![Ana sayfa: haftanın klibi](56-ana-sayfa-klip.png)
+
+<a id="57-quiz-canli"></a>
+### Quiz gecesi: canlı
+
+Soru kapandıktan sonra: doğru cevap, seçeneklerin dağılımı, kazanılan puan, açıklama ve anlık sıralama.
+
+![Quiz gecesi: canlı](57-quiz-canli.png)
+
+<a id="58-quiz-sonuc"></a>
+### Quiz gecesi: sonuçlar
+
+Bitmiş quiz: kürsü, üyenin sonucu ve sadakat puanı, tam sıralama, soruların doğru cevapları ve dağılımları.
+
+![Quiz gecesi: sonuçlar](58-quiz-sonuc.png)

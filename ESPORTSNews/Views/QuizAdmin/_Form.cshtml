@@ -1,0 +1,36 @@
+@model ESPORTSNews.Controllers.QuizAdminViewModel
+@{
+    var f = Model.Form;
+    var action = ViewData["FormAction"] as string ?? "~/Admin/Quiz/Yeni";
+    var locked = ViewData["Locked"] as bool? == true;
+}
+@if (Model.Error != null) { <div class="cm-alert error">@Model.Error</div> }
+<form method="post" action="@Url.Content(action)" class="ar-card ar-form" id="qz-form">
+    @Html.AntiForgeryToken()
+    <label>Başlık <input name="Title" class="form-control" minlength="4" maxlength="100" required value="@f.Title" placeholder="ör. CS2 Cuma Quiz Gecesi" /></label>
+    <div class="ar-row">
+        <label>Oyun (isteğe bağlı)
+            <select name="GameId" class="form-select">
+                <option value="">Karışık / genel e-spor</option>
+                @foreach (var g in Model.Games)
+                {
+                    <option value="@g.Id" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                }
+            </select>
+        </label>
+        <label>Başlangıç (TSİ) <input type="datetime-local" name="StartsAtLocal" class="form-control" required value="@f.StartsAtLocal.ToString("yyyy-MM-ddTHH:mm")" readonly="@(locked ? "readonly" : null)" /></label>
+        <label>Soru süresi (10-60 sn) <input type="number" name="QuestionSeconds" min="10" max="60" class="form-control" value="@f.QuestionSeconds" readonly="@(locked ? "readonly" : null)" /></label>
+    </div>
+    <fieldset class="ar-fieldset">
+        <legend>Sadakat puanı (yarışma bitince otomatik dağıtılır)</legend>
+        <div class="ar-row">
+            <label>Birinci <input type="number" name="FirstPoints" min="0" max="500" class="form-control" value="@f.FirstPoints" /></label>
+            <label>İkinci <input type="number" name="SecondPoints" min="0" max="500" class="form-control" value="@f.SecondPoints" /></label>
+            <label>Üçüncü <input type="number" name="ThirdPoints" min="0" max="500" class="form-control" value="@f.ThirdPoints" /></label>
+            <label>Katılım <input type="number" name="ParticipationPoints" min="0" max="500" class="form-control" value="@f.ParticipationPoints" /></label>
+        </div>
+        <div class="es-muted small">Katılım puanı soruların en az yarısını cevaplayan herkese verilir. Puanlar ligden çıkarılmış hesaplara verilmez.</div>
+    </fieldset>
+    <label>Açıklama (isteğe bağlı) <textarea name="Description" class="form-control" rows="3" maxlength="1000">@f.Description</textarea></label>
+    <div><button class="es-button" type="submit">Kaydet</button></div>
+</form>

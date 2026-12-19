@@ -1,0 +1,120 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.QuizAdminViewModel
+@{
+    var q = Model.Quiz!;
+    var locked = QuizService.Locked(q);
+    var n = q.Questions.Count;
+    ViewData["FormAction"] = $"~/Admin/Quiz/{q.Id}";
+    ViewData["Locked"] = locked;
+    var draft = TempData["QuizDraft"] is string dj ? System.Text.Json.JsonSerializer.Deserialize<QuizQuestionForm>(dj) ?? new QuizQuestionForm() : new QuizQuestionForm();
+    var letters = "ABCD";
+}
+<div class="es-main es-section ar-page">
+    <partial name="~/Views/QuizAdmin/_Head.cshtml" />
+    <h2 class="es-subheading">@q.Title</h2>
+    <div class="ar-card">
+        <div class="qz-card-meta">
+            <span class="qz-pill @Model.State.ToString().ToLowerInvariant()">@QuizService.StateName(Model.State)</span>
+            <span>🗓 @TournamentService.When(q.StartsAt)</span>
+            <span>⏱ Bitiş: @TournamentService.When(QuizService.EndsAt(q, n)) (@n soru × (@q.QuestionSeconds + @QuizService.RevealSeconds) sn)</span>
+            <span>👥 @Model.Participants yarışmacı · @Model.Answers cevap</span>
+            <span>🔔 @Model.Reminders hatırlatma</span>
+            @if (q.SettledAt != null) { <span>✅ Sonuçlandı</span> }
+        </div>
+        <div class="ar-inline" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+            <a class="es-button" href="@Url.Content("~" + QuizService.Url(q))">Sitede aç</a>
+            @if (q.CancelledAt == null && !locked)
+            {
+                <form method="post" action="~/Admin/Quiz/@q.Id/Yayinla">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="publish" value="@(q.IsPublished ? "false" : "true")" />
+                    <button class="es-button @(q.IsPublished ? "" : "primary")" type="submit">@(q.IsPublished ? "Yayından kaldır" : "Yayınla")</button>
+                </form>
+                <form method="post" action="~/Admin/Quiz/@q.Id/HemenBaslat" data-confirm="Quiz 1 dakika sonra başlayacak ve yayına alınacak. Emin misin?">
+                    @Html.AntiForgeryToken()
+                    <button class="es-button" type="submit">1 dakika sonra başlat</button>
+                </form>
+            }
+            @if (q.CancelledAt == null && q.SettledAt == null)
+            {
+                <form method="post" action="~/Admin/Quiz/@q.Id/Iptal" data-confirm="Quiz iptal edilecek, puan dağıtılmayacak. Emin misin?">
+                    @Html.AntiForgeryToken()
+                    <button class="es-button" type="submit">İptal et</button>
+                </form>
+            }
+            @if (Model.Answers == 0)
+            {
+                <form method="post" action="~/Admin/Quiz/@q.Id/Sil" data-confirm="Quiz ve soruları silinecek. Emin misin?">
+                    @Html.AntiForgeryToken()
+                    <button class="es-button" type="submit">Sil</button>
+                </form>
+            }
+        </div>
+        @if (!q.IsPublished && n < QuizService.MinQuestions) { <div class="es-muted small" style="margin-top:8px">Yayınlamak için en az @QuizService.MinQuestions soru gerekli.</div> }
+        @if (locked && q.CancelledAt == null) { <div class="es-muted small" style="margin-top:8px">Quiz başladı: saat, süre ve sorular kilitli. Başlık, açıklama ve puanlar sonuçlanana kadar değiştirilebilir.</div> }
+    </div>
+
+    <h2 class="es-subheading">Ayarlar</h2>
+    <partial name="~/Views/QuizAdmin/_Form.cshtml" model="Model" view-data="ViewData" />
+
+    <h2 class="es-subheading" id="sorular">Sorular (@n)</h2>
+    @if (n == 0) { <div class="es-empty">Henüz soru yok. Aşağıdan tek tek ya da toplu ekle.</div> }
+    <ol class="qz-review">
+        @foreach (var x in q.Questions.OrderBy(x => x.Order))
+        {
+            var opts = x.Options();
+            <li id="soru-@x.Id">
+                @if (Model.EditQuestionId == x.Id && !locked)
+                {
+                    ViewData["QAction"] = $"~/Admin/Quiz/{q.Id}/Soru/{x.Id}";
+                    ViewData["QButton"] = "Kaydet";
+                    <partial name="~/Views/QuizAdmin/_QuestionForm.cshtml" model="new QuizQuestionForm { Text = x.Text, Option1 = x.Option1, Option2 = x.Option2, Option3 = x.Option3, Option4 = x.Option4, Correct = x.Correct, Explanation = x.Explanation }" view-data="ViewData" />
+                    <a href="~/Admin/Quiz/@q.Id#soru-@x.Id">Vazgeç</a>
+                }
+                else
+                {
+                    <div class="qz-review-q">@x.Text</div>
+                    <ul class="qz-dist">
+                        @for (var i = 0; i < opts.Count; i++)
+                        {
+                            <li class="@(i + 1 == x.Correct ? "correct" : "")"><span class="qz-dist-label"><b>@letters[i]</b> @opts[i]@(i + 1 == x.Correct ? " ✓" : "")</span></li>
+                        }
+                    </ul>
+                    @if (!string.IsNullOrEmpty(x.Explanation)) { <div class="es-muted small">💡 @x.Explanation</div> }
+                    @if (!locked)
+                    {
+                        <div class="ar-inline" style="gap:6px">
+                            <form method="post" action="~/Admin/Quiz/@q.Id/Soru/@x.Id/Tasi">@Html.AntiForgeryToken()<input type="hidden" name="delta" value="-1" /><button class="es-button" type="submit" aria-label="Yukarı taşı">↑</button></form>
+                            <form method="post" action="~/Admin/Quiz/@q.Id/Soru/@x.Id/Tasi">@Html.AntiForgeryToken()<input type="hidden" name="delta" value="1" /><button class="es-button" type="submit" aria-label="Aşağı taşı">↓</button></form>
+                            <a class="es-button" href="~/Admin/Quiz/@q.Id?edit=@x.Id#soru-@x.Id">Düzenle</a>
+                            <form method="post" action="~/Admin/Quiz/@q.Id/Soru/@x.Id/Sil" data-confirm="Soru silinecek. Emin misin?">@Html.AntiForgeryToken()<button class="es-button" type="submit">Sil</button></form>
+                        </div>
+                    }
+                }
+            </li>
+        }
+    </ol>
+
+    @if (!locked && n < QuizService.MaxQuestions)
+    {
+        <h2 class="es-subheading">Soru ekle</h2>
+        ViewData["QAction"] = $"~/Admin/Quiz/{q.Id}/Soru";
+        ViewData["QButton"] = "Soruyu ekle";
+        <div class="ar-card"><partial name="~/Views/QuizAdmin/_QuestionForm.cshtml" model="draft" view-data="ViewData" /></div>
+
+        <h2 class="es-subheading" id="toplu">Toplu ekle</h2>
+        <form method="post" action="~/Admin/Quiz/@q.Id/Toplu" class="ar-card ar-form">
+            @Html.AntiForgeryToken()
+            <label>Her satıra bir soru: <code>Soru | Seçenek A | Seçenek B | Seçenek C | Seçenek D | doğru seçeneğin numarası</code>. C ve D isteğe bağlı.
+                <textarea name="lines" class="form-control" rows="6" placeholder="2023 Major'ı hangi takım kazandı? | Vitality | FaZe | NAVI | G2 | 1">@(TempData["QuizBulk"] as string)</textarea>
+            </label>
+            <div><button class="es-button" type="submit">Toplu ekle</button></div>
+        </form>
+    }
+</div>
+@section Scripts {
+    <script>
+        document.addEventListener('submit', e => { const f = e.target; if (f.dataset.confirm && !confirm(f.dataset.confirm)) e.preventDefault(); });
+    </script>
+}

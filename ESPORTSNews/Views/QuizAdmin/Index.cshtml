@@ -1,0 +1,29 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.QuizAdminViewModel
+<div class="es-main es-section ar-page">
+    <partial name="~/Views/QuizAdmin/_Head.cshtml" />
+    @if (Model.Quizzes.Count == 0)
+    {
+        <div class="es-empty">Henüz quiz yok. <a href="~/Admin/Quiz/Yeni">İlk quiz gecesini hazırla →</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="es-history cm-table">
+                <thead><tr><th>Quiz</th><th>Başlangıç</th><th>Soru</th><th>Durum</th></tr></thead>
+                <tbody>
+                    @foreach (var (q, count, state) in Model.Quizzes)
+                    {
+                        <tr>
+                            <td><a href="~/Admin/Quiz/@q.Id"><strong>@q.Title</strong></a>@if (q.Game != null) { <span class="es-muted small"> · @q.Game.Name</span> }</td>
+                            <td>@TournamentService.WhenShort(q.StartsAt)</td>
+                            <td>@count</td>
+                            <td><span class="qz-pill @state.ToString().ToLowerInvariant()">@QuizService.StateName(state)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

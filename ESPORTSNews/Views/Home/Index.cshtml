@@ -44,6 +44,24 @@
         </section>
     }
 
+    @if (ViewBag.NextQuiz is ValueTuple<ESPORTSNews.Models.Community.QuizNight, int, ESPORTSNews.Services.Community.QuizState> nq)
+    {
+        var (quiz, qCount, qState) = nq;
+        var isLive = qState == ESPORTSNews.Services.Community.QuizState.Live;
+        <section class="es-section" id="quiz-gecesi">
+            <a class="home-quiz @(isLive ? "live" : "")" href="@Url.Content("~" + ESPORTSNews.Services.Community.QuizService.Url(quiz))">
+                <span class="home-quiz-icon">🧠</span>
+                <span class="home-quiz-text">
+                    <span class="home-quiz-kicker">@(isLive ? "● " + T["Quiz gecesi şu an canlı"] : T["Quiz gecesi"])</span>
+                    <strong>@quiz.Title</strong>
+                    <span class="es-muted">@ESPORTSNews.Services.Arena.TournamentService.When(quiz.StartsAt) · @T["{0} soru", qCount]@(quiz.FirstPoints > 0 ? " · " + T["birinciye +{0} puan", quiz.FirstPoints] : "")</span>
+                </span>
+                @if (!isLive) { <span class="qz-count" data-countdown="@quiz.StartsAt.ToString("o")"></span> }
+                <span class="es-button primary">@(isLive ? T["Hemen katıl"] : T["Detaylar"])</span>
+            </a>
+        </section>
+    }
+
     @if (ViewBag.ClipWinner is ESPORTSNews.Models.Community.Clip clip)
     {
         <section class="es-section" id="haftanin-klibi">
@@ -204,5 +222,6 @@
 </script>
 
 @section Scripts {
+    <script src="~/js/quiz.js" asp-append-version="true"></script>
     <script src="~/js/clips.js" asp-append-version="true"></script>
 }

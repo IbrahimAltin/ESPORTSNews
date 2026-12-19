@@ -38,6 +38,11 @@ namespace ESPORTSNews.Data
         public DbSet<Clip> Clips => Set<Clip>();
         public DbSet<ClipVote> ClipVotes => Set<ClipVote>();
         public DbSet<ClipWeek> ClipWeeks => Set<ClipWeek>();
+        public DbSet<QuizNight> QuizNights => Set<QuizNight>();
+        public DbSet<QuizQuestion> QuizQuestions => Set<QuizQuestion>();
+        public DbSet<QuizAnswer> QuizAnswers => Set<QuizAnswer>();
+        public DbSet<QuizResult> QuizResults => Set<QuizResult>();
+        public DbSet<QuizReminder> QuizReminders => Set<QuizReminder>();
         public DbSet<PostFollow> PostFollows => Set<PostFollow>();
         public DbSet<PostLike> PostLikes => Set<PostLike>();
         public DbSet<Comment> Comments => Set<Comment>();
@@ -278,6 +283,36 @@ namespace ESPORTSNews.Data
                 e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             });
             modelBuilder.Entity<ClipWeek>(e => e.HasIndex(x => x.WeekStart).IsUnique());
+            modelBuilder.Entity<QuizNight>(e =>
+            {
+                e.HasIndex(x => new { x.IsPublished, x.StartsAt });
+                e.HasOne(x => x.Game).WithMany().HasForeignKey(x => x.GameId).OnDelete(DeleteBehavior.SetNull);
+            });
+            modelBuilder.Entity<QuizQuestion>(e =>
+            {
+                e.HasIndex(x => new { x.QuizNightId, x.Order });
+                e.HasOne(x => x.QuizNight).WithMany(q => q.Questions).HasForeignKey(x => x.QuizNightId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<QuizAnswer>(e =>
+            {
+                e.HasIndex(x => new { x.QuestionId, x.UserId }).IsUnique();
+                e.HasIndex(x => new { x.QuizNightId, x.UserId });
+                e.HasOne(x => x.Question).WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<QuizResult>(e =>
+            {
+                e.HasIndex(x => new { x.QuizNightId, x.UserId }).IsUnique();
+                e.HasIndex(x => new { x.UserId, x.Rank });
+                e.HasOne(x => x.QuizNight).WithMany().HasForeignKey(x => x.QuizNightId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<QuizReminder>(e =>
+            {
+                e.HasIndex(x => new { x.QuizNightId, x.UserId }).IsUnique();
+                e.HasOne<QuizNight>().WithMany().HasForeignKey(x => x.QuizNightId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
             modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaSeason>(e =>
             {
                 e.HasIndex(x => new { x.GameId, x.StartsAt });

@@ -1,0 +1,182 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.QuizPageViewModel
+@{
+    var q = Model.Quiz;
+    var n = q.Questions.Count;
+    var letters = new[] { "A", "B", "C", "D" };
+    var half = (n + 1) / 2;
+}
+<div class="es-main qz-page">
+    <section class="cm-hero">
+        <div>
+            <div class="es-muted"><a href="~/Community">@T["Topluluk"]</a> / <a href="~/Quiz">@T["Quiz geceleri"]</a> /</div>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0">🧠 @q.Title</h1>
+            <div class="qz-card-meta">
+                <span class="qz-pill @Model.State.ToString().ToLowerInvariant()" id="qz-pill">@(Model.State == QuizState.Live ? "● " : "")@QuizService.StateName(Model.State)</span>
+                <span>🗓 @TournamentService.When(q.StartsAt)</span>
+                <span>❓ @T["{0} soru", n]</span>
+                <span>⏱ @T["Her soru {0} saniye", q.QuestionSeconds]</span>
+                @if (q.Game != null) { <span>🎮 @q.Game.Name</span> }
+            </div>
+            @if (!string.IsNullOrEmpty(q.Description)) { <p class="qz-desc">@q.Description</p> }
+        </div>
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    @if (Model.State == QuizState.Cancelled)
+    {
+        <div class="es-empty">@T["Bu quiz gecesi iptal edildi."] <a href="~/Quiz">@T["Diğer quizler"] →</a></div>
+    }
+    else if (Model.State == QuizState.Draft)
+    {
+        <div class="es-empty">@T["Bu quiz henüz yayında değil."]</div>
+    }
+    else if (Model.State == QuizState.Done)
+    {
+        <div class="qz-layout">
+            <div class="qz-main">
+                @if (Model.Results.Count == 0 && q.SettledAt == null)
+                {
+                    <div class="es-empty" data-quiz-settling>@T["Sonuçlar hesaplanıyor, birkaç saniye içinde burada."]</div>
+                }
+                else if (Model.Results.Count == 0)
+                {
+                    <div class="es-empty">@T["Bu quize kimse katılmadı."]</div>
+                }
+                else
+                {
+                    <div class="qz-podium">
+                        @foreach (var r in Model.Results.Take(3))
+                        {
+                            <div class="qz-podium-item p@(r.Rank)">
+                                <div class="qz-medal">@(r.Rank == 1 ? "🥇" : r.Rank == 2 ? "🥈" : "🥉")</div>
+                                <strong>@r.User.Username</strong>
+                                <span>@T["{0} puan", r.Score]</span>
+                                <span class="es-muted small">@T["{0}/{1} doğru", r.CorrectCount, n]@(r.PointsAwarded > 0 ? " · +" + r.PointsAwarded : "")</span>
+                            </div>
+                        }
+                    </div>
+                }
+                @if (Model.MyResult != null)
+                {
+                    <div class="qz-me-box">
+                        @T["Sen {0}. oldun: {1} puan, {2}/{3} doğru.", Model.MyResult.Rank, Model.MyResult.Score, Model.MyResult.CorrectCount, n]
+                        @if (Model.MyResult.PointsAwarded > 0) { <strong>@T["+{0} sadakat puanı", Model.MyResult.PointsAwarded]</strong> }
+                    </div>
+                }
+
+                <h2 class="es-subheading">@T["Sorular ve cevaplar"]</h2>
+                <ol class="qz-review">
+                    @foreach (var question in q.Questions.OrderBy(x => x.Order))
+                    {
+                        var opts = question.Options();
+                        var dist = Model.Distribution.TryGetValue(question.Id, out var d) ? d : new int[opts.Count];
+                        var total = Math.Max(1, dist.Sum());
+                        Model.MyAnswers.TryGetValue(question.Id, out var mine);
+                        <li>
+                            <div class="qz-review-q">@question.Text</div>
+                            <ul class="qz-dist">
+                                @for (var i = 0; i < opts.Count; i++)
+                                {
+                                    var pct = (int)Math.Round(100.0 * dist[i] / total);
+                                    var cls = (i + 1 == question.Correct ? "correct " : "") + (mine?.Choice == i + 1 ? "mine" : "");
+                                    <li class="@cls">
+                                        <span class="qz-dist-bar" style="width:@(pct)%"></span>
+                                        <span class="qz-dist-label"><b>@letters[i]</b> @opts[i]@(i + 1 == question.Correct ? " ✓" : "")</span>
+                                        <span class="qz-dist-n">@pct%</span>
+                                    </li>
+                                }
+                            </ul>
+                            @if (mine != null)
+                            {
+                                <div class="small @(mine.IsCorrect ? "qz-ok" : "qz-bad")">@(mine.IsCorrect ? T["Doğru bildin: +{0}", mine.Score] : T["Yanlış cevap"])</div>
+                            }
+                            @if (!string.IsNullOrEmpty(question.Explanation)) { <div class="es-muted small">💡 @question.Explanation</div> }
+                        </li>
+                    }
+                </ol>
+            </div>
+            <aside class="qz-side">
+                <div class="cm-box">
+                    <h2>@T["Sıralama"]</h2>
+                    @if (Model.Results.Count == 0) { <p class="es-muted">—</p> }
+                    else
+                    {
+                        <ol class="qz-board">
+                            @foreach (var r in Model.Results)
+                            {
+                                <li class="@(r.UserId == Model.MyResult?.UserId ? "me" : "")"><span class="qz-rank">@r.Rank</span><span class="qz-name">@r.User.Username</span><span class="qz-score">@r.Score</span></li>
+                            }
+                        </ol>
+                    }
+                </div>
+            </aside>
+        </div>
+    }
+    else
+    {
+        <div class="qz-layout" data-quiz="@q.Id" data-state="@Model.State.ToString().ToLowerInvariant()">
+            <form id="qz-token" hidden>@Html.AntiForgeryToken()</form>
+            <div class="qz-main">
+                <div class="qz-stage" id="qz-stage" aria-live="polite">
+                    @if (Model.State == QuizState.Upcoming)
+                    {
+                        <div class="qz-lobby">
+                            <div class="es-muted">@T["Başlamasına"]</div>
+                            <div class="qz-big-count" data-countdown="@q.StartsAt.ToString("o")">—</div>
+                            <div class="es-muted small">@T["Sayfayı açık tut: quiz başlayınca ilk soru kendiliğinden gelir."]</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="qz-lobby"><div class="es-muted">@T["Quiz canlı, soru yükleniyor..."]</div></div>
+                    }
+                    <noscript><div class="es-empty">@T["Quize katılmak için JavaScript gerekli."]</div></noscript>
+                </div>
+                @if (!Model.LoggedIn)
+                {
+                    <div class="qz-note">@T["İzleyebilirsin; cevap vermek ve puan kazanmak için"] <a href="~/Account/Login?returnUrl=@Uri.EscapeDataString(Context.Request.PathBase + Context.Request.Path)">@T["giriş yap"]</a>.</div>
+                }
+                else if (Model.Block != null)
+                {
+                    <div class="qz-note">@Model.Block</div>
+                }
+            </div>
+            <aside class="qz-side">
+                @if (Model.State == QuizState.Upcoming)
+                {
+                    <div class="cm-box" data-upcoming-only>
+                        <h2>@T["Hatırlatma"]</h2>
+                        @if (Model.LoggedIn)
+                        {
+                            <form method="post" action="~/Quiz/@q.Id/Hatirlat">
+                                @Html.AntiForgeryToken()
+                                <button class="es-button @(Model.Reminder ? "" : "primary")" type="submit">@(Model.Reminder ? "🔔 " + T["Hatırlatma açık (kaldır)"] : T["Başlamadan önce bana haber ver"])</button>
+                            </form>
+                        }
+                        <div class="es-muted small">@T["{0} kişi hatırlatma kurdu.", Model.Reminders]</div>
+                    </div>
+                }
+                <div class="cm-box">
+                    <h2>@T["Sıralama"]</h2>
+                    <div id="qz-board"><p class="es-muted small">@T["İlk soru kapanınca sıralama burada görünür."]</p></div>
+                </div>
+                <div class="cm-box">
+                    <h2>@T["Kurallar"]</h2>
+                    <ul class="cl-rules">
+                        <li>@T["Her soruda {0} saniyen var; bir soruya bir kez cevap verilir, değiştirilemez.", q.QuestionSeconds]</li>
+                        <li>@T["Doğru cevap 500 puan, ne kadar hızlıysan o kadar bonus (en fazla +500). Yanlış ya da boş: 0."]</li>
+                        <li>@T["İlk üç: +{0}, +{1}, +{2} sadakat puanı.", q.FirstPoints, q.SecondPoints, q.ThirdPoints]
+                            @if (q.ParticipationPoints > 0) { @T["En az {0} soruyu cevaplayan herkese +{1}.", half, q.ParticipationPoints] }</li>
+                        <li>@T["Doğru cevap ve sıralama her soru kapanınca gösterilir."]</li>
+                        <li>@T["Yeni hesaplar ilk 5 saat katılamaz."]</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/quiz.js" asp-append-version="true"></script>
+}

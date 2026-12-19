@@ -39,6 +39,8 @@ namespace ESPORTSNews.Controllers
             ViewBag.ClipWinner = await _db.Clips.AsNoTracking().Include(c => c.User).Include(c => c.Game)
                 .Where(c => c.Rank == 1 && c.HiddenAt == null && c.WeekStart >= since).OrderByDescending(c => c.WeekStart).FirstOrDefaultAsync(ct);
             ViewData["ParentHost"] = Request.Host.Host;
+            // Quiz gecesi (Faz 11a-4): canlıysa ya da 3 gün içinde başlıyorsa.
+            ViewBag.NextQuiz = await HttpContext.RequestServices.GetRequiredService<ESPORTSNews.Services.Community.QuizService>().NextAsync(ct);
             return View();
         }
 

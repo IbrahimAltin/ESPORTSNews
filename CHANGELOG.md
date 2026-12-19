@@ -189,6 +189,27 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
   Yönetim sayfaları gösterilmez.
 
+**Quiz geceleri (Faz 11a-4)**
+- Toplulukta yeni "Quiz geceleri" (`/Quiz`, `/Quiz/{id}`): yönetici bir e-spor bilgi yarışması hazırlar ve saatini
+  belirler. Quiz o saatte kendiliğinden başlar; sorular sırayla ve süreli gelir (10-60 saniye, 2-4 seçenek). Her
+  soruda bir kez cevap verilir, değiştirilemez.
+- Puan: doğru cevap 500 + hız bonusu (en fazla +500), yanlış ya da boş 0. Doğru cevap, seçeneklerin dağılımı, isteğe
+  bağlı açıklama ve sıralama her soru kapanınca gösterilir. Sıralama yalnızca kapanmış sorulardan hesaplanır ve açık
+  sorunun doğru cevabı tarayıcıya gönderilmez, böylece cevap sızmaz.
+- Akış başlangıç saatinden hesaplanır: sunucu yeniden başlasa da kaymaz. Cevaplar sunucu saatine göre kabul edilir
+  (küçük bir ağ payıyla). Sayfa her soru sınırında durumu yeniden alır, cevap sayısı SignalR ile canlı güncellenir.
+- Bitince ilk üçe sadakat puanı (varsayılan +100, +50, +25) ve soruların en az yarısını cevaplayanlara katılım puanı
+  (+5), herkese sonuç bildirimi, "genel" toplulukta sonuç konusu. Bitmiş quiz sayfasında kürsü, tam sıralama ve
+  soruların doğru cevapları.
+- "Hatırlat": quiz başlamadan 10 dakika önce bildirim. Ana sayfada canlı ya da 3 gün içinde başlayacak quiz kartı.
+- Yönetim > Quiz geceleri: quiz açma, soru ekleme/düzenleme/silme/sıralama, toplu ekleme (her satıra
+  `Soru | A | B | C | D | doğru numara`), yayınla, "1 dakika sonra başlat", iptal. Başlamış quizin saati ve soruları
+  kilitlenir.
+- Yeni rozetler "Quiz şampiyonu" ve "Quiz müdavimi" (5 quiz). Ligden çıkarılmış hesaplara puan verilmez, 5 saat kuralı
+  geçerli.
+- Yeni tablolar `QuizNights`, `QuizQuestions`, `QuizAnswers`, `QuizResults`, `QuizReminders` (migration `QuizNights`).
+  80 yeni metin 11 dile çevrildi (1521/1521). Ekran görüntüleri 57 (canlı quiz) ve 58 (sonuçlar).
+
 **Haftanın klibi (Faz 11a-3)**
 - Toplulukta yeni "Haftanın klibi" sayfası (`/Klipler`): üyeler Twitch klip, YouTube (video ya da Shorts) ve Kick klip
   bağlantısı paylaşır; dosya yüklenmez, bağlantı doğrulanıp yeniden kurulur, aynı klip aynı hafta iki kez paylaşılamaz.

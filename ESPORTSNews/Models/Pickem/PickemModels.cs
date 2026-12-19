@@ -57,7 +57,9 @@ namespace ESPORTSNews.Models.Pickem
         /// <summary>Turnuva ağacı tahmini (Faz 11a-1): turnuva bitince doğru tahmin edilen maçların toplamı.</summary>
         BracketChallenge = 10,
         /// <summary>Haftanın klibi (Faz 11a-3): haftanın ilk üç klibinin sahibine.</summary>
-        ClipOfWeek = 11
+        ClipOfWeek = 11,
+        /// <summary>Quiz gecesi (Faz 11a-4): ilk üç sıra ve katılım puanı.</summary>
+        QuizNight = 12
     }
 
     /// <summary>
