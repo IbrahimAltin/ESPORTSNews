@@ -36,6 +36,8 @@ bilerek gösterilmez.
 16. [Tahmin Ligi](#16-tahmin-ligi)
 17. [Liderlik tablosu](#17-tahmin-liderlik)
 18. [Tahminlerim](#18-tahminlerim)
+51. [Turnuva ağacı tahmini](#51-agac-tahmini)
+52. [Ağaç tahmini sonucu](#52-agac-tahmini-sonuc)
 **Yayıncı raporu**
 
 19. [Haftalık yayıncı raporu](#19-yayinci-raporu)
@@ -220,6 +222,20 @@ Haftalık, aylık ve tüm zamanlar sıralaması.
 Üyenin puanı, isabet oranı, serisi, rozetleri, son tahminleri ve puan hareketleri.
 
 ![Tahminlerim](18-tahminlerim.png)
+
+<a id="51-agac-tahmini"></a>
+### Turnuva ağacı tahmini
+
+İlk maç başlamadan bütün playoff ağacını doldur: sonraki turda yalnızca kendi seçtiğin takımlar çıkar. Her tur bir öncekinin iki katı puan.
+
+![Turnuva ağacı tahmini](51-agac-tahmini.png)
+
+<a id="52-agac-tahmini-sonuc"></a>
+### Ağaç tahmini sonucu
+
+Turnuva bitince her maçta tahminin, kazandığın puan ve sonuç sıralaması.
+
+![Ağaç tahmini sonucu](52-agac-tahmini-sonuc.png)
 
 ## Yayıncı raporu
 

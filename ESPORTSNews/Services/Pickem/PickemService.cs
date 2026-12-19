@@ -418,6 +418,15 @@ namespace ESPORTSNews.Services.Pickem
                 new PickemBadge("💎", L.T("Hanedan"), L.T("3 topluluk turnuvası kazandın."), titles >= 3),
                 new PickemBadge("🔭", L.T("Arena kahini"), L.T("Topluluk turnuvalarında 10 doğru tahmin."), arenaCorrect >= 10)
             });
+
+            // Turnuva ağacı tahmini rozetleri (Faz 11a-1).
+            var brackets = await _db.BracketEntries.Where(e => e.UserId == userId)
+                .Select(e => new { e.Rank, e.ChampionCorrect, e.Correct, e.Total }).ToListAsync(ct);
+            profile.Badges.AddRange(new[]
+            {
+                new PickemBadge("🌳", L.T("Ağaç ustası"), L.T("Bir turnuva ağacı tahmininde ilk 3'e girdin."), brackets.Any(e => e.Rank <= 3 && e.Correct > 0)),
+                new PickemBadge("👁", L.T("Şampiyonu bildi"), L.T("Ağaç tahmininde turnuvanın şampiyonunu baştan bildin."), brackets.Any(e => e.ChampionCorrect))
+            });
             return profile;
         }
 
@@ -458,6 +467,7 @@ namespace ESPORTSNews.Services.Pickem
             PointReason.ArenaPrediction => L.T("Arena tahmin kazancı"),
             PointReason.ArenaPredictionStake => L.T("Arena tahmin ücreti"),
             PointReason.ArenaPredictionRefund => L.T("Arena tahmin iadesi"),
+            PointReason.BracketChallenge => L.T("Ağaç tahmini"),
             _ => r.ToString()
         };
     }

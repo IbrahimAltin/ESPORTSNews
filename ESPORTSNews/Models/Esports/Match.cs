@@ -34,6 +34,15 @@ namespace ESPORTSNews.Models.Esports
         /// <summary>Favori takım sahiplerine "tahmin kapanıyor" hatırlatmasının gönderildiği an (Faz 9).</summary>
         public DateTime? PickemRemindedAt { get; set; }
 
+        /// <summary>Eleme ağacı (Faz 11a-1): bu maça gelen takımların önceki maçları. Loser true ise o maçın kaybedeni gelir
+        /// (çift eleme alt ağacı); null ise o yer ağacın başıdır (takım baştan belli).</summary>
+        public int? BracketPrev1Id { get; set; }
+        public bool BracketPrev1Loser { get; set; }
+        public int? BracketPrev2Id { get; set; }
+        public bool BracketPrev2Loser { get; set; }
+        /// <summary>Maç turnuvanın eleme ağacına dahil mi (ağaç senkronundan gelir).</summary>
+        public bool InBracket { get; set; }
+
         public ICollection<MatchOpponent> Opponents { get; set; } = new List<MatchOpponent>();
         public ICollection<LiveStream> Streams { get; set; } = new List<LiveStream>();
     }

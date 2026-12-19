@@ -1,6 +1,7 @@
 @{ var action = ViewContext.RouteData.Values["action"]?.ToString(); }
 <div class="es-range pk-nav" role="navigation" aria-label="@T["Tahmin ligi"]">
     <a class="@(action == "Index" ? "on" : "")" href="~/Tahmin">@T["Maçlar"]</a>
+    <a class="@(action is "Brackets" or "Bracket" ? "on" : "")" href="~/Tahmin/Agac">@T["Ağaç tahmini"]</a>
     <a class="@(action == "Leaderboard" ? "on" : "")" href="~/Tahmin/Liderlik">@T["Liderlik"]</a>
     <a class="@(action == "Mine" ? "on" : "")" href="~/Tahmin/Tahminlerim">@T["Tahminlerim"]</a>
 </div>

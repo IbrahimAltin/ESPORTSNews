@@ -189,6 +189,21 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
   Yönetim sayfaları gösterilmez.
 
+**Turnuva ağacı tahmini (Faz 11a-1)**
+- Tahmin Ligi'ne "Ağaç tahmini" sekmesi (`/Tahmin/Agac`): S ve A seviye turnuvaların playoff ağacı PandaScore'dan
+  (`/tournaments/{id}/brackets`) 30 dakikada bir alınır; maçlar ve hangi maçın kazananının (ya da kaybedeninin) hangi
+  maça gittiği kaydedilir. En az 3 maçlık ve iki tarafı belli ağaçlar tahmine açılır.
+- Üye ilk maç başlamadan bütün ağacı doldurur: sonraki turlarda yalnızca kendi tahminlerinden gelen takımlar
+  seçilebilir, önceki bir tahmin değişince ona bağlı tahminler temizlenir. İlk maç başlayınca ağaç kilitlenir.
+- Puan: ilk tur +10, her tur iki katı (en fazla +80); alt ağaç turları kendi seviyesine göre puanlanır. Kilitten sonra
+  canlı sıralama, turnuva bitince sonuç sıralaması; puanlar sadakat puanı olarak deftere yazılır ve sonuç bildirimi
+  (push ile de) gider. Yeni hesaplar ilk 5 saat ağaç tahmini yapamaz; ligden çıkarılan üye katılamaz.
+- Yeni rozetler: "Ağaç ustası" (bir ağaç tahmininde ilk 3) ve "Şampiyonu bildi". Tahminlerim'de "Ağaç tahmini" puan
+  hareketleri.
+- Yeni tablolar `BracketPicks`, `BracketEntries`; `Matches` tablosuna ağaç bağlantıları, `Tournaments` tablosuna senkron
+  ve sonuçlandırma zamanı (migration `BracketChallenge`). 42 yeni metin 11 dile çevrildi (1337/1337).
+- Ekran görüntüleri: 51 (ağaç doldurma) ve 52 (sonuç).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

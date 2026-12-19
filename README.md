@@ -155,6 +155,9 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   tablosu, seviyeler (Çaylak → Efsane), rozetler, "Tahminlerim" sayfası ve sonuç bildirimleri. Yönetim panelinde puan
   düzeltme (açıklamalı, deftere yazılır) ve hile şüphesinde ligden çıkarma. **Puanların parasal değeri yoktur:** para
   yatırma, puan satın alma, bahis ya da puanı paraya çevirme yoktur.
+- Turnuva ağacı tahmini (`/Tahmin/Agac`): S ve A seviye turnuvaların playoff ağacı PandaScore'dan gelir; üye ilk maç
+  başlamadan şampiyona kadar bütün ağacı doldurur. Her tur bir öncekinin iki katı puan (+10, +20, +40...), kilitten
+  sonra canlı sıralama, turnuva bitince puanlar, bildirim ve "Ağaç ustası" / "Şampiyonu bildi" rozetleri.
 - Otomatik maç konuları: S/A/B seviye turnuvalardaki her maç için başlamadan 3 saat önce (ya da canlıya geçince)
   ilgili oyunun topluluğunda tartışma konusu açılır; maç bitince sonuç konuya eklenir. Konular sistem hesabı
   ("ESPORTSNews") adına açılır; bu ad ve `.invalid` e-postaları kayıtla alınamaz.
@@ -673,6 +676,7 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Canli` (`/Live`) | Canlı maç panosu (React): oyun filtresi, sıralama, izleyici dağılımı, grafik, geri sayım |
 | `/Tahmin?game=` | Tahmin Ligi: tahmine açık maçlar, puan özeti, haftanın liderleri ve kurallar |
 | `/Tahmin/Liderlik?period=week\|month\|all` | Liderlik tablosu (haftalık tablo pazartesi 00:00 TSİ'de sıfırlanır) |
+| `/Tahmin/Agac`, `/Tahmin/Agac/{id}` | Turnuva ağacı tahmini: açık ağaçlar, ağaç doldurma, canlı ve sonuç sıralaması |
 | `/Tahmin/Tahminlerim` | Üyenin tahminleri, isabet oranı, seri, rozetler ve puan hareketleri |
 | `/Admin/Puanlar` | Yönetim: puan düzeltme, tahmin liginden çıkarma, son puan hareketleri |
 | `/Rapor?lang=` (`/Report`) | Haftalık yayıncı raporu; dil otomatik (konum izni / tarayıcı dili) ya da elle (`?country=TR` de olur) |
@@ -952,7 +956,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
 | 10e | Çift eleme ✅, grup aşaması ✅, EA SPORTS FC: tek kişilik kayıt ve gol skoru ✅, LoL taraf seçimi ve fearless draft ✅, battle royale (Warzone / PUBG MOBILE) ✅, Discord duyuruları ✅ | Tamamlandı |
-| 11a | Etkinlikler: turnuva ağacı tahmini, aylık sezon, haftanın klibi, quiz geceleri, ortak yayınlar | Planlandı |
+| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon, haftanın klibi, quiz geceleri, ortak yayınlar | Sürüyor |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

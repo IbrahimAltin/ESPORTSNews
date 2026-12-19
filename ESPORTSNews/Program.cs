@@ -92,6 +92,7 @@ builder.Services.AddScoped<MatchNotificationService>();
 // Pick'em tahmin ligi ve sadakat puanları (Faz 8)
 builder.Services.Configure<ESPORTSNews.Services.Pickem.PickemOptions>(builder.Configuration.GetSection("Pickem"));
 builder.Services.AddScoped<ESPORTSNews.Services.Pickem.PickemService>();
+builder.Services.AddScoped<ESPORTSNews.Services.Pickem.BracketService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Arena.SquadService>();
 builder.Services.AddScoped<ESPORTSNews.Services.Arena.TournamentService>();
 builder.Services.AddSingleton<ESPORTSNews.Services.Arena.ArenaUploads>();

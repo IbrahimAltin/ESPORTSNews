@@ -1667,11 +1667,26 @@ namespace ESPORTSNews.Migrations
                     b.Property<int?>("BestOf")
                         .HasColumnType("int");
 
+                    b.Property<int?>("BracketPrev1Id")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("BracketPrev1Loser")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("BracketPrev2Id")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("BracketPrev2Loser")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("EndAt")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("FinishedNotifiedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("InBracket")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("LiveNotifiedAt")
                         .HasColumnType("datetime2");
@@ -1990,6 +2005,12 @@ namespace ESPORTSNews.Migrations
                     b.Property<DateTime?>("BeginAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("BracketSettledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BracketSyncedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("EndAt")
                         .HasColumnType("datetime2");
 
@@ -2106,6 +2127,86 @@ namespace ESPORTSNews.Migrations
                     b.HasIndex("IsHidden", "PublishedAt");
 
                     b.ToTable("NewsArticles");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Pickem.BracketEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ChampionCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Correct")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SettledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TournamentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TournamentId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Rank");
+
+                    b.ToTable("BracketEntries");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Pickem.BracketPick", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TournamentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.HasIndex("TournamentId", "UserId");
+
+                    b.HasIndex("UserId", "MatchId")
+                        .IsUnique();
+
+                    b.ToTable("BracketPicks");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Pickem.PointTransaction", b =>
@@ -3049,6 +3150,52 @@ namespace ESPORTSNews.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Game");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Pickem.BracketEntry", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Esports.Tournament", "Tournament")
+                        .WithMany()
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tournament");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Pickem.BracketPick", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Esports.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.Esports.Tournament", "Tournament")
+                        .WithMany()
+                        .HasForeignKey("TournamentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+
+                    b.Navigation("Tournament");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Pickem.PointTransaction", b =>

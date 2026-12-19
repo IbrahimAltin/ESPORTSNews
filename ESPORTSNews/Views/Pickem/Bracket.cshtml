@@ -1,0 +1,179 @@
+@using ESPORTSNews.Models.Esports
+@using ESPORTSNews.Services.Pickem
+@model ESPORTSNews.Models.Pickem.BracketPageViewModel
+@{
+    var b = Model.Bracket;
+    var t = b.Tournament;
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string Local(DateTime? d) => d == null ? "" : TimeZoneInfo.ConvertTimeFromUtc(d.Value, tz).ToString("dd.MM HH:mm");
+    var message = TempData["PickemMessage"] as string;
+    var error = TempData["PickemError"] as string;
+    const string placeholder = "/images/logo/favicon.ico";
+    var hasLower = b.Nodes.Any(n => n.Lower);
+    var upperCols = b.Nodes.Where(n => !n.Lower).Select(n => n.Column).DefaultIfEmpty(0).Max();
+    var lowerCols = b.Nodes.Where(n => n.Lower).Select(n => n.Column).DefaultIfEmpty(0).Max();
+    var canEdit = Model.SignedIn && !Model.Banned && Model.WaitMessage == null && !b.Locked && b.Ready;
+    var teams = b.Nodes.SelectMany(n => n.Match.Opponents.Select(o => o.Team)).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.First());
+    string RoundName(BracketNode n)
+    {
+        if (n.IsFinal) return hasLower ? T["Büyük final"].ToString() : T["Final"].ToString();
+        if (n.Lower) return n.Column == lowerCols ? T["Alt ağaç finali"].ToString() : T["Alt ağaç {0}. tur", n.Column].ToString();
+        var fromEnd = upperCols - n.Column;
+        if (hasLower) return fromEnd == 0 || (fromEnd == 1 && b.Final?.Column == upperCols) ? T["Üst ağaç finali"].ToString() : T["Üst ağaç {0}. tur", n.Column].ToString();
+        return fromEnd switch { 1 => T["Yarı final"].ToString(), 2 => T["Çeyrek final"].ToString(), _ => T["{0}. tur", n.Column].ToString() };
+    }
+    Team? TeamOf(int id) => teams.TryGetValue(id, out var x) ? x : null;
+    var champPick = b.Final != null && Model.Picks.TryGetValue(b.Final.Match.Id, out var cp) ? TeamOf(cp) : null;
+    var data = new
+    {
+        nodes = b.Nodes.OrderBy(n => n.Depth).Select(n => new { id = n.Match.Id, prev = BracketService.Prevs(n.Match).Where(p => b.Nodes.Any(x => x.Match.Id == p.Id)).Select(p => new object[] { p.Id, p.Loser }), @fixed = n.Fixed.Select(x => x.Id), final = n.IsFinal }),
+        teams = teams.Values.ToDictionary(x => x.Id.ToString(), x => new { n = x.Name, a = x.Acronym ?? x.Name, l = string.IsNullOrEmpty(x.LogoUrl) ? Url.Content("~" + placeholder) : x.LogoUrl }),
+        picks = Model.Picks.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value),
+        txt = new { winner = T["Önceki maçın kazananı"].ToString(), loser = T["Önceki maçın kaybedeni"].ToString(), none = T["Henüz seçmedin"].ToString() }
+    };
+}
+<div class="es-main">
+    <section class="pk-hero">
+        <div>
+            <a class="es-muted small" href="~/Tahmin/Agac">← @T["Ağaç tahmini"]</a>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0 0">@t.DisplayName</h1>
+            <p class="es-muted">
+                @t.Game.Name ·
+                @if (b.Finished) { <span class="bk-state done">@T["Bitti"]</span> }
+                else if (b.Locked) { <span class="bk-state live">@T["Kilitlendi: maçlar oynanıyor"]</span> }
+                else { <span class="bk-state open">@T["Tahmine açık"]</span> @T["İlk maça kadar: {0}", Local(b.LocksAt)] }
+                · @T["{0} katılımcı", Model.Players]
+            </p>
+        </div>
+        <partial name="_PickemNav" />
+    </section>
+
+    @if (!Model.SignedIn)
+    {
+        <div class="cm-alert">@T.Html("Ağaç tahmini yapmak için <a href=\"{0}\">giriş yap</a> ya da <a href=\"{1}\">ücretsiz kayıt ol</a>.", Url.Content("~/Account/Login?returnUrl=" + Uri.EscapeDataString(Context.Request.PathBase + Context.Request.Path)), Url.Content("~/Account/Register"))</div>
+    }
+    else if (Model.Banned)
+    {
+        <div class="cm-alert error">@T.Html("Hesabın tahmin liginden çıkarıldı. Bir hata olduğunu düşünüyorsan <a href=\"{0}\">bize yaz</a>.", Url.Content("~/Contact"))</div>
+    }
+    else if (Model.WaitMessage != null && !b.Locked)
+    {
+        <div class="cm-alert" role="status">⏳ @Model.WaitMessage</div>
+    }
+    @if ((message ?? error) != null)
+    {
+        <div class="cm-alert @(error != null ? "error" : "")" role="status">@(error ?? message)</div>
+    }
+
+    <div class="pk-layout bk-layout">
+        <form method="post" action="~/Tahmin/Agac/@t.Id" id="bk-form" class="@(canEdit ? "bk-edit" : "bk-view")">
+            @Html.AntiForgeryToken()
+            @foreach (var lower in hasLower ? new[] { false, true } : new[] { false })
+            {
+                var cols = b.Nodes.Where(n => n.Lower == lower).GroupBy(n => n.Column).OrderBy(g => g.Key).ToList();
+                if (hasLower) { <h2 class="bk-side">@(lower ? T["Alt ağaç"] : T["Üst ağaç"])</h2> }
+                <div class="bk-tree" style="--bk-cols:@cols.Count">
+                    @foreach (var col in cols)
+                    {
+                        <div class="bk-col">
+                            <div class="bk-col-head">@RoundName(col.First()) <span>+@col.First().Points</span></div>
+                            @foreach (var n in col)
+                            {
+                                var m = n.Match;
+                                Model.Picks.TryGetValue(m.Id, out var mine);
+                                var finished = m.Status == MatchStatus.Finished && m.WinnerTeamId != null;
+                                <div class="bk-match @(n.IsFinal ? "final" : "")" data-id="@m.Id" id="bk-@m.Id">
+                                    <div class="bk-meta">@(m.BestOf != null ? "Bo" + m.BestOf : "") · @Local(m.BeginAt ?? m.ScheduledAt)@if (m.Status == MatchStatus.Live) { <span class="bk-live">● @T["Canlı"]</span> }</div>
+                                    @if (canEdit)
+                                    {
+                                        <div class="bk-slots" data-slots="@m.Id">
+                                            @foreach (var c in Model.Candidates.GetValueOrDefault(m.Id) ?? new List<int>())
+                                            {
+                                                var tm = TeamOf(c);
+                                                <label class="bk-slot @(mine == c ? "picked" : "")"><input type="radio" name="p[@m.Id]" value="@c" checked="@(mine == c ? "checked" : null)" /><img src="@(tm?.LogoUrl ?? Url.Content("~" + placeholder))" alt="" loading="lazy" /><span>@tm?.Name</span></label>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        var opps = m.Opponents.OrderBy(o => o.Position).ToList();
+                                        <div class="bk-slots">
+                                            @for (var i = 0; i < 2; i++)
+                                            {
+                                                var o = i < opps.Count ? opps[i] : null;
+                                                if (o == null) { <div class="bk-slot tbd"><span>@T["Belli değil"]</span></div> continue; }
+                                                <div class="bk-slot @(finished && m.WinnerTeamId == o.TeamId ? "won" : finished ? "lost" : "") @(mine == o.TeamId ? "mine" : "")">
+                                                    <img src="@(o.Team.LogoUrl ?? Url.Content("~" + placeholder))" alt="" loading="lazy" /><span>@o.Team.Name</span>@if (o.Score != null && m.Status != MatchStatus.Upcoming) { <b>@o.Score</b> }
+                                                </div>
+                                            }
+                                        </div>
+                                        @if (mine != 0)
+                                        {
+                                            var ok = finished && m.WinnerTeamId == mine;
+                                            var bad = finished && !ok;
+                                            var gone = !opps.Any(o => o.TeamId == mine) && opps.Count == 2;
+                                            <div class="bk-mine @(ok ? "ok" : bad || gone ? "bad" : "")">@T["Tahminin"]: <strong>@TeamOf(mine)?.Name</strong> @(ok ? "✓ +" + n.Points : bad || gone ? "✗" : "")</div>
+                                        }
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            @if (canEdit)
+            {
+                <div class="bk-save">
+                    <span class="es-muted" id="bk-count"></span>
+                    <button class="es-button primary" type="submit">@T["Ağacımı kaydet"]</button>
+                </div>
+            }
+        </form>
+
+        <aside class="pk-side-panel bk-aside">
+            <div class="pk-box">
+                <h3>@T["Nasıl puan kazanılır?"]</h3>
+                <p class="es-muted small">@T["İlk maç başlamadan her maçın kazananını seç. Sonraki turlarda seçebileceğin takımlar kendi tahminlerinden gelir. İlk maç başlayınca ağaç kilitlenir."]</p>
+                <ul class="bk-points">
+                    @foreach (var g in b.Nodes.GroupBy(n => n.Points).OrderBy(g => g.Key))
+                    {
+                        <li><span>@string.Join(", ", g.Select(RoundName).Distinct())</span><b>+@g.Key</b></li>
+                    }
+                </ul>
+                <p class="es-muted small">@T["En fazla {0} puan. Puanlar turnuva bitince sadakat puanı olarak eklenir.", b.MaxPoints]</p>
+            </div>
+            @if (Model.SignedIn)
+            {
+                <div class="pk-box">
+                    <h3>@T["Senin ağacın"]</h3>
+                    <div class="bk-champ" id="bk-champ">🏆 @T["Şampiyon tahminin"]: <strong>@(champPick?.Name ?? T["Henüz seçmedin"].ToString())</strong></div>
+                    @if (Model.MyRow != null)
+                    {
+                        <div class="bk-me">@T["{0}. sıra · {1} puan · {2}/{3} doğru", Model.MyRow.Rank, Model.MyRow.Points, Model.MyRow.Correct, Model.MyRow.Picks]</div>
+                    }
+                </div>
+            }
+            <div class="pk-box">
+                <h3>@(b.Finished ? T["Sonuç sıralaması"] : T["Canlı sıralama"])</h3>
+                @if (Model.Leaderboard.Count == 0)
+                {
+                    <p class="es-muted small">@T["Henüz kimse ağaç tahmini yapmadı. İlk sen ol!"]</p>
+                }
+                else
+                {
+                    <ol class="bk-board">
+                        @foreach (var r in Model.Leaderboard)
+                        {
+                            <li class="@(r.UserId == Model.MyUserId ? "me" : "")"><span class="rk">@r.Rank</span><span class="nm">@r.Username@if (r.ChampionCorrect) { <text> 🏆</text> }</span><b>@r.Points</b></li>
+                        }
+                    </ol>
+                }
+            </div>
+        </aside>
+    </div>
+</div>
+@if (canEdit)
+{
+    <script id="bk-data" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(data).Replace("<", "\\u003c"))</script>
+    <script src="~/js/bracket.js" asp-append-version="true"></script>
+}

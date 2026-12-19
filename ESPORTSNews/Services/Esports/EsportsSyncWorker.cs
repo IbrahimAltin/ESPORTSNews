@@ -50,6 +50,10 @@ namespace ESPORTSNews.Services.Esports
                     var sync = scope.ServiceProvider.GetRequiredService<EsportsSyncService>();
                     await sync.SyncAllAsync(stoppingToken);
                     await scope.ServiceProvider.GetRequiredService<MatchNotificationService>().ProcessAsync(stoppingToken);
+                    // Turnuva ağaçları ve ağaç tahminlerinin sonuçlandırılması (Faz 11a-1).
+                    // Her turnuva en fazla BracketIntervalMinutes'ta bir yenilenir (seçimi servis yapar).
+                    await sync.SyncBracketsAsync(stoppingToken);
+                    await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Pickem.BracketService>().SettleAsync(stoppingToken);
                     // Biten maçların Pick'em tahminlerini sonuçlandır (Faz 8).
                     var pickem = scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Pickem.PickemService>();
                     await pickem.SettleAsync(stoppingToken);

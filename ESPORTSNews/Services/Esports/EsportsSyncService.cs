@@ -35,6 +35,10 @@ namespace ESPORTSNews.Services.Esports
         /// Biçim: "oyun-slug:Takım adı", ör. "cs2:Aurora Gaming".
         /// </summary>
         public List<string> PinnedTeams { get; set; } = new();
+
+        /// <summary>Ağaç tahmini (Faz 11a-1): S/A turnuvaların eleme ağacı kaç dakikada bir yenilenir, turda en fazla kaç turnuva.</summary>
+        public int BracketIntervalMinutes { get; set; } = 30;
+        public int MaxBracketTournaments { get; set; } = 8;
     }
 
     /// <summary>
@@ -253,6 +257,70 @@ namespace ESPORTSNews.Services.Esports
                        .Where(h => !System.Text.RegularExpressions.Regex.IsMatch(h.Name, @"\b(academy|young|junior|female|fe|women|akademi)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                        .OrderByDescending(h => h.Roster?.Count ?? 0).ThenBy(h => h.Name.Length)
                        .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Faz 11a-1: S/A seviye, bitmemiş turnuvaların eleme ağacını alır (ağaçtaki maçları da kaydeder) ve her maçın
+        /// önceki maçlarını yazar. Ağacı olmayan (lig, grup) turnuvalar işaretlenir ve atlanır. İstek sınırı için turda
+        /// en fazla MaxBracketTournaments turnuva.
+        /// </summary>
+        public async Task<int> SyncBracketsAsync(CancellationToken ct)
+        {
+            var provider = _providers.FirstOrDefault(p => p.IsConfigured);
+            if (provider == null) return 0;
+            var now = DateTime.UtcNow;
+            var stale = now.AddMinutes(-Math.Max(5, _options.BracketIntervalMinutes));
+            var tiers = _options.CatalogTiers.Select(x => x.ToLowerInvariant()).ToList();
+            var candidates = await _db.Tournaments.Include(t => t.Game)
+                .Where(t => t.Tier != null && tiers.Contains(t.Tier) && t.Status != TournamentStatus.Finished
+                            && t.BracketSettledAt == null && (t.BracketSyncedAt == null || t.BracketSyncedAt < stale))
+                .OrderBy(t => t.BracketSyncedAt).ThenBy(t => t.BeginAt)
+                .Take(Math.Max(1, _options.MaxBracketTournaments)).ToListAsync(ct);
+            var done = 0;
+            foreach (var t in candidates)
+            {
+                if (!provider.SupportsGame(t.Game)) { t.BracketSyncedAt = now; continue; }
+                var key = await _db.ExternalIds.Where(x => x.Provider == provider.Provider && x.EntityType == EntityType.Tournament && x.EntityId == t.Id)
+                    .Select(x => x.ExternalKey).FirstOrDefaultAsync(ct);
+                if (key == null) { t.BracketSyncedAt = now; continue; }
+                try
+                {
+                    var pt = new ProviderTournament(key, t.Name, t.LeagueName, t.SerieName, t.Tier, t.Region, t.ImageUrl, t.BeginAt, t.EndAt);
+                    var bracket = await provider.GetTournamentBracketAsync(pt, ct);
+                    t.BracketSyncedAt = now;
+                    // Ağaç sayılması için en az 3 maç ve maçlar arası bağlantı gerekir (lig ve grup aşamalarında bağlantı yoktur).
+                    if (bracket.Count < 3 || !bracket.Any(b => b.Previous.Count > 0)) { await _db.SaveChangesAsync(ct); continue; }
+                    foreach (var b in bracket) await UpsertMatchAsync(provider.Provider, t.Game, b.Match, ct);
+                    await _db.SaveChangesAsync(ct);
+                    var ids = new Dictionary<string, int>();
+                    foreach (var b in bracket)
+                    {
+                        var id = await FindLocalIdAsync(provider.Provider, EntityType.Match, b.Match.ExternalId, ct);
+                        if (id != null) ids[b.Match.ExternalId] = id.Value;
+                    }
+                    var local = await _db.Matches.Where(m => ids.Values.Contains(m.Id)).ToDictionaryAsync(m => m.Id, ct);
+                    foreach (var b in bracket)
+                    {
+                        if (!ids.TryGetValue(b.Match.ExternalId, out var mid) || !local.TryGetValue(mid, out var m)) continue;
+                        var prev = b.Previous.Where(x => ids.ContainsKey(x.MatchExternalId)).Take(2).ToList();
+                        m.InBracket = true;
+                        m.BracketPrev1Id = prev.Count > 0 ? ids[prev[0].MatchExternalId] : null;
+                        m.BracketPrev1Loser = prev.Count > 0 && prev[0].Loser;
+                        m.BracketPrev2Id = prev.Count > 1 ? ids[prev[1].MatchExternalId] : null;
+                        m.BracketPrev2Loser = prev.Count > 1 && prev[1].Loser;
+                    }
+                    await _db.SaveChangesAsync(ct);
+                    done++;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogWarning(ex, "{Tournament} eleme ağacı alınamadı.", t.Name);
+                    _db.ChangeTracker.Clear();
+                }
+            }
+            await _db.SaveChangesAsync(ct);
+            if (done > 0) _logger.LogInformation("Eleme ağacı güncellendi: {Count} turnuva.", done);
+            return done;
         }
 
         // ---------- Upsert yardımcıları ----------

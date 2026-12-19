@@ -36,6 +36,9 @@ namespace ESPORTSNews.Services.Esports.Providers
 
         /// <summary>Takımı adıyla arar (kadrolarıyla).</summary>
         Task<IReadOnlyList<ProviderTeam>> SearchTeamsAsync(Game game, string name, CancellationToken ct);
+
+        /// <summary>Turnuvanın eleme ağacı (Faz 11a-1): maçlar ve her maçın önceki maçları (kazanan ya da kaybeden gelir).</summary>
+        Task<IReadOnlyList<ProviderBracketMatch>> GetTournamentBracketAsync(ProviderTournament tournament, CancellationToken ct);
     }
 
     // Sağlayıcıdan bağımsız ara modeller (DTO). Senkron servisi sadece bunları bilir.
@@ -86,4 +89,9 @@ namespace ESPORTSNews.Services.Esports.Providers
         ProviderTournament Tournament,
         IReadOnlyList<ProviderOpponent> Opponents,
         IReadOnlyList<ProviderStream> Streams);
+
+    /// <summary>Ağaçtaki bir maçın önceki maçı: <paramref name="Loser"/> true ise o maçın kaybedeni gelir (çift eleme alt ağacı).</summary>
+    public record ProviderPreviousMatch(string MatchExternalId, bool Loser);
+
+    public record ProviderBracketMatch(ProviderMatch Match, IReadOnlyList<ProviderPreviousMatch> Previous);
 }

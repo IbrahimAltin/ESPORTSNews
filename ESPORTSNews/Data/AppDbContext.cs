@@ -50,6 +50,8 @@ namespace ESPORTSNews.Data
         // Pick'em ve sadakat puanları (Faz 8)
         public DbSet<ESPORTSNews.Models.Pickem.Prediction> Predictions => Set<ESPORTSNews.Models.Pickem.Prediction>();
         public DbSet<ESPORTSNews.Models.Pickem.PointTransaction> PointTransactions => Set<ESPORTSNews.Models.Pickem.PointTransaction>();
+        public DbSet<ESPORTSNews.Models.Pickem.BracketPick> BracketPicks => Set<ESPORTSNews.Models.Pickem.BracketPick>();
+        public DbSet<ESPORTSNews.Models.Pickem.BracketEntry> BracketEntries => Set<ESPORTSNews.Models.Pickem.BracketEntry>();
 
         // Yayıncı raporu ve Web Push (Faz 9)
         public DbSet<ESPORTSNews.Models.Reports.StreamDailyStat> StreamDailyStats => Set<ESPORTSNews.Models.Reports.StreamDailyStat>();
@@ -174,6 +176,21 @@ namespace ESPORTSNews.Data
                 e.HasIndex(p => new { p.Status, p.MatchId });
                 e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Pickem.BracketPick>(e =>
+            {
+                e.HasIndex(p => new { p.UserId, p.MatchId }).IsUnique();
+                e.HasIndex(p => new { p.TournamentId, p.UserId });
+                e.HasOne(p => p.User).WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(p => p.Tournament).WithMany().HasForeignKey(p => p.TournamentId).OnDelete(DeleteBehavior.NoAction);
+                e.HasOne(p => p.Match).WithMany().HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<ESPORTSNews.Models.Pickem.BracketEntry>(e =>
+            {
+                e.HasIndex(x => new { x.TournamentId, x.UserId }).IsUnique();
+                e.HasIndex(x => new { x.UserId, x.Rank });
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.Tournament).WithMany().HasForeignKey(x => x.TournamentId).OnDelete(DeleteBehavior.Cascade);
             });
             modelBuilder.Entity<ESPORTSNews.Models.Pickem.PointTransaction>(e =>
             {

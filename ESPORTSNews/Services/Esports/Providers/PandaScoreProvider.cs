@@ -133,6 +133,28 @@ namespace ESPORTSNews.Services.Esports.Providers
             return result;
         }
 
+        public async Task<IReadOnlyList<ProviderBracketMatch>> GetTournamentBracketAsync(ProviderTournament tournament, CancellationToken ct)
+        {
+            // Yanıt: maç dizisi; her maçta previous_matches: [{ match_id, type: "winner" | "loser" }].
+            using var doc = await GetJsonAsync($"tournaments/{tournament.ExternalId}/brackets?page[size]=100", ct);
+            var result = new List<ProviderBracketMatch>();
+            if (doc == null) return result;
+            foreach (var m in doc.RootElement.EnumerateArray())
+            {
+                var match = ParseMatch(m, tournament);
+                if (match == null) continue;
+                var prev = new List<ProviderPreviousMatch>();
+                if (m.TryGetProperty("previous_matches", out var pm) && pm.ValueKind == JsonValueKind.Array)
+                    foreach (var x in pm.EnumerateArray())
+                    {
+                        var mid = x.TryGetProperty("match_id", out var v) && v.ValueKind == JsonValueKind.Number ? v.GetRawText() : null;
+                        if (mid != null) prev.Add(new ProviderPreviousMatch(mid, Str(x, "type") == "loser"));
+                    }
+                result.Add(new ProviderBracketMatch(match, prev));
+            }
+            return result;
+        }
+
         private async Task<JsonDocument?> GetJsonAsync(string path, CancellationToken ct, bool allowObject = false)
         {
             using var response = await _http.GetAsync(path, ct);
@@ -163,13 +185,14 @@ namespace ESPORTSNews.Services.Esports.Providers
 
         // ---- JSON eşleme ----
 
-        private static ProviderMatch? ParseMatch(JsonElement m)
+        private static ProviderMatch? ParseMatch(JsonElement m, ProviderTournament? fallback = null)
         {
             var id = Id(m);
-            if (id == null || !m.TryGetProperty("tournament", out var t) || t.ValueKind != JsonValueKind.Object)
-                return null;
-
-            var tournament = ParseTournament(t, m);
+            if (id == null) return null;
+            ProviderTournament? tournament;
+            if (m.TryGetProperty("tournament", out var t) && t.ValueKind == JsonValueKind.Object)
+                tournament = ParseTournament(t, m) ?? fallback;
+            else tournament = fallback;
             if (tournament == null) return null;
 
             var scores = new Dictionary<string, int?>();

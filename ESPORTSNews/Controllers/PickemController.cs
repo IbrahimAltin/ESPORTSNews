@@ -18,8 +18,11 @@ namespace ESPORTSNews.Controllers
         private readonly CurrentUser _current;
         private readonly PickemService _pickem;
 
-        public PickemController(AppDbContext db, CurrentUser current, PickemService pickem)
+        private readonly BracketService _brackets;
+
+        public PickemController(AppDbContext db, CurrentUser current, PickemService pickem, BracketService brackets)
         {
+            _brackets = brackets;
             _db = db;
             _current = current;
             _pickem = pickem;
@@ -79,6 +82,61 @@ namespace ESPORTSNews.Controllers
             TempData[ok ? "PickemMessage" : "PickemError"] = ok ? L.T("Tahminin silindi.") : L.T("Bu tahmin artık değiştirilemez.");
             TempData["PickemMatch"] = matchId;
             return Redirect($"{Request.PathBase}/Tahmin{(string.IsNullOrEmpty(game) ? "" : "?game=" + Uri.EscapeDataString(game))}#mac-{matchId}");
+        }
+
+        // GET /Tahmin/Agac: ağaç tahmini yapılabilen turnuvalar (Faz 11a-1)
+        [HttpGet("Agac")]
+        public async Task<IActionResult> Brackets(CancellationToken ct)
+        {
+            ViewData["Title"] = L.T("Turnuva ağacı tahmini");
+            var list = await _brackets.ListAsync(ct);
+            var ids = list.Select(b => b.Tournament.Id).ToList();
+            var vm = new BracketListViewModel { Brackets = list };
+            vm.Players = await _db.BracketPicks.Where(p => ids.Contains(p.TournamentId)).GroupBy(p => p.TournamentId)
+                .Select(g => new { g.Key, C = g.Select(x => x.UserId).Distinct().Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
+            var userId = await _current.GetIdAsync(ct);
+            if (userId != null)
+                vm.MyPickCounts = await _db.BracketPicks.Where(p => p.UserId == userId && ids.Contains(p.TournamentId)).GroupBy(p => p.TournamentId)
+                    .Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
+            return View("Brackets", vm);
+        }
+
+        // GET /Tahmin/Agac/{id}
+        [HttpGet("Agac/{id:int}")]
+        public async Task<IActionResult> Bracket(int id, CancellationToken ct)
+        {
+            var b = await _brackets.LoadAsync(id, ct);
+            if (b == null || (!b.Ready && !b.Locked)) return NotFound();
+            ViewData["Title"] = L.T("Ağaç tahmini: {0}", b.Tournament.DisplayName);
+            var user = await _current.GetAsync(ct);
+            var vm = new BracketPageViewModel { Bracket = b, SignedIn = user != null, MyUserId = user?.Id };
+            if (user != null)
+            {
+                vm.Picks = await _brackets.PicksAsync(user.Id, id, ct);
+                var me = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == user.Id, ct);
+                vm.Banned = me?.PickemBanned == true;
+                if (me != null && !vm.Banned) vm.WaitMessage = _pickem.NewAccountBlock(me);
+            }
+            var shown = new Dictionary<int, int>(vm.Picks);
+            vm.Candidates = BracketService.Candidates(b, shown);
+            var board = await _brackets.LeaderboardAsync(b, 1000, ct);
+            vm.Players = board.Count;
+            vm.Leaderboard = board.Take(20).ToList();
+            vm.MyRow = user == null ? null : board.FirstOrDefault(r => r.UserId == user.Id);
+            return View("Bracket", vm);
+        }
+
+        // POST /Tahmin/Agac/{id}: p[maçId]=takımId
+        [HttpPost("Agac/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SaveBracket(int id, [FromForm(Name = "p")] Dictionary<int, int>? p, CancellationToken ct)
+        {
+            var user = await _current.GetAsync(ct);
+            if (user == null) return RedirectToAction("Login", "Account");
+            var msg = await _brackets.SaveAsync(user.Id, id, p ?? new(), ct);
+            var saved = msg == null || msg.StartsWith(L.T("Ağacın kaydedildi"));
+            TempData[saved ? "PickemMessage" : "PickemError"] = msg ?? L.T("Ağacın kaydedildi. İlk maç başlayana kadar değiştirebilirsin.");
+            return Redirect($"{Request.PathBase}/Tahmin/Agac/{id}");
         }
 
         // GET /Tahmin/Tahminlerim

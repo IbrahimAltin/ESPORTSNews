@@ -1,0 +1,45 @@
+@model ESPORTSNews.Models.Pickem.BracketListViewModel
+@{
+    var tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    string Local(DateTime? d) => d == null ? "" : TimeZoneInfo.ConvertTimeFromUtc(d.Value, tz).ToString("dd.MM HH:mm");
+    ViewData["Description"] = T["Büyük turnuvaların eleme ağacını baştan sona tahmin et, doğru turlarla sadakat puanı kazan."].ToString();
+}
+<div class="es-main">
+    <section class="pk-hero">
+        <div>
+            <h1 class="es-heading" style="text-align:left;margin:0">@T["Turnuva ağacı tahmini"]</h1>
+            <p class="es-muted">@T["Büyük turnuvaların (S ve A seviye) eleme ağacını ilk maç başlamadan baştan sona tahmin et. İlerleyen turlarda doğru tahminler daha çok puan getirir; turnuva bitince puanlar hesabına eklenir."]</p>
+        </div>
+        <partial name="_PickemNav" />
+    </section>
+    @if (Model.Brackets.Count == 0)
+    {
+        <div class="es-empty">@T["Şu an ağaç tahminine açık bir turnuva yok. Büyük turnuvaların playoff ağaçları belli olunca burada görünür."]</div>
+    }
+    else
+    {
+        <div class="bk-list">
+            @foreach (var b in Model.Brackets)
+            {
+                var id = b.Tournament.Id;
+                Model.MyPickCounts.TryGetValue(id, out var mine);
+                Model.Players.TryGetValue(id, out var players);
+                <a class="bk-card" href="~/Tahmin/Agac/@id">
+                    <div class="bk-sub"><span>@b.Tournament.Game.Name</span>@if (!string.IsNullOrEmpty(b.Tournament.Tier)) { <span>@T["{0} seviye", b.Tournament.Tier.ToUpperInvariant()]</span> }</div>
+                    <h3>@b.Tournament.DisplayName</h3>
+                    <div class="bk-sub">
+                        @if (b.Finished) { <span class="bk-state done">@T["Bitti"]</span> }
+                        else if (b.Locked) { <span class="bk-state live">@T["Kilitlendi: maçlar oynanıyor"]</span> }
+                        else { <span class="bk-state open">@T["Tahmine açık"]</span><span>@T["İlk maç: {0}", Local(b.LocksAt)]</span> }
+                        <span>@T["{0} maç", b.Nodes.Count]</span>
+                        <span>@T["{0} katılımcı", players]</span>
+                    </div>
+                    <div class="bk-cta">
+                        @if (!b.Locked && !b.Finished) { @(mine > 0 ? T["Ağacın: {0}/{1} maç · düzenle →", mine, b.Nodes.Count] : T["Ağacını doldur →"]) }
+                        else { @(mine > 0 ? T["Ağacını ve sıralamayı gör →"] : T["Sıralamayı gör →"]) }
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>

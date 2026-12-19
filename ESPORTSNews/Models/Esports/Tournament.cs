@@ -35,6 +35,10 @@ namespace ESPORTSNews.Models.Esports
 
         public TournamentStatus Status { get; set; }
 
+        /// <summary>Eleme ağacı en son ne zaman alındı (Faz 11a-1); ağaç tahmini sonuçlandıysa zamanı.</summary>
+        public DateTime? BracketSyncedAt { get; set; }
+        public DateTime? BracketSettledAt { get; set; }
+
         public ICollection<Match> Matches { get; set; } = new List<Match>();
 
         /// <summary>"Lig + Seri + Turnuva" adı; birbirini içeren parçalar tekrar yazılmaz.</summary>

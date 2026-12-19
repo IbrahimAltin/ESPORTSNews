@@ -53,7 +53,51 @@ namespace ESPORTSNews.Models.Pickem
         /// <summary>Arena tahmini yaparken ödenen puan (eksi).</summary>
         ArenaPredictionStake = 8,
         /// <summary>Geçersiz sayılan (hükmen biten) maçta tahmin ücretinin iadesi.</summary>
-        ArenaPredictionRefund = 9
+        ArenaPredictionRefund = 9,
+        /// <summary>Turnuva ağacı tahmini (Faz 11a-1): turnuva bitince doğru tahmin edilen maçların toplamı.</summary>
+        BracketChallenge = 10
+    }
+
+    /// <summary>
+    /// Turnuva ağacı tahmini (Faz 11a-1): üye ağacın ilk maçı başlamadan her eleme maçının kazananını seçer.
+    /// Sonraki turlardaki takımlar üyenin kendi önceki seçimlerinden gelir. Ağaç kilitlenince değiştirilemez.
+    /// </summary>
+    public class BracketPick
+    {
+        public int Id { get; set; }
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+
+        public int TournamentId { get; set; }
+        public Tournament Tournament { get; set; } = null!;
+
+        public int MatchId { get; set; }
+        public Match Match { get; set; } = null!;
+
+        public int TeamId { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    }
+
+    /// <summary>Sonuçlanan ağaç tahmini: üyenin puanı ve sırası (liderlik tablosu ve rozetler için).</summary>
+    public class BracketEntry
+    {
+        public int Id { get; set; }
+
+        public int UserId { get; set; }
+        public User User { get; set; } = null!;
+
+        public int TournamentId { get; set; }
+        public Tournament Tournament { get; set; } = null!;
+
+        public int Points { get; set; }
+        public int Correct { get; set; }
+        public int Total { get; set; }
+        public bool ChampionCorrect { get; set; }
+        public int Rank { get; set; }
+        public DateTime SettledAt { get; set; } = DateTime.UtcNow;
     }
 
     /// <summary>
