@@ -55,6 +55,18 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
 
 <img src="docs/screenshots/31-mobil-anasayfa.png" alt="Ana sayfa mobil" width="260"> <img src="docs/screenshots/32-mobil-menu.png" alt="Kenar çubuğu mobil" width="260"> <img src="docs/screenshots/33-mobil-canli.png" alt="Canlı pano mobil" width="260">
 
+**Arena: topluluk turnuvaları ve canlı harita seçimi**
+
+![Arena turnuva sayfası](docs/screenshots/38-turnuva-kayit-acik.png)
+
+![Canlı harita seçimi](docs/screenshots/40-mac-harita-secimi.png)
+
+**Çift eleme ağacı ve battle royale liderlik tablosu**
+
+![Çift eleme ağacı](docs/screenshots/41-cift-eleme-agaci.png)
+
+![Battle royale](docs/screenshots/45-battle-royale.png)
+
 ## İçindekiler
 
 - [Ekran görüntüleri](#ekran-görüntüleri)

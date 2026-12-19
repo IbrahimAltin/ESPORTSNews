@@ -65,6 +65,23 @@ bilerek gösterilmez.
 33. [Canlı maç panosu (mobil)](#33-mobil-canli)
 34. [Topluluk konusu (mobil)](#34-mobil-topluluk-konu)
 35. [Giriş (mobil)](#35-mobil-giris)
+**Arena: takımlar ve topluluk turnuvaları**
+
+36. [Arena](#36-arena)
+37. [Arena turnuvaları](#37-arena-turnuvalar)
+38. [Turnuva sayfası (kayıt açık)](#38-turnuva-kayit-acik)
+39. [Turnuvaya kayıt](#39-turnuva-kayit-formu)
+40. [Maç sayfası: canlı harita seçimi](#40-mac-harita-secimi)
+41. [Çift eleme ağacı](#41-cift-eleme-agaci)
+42. [Grup aşaması ve playoff](#42-grup-asamasi)
+43. [EA SPORTS FC: rövanşlı eşleşmeler](#43-ea-fc-rovans)
+44. [League of Legends: taraf seçimi](#44-lol-taraf-secimi)
+45. [Battle royale: PUBG MOBILE](#45-battle-royale)
+46. [Takım sayfası](#46-takim-sayfasi)
+47. [Takım bul](#47-takim-bul)
+48. [Takımlarım](#48-takimlarim)
+49. [Turnuva sayfası (mobil)](#49-mobil-turnuva)
+50. [Battle royale (mobil)](#50-mobil-battle-royale)
 
 ## Giriş: ilk bakış
 
@@ -326,3 +343,108 @@ Telefonda kenar çubuğu soldan açılan çekmecedir.
 ### Giriş (mobil)
 
 <img src="35-mobil-giris.png" alt="Giriş (mobil)" width="390">
+
+## Arena: takımlar ve topluluk turnuvaları
+
+<a id="36-arena"></a>
+### Arena
+
+Arena merkezi: aktif topluluk turnuvaları, takım ve ilan sayıları, son takım bul ilanları, takımların ve yeni kurulan takımlar. Üstte Discord sunucusuna katılma düğmesi.
+
+![Arena](36-arena.png)
+
+<a id="37-arena-turnuvalar"></a>
+### Arena turnuvaları
+
+Topluluk turnuvaları listesi: kayıt açık, devam eden ve biten turnuvalar; oyun ve ödül filtresi.
+
+![Arena turnuvaları](37-arena-turnuvalar.png)
+
+<a id="38-turnuva-kayit-acik"></a>
+### Turnuva sayfası (kayıt açık)
+
+Kayıtları açık bir 2v2 turnuvası: başlangıç, kadro, biçim, check-in, sadakat puanı, seyirci tahminleri ve harita havuzu; ödül kartı, üyenin durumu, kayıtlı takımlar ve kurallar.
+
+![Turnuva sayfası (kayıt açık)](38-turnuva-kayit-acik.png)
+
+<a id="39-turnuva-kayit-formu"></a>
+### Turnuvaya kayıt
+
+Kaptan takımını seçip turnuvada oynayacak kadroyu işaretler; asıl ve yedek sınırı turnuvaya göre.
+
+![Turnuvaya kayıt](39-turnuva-kayit-formu.png)
+
+<a id="40-mac-harita-secimi"></a>
+### Maç sayfası: canlı harita seçimi
+
+CS2 maçında kaptanlar sırayla harita yasaklar ve seçer; geri sayım, yasaklanan ve seçilen haritalar anlık güncellenir. Altta lobi bilgisi ve kadrolar.
+
+![Maç sayfası: canlı harita seçimi](40-mac-harita-secimi.png)
+
+<a id="41-cift-eleme-agaci"></a>
+### Çift eleme ağacı
+
+Biten bir çift eleme turnuvası: üst ağaç, alt ağaç, büyük final ve ağaç sıfırlama maçı; şampiyon kartı ve ödüller.
+
+![Çift eleme ağacı](41-cift-eleme-agaci.png)
+
+<a id="42-grup-asamasi"></a>
+### Grup aşaması ve playoff
+
+Gruplarda herkes herkesle oynar; puan tablosu (galibiyet, averaj) ve gruplardan çıkan takımlarla playoff ağacı.
+
+![Grup aşaması ve playoff](42-grup-asamasi.png)
+
+<a id="43-ea-fc-rovans"></a>
+### EA SPORTS FC: rövanşlı eşleşmeler
+
+Tek kişilik 1v1 turnuvası: gol skoru, rövanşta toplam skor ve eşitlikte penaltılar.
+
+![EA SPORTS FC: rövanşlı eşleşmeler](43-ea-fc-rovans.png)
+
+<a id="44-lol-taraf-secimi"></a>
+### League of Legends: taraf seçimi
+
+Üst tohumlu oyuncu ilk oyunun tarafını (mavi ya da kırmızı) seçer, sonraki oyunlarda önceki oyunu kaybeden seçer. Fearless draft kuralı maç sayfasında gösterilir.
+
+![League of Legends: taraf seçimi](44-lol-taraf-secimi.png)
+
+<a id="45-battle-royale"></a>
+### Battle royale: PUBG MOBILE
+
+Bütün oyuncular aynı lobide oynar: sıralama ve öldürme puanıyla liderlik tablosu, oyun kartları ve onaylanan sonuçlar.
+
+![Battle royale: PUBG MOBILE](45-battle-royale.png)
+
+<a id="46-takim-sayfasi"></a>
+### Takım sayfası
+
+Takımın kadrosu, oyun içi adlar, turnuva geçmişi ve kupaları.
+
+![Takım sayfası](46-takim-sayfasi.png)
+
+<a id="47-takim-bul"></a>
+### Takım bul
+
+"Takım arıyorum" ve "oyuncu arıyoruz" ilanları: rol, seviye ve uygun saatler; ilandan tek tıkla davet ya da katılma isteği.
+
+![Takım bul](47-takim-bul.png)
+
+<a id="48-takimlarim"></a>
+### Takımlarım
+
+Üyenin takımları, bekleyen davetler ve istekler.
+
+![Takımlarım](48-takimlarim.png)
+
+<a id="49-mobil-turnuva"></a>
+### Turnuva sayfası (mobil)
+
+Çift eleme ağacı telefonda yatay kaydırılır.
+
+<img src="49-mobil-turnuva.png" alt="Turnuva sayfası (mobil)" width="390">
+
+<a id="50-mobil-battle-royale"></a>
+### Battle royale (mobil)
+
+<img src="50-mobil-battle-royale.png" alt="Battle royale (mobil)" width="390">

@@ -183,6 +183,12 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Migration `ArenaDiscord` (`ArenaTournaments.DiscordAnnounce`, `DiscordWebhookUrl`, `DiscordState`;
   `ArenaMatches.DiscordSentAt`, `ArenaBrGames.DiscordSentAt`). 2 yeni metin 11 dile çevrildi (1295/1295).
 
+**Arena ekran görüntüleri**
+- `docs/screenshots` içine 15 yeni görüntü (36-50): Arena merkezi, turnuva listesi, kayıt açık turnuva ve kayıt formu,
+  canlı harita seçimi, çift eleme ağacı, grup aşaması, EA SPORTS FC rövanşları, LoL taraf seçimi, battle royale, takım
+  sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
+  Yönetim sayfaları gösterilmez.
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**
