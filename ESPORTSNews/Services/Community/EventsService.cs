@@ -61,11 +61,13 @@ namespace ESPORTSNews.Services.Community
         private readonly ClipService _clips;
         private readonly SeasonService _seasons;
         private readonly PickemService _pickem;
+        private readonly WatchPartyService _watch;
         private readonly IMemoryCache _cache;
 
         public EventsService(AppDbContext db, QuizService quiz, BracketService brackets, ClipService clips, SeasonService seasons,
-            PickemService pickem, IMemoryCache cache)
+            PickemService pickem, WatchPartyService watch, IMemoryCache cache)
         {
+            _watch = watch;
             _db = db;
             _quiz = quiz;
             _brackets = brackets;
@@ -89,6 +91,7 @@ namespace ESPORTSNews.Services.Community
             FeaturedKind.Bracket => L.T("Ağaç tahmini"),
             FeaturedKind.ClipWeek => L.T("Haftanın klibi"),
             FeaturedKind.Pickem => L.T("Tahmin Ligi"),
+            FeaturedKind.WatchParty => L.T("Ortak yayın"),
             _ => L.T("Duyuru")
         };
 
@@ -100,6 +103,7 @@ namespace ESPORTSNews.Services.Community
             FeaturedKind.Bracket => "🌳",
             FeaturedKind.ClipWeek => "🎬",
             FeaturedKind.Pickem => "🎯",
+            FeaturedKind.WatchParty => "📺",
             _ => "📣"
         };
 
@@ -145,6 +149,7 @@ namespace ESPORTSNews.Services.Community
                 FeaturedKind.Bracket when f.RefId != null => await BracketCardAsync(f.RefId.Value, ct),
                 FeaturedKind.ClipWeek => await ClipCardAsync(ct),
                 FeaturedKind.Pickem => await PickemCardAsync(now, ct),
+                FeaturedKind.WatchParty when f.RefId != null => await WatchCardAsync(f.RefId.Value, now, ct),
                 _ => null
             };
             if (c == null) return null;
@@ -183,6 +188,26 @@ namespace ESPORTSNews.Services.Community
             c.Meta.Add(TournamentService.When(q.StartsAt));
             c.Meta.Add(L.T("{0} soru", count));
             if (q.FirstPoints > 0) c.Meta.Add(L.T("birinciye +{0} puan", q.FirstPoints));
+            return c;
+        }
+
+        private async Task<EventCard?> WatchCardAsync(int id, DateTime now, CancellationToken ct)
+        {
+            var p = await _db.WatchParties.AsNoTracking().Include(x => x.Game).FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (p == null) return null;
+            var state = WatchPartyService.StateOf(p, now);
+            if (state is not (WatchState.Upcoming or WatchState.Live)) return null;
+            var live = state == WatchState.Live;
+            var c = new EventCard
+            {
+                Kind = FeaturedKind.WatchParty, Icon = KindIcon(FeaturedKind.WatchParty), KindName = KindName(FeaturedKind.WatchParty), Title = p.Title,
+                Subtitle = p.Description, Url = WatchPartyService.Url(p), IsLive = live, State = WatchPartyService.StateName(state),
+                CountdownTo = live ? p.EndsAt : p.StartsAt, CountdownLabel = live ? L.T("Bitmesine") : L.T("Başlamasına"),
+                Button = live ? L.T("Birlikte izle") : L.T("Hatırlat"), ImageUrl = p.CoverUrl ?? p.Game?.ImageUrl, Game = p.Game?.Name
+            };
+            c.Meta.Add("🎙 " + WatchPartyService.Streamer(p));
+            c.Meta.Add(WatchPartyService.PlatformName(p.Platform));
+            c.Meta.Add(TournamentService.When(p.StartsAt));
             return c;
         }
 
@@ -304,6 +329,10 @@ namespace ESPORTSNews.Services.Community
             foreach (var s in (await _seasons.ListAsync(true, ct)).Where(x => x.State != ArenaSeasonState.Done).Take(20))
                 list.Add(new EventCandidate(FeaturedKind.Season, s.Season.Id,
                     $"📅 Sezon: {s.Season.Name} · {SeasonService.StateName(s.State)}{(s.Season.IsPublished ? "" : " (taslak)")}"));
+            var parties = await _db.WatchParties.AsNoTracking().Where(p => p.CancelledAt == null && p.SettledAt == null && p.EndsAt > now)
+                .OrderBy(p => p.StartsAt).Take(30).ToListAsync(ct);
+            list.AddRange(parties.Select(p => new EventCandidate(FeaturedKind.WatchParty, p.Id,
+                $"📺 Ortak yayın: {p.Title} · {TournamentService.WhenShort(p.StartsAt)}{(p.IsPublished ? "" : " (taslak)")}")));
             foreach (var b in (await _brackets.ListAsync(ct)).Where(b => !b.Finished).Take(20))
                 list.Add(new EventCandidate(FeaturedKind.Bracket, b.Tournament.Id,
                     $"🌳 Ağaç tahmini: {b.Tournament.DisplayName}{(b.Locked ? " (kilitli)" : "")}"));
@@ -345,6 +374,15 @@ namespace ESPORTSNews.Services.Community
                     : L.T("Sıradaki: {0}, {1}", nq.Value.Quiz.Title, TournamentService.When(nq.Value.Quiz.StartsAt)),
                 nq?.State == QuizState.Live));
 
+            var nw = await _watch.NextAsync(ct);
+            var nwLive = nw != null && WatchPartyService.StateOf(nw, now) == WatchState.Live;
+            sections.Add(new("watch", "📺", L.T("Ortak yayınlar"),
+                L.T("Büyük maçları yayıncılarla birlikte izle: canlı sohbet, mini tahminler ve katılım puanı."), "/OrtakYayin",
+                nw == null ? L.T("Planlanmış ortak yayın yok")
+                    : nwLive ? L.T("Şu an canlı: {0}", nw.Title)
+                    : L.T("Sıradaki: {0}, {1}", nw.Title, TournamentService.When(nw.StartsAt)),
+                nwLive));
+
             var seasons = await _seasons.CurrentAsync(ct);
             sections.Add(new("seasons", "📅", L.T("Aylık sezonlar"),
                 L.T("Topluluk turnuvalarından sezon puanı topla; ayın sonunda ilk takımlar sezon finalinde."), "/Arena/Sezonlar",
@@ -371,6 +409,10 @@ namespace ESPORTSNews.Services.Community
             var quizzes = await _db.QuizNights.AsNoTracking()
                 .Where(q => q.IsPublished && q.CancelledAt == null && q.StartsAt > now && q.StartsAt < until).Take(10).ToListAsync(ct);
             items.AddRange(quizzes.Select(q => new EventCalendarItem(q.StartsAt, "🧠", q.Title, L.T("Quiz başlıyor"), QuizService.Url(q))));
+
+            var parties = await _db.WatchParties.AsNoTracking()
+                .Where(p => p.IsPublished && p.CancelledAt == null && p.StartsAt > now && p.StartsAt < until).Take(10).ToListAsync(ct);
+            items.AddRange(parties.Select(p => new EventCalendarItem(p.StartsAt, "📺", p.Title, L.T("Ortak yayın başlıyor"), WatchPartyService.Url(p))));
 
             var arena = await _db.ArenaTournaments.AsNoTracking()
                 .Where(t => (t.Status == ArenaTournamentStatus.Registration || t.Status == ArenaTournamentStatus.RegistrationClosed)
@@ -423,6 +465,9 @@ namespace ESPORTSNews.Services.Community
                 .CountAsync(ct);
             list.Add(new("🔔", L.T("Kurduğun quiz hatırlatmaları"), reminders.ToString(), "/Quiz"));
 
+            var watched = await _db.WatchPresences.CountAsync(x => x.UserId == userId && x.Qualified, ct);
+            list.Add(new("📺", L.T("Katıldığın ortak yayınlar"), watched.ToString(), "/OrtakYayin"));
+
             var arena = await _db.ArenaEntryPlayers.Where(p => p.UserId == userId
                     && (p.Entry.Tournament.Status == ArenaTournamentStatus.Registration || p.Entry.Tournament.Status == ArenaTournamentStatus.RegistrationClosed
                         || p.Entry.Tournament.Status == ArenaTournamentStatus.Running))
@@ -444,6 +489,12 @@ namespace ESPORTSNews.Services.Community
         {
             var list = new List<EventCard>(await FeaturedAsync(ct));
             var now = DateTime.UtcNow;
+            if (list.Count < MaxFeatured)
+            {
+                var nw = await _watch.NextAsync(ct);
+                if (nw != null && nw.StartsAt < now.AddDays(1))
+                    await AddAsync(list, FeaturedKind.WatchParty, nw.Id, now, ct);
+            }
             if (list.Count < MaxFeatured)
             {
                 var nq = await _quiz.NextAsync(ct);

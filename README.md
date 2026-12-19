@@ -157,6 +157,8 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   başlık ve bağlantıyla özel duyuru ekler; isteğe bağlı gösterim aralığı ve sıra verir. En fazla 3 tanesi ana sayfanın
   ve Etkinlikler sayfasının en üstünde, ayrıca sol menüdeki Etkinlikler bölümünde görünür. Etkinlik bitince ya da
   süresi dolunca kendiliğinden kalkar; hiç seçili etkinlik yoksa ana sayfada bu bölüm görünmez.
+- Ortak yayınlar: Twitch ya da Kick yayınını toplulukla birlikte izleme; canlı sohbet (yavaş mod, moderasyon), bağlı
+  maçın canlı skoru, yayın sırasında puanlı mini tahminler ve en az 15 dakika izleyene katılım puanı.
 - Tahmin Ligi (`/Tahmin`, Pick'em): üyeler maç başlamadan kazananı ve isteğe bağlı seri skorunu tahmin eder, maç
   başlayınca tahmin kilitlenir. Sonuç gelince puanlar otomatik dağıtılır: doğru kazanan +10, skor tam isabet +15,
   her 3'lü seride bonus. Topluluk yorumları da puan kazandırır (günlük sınırlı). Haftalık, aylık ve tüm zamanlar liderlik
@@ -454,6 +456,7 @@ User                                                       → site kullanıcıl
 | `Reports`, `RoleAudits`, `ContactMessages` | Raporlanan içerik, rol değişikliği denetim kaydı, iletişim mesajları ve editör başvuruları. |
 | `NewsArticles` | Toplanan haberler: kaynak bağlantısı, Türkçe başlık, özet, öne çıkanlar, etiketler, oyun. |
 | `Predictions`, `PointTransactions` | Tahmin ligi tahminleri ve puan defteri (her puan hareketi nedeniyle). |
+| `WatchParties`, `WatchMessages`, `WatchPresences`, `WatchReminders`, `WatchPredictions`, `WatchPredictionPicks` | Ortak yayınlar: yayın, sohbet mesajları, izleme süresi, hatırlatmalar, mini tahminler ve seçimler. |
 | `FeaturedEvents` | Yöneticinin ana sayfada ve Etkinlikler sayfasında öne çıkardığı etkinlikler (tür, hedef, sıra, gösterim aralığı). |
 | `Squads`, `SquadMembers`, `SquadInvites` | Arena takımları, oyuncular (oyun içi adla) ve davet / katılma istekleri. |
 | `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
@@ -479,6 +482,7 @@ ESPORTSNews/
 │  ├─ NewsController.cs               /News
 │  ├─ CommunityController.cs          /Community (konular, yorumlar, anketler)
 │  ├─ EventsController.cs             /Etkinlikler (etkinlikler merkezi)
+│  ├─ WatchPartyController.cs         /OrtakYayin (ortak yayınlar)
 │  ├─ PickemController.cs             /Tahmin (tahmin ligi)
 │  ├─ ReportController.cs             /Rapor (haftalık yayıncı raporu)
 │  ├─ FavoritesController.cs, NotificationsController.cs, PushController.cs
@@ -725,6 +729,9 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
 | `/Community/{slug}` | Tek topluluk (ör. `/Community/cs2`), katıl/ayrıl |
 | `/Etkinlikler` | Etkinlikler merkezi: öne çıkan etkinlikler, etkinlik kartları, yaklaşan takvimi ve katıldıklarım |
+| `/OrtakYayin` | Ortak yayınlar: yaklaşan, canlı ve geçmiş yayınlar |
+| `/OrtakYayin/{id}/{slug}` | Ortak yayın sayfası: oynatıcı, canlı sohbet, maç skoru ve mini tahminler |
+| `/Admin/OrtakYayinlar` | Yönetim: ortak yayın oluşturma, yayınlama, iptal ve mini tahmin yönetimi |
 | `/Admin/OneCikanlar` | Yönetim: öne çıkan etkinlikleri seçme, sıralama, açma/kapama ve gösterim aralığı |
 | `/Quiz`, `/Quiz/{id}/{slug}` | Quiz geceleri: yaklaşan, canlı ve geçmiş quizler; canlı yarışma, sıralama ve sonuçlar |
 | `/Admin/Quiz` | Yönetim: quiz ve soru hazırlama, toplu soru ekleme, yayınlama, iptal |
@@ -984,7 +991,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
 | 10e | Çift eleme ✅, grup aşaması ✅, EA SPORTS FC: tek kişilik kayıt ve gol skoru ✅, LoL taraf seçimi ve fearless draft ✅, battle royale (Warzone / PUBG MOBILE) ✅, Discord duyuruları ✅ | Tamamlandı |
-| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi ✅, quiz geceleri ✅, etkinlikler merkezi ve öne çıkanlar ✅, ortak yayınlar | Sürüyor |
+| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi ✅, quiz geceleri ✅, etkinlikler merkezi ve öne çıkanlar ✅, ortak yayınlar ve mini tahminler ✅ | ✅ Tamamlandı |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

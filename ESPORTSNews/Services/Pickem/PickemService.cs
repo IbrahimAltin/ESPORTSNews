@@ -410,6 +410,7 @@ namespace ESPORTSNews.Services.Pickem
             var clipWins = await _db.Clips.CountAsync(c => c.UserId == userId && c.Rank == 1 && c.HiddenAt == null, ct);
             var quizWins = await _db.QuizResults.CountAsync(r => r.UserId == userId && r.Rank == 1, ct);
             var quizNights = await _db.QuizResults.CountAsync(r => r.UserId == userId, ct);
+            var watchParties = await _db.WatchPresences.CountAsync(r => r.UserId == userId && r.Qualified, ct);
             // Faz 11a-2: sezon finali oynayan ve kazanan oyuncular (kadroda yer alan, yedekler dahil).
             var finalIds = _db.ArenaSeasons.Where(x => x.FinalTournamentId != null).Select(x => x.FinalTournamentId!.Value);
             var seasonFinals = await _db.ArenaEntryPlayers.CountAsync(p => p.UserId == userId && finalIds.Contains(p.TournamentId)
@@ -431,7 +432,9 @@ namespace ESPORTSNews.Services.Pickem
                 new PickemBadge("👑", L.T("Sezon şampiyonu"), L.T("Bir sezon finalini kazandın."), seasonTitles >= 1),
                 new PickemBadge("🎬", L.T("Haftanın klibi"), L.T("Klibin haftanın klibi seçildi."), clipWins >= 1),
                 new PickemBadge("🧠", L.T("Quiz şampiyonu"), L.T("Bir quiz gecesini birinci bitirdin."), quizWins >= 1),
-                new PickemBadge("❓", L.T("Quiz müdavimi"), L.T("5 quiz gecesine katıldın."), quizNights >= 5)
+                new PickemBadge("❓", L.T("Quiz müdavimi"), L.T("5 quiz gecesine katıldın."), quizNights >= 5),
+                new PickemBadge("📺", L.T("Ortak yayın izleyicisi"), L.T("Bir ortak yayına katıldın."), watchParties >= 1),
+                new PickemBadge("🍿", L.T("Müdavim izleyici"), L.T("5 ortak yayına katıldın."), watchParties >= 5)
             });
 
             // Turnuva ağacı tahmini rozetleri (Faz 11a-1).
@@ -479,6 +482,8 @@ namespace ESPORTSNews.Services.Pickem
             PointReason.AdminAdjustment => L.T("Yönetici düzeltmesi"),
             PointReason.ClipOfWeek => L.T("Haftanın klibi"),
             PointReason.QuizNight => L.T("Quiz gecesi"),
+            PointReason.WatchParty => L.T("Ortak yayın"),
+            PointReason.WatchPrediction => L.T("Ortak yayın tahmini"),
             PointReason.ArenaWin => L.T("Arena galibiyeti"),
             PointReason.ArenaChampion => L.T("Arena şampiyonluğu"),
             PointReason.ArenaPrediction => L.T("Arena tahmin kazancı"),

@@ -417,6 +417,9 @@ namespace ESPORTSNews.Services.Arena
                         await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.ClipService>().SettleAsync(stoppingToken);
                     // Quiz geceleri (Faz 11a-4): hatırlatma ve biten quizlerin sonuçları, her turda (4 sn).
                     await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.QuizService>().ProcessAsync(stoppingToken);
+                    // Ortak yayınlar (Faz 11a-6): hatırlatma, açılış konusu ve sonuçlandırma; iki turda bir (8 sn).
+                    if (tick % 2 == 0)
+                        await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.WatchPartyService>().ProcessAsync(stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
                 catch (Exception ex) { _logger.LogWarning(ex, "Arena süre denetimi başarısız."); }

@@ -59,7 +59,11 @@ namespace ESPORTSNews.Models.Pickem
         /// <summary>Haftanın klibi (Faz 11a-3): haftanın ilk üç klibinin sahibine.</summary>
         ClipOfWeek = 11,
         /// <summary>Quiz gecesi (Faz 11a-4): ilk üç sıra ve katılım puanı.</summary>
-        QuizNight = 12
+        QuizNight = 12,
+        /// <summary>Ortak yayın (Faz 11a-6): en az 15 dakika izleyen ya da sohbete yazan üyeye katılım puanı.</summary>
+        WatchParty = 13,
+        /// <summary>Ortak yayın mini tahmini: doğru bilene puan.</summary>
+        WatchPrediction = 14
     }
 
     /// <summary>

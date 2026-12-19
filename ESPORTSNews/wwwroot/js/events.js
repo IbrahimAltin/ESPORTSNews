@@ -16,6 +16,7 @@
             el.textContent = left > 0 ? fmt(left) : esT('Şimdi');
         });
     }
+    window.esCountdown = tick;
     tick();
     setInterval(tick, 1000);
 })();

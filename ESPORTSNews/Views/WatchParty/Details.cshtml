@@ -1,0 +1,126 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.WatchPageViewModel
+@{
+    var p = Model.Party;
+    var st = Model.State;
+    var embed = WatchPartyService.EmbedUrl(p, Model.ParentHost);
+    var cover = p.CoverUrl ?? p.Game?.ImageUrl;
+    var platform = WatchPartyService.PlatformName(p.Platform);
+    var showRoom = st is WatchState.Upcoming or WatchState.Live or WatchState.Done;
+}
+<div class="es-main wp-page" id="wp-root" data-id="@p.Id" data-state="@st.ToString().ToLowerInvariant()"
+     data-logged="@(Model.LoggedIn ? "1" : "0")" data-can-delete="@(Model.CanDelete ? "1" : "0")" data-can-mute="@(Model.CanMute ? "1" : "0")">
+    <partial name="~/Views/Events/_EventsNav.cshtml" />
+    <section class="cm-hero">
+        <div>
+            <div class="es-muted"><a href="~/Etkinlikler">@T["Etkinlikler"]</a> / <a href="~/OrtakYayin">@T["Ortak yayınlar"]</a> /</div>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0">📺 @p.Title</h1>
+            <div class="qz-card-meta">
+                <span class="qz-pill @st.ToString().ToLowerInvariant()" id="wp-pill">@(st == WatchState.Live ? "● " : "")@WatchPartyService.StateName(st)</span>
+                <span>🎙 <a href="@WatchPartyService.ChannelUrl(p)" target="_blank" rel="noopener noreferrer nofollow">@WatchPartyService.Streamer(p)</a> · @platform</span>
+                <span>🗓 @TournamentService.WhenShort(p.StartsAt) – @TournamentService.WhenShort(p.EndsAt)</span>
+                @if (p.Game != null) { <span>🎮 @p.Game.Name</span> }
+                <span id="wp-viewers" hidden></span>
+            </div>
+            @if (!string.IsNullOrEmpty(p.Description)) { <p class="qz-desc">@p.Description</p> }
+        </div>
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+    <div id="wp-token" hidden>@Html.AntiForgeryToken()</div>
+
+    @if (st == WatchState.Cancelled)
+    {
+        <div class="es-empty">@T["Bu ortak yayın iptal edildi."] <a href="~/OrtakYayin">@T["Diğer ortak yayınlar"] →</a></div>
+    }
+    else if (st == WatchState.Draft)
+    {
+        <div class="es-empty">@T["Bu ortak yayın henüz yayında değil."]</div>
+    }
+    @if (showRoom || st == WatchState.Draft)
+    {
+        <div class="wp-layout">
+            <div class="wp-main">
+                <div class="wp-player" data-embed="@embed" style="@(cover != null ? $"--cover:url('{Url.Content(cover)}')" : null)">
+                    @if (st == WatchState.Upcoming)
+                    {
+                        <div class="wp-wait">
+                            <span class="wp-wait-kicker">@T["Yayının başlamasına"]</span>
+                            <strong data-countdown="@p.StartsAt.ToString("o")"></strong>
+                            @if (Model.LoggedIn)
+                            {
+                                <form method="post" action="~/OrtakYayin/@p.Id/Hatirlat" data-upcoming-only>
+                                    @Html.AntiForgeryToken()
+                                    <button class="es-button @(Model.Reminder ? "" : "primary")" type="submit">@(Model.Reminder ? "🔔 " + T["Hatırlatma açık"] : T["Hatırlat"])</button>
+                                </form>
+                            }
+                            <span class="es-muted small">@T["{0} kişi hatırlatma kurdu", Model.Reminders]</span>
+                        </div>
+                    }
+                    else if (st == WatchState.Done)
+                    {
+                        <div class="wp-wait">
+                            <span class="wp-wait-kicker">@T["Yayın bitti"]</span>
+                            <a class="es-button" href="@WatchPartyService.ChannelUrl(p)" target="_blank" rel="noopener noreferrer nofollow">@T["Kanalı {0} sitesinde aç", platform]</a>
+                        </div>
+                    }
+                    else
+                    {
+                        <button type="button" class="wp-play" aria-label="@T["Yayını oynat: {0}", WatchPartyService.Streamer(p)]">
+                            <span class="cl-play-icon" aria-hidden="true">▶</span>
+                            <span class="cl-play-note">@T["Oynatınca {0} oynatıcısı yüklenir.", platform]</span>
+                        </button>
+                    }
+                </div>
+                <section class="wp-match" id="wp-match" hidden aria-live="polite"></section>
+                <section class="wp-preds" aria-label="@T["Mini tahminler"]">
+                    <h2 class="es-subheading">🎯 @T["Mini tahminler"]</h2>
+                    @if (Model.Block != null) { <div class="cm-alert">@Model.Block</div> }
+                    <div id="wp-preds"><div class="es-empty">@T["Henüz açılmış bir tahmin yok. Yayın sırasında burada hızlı sorular açılır; doğru bilene sadakat puanı."]</div></div>
+                    <div class="wp-msg" id="wp-pred-msg" role="alert"></div>
+                </section>
+            </div>
+            <aside class="wp-side">
+                <section class="wp-chat" aria-label="@T["Sohbet"]">
+                    <div class="wp-chat-head">
+                        <strong>💬 @T["Sohbet"]</strong>
+                        <span class="es-muted small" id="wp-watching"></span>
+                    </div>
+                    <ol class="wp-chat-list" id="wp-chat" aria-live="polite"></ol>
+                    @if (!Model.LoggedIn)
+                    {
+                        <div class="wp-chat-note">@T["Sohbete yazmak için"] <a href="~/Account/Login?returnUrl=@Uri.EscapeDataString(Context.Request.PathBase + WatchPartyService.Url(p))">@T["giriş yap"]</a>.</div>
+                    }
+                    else if (Model.Muted)
+                    {
+                        <div class="wp-chat-note">@T["Hesabın şu an susturuldu; sohbete yazamazsın."]</div>
+                    }
+                    else
+                    {
+                        <form class="wp-chat-form" id="wp-chat-form" autocomplete="off" hidden="@(WatchPartyService.ChatOpen(p, DateTime.UtcNow) ? null : "hidden")">
+                            <input name="body" maxlength="300" class="form-control" placeholder="@T["Mesajını yaz..."]" aria-label="@T["Mesaj"]" />
+                            <button class="es-button primary" type="submit">@T["Gönder"]</button>
+                        </form>
+                        <div class="wp-chat-note" id="wp-chat-closed" hidden="@(WatchPartyService.ChatOpen(p, DateTime.UtcNow) ? "hidden" : null)">@T["Sohbet şu an kapalı."]</div>
+                    }
+                    <div class="wp-msg" id="wp-chat-msg" role="alert"></div>
+                </section>
+                @if (Model.LoggedIn)
+                {
+                    <section class="cm-box wp-me" id="wp-me">
+                        <h2>🙋 @T["Katılımın"]</h2>
+                        <div class="wp-bar"><span id="wp-me-bar" style="width:0%"></span></div>
+                        <p class="es-muted small" id="wp-me-text">@T["En az 15 dakika izle ya da sohbete yaz: +{0} sadakat puanı.", p.ParticipationPoints]</p>
+                    </section>
+                }
+                <section class="cm-box es-muted small">
+                    @T["Saygılı ol; spoiler, küfür ve reklam yok. Kurallara uymayan mesajlar silinir, hesaplar susturulabilir."]
+                </section>
+            </aside>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/events.js" asp-append-version="true"></script>
+    <script src="~/js/watch.js" asp-append-version="true"></script>
+}

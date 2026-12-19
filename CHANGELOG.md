@@ -189,6 +189,26 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
   Yönetim sayfaları gösterilmez.
 
+**Ortak yayınlar ve mini tahminler (Faz 11a-6)**
+- Etkinliklerde yeni "Ortak yayınlar" (`/OrtakYayin`, `/OrtakYayin/{id}/{slug}`): yönetici bir Twitch ya da Kick
+  yayınını (kanal adı veya bağlantısı) belirli bir saatte toplulukla birlikte izlemek üzere açar; isteğe bağlı olarak
+  bir maça bağlar. Sayfada yayın oynatıcısı (tıklayınca yüklenir), bağlı maçın canlı skoru, izleyici sayısı ve
+  sitedeki izleyenler görünür.
+- Canlı sohbet: başlangıçtan 30 dakika önce açılır, yayın bitince kapanır, geçmiş korunur. Mesajlar anında iletilir
+  (bağlantı kesilirse kısa aralıklarla yenilenir); 5 saniyelik yavaş mod ve 300 karakter sınırı var. Moderatörler
+  mesaj siler, yöneticiler bir üyeyi susturabilir (üyenin bu yayındaki mesajları da gizlenir).
+- Mini tahminler: yönetici yayın sırasında soru açar ("İlk haritayı kim alır?" gibi, 2-4 seçenek, 30 saniye ile 30
+  dakika arası süre, 1-100 puan). Dağılım tahmin kapanana kadar gizli kalır; doğru bilenler puanı kazanır ve bildirim
+  alır. Yeni hesaplar (ilk 5 saat) ve tahmin yasağı olan üyeler katılamaz; tahmin iptal edilebilir.
+- Katılım puanı: en az 15 dakika izleyen ya da sohbete yazan üyeler yayın bitince katılım puanı alır (varsayılan 5).
+  Yayından 10 dakika önce hatırlatma, başlarken toplulukta otomatik konu, bitince konuya özet eklenir.
+- Rozetler: "Ortak yayın izleyicisi" ve "Müdavim izleyici". Etkinlikler sayfasında ortak yayınlar kartı, takvim,
+  "Katıldıklarım" ve alt menü sekmesi; öne çıkan etkinlik olarak seçilebilir.
+- Yönetim > Ortak yayınlar (`/Admin/OrtakYayinlar`): oluşturma, düzenleme, yayınlama, iptal, silme ve mini tahmin
+  yönetimi (kapatma, sonuç girme, iptal).
+- Yeni tablolar `WatchParties`, `WatchMessages`, `WatchPresences`, `WatchReminders`, `WatchPredictions`,
+  `WatchPredictionPicks` (migration `WatchParties`). 69 yeni metin 11 dile çevrildi (1649/1649).
+
 **Etkinlikler merkezi ve öne çıkan etkinlikler (Faz 11a-5)**
 - Üst menüdeki "Tahmin" sekmesinin yerini "Etkinlikler" (`/Etkinlikler`) aldı. Tahmin, ağaç tahmini, klip ve quiz
   sayfalarında da bu sekme seçili görünür; sayfa adresleri değişmedi. Arena ayrı sekme olarak kaldı.

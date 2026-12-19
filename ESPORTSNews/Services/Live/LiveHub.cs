@@ -20,6 +20,11 @@ namespace ESPORTSNews.Services.Live
         public static string ArenaTournamentGroup(int id) => $"arena-t-{id}";
         public static string ArenaMatchGroup(int id) => $"arena-m-{id}";
         public static string QuizGroup(int id) => $"quiz-{id}";
+        public static string WatchGroup(int id) => $"watch-{id}";
+
+        /// <summary>Ortak yayın sayfası açık (Faz 11a-6): sohbet ve mini tahmin haberleri.</summary>
+        public Task WatchParty(int partyId) =>
+            partyId > 0 ? Groups.AddToGroupAsync(Context.ConnectionId, WatchGroup(partyId)) : Task.CompletedTask;
 
         /// <summary>Quiz sayfası açık (Faz 11a-4): cevap sayısı ve değişiklik haberleri.</summary>
         public Task WatchQuiz(int quizId) =>
@@ -94,6 +99,13 @@ namespace ESPORTSNews.Services.Live
         {
             try { await _hub.Clients.Group(LiveHub.QuizGroup(quizId)).SendAsync("quizUpdated", payload, ct); }
             catch (Exception ex) { _logger.LogDebug(ex, "quizUpdated gönderilemedi."); }
+        }
+
+        /// <summary>Ortak yayın olayı (Faz 11a-6): "watchChat" (yeni/silinen mesaj) ya da "watchUpdated" (tahmin, durum).</summary>
+        public async Task WatchAsync(int partyId, string evt, object payload, CancellationToken ct = default)
+        {
+            try { await _hub.Clients.Group(LiveHub.WatchGroup(partyId)).SendAsync(evt, payload, ct); }
+            catch (Exception ex) { _logger.LogDebug(ex, "{Event} gönderilemedi.", evt); }
         }
 
         public async Task NotifyUserAsync(int userId, object payload, CancellationToken ct = default)

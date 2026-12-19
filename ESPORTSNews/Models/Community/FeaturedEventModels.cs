@@ -15,7 +15,9 @@ namespace ESPORTSNews.Models.Community
         /// <summary>Haftanın klibi (her zaman o haftanın oylaması).</summary>
         ClipWeek = 5,
         /// <summary>Tahmin Ligi (maç tahmini).</summary>
-        Pickem = 6
+        Pickem = 6,
+        /// <summary>Ortak yayın (Faz 11a-6).</summary>
+        WatchParty = 7
     }
 
     /// <summary>

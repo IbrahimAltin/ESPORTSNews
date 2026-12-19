@@ -99,6 +99,7 @@ namespace ESPORTSNews.Controllers
                         FeaturedKind.Quiz => await _db.QuizNights.Where(q => q.Id == r.RefId).Select(q => q.Title).FirstOrDefaultAsync(ct),
                         FeaturedKind.ArenaTournament => await _db.ArenaTournaments.Where(t => t.Id == r.RefId).Select(t => t.Title).FirstOrDefaultAsync(ct),
                         FeaturedKind.Season => await _db.ArenaSeasons.Where(x => x.Id == r.RefId).Select(x => x.Name).FirstOrDefaultAsync(ct),
+                        FeaturedKind.WatchParty => await _db.WatchParties.Where(t => t.Id == r.RefId).Select(t => t.Title).FirstOrDefaultAsync(ct),
                         FeaturedKind.Bracket => await _db.Tournaments.Where(t => t.Id == r.RefId).Select(t => t.Name).FirstOrDefaultAsync(ct),
                         _ => null
                     };
@@ -119,7 +120,7 @@ namespace ESPORTSNews.Controllers
                 if (parts.Length != 2 || !int.TryParse(parts[0], out var k) || !Enum.IsDefined(typeof(FeaturedKind), k)) return "Bir etkinlik seç.";
                 row.Kind = (FeaturedKind)k;
                 row.RefId = int.TryParse(parts[1], out var id) ? id : null;
-                if ((row.Kind is FeaturedKind.Quiz or FeaturedKind.ArenaTournament or FeaturedKind.Season or FeaturedKind.Bracket) && row.RefId == null)
+                if ((row.Kind is FeaturedKind.Quiz or FeaturedKind.ArenaTournament or FeaturedKind.Season or FeaturedKind.Bracket or FeaturedKind.WatchParty) && row.RefId == null)
                     return "Bir etkinlik seç.";
             }
             row.Title = string.IsNullOrWhiteSpace(f.Title) ? null : f.Title.Trim();

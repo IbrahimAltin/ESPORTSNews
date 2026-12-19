@@ -1,0 +1,111 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.WatchAdminViewModel
+@{
+    var p = Model.Party!;
+    var st = Model.State;
+    var now = DateTime.UtcNow;
+    var letters = new[] { "A", "B", "C", "D" };
+    ViewData["FormAction"] = $"~/Admin/OrtakYayinlar/{p.Id}";
+}
+<div class="es-main es-section ar-page">
+    <partial name="~/Views/WatchPartyAdmin/_Head.cshtml" />
+    <div class="ar-card">
+        <div class="ar-inline" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div>
+                <h2 style="margin:0">📺 @p.Title</h2>
+                <div class="es-muted small">
+                    <span class="qz-pill @st.ToString().ToLowerInvariant()" id="wp-admin-state">@WatchPartyService.StateName(st)</span>
+                    @WatchPartyService.Streamer(p) · @WatchPartyService.PlatformName(p.Platform) · @TournamentService.WhenShort(p.StartsAt) – @TournamentService.WhenShort(p.EndsAt)
+                    · @Model.Watchers izleyen üye · @Model.Messages mesaj · @Model.Reminders hatırlatma
+                    @if (p.PostId != null) { <span>· <a href="~/Community/Post/@p.PostId">topluluk konusu</a></span> }
+                </div>
+            </div>
+            <div class="ar-inline" style="gap:6px;flex-wrap:wrap">
+                <a class="es-button" href="@Url.Content("~" + WatchPartyService.Url(p))">Sayfayı aç</a>
+                @if (p.CancelledAt == null && p.SettledAt == null)
+                {
+                    <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Yayinla">@Html.AntiForgeryToken()<input type="hidden" name="publish" value="@(p.IsPublished ? "false" : "true")" /><button class="es-button @(p.IsPublished ? "" : "primary")" type="submit" id="wp-publish">@(p.IsPublished ? "Yayından kaldır" : "Yayınla")</button></form>
+                    <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Iptal" data-confirm="Ortak yayın iptal edilecek. Emin misin?">@Html.AntiForgeryToken()<button class="es-button" type="submit">İptal et</button></form>
+                }
+                <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Sil" data-confirm="Ortak yayın silinecek. Emin misin?">@Html.AntiForgeryToken()<button class="es-button" type="submit">Sil</button></form>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="es-subheading" id="tahminler">Mini tahminler</h2>
+    @if (p.Predictions.Count == 0) { <div class="es-empty">Henüz tahmin yok. Yayın sırasında aşağıdan hızlı bir soru aç.</div> }
+    else
+    {
+        <div class="wp-admin-preds">
+            @foreach (var w in p.Predictions.OrderByDescending(x => x.OpensAt))
+            {
+                var ps = WatchPartyService.PredStateOf(w, now);
+                var dist = Model.Distribution.GetValueOrDefault(w.Id) ?? Array.Empty<int>();
+                <article class="ar-card wp-admin-pred" id="wp-pred-@w.Id">
+                    <div class="ar-inline" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+                        <strong>@w.Question</strong>
+                        <span class="es-muted small">
+                            @(ps switch { WatchPredState.Open => "Açık · kapanış " + TournamentService.WhenShort(w.ClosesAt), WatchPredState.Closed => "Kapandı · sonuç bekleniyor", WatchPredState.Resolved => "Sonuçlandı", _ => "İptal edildi" })
+                            · +@w.Points puan · @dist.Sum() tahmin
+                        </span>
+                    </div>
+                    <ol class="wp-admin-opts">
+                        @for (var i = 0; i < w.Options().Count; i++)
+                        {
+                            <li class="@(w.Correct == i + 1 ? "correct" : "")">@letters[i]. @w.Options()[i] <span class="es-muted small">(@(dist.ElementAtOrDefault(i)))</span>@(w.Correct == i + 1 ? " ✓" : "")</li>
+                        }
+                    </ol>
+                    <div class="ar-inline" style="gap:6px;flex-wrap:wrap">
+                        @if (ps == WatchPredState.Open)
+                        {
+                            <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Tahmin/@w.Id/Kapat">@Html.AntiForgeryToken()<button class="es-button" type="submit">Şimdi kapat</button></form>
+                        }
+                        @if (ps == WatchPredState.Closed)
+                        {
+                            <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Tahmin/@w.Id/Sonuc" class="ar-inline" style="gap:6px">
+                                @Html.AntiForgeryToken()
+                                <select name="correct" class="form-select" aria-label="Doğru seçenek">
+                                    @for (var i = 0; i < w.Options().Count; i++) { <option value="@(i + 1)">@letters[i]. @w.Options()[i]</option> }
+                                </select>
+                                <button class="es-button primary" type="submit">Sonucu gir</button>
+                            </form>
+                        }
+                        @if (ps is WatchPredState.Open or WatchPredState.Closed)
+                        {
+                            <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Tahmin/@w.Id/Iptal" data-confirm="Tahmin iptal edilecek; kimseye puan verilmez. Emin misin?">@Html.AntiForgeryToken()<button class="es-button" type="submit">İptal</button></form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    @if (p.CancelledAt == null && p.SettledAt == null && now < p.EndsAt)
+    {
+        <form method="post" action="~/Admin/OrtakYayinlar/@p.Id/Tahmin" class="ar-card ar-form" id="wp-pred-form">
+            @Html.AntiForgeryToken()
+            <label>Soru <input name="Question" class="form-control" minlength="5" maxlength="200" required placeholder="ör. İlk haritayı kim alır?" /></label>
+            <div class="ar-row">
+                <label>A <input name="Option1" class="form-control" maxlength="80" required /></label>
+                <label>B <input name="Option2" class="form-control" maxlength="80" required /></label>
+                <label>C (isteğe bağlı) <input name="Option3" class="form-control" maxlength="80" /></label>
+                <label>D (isteğe bağlı) <input name="Option4" class="form-control" maxlength="80" /></label>
+            </div>
+            <div class="ar-row">
+                <label>Süre (saniye, 30-1800) <input type="number" name="Seconds" min="30" max="1800" value="120" class="form-control" /></label>
+                <label>Doğru bilene puan (1-100) <input type="number" name="Points" min="1" max="100" value="10" class="form-control" /></label>
+            </div>
+            <div class="es-muted small">Yayın başlamadan açılan tahmin yayınla birlikte açılır. Süre dolunca ya da "Şimdi kapat" ile kapanır; sonra doğru cevabı seçince puanlar dağıtılır. Yanlışa ceza yok.</div>
+            <div><button class="es-button primary" type="submit">Tahmini aç</button></div>
+        </form>
+    }
+
+    <h2 class="es-subheading">Bilgiler</h2>
+    @if (p.SettledAt != null) { <div class="es-empty">Yayın bitti ve sonuçlandı; bilgiler artık değiştirilemez.</div> }
+    else { <partial name="~/Views/WatchPartyAdmin/_Form.cshtml" model="Model" view-data="ViewData" /> }
+</div>
+@section Scripts {
+    <script>
+        document.addEventListener('submit', e => { const f = e.target; if (f.dataset.confirm && !confirm(f.dataset.confirm)) e.preventDefault(); });
+    </script>
+}

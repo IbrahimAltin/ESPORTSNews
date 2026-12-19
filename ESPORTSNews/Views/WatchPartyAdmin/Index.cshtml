@@ -1,0 +1,29 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.WatchAdminViewModel
+<div class="es-main es-section ar-page">
+    <partial name="~/Views/WatchPartyAdmin/_Head.cshtml" />
+    @if (Model.Parties.Count == 0)
+    {
+        <div class="es-empty">Henüz ortak yayın yok. <a href="~/Admin/OrtakYayinlar/Yeni">İlk ortak yayını hazırla →</a></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="es-history cm-table">
+                <thead><tr><th>Ortak yayın</th><th>Yayıncı</th><th>Saat</th><th>Durum</th></tr></thead>
+                <tbody>
+                    @foreach (var (p, state) in Model.Parties)
+                    {
+                        <tr>
+                            <td><a href="~/Admin/OrtakYayinlar/@p.Id"><strong>@p.Title</strong></a>@if (p.Game != null) { <span class="es-muted small"> · @p.Game.Name</span> }</td>
+                            <td>@WatchPartyService.Streamer(p) <span class="es-muted small">· @WatchPartyService.PlatformName(p.Platform)</span></td>
+                            <td>@TournamentService.WhenShort(p.StartsAt) – @TournamentService.WhenShort(p.EndsAt)</td>
+                            <td><span class="qz-pill @state.ToString().ToLowerInvariant()">@WatchPartyService.StateName(state)</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

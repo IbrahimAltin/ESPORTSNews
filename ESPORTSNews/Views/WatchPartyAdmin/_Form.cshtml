@@ -1,0 +1,50 @@
+@using ESPORTSNews.Models.Community
+@model ESPORTSNews.Controllers.WatchAdminViewModel
+@{
+    var f = Model.Form;
+    var action = ViewData["FormAction"] as string ?? "~/Admin/OrtakYayinlar/Yeni";
+}
+@if (Model.Error != null) { <div class="cm-alert error">@Model.Error</div> }
+<form method="post" action="@Url.Content(action)" class="ar-card ar-form" id="wp-form">
+    @Html.AntiForgeryToken()
+    <label>Başlık <input name="Title" class="form-control" minlength="4" maxlength="100" required value="@f.Title" placeholder="ör. Büyük final birlikte izliyoruz" /></label>
+    <div class="ar-row">
+        <label>Platform
+            <select name="Platform" class="form-select">
+                <option value="0" selected="@(f.Platform == WatchPlatform.Twitch ? "selected" : null)">Twitch</option>
+                <option value="1" selected="@(f.Platform == WatchPlatform.Kick ? "selected" : null)">Kick</option>
+            </select>
+        </label>
+        <label>Kanal adı ya da bağlantısı <input name="Channel" class="form-control" maxlength="120" required value="@f.Channel" placeholder="ör. kanaladi ya da https://www.twitch.tv/kanaladi" /></label>
+        <label>Yayıncının görünen adı (isteğe bağlı) <input name="StreamerName" class="form-control" maxlength="60" value="@f.StreamerName" /></label>
+    </div>
+    <div class="ar-row">
+        <label>Başlangıç (TSİ) <input type="datetime-local" name="StartsAtLocal" class="form-control" required value="@f.StartsAtLocal.ToString("yyyy-MM-ddTHH:mm")" /></label>
+        <label>Bitiş (TSİ) <input type="datetime-local" name="EndsAtLocal" class="form-control" required value="@f.EndsAtLocal.ToString("yyyy-MM-ddTHH:mm")" /></label>
+        <label>Katılım puanı (0-100) <input type="number" name="ParticipationPoints" min="0" max="100" class="form-control" value="@f.ParticipationPoints" /></label>
+    </div>
+    <div class="ar-row">
+        <label>İzlenen maç (isteğe bağlı; skor sayfada canlı görünür)
+            <select name="MatchId" class="form-select">
+                <option value="">Maç yok</option>
+                @foreach (var m in Model.Matches)
+                {
+                    <option value="@m.Id" selected="@(m.Id == f.MatchId ? "selected" : null)">@m.Label</option>
+                }
+            </select>
+        </label>
+        <label>Oyun (boşsa maçın oyunu)
+            <select name="GameId" class="form-select">
+                <option value="">Seçilmedi</option>
+                @foreach (var g in Model.Games)
+                {
+                    <option value="@g.Id" selected="@(g.Id == f.GameId ? "selected" : null)">@g.Name</option>
+                }
+            </select>
+        </label>
+    </div>
+    <label>Kapak görseli (isteğe bağlı: /images/... ya da https adresi) <input name="CoverUrl" class="form-control" maxlength="300" value="@f.CoverUrl" /></label>
+    <label>Açıklama (isteğe bağlı) <textarea name="Description" class="form-control" rows="3" maxlength="1000">@f.Description</textarea></label>
+    <div class="es-muted small">Katılım puanı en az 15 dakika izleyen ya da sohbete yazan üyelere yayın bitince verilir (ligden çıkarılmış ve 5 saatten yeni hesaplar hariç). Sohbet yayından 30 dakika önce açılır, bitince salt okunur olur. Toplulukta yayın başlarken konu açılır.</div>
+    <div><button class="es-button primary" type="submit">Kaydet</button></div>
+</form>

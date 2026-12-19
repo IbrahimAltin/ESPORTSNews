@@ -43,6 +43,12 @@ namespace ESPORTSNews.Data
         public DbSet<QuizAnswer> QuizAnswers => Set<QuizAnswer>();
         public DbSet<QuizResult> QuizResults => Set<QuizResult>();
         public DbSet<QuizReminder> QuizReminders => Set<QuizReminder>();
+        public DbSet<WatchParty> WatchParties => Set<WatchParty>();
+        public DbSet<WatchMessage> WatchMessages => Set<WatchMessage>();
+        public DbSet<WatchPresence> WatchPresences => Set<WatchPresence>();
+        public DbSet<WatchReminder> WatchReminders => Set<WatchReminder>();
+        public DbSet<WatchPrediction> WatchPredictions => Set<WatchPrediction>();
+        public DbSet<WatchPredictionPick> WatchPredictionPicks => Set<WatchPredictionPick>();
         public DbSet<FeaturedEvent> FeaturedEvents => Set<FeaturedEvent>();
         public DbSet<PostFollow> PostFollows => Set<PostFollow>();
         public DbSet<PostLike> PostLikes => Set<PostLike>();
@@ -309,6 +315,44 @@ namespace ESPORTSNews.Data
                 e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             });
             modelBuilder.Entity<FeaturedEvent>(e => e.HasIndex(x => new { x.IsActive, x.SortOrder }));
+            // Faz 11a-6: ortak yayınlar.
+            modelBuilder.Entity<WatchParty>(e =>
+            {
+                e.HasIndex(x => new { x.IsPublished, x.StartsAt });
+                e.HasOne(x => x.Game).WithMany().HasForeignKey(x => x.GameId).OnDelete(DeleteBehavior.SetNull);
+                e.HasOne(x => x.Match).WithMany().HasForeignKey(x => x.MatchId).OnDelete(DeleteBehavior.SetNull);
+            });
+            modelBuilder.Entity<WatchMessage>(e =>
+            {
+                e.HasIndex(x => new { x.WatchPartyId, x.Id });
+                e.HasIndex(x => new { x.UserId, x.CreatedAt });
+                e.HasOne(x => x.WatchParty).WithMany().HasForeignKey(x => x.WatchPartyId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<WatchPresence>(e =>
+            {
+                e.HasIndex(x => new { x.WatchPartyId, x.UserId }).IsUnique();
+                e.HasIndex(x => new { x.UserId, x.Qualified });
+                e.HasOne(x => x.WatchParty).WithMany().HasForeignKey(x => x.WatchPartyId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<WatchReminder>(e =>
+            {
+                e.HasIndex(x => new { x.WatchPartyId, x.UserId }).IsUnique();
+                e.HasOne(x => x.WatchParty).WithMany().HasForeignKey(x => x.WatchPartyId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<WatchPrediction>(e =>
+            {
+                e.HasIndex(x => new { x.WatchPartyId, x.OpensAt });
+                e.HasOne(x => x.WatchParty).WithMany(p => p.Predictions).HasForeignKey(x => x.WatchPartyId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<WatchPredictionPick>(e =>
+            {
+                e.HasIndex(x => new { x.WatchPredictionId, x.UserId }).IsUnique();
+                e.HasOne(x => x.WatchPrediction).WithMany(p => p.Picks).HasForeignKey(x => x.WatchPredictionId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
             modelBuilder.Entity<QuizReminder>(e =>
             {
                 e.HasIndex(x => new { x.QuizNightId, x.UserId }).IsUnique();

@@ -1,0 +1,44 @@
+@using ESPORTSNews.Services.Community
+@using ESPORTSNews.Services.Arena
+@model (ESPORTSNews.Models.Community.WatchParty Party, WatchState State)
+@{
+    var p = Model.Party;
+    var reminders = ViewData["MyReminders"] as HashSet<int>;
+    var loggedIn = ViewData["LoggedIn"] as bool? == true;
+    var cover = p.CoverUrl ?? p.Game?.ImageUrl;
+}
+<article class="qz-card wp-card @(Model.State == WatchState.Live ? "live" : "")" style="@(cover != null ? $"--cover:url('{Url.Content(cover)}')" : null)">
+    <div class="qz-card-top">
+        <span class="qz-pill @Model.State.ToString().ToLowerInvariant()">@(Model.State == WatchState.Live ? "● " : "")@WatchPartyService.StateName(Model.State)</span>
+        <span class="wp-plat wp-@p.Platform.ToString().ToLowerInvariant()">@WatchPartyService.PlatformName(p.Platform)</span>
+    </div>
+    <h3><a href="@Url.Content("~" + WatchPartyService.Url(p))">@p.Title</a></h3>
+    <div class="qz-card-meta">
+        <span>🎙 @WatchPartyService.Streamer(p)</span>
+        <span>🗓 @TournamentService.When(p.StartsAt)</span>
+        @if (p.Game != null) { <span>🎮 @p.Game.Name</span> }
+    </div>
+    @if (Model.State == WatchState.Upcoming)
+    {
+        <div class="qz-card-foot">
+            <span class="qz-count" data-countdown="@p.StartsAt.ToString("o")"></span>
+            @if (loggedIn)
+            {
+                var on = reminders?.Contains(p.Id) == true;
+                <form method="post" action="~/OrtakYayin/@p.Id/Hatirlat">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path)" />
+                    <button class="es-button @(on ? "" : "primary")" type="submit">@(on ? "🔔 " + T["Hatırlatma açık"] : T["Hatırlat"])</button>
+                </form>
+            }
+        </div>
+    }
+    else if (Model.State == WatchState.Live)
+    {
+        <div class="qz-card-foot"><a class="es-button primary" href="@Url.Content("~" + WatchPartyService.Url(p))">@T["Birlikte izle"]</a></div>
+    }
+    else
+    {
+        <div class="qz-card-foot"><span></span><a href="@Url.Content("~" + WatchPartyService.Url(p))">@T["Sohbet ve tahminler"] →</a></div>
+    }
+</article>

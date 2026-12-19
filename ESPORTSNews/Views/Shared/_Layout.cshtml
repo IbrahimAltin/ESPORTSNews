@@ -65,7 +65,7 @@
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
         string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
         // Etkinlikler (Faz 11a-5): Tahmin, klip ve quiz sayfaları da bu sekmede.
-        var eventsActive = controller is "Events" or "Pickem" or "Clips" or "Quiz" ? "active" : "";
+        var eventsActive = controller is "Events" or "Pickem" or "Clips" or "Quiz" or "WatchParty" ? "active" : "";
         var username = ViewContext.HttpContext.Session.GetString("Username");
         var unread = string.IsNullOrEmpty(username) ? 0 : await CurrentUser.UnreadCountAsync();
         var sessionUser = string.IsNullOrEmpty(username) ? null : await CurrentUser.GetAsync();

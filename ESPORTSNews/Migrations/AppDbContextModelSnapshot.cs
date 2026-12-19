@@ -1910,6 +1910,287 @@ namespace ESPORTSNews.Migrations
                     b.ToTable("RoleAudits");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DeletedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WatchPartyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("WatchPartyId", "Id");
+
+                    b.ToTable("WatchMessages");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchParty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("CoverUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("EndsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("GameId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ParticipationPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Platform")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SettledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("StartedPostAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StartsAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StreamerName")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.HasIndex("MatchId");
+
+                    b.HasIndex("IsPublished", "StartsAt");
+
+                    b.ToTable("WatchParties");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPrediction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ClosesAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("Correct")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("OpensAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Option1")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Option2")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Option3")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Option4")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WatchPartyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WatchPartyId", "OpensAt");
+
+                    b.ToTable("WatchPredictions");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPredictionPick", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Choice")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WatchPredictionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WatchPredictionId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("WatchPredictionPicks");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPresence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FirstSeenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastPingAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Messages")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Qualified")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WatchPartyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Qualified");
+
+                    b.HasIndex("WatchPartyId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("WatchPresences");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NotifiedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WatchPartyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WatchPartyId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("WatchReminders");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Esports.ExternalId", b =>
                 {
                     b.Property<int>("Id")
@@ -3604,6 +3885,108 @@ namespace ESPORTSNews.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchMessage", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.Community.WatchParty", "WatchParty")
+                        .WithMany()
+                        .HasForeignKey("WatchPartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("WatchParty");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchParty", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Esports.Game", "Game")
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ESPORTSNews.Models.Esports.Match", "Match")
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Game");
+
+                    b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPrediction", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Community.WatchParty", "WatchParty")
+                        .WithMany("Predictions")
+                        .HasForeignKey("WatchPartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WatchParty");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPredictionPick", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.Community.WatchPrediction", "WatchPrediction")
+                        .WithMany("Picks")
+                        .HasForeignKey("WatchPredictionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("WatchPrediction");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPresence", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.Community.WatchParty", "WatchParty")
+                        .WithMany()
+                        .HasForeignKey("WatchPartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("WatchParty");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchReminder", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.Community.WatchParty", "WatchParty")
+                        .WithMany()
+                        .HasForeignKey("WatchPartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WatchParty");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Esports.FavoriteTeam", b =>
                 {
                     b.HasOne("ESPORTSNews.Models.Esports.Team", "Team")
@@ -3933,6 +4316,16 @@ namespace ESPORTSNews.Migrations
             modelBuilder.Entity("ESPORTSNews.Models.Community.QuizNight", b =>
                 {
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchParty", b =>
+                {
+                    b.Navigation("Predictions");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.WatchPrediction", b =>
+                {
+                    b.Navigation("Picks");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Esports.Game", b =>
