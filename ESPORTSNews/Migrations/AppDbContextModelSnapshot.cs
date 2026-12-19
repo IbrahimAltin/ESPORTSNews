@@ -978,6 +978,134 @@ namespace ESPORTSNews.Migrations
                     b.ToTable("SquadMembers");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Community.Clip", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Channel")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("GameId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("HiddenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("HiddenById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Platform")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PointsAwarded")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VideoKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("VoteCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("WeekStart")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameId");
+
+                    b.HasIndex("UserId", "WeekStart");
+
+                    b.HasIndex("WeekStart", "VoteCount");
+
+                    b.HasIndex("Platform", "VideoKey", "WeekStart");
+
+                    b.ToTable("Clips");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.ClipVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClipId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("WeekStart")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClipId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "WeekStart");
+
+                    b.ToTable("ClipVotes");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.ClipWeek", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("PostId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SettledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("WeekStart")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("WinnerClipId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WeekStart")
+                        .IsUnique();
+
+                    b.ToTable("ClipWeeks");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Community.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -2831,6 +2959,43 @@ namespace ESPORTSNews.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ESPORTSNews.Models.Community.Clip", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Esports.Game", "Game")
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Game");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.ClipVote", b =>
+                {
+                    b.HasOne("ESPORTSNews.Models.Community.Clip", "Clip")
+                        .WithMany("Votes")
+                        .HasForeignKey("ClipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ESPORTSNews.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Clip");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ESPORTSNews.Models.Community.Comment", b =>
                 {
                     b.HasOne("ESPORTSNews.Models.User", "Author")
@@ -3378,6 +3543,11 @@ namespace ESPORTSNews.Migrations
                     b.Navigation("Invites");
 
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("ESPORTSNews.Models.Community.Clip", b =>
+                {
+                    b.Navigation("Votes");
                 });
 
             modelBuilder.Entity("ESPORTSNews.Models.Community.Comment", b =>

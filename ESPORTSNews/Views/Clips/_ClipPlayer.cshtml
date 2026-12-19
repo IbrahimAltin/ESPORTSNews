@@ -1,0 +1,25 @@
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Community
+@model Clip
+@{
+    var host = ViewData["ParentHost"] as string ?? "localhost";
+    var embed = ClipService.EmbedUrl(Model, host);
+    var cover = Model.Game?.ImageUrl;
+}
+<div class="cl-player" data-embed="@embed" style="@(cover != null ? $"--cover:url('{Url.Content(cover)}')" : "")">
+    <span class="cl-platform cl-@Model.Platform.ToString().ToLowerInvariant()">@ClipService.PlatformName(Model.Platform)</span>
+    @if (embed != null)
+    {
+        <button type="button" class="cl-play" aria-label="@T["Klibi oynat: {0}", Model.Title]">
+            <span class="cl-play-icon" aria-hidden="true">▶</span>
+            <span class="cl-play-note">@T["Oynatınca {0} oynatıcısı yüklenir.", ClipService.PlatformName(Model.Platform)]</span>
+        </button>
+    }
+    else
+    {
+        <a class="cl-play" href="@Model.SourceUrl" target="_blank" rel="noopener noreferrer nofollow">
+            <span class="cl-play-icon" aria-hidden="true">↗</span>
+            <span class="cl-play-note">@T["Bu klip {0} sitesinde açılır.", ClipService.PlatformName(Model.Platform)]</span>
+        </a>
+    }
+</div>

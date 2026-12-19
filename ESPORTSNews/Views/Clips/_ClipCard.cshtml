@@ -1,0 +1,47 @@
+@using ESPORTSNews.Models.Community
+@using ESPORTSNews.Services.Community
+@model Clip
+@{
+    var votes = ViewData["MyVotes"] as HashSet<int> ?? new();
+    var meId = ViewData["MeId"] as int?;
+    var open = ViewData["Open"] as bool? ?? false;
+    var staff = ViewData["IsStaff"] as bool? ?? false;
+    var voted = votes.Contains(Model.Id);
+    var medal = Model.Rank switch { 1 => "🥇", 2 => "🥈", 3 => "🥉", _ => null };
+}
+<article class="cl-card @(Model.Rank == 1 ? "winner" : "")" id="klip-@Model.Id">
+    <partial name="~/Views/Clips/_ClipPlayer.cshtml" model="Model" view-data="ViewData" />
+    <div class="cl-body">
+        <a class="cl-title" href="~/Klipler/@Model.Id">@if (medal != null) {<span class="cl-medal">@medal</span>}@Model.Title</a>
+        <div class="cl-meta">
+            <span>@Model.User.Username</span>
+            @if (Model.Game != null) { <span>· @Model.Game.Name</span> }
+            @if (Model.PointsAwarded > 0) { <span class="cl-points">· +@Model.PointsAwarded @T["puan"]</span> }
+        </div>
+        <div class="cl-actions">
+            @if (open && meId != Model.UserId)
+            {
+                <form method="post" action="~/Klipler/@Model.Id/Oy" class="cl-vote-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" class="cl-vote @(voted ? "on" : "")" aria-pressed="@(voted ? "true" : "false")">
+                        <span class="cl-heart" aria-hidden="true">@(voted ? "♥" : "♡")</span>
+                        <span class="cl-count">@Model.VoteCount</span>
+                        <span class="cl-vote-label">@(voted ? T["Oy verdin"] : T["Oy ver"])</span>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <span class="cl-vote static"><span class="cl-heart" aria-hidden="true">♥</span> <span class="cl-count">@Model.VoteCount</span> @T["oy"]</span>
+            }
+            @if ((open && meId == Model.UserId) || staff)
+            {
+                <form method="post" action="~/Klipler/@Model.Id/Kaldir" class="cl-remove" data-confirm="@T["Bu klip kaldırılsın mı?"]">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="es-link-button">@(staff && meId != Model.UserId ? T["Kaldır (moderatör)"] : T["Kaldır"])</button>
+                </form>
+            }
+        </div>
+    </div>
+</article>

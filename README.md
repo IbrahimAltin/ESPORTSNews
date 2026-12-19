@@ -155,6 +155,9 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   tablosu, seviyeler (Çaylak → Efsane), rozetler, "Tahminlerim" sayfası ve sonuç bildirimleri. Yönetim panelinde puan
   düzeltme (açıklamalı, deftere yazılır) ve hile şüphesinde ligden çıkarma. **Puanların parasal değeri yoktur:** para
   yatırma, puan satın alma, bahis ya da puanı paraya çevirme yoktur.
+- Haftanın klibi (`/Klipler`): üyeler Twitch, YouTube ve Kick klip bağlantısı paylaşır (haftada 2), 3 oy hakkıyla
+  haftanın en iyisini seçer. Pazar gecesi oylama biter; ilk üçe +100/+50/+25 sadakat puanı, bildirim, toplulukta
+  duyuru ve ana sayfada kazanan klip kartı. Oynatıcı yalnızca tıklanınca yüklenir.
 - Aylık sezonlar (`/Arena/Sezonlar`): yönetici her oyun için aylık sezon açar, turnuvaları sezona bağlar. Biten her
   turnuva takımlara sezon puanı verir (katılım, galibiyet, ikincilik, şampiyonluk); sezon sıralaması canlı hesaplanır.
   Sezon bitince ilk sıralar davetli sezon finaline çağrılır, kazanan sezon şampiyonu olur. Sezon puanı sadakat
@@ -708,6 +711,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
 | `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
 | `/Community/{slug}` | Tek topluluk (ör. `/Community/cs2`), katıl/ayrıl |
+| `/Klipler?sort=&game=` | Haftanın klibi: bu haftanın klipleri, paylaşma ve oy verme (paylaşma ve oy için giriş gerekir) |
+| `/Klipler/Gecmis`, `/Klipler/{id}` | Geçmiş haftaların kazananları; tek klip sayfası |
 | `/Community/Post/{id}` | Konu, anket, yorumlar ve yanıtlar |
 | `/Community/New` | Yeni konu (Moderatör ve üstü) |
 | `/Contact` | İletişim formu; `?type=EditorApplication` editör başvurusu |
@@ -962,7 +967,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
 | 10e | Çift eleme ✅, grup aşaması ✅, EA SPORTS FC: tek kişilik kayıt ve gol skoru ✅, LoL taraf seçimi ve fearless draft ✅, battle royale (Warzone / PUBG MOBILE) ✅, Discord duyuruları ✅ | Tamamlandı |
-| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi, quiz geceleri, ortak yayınlar | Sürüyor |
+| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi ✅, quiz geceleri, ortak yayınlar | Sürüyor |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

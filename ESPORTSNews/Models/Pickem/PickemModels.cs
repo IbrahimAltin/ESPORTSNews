@@ -55,7 +55,9 @@ namespace ESPORTSNews.Models.Pickem
         /// <summary>Geçersiz sayılan (hükmen biten) maçta tahmin ücretinin iadesi.</summary>
         ArenaPredictionRefund = 9,
         /// <summary>Turnuva ağacı tahmini (Faz 11a-1): turnuva bitince doğru tahmin edilen maçların toplamı.</summary>
-        BracketChallenge = 10
+        BracketChallenge = 10,
+        /// <summary>Haftanın klibi (Faz 11a-3): haftanın ilk üç klibinin sahibine.</summary>
+        ClipOfWeek = 11
     }
 
     /// <summary>

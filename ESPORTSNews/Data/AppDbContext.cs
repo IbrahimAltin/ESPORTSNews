@@ -35,6 +35,9 @@ namespace ESPORTSNews.Data
         public DbSet<CommunityEntity> Communities => Set<CommunityEntity>();
         public DbSet<CommunityMember> CommunityMembers => Set<CommunityMember>();
         public DbSet<Post> Posts => Set<Post>();
+        public DbSet<Clip> Clips => Set<Clip>();
+        public DbSet<ClipVote> ClipVotes => Set<ClipVote>();
+        public DbSet<ClipWeek> ClipWeeks => Set<ClipWeek>();
         public DbSet<PostFollow> PostFollows => Set<PostFollow>();
         public DbSet<PostLike> PostLikes => Set<PostLike>();
         public DbSet<Comment> Comments => Set<Comment>();
@@ -259,6 +262,22 @@ namespace ESPORTSNews.Data
                 e.HasOne(t => t.CreatedBy).WithMany().HasForeignKey(t => t.CreatedById).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(t => t.Season).WithMany(x => x.Tournaments).HasForeignKey(t => t.SeasonId).OnDelete(DeleteBehavior.SetNull);
             });
+            modelBuilder.Entity<Clip>(e =>
+            {
+                e.HasIndex(x => new { x.WeekStart, x.VoteCount });
+                e.HasIndex(x => new { x.UserId, x.WeekStart });
+                e.HasIndex(x => new { x.Platform, x.VideoKey, x.WeekStart });
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.Game).WithMany().HasForeignKey(x => x.GameId).OnDelete(DeleteBehavior.SetNull);
+            });
+            modelBuilder.Entity<ClipVote>(e =>
+            {
+                e.HasIndex(x => new { x.ClipId, x.UserId }).IsUnique();
+                e.HasIndex(x => new { x.UserId, x.WeekStart });
+                e.HasOne(x => x.Clip).WithMany(c => c.Votes).HasForeignKey(x => x.ClipId).OnDelete(DeleteBehavior.Cascade);
+                e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<ClipWeek>(e => e.HasIndex(x => x.WeekStart).IsUnique());
             modelBuilder.Entity<ESPORTSNews.Models.Arena.ArenaSeason>(e =>
             {
                 e.HasIndex(x => new { x.GameId, x.StartsAt });

@@ -412,6 +412,9 @@ namespace ESPORTSNews.Services.Arena
                         await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.AutoPostService>().ProcessArenaTournamentThreadsAsync(stoppingToken);
                         await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Discord.DiscordService>().ProcessAsync(stoppingToken);
                     }
+                    // Haftanın klibi (Faz 11a-3): biten haftaları dakikada bir kontrol et.
+                    if (tick % 15 == 1)
+                        await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.ClipService>().SettleAsync(stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
                 catch (Exception ex) { _logger.LogWarning(ex, "Arena süre denetimi başarısız."); }

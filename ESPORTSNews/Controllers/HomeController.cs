@@ -34,6 +34,11 @@ namespace ESPORTSNews.Controllers
             ViewBag.ArenaTeamCounts = await _db.ArenaEntries
                 .Where(e => ids.Contains(e.TournamentId) && e.Status == ESPORTSNews.Models.Arena.ArenaEntryStatus.Registered)
                 .GroupBy(e => e.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
+            // Haftanın klibi (Faz 11a-3): son sonuçlanan haftanın kazananı, en fazla 2 hafta öne çıkar.
+            var since = ESPORTSNews.Services.Community.ClipService.CurrentWeek.AddDays(-14);
+            ViewBag.ClipWinner = await _db.Clips.AsNoTracking().Include(c => c.User).Include(c => c.Game)
+                .Where(c => c.Rank == 1 && c.HiddenAt == null && c.WeekStart >= since).OrderByDescending(c => c.WeekStart).FirstOrDefaultAsync(ct);
+            ViewData["ParentHost"] = Request.Host.Host;
             return View();
         }
 

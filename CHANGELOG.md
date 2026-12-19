@@ -189,6 +189,23 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
   Yönetim sayfaları gösterilmez.
 
+**Haftanın klibi (Faz 11a-3)**
+- Toplulukta yeni "Haftanın klibi" sayfası (`/Klipler`): üyeler Twitch klip, YouTube (video ya da Shorts) ve Kick klip
+  bağlantısı paylaşır; dosya yüklenmez, bağlantı doğrulanıp yeniden kurulur, aynı klip aynı hafta iki kez paylaşılamaz.
+  Haftada en fazla 2 klip paylaşılır ve 3 farklı klibe oy verilir; kendi klibine oy verilmez.
+- Oynatıcı yalnızca tıklanınca yüklenir (Twitch resmi gömme, YouTube çerezsiz alan adı); Kick resmi klip gömmesi
+  sunmadığı için Kick klipleri Kick sitesinde açılır. Sıralama: en çok oy ya da en yeni, oyuna göre süzme.
+- Hafta pazartesi 00:00'da (TSİ) başlar, oylama pazar gecesi biter. İlk üç klibin sahibine +100, +50, +25 sadakat
+  puanı (eşitlikte önce paylaşılan önde), bildirim ve "genel" toplulukta haftanın klibi duyurusu. Yeni "Haftanın klibi"
+  rozeti.
+- Ana sayfada geçen haftanın kazanan klibi kartı, toplulukta klip kutusu, "Geçmiş kazananlar" sayfası
+  (`/Klipler/Gecmis`) ve tek klip sayfası (`/Klipler/{id}`). Sahibi klibini oylama sürerken silebilir, moderatörler
+  kurallara aykırı klipleri kaldırır (oyları da silinir). Susturulmuş, ligden çıkarılmış ve 5 saatten yeni hesaplar
+  paylaşamaz ve oy veremez.
+- Ayarlar `Clips` bölümünde (haftalık klip ve oy sınırı, ilk üç puanı, duyuru topluluğu).
+- Yeni tablolar `Clips`, `ClipVotes`, `ClipWeeks` (migration `ClipOfTheWeek`). 64 yeni metin 11 dile çevrildi
+  (1441/1441). Ekran görüntüleri 55 (haftanın klibi) ve 56 (ana sayfa kartı).
+
 **Aylık sezon (Faz 11a-2)**
 - Arena'da yeni "Sezonlar" sekmesi (`/Arena/Sezonlar`, `/Arena/Sezon/{id}`): yönetici her oyun için aylık sezon açar
   (Yönetim > Sezonlar; ad, tarih, finale çıkan takım sayısı, puan tablosu, yayında/taslak). Aynı oyunda tarihleri

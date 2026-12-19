@@ -407,6 +407,7 @@ namespace ESPORTSNews.Services.Pickem
             var titles = await _db.ArenaTournaments.CountAsync(t => t.Status == ArenaTournamentStatus.Finished
                 && t.ChampionEntryId != null && myEntries.Contains(t.ChampionEntryId.Value), ct);
             var arenaCorrect = await _db.ArenaPredictions.CountAsync(p => p.UserId == userId && p.IsCorrect == true, ct);
+            var clipWins = await _db.Clips.CountAsync(c => c.UserId == userId && c.Rank == 1 && c.HiddenAt == null, ct);
             // Faz 11a-2: sezon finali oynayan ve kazanan oyuncular (kadroda yer alan, yedekler dahil).
             var finalIds = _db.ArenaSeasons.Where(x => x.FinalTournamentId != null).Select(x => x.FinalTournamentId!.Value);
             var seasonFinals = await _db.ArenaEntryPlayers.CountAsync(p => p.UserId == userId && finalIds.Contains(p.TournamentId)
@@ -425,7 +426,8 @@ namespace ESPORTSNews.Services.Pickem
                 new PickemBadge("💎", L.T("Hanedan"), L.T("3 topluluk turnuvası kazandın."), titles >= 3),
                 new PickemBadge("🔭", L.T("Arena kahini"), L.T("Topluluk turnuvalarında 10 doğru tahmin."), arenaCorrect >= 10),
                 new PickemBadge("🏅", L.T("Sezon finalisti"), L.T("Bir sezon finalinde oynadın."), seasonFinals >= 1),
-                new PickemBadge("👑", L.T("Sezon şampiyonu"), L.T("Bir sezon finalini kazandın."), seasonTitles >= 1)
+                new PickemBadge("👑", L.T("Sezon şampiyonu"), L.T("Bir sezon finalini kazandın."), seasonTitles >= 1),
+                new PickemBadge("🎬", L.T("Haftanın klibi"), L.T("Klibin haftanın klibi seçildi."), clipWins >= 1)
             });
 
             // Turnuva ağacı tahmini rozetleri (Faz 11a-1).
@@ -471,6 +473,7 @@ namespace ESPORTSNews.Services.Pickem
             PointReason.StreakBonus => L.T("Seri bonusu"),
             PointReason.CommunityComment => L.T("Topluluk yorumu"),
             PointReason.AdminAdjustment => L.T("Yönetici düzeltmesi"),
+            PointReason.ClipOfWeek => L.T("Haftanın klibi"),
             PointReason.ArenaWin => L.T("Arena galibiyeti"),
             PointReason.ArenaChampion => L.T("Arena şampiyonluğu"),
             PointReason.ArenaPrediction => L.T("Arena tahmin kazancı"),

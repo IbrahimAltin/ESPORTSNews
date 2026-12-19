@@ -44,6 +44,25 @@
         </section>
     }
 
+    @if (ViewBag.ClipWinner is ESPORTSNews.Models.Community.Clip clip)
+    {
+        <section class="es-section" id="haftanin-klibi">
+            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+                <h2 class="es-subheading" style="margin:0">🎬 @T["Haftanın klibi"]</h2>
+                <a href="~/Klipler" class="es-muted">@T["Bu haftanın klipleri →"]</a>
+            </div>
+            <div class="home-clip" style="margin-top:12px">
+                <partial name="~/Views/Clips/_ClipPlayer.cshtml" model="clip" view-data="ViewData" />
+                <div class="home-clip-info">
+                    <span class="ar-soon">🥇 @ESPORTSNews.Services.Community.ClipService.WeekLabel(clip.WeekStart)</span>
+                    <h3><a href="~/Klipler/@clip.Id">@clip.Title</a></h3>
+                    <div class="es-muted">@clip.User.Username@(clip.Game != null ? " · " + clip.Game.Name : "") · @T["{0} oy", clip.VoteCount]</div>
+                    <div><a class="es-button" href="~/Klipler#paylas">@T["Klibini paylaş"]</a></div>
+                </div>
+            </div>
+        </section>
+    }
+
     <section class="es-section">
         <h2 class="es-subheading" id="canli"><span class="es-live">●</span> @T["Şu an canlı"]</h2>
         <div class="es-muted" style="text-align:center">@T["Yeni veri gelince kendiliğinden yenilenir ·"] <span id="updated-at"></span> · <a href="~/Canli">@T["Canlı panoyu aç →"]</a></div>
@@ -183,3 +202,7 @@
         setInterval(() => { if (document.documentElement.dataset.live !== 'on') refreshLive(); }, 120000);
     })();
 </script>
+
+@section Scripts {
+    <script src="~/js/clips.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,124 @@
+@using ESPORTSNews.Services.Community
+@model ESPORTSNews.Controllers.ClipsViewModel
+@{
+    ViewData["ParentHost"] = Model.ParentHost;
+    ViewData["MyVotes"] = Model.MyVotes;
+    ViewData["MeId"] = Model.MeId;
+    ViewData["Open"] = true;
+    ViewData["IsStaff"] = Model.IsStaff;
+    string Link(string? sort, string? game)
+    {
+        var q = new List<string>();
+        if (sort != null) q.Add("sort=" + sort);
+        if (game != null) q.Add("game=" + Uri.EscapeDataString(game));
+        return Url.Content("~/Klipler") + (q.Count > 0 ? "?" + string.Join("&", q) : "");
+    }
+    var left = Model.WeekEnd - DateTime.UtcNow;
+    var o = Model.Options;
+}
+<div class="es-main cl-page">
+    <section class="cm-hero cl-hero">
+        <div>
+            <div class="es-muted"><a href="~/Community">@T["Topluluk"]</a> /</div>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0">🎬 @T["Haftanın klibi"]</h1>
+            <p class="es-muted">@T["Oyun kliplerini paylaş, haftanın en iyisini topluluk seçsin. Hafta pazartesi başlar, oylama pazar gecesi biter; ilk üç klibin sahibine sadakat puanı."]</p>
+            <div class="cl-week">
+                <span>📅 @ClipService.WeekLabel(Model.Week)</span>
+                <span>⏳ @(left.TotalDays >= 1 ? T["Oylamanın bitmesine {0} gün", (int)left.TotalDays] : T["Oylamanın bitmesine {0} saat", Math.Max(1, (int)Math.Ceiling(left.TotalHours))])</span>
+                @if (Model.MeId != null) { <span id="cl-left" data-left="@Model.VotesLeft">🗳 @T["Kalan oy hakkın: {0}", Model.VotesLeft]</span> }
+            </div>
+        </div>
+        <div class="cm-hero-actions">
+            <a class="es-button" href="~/Klipler/Gecmis">@T["Geçmiş kazananlar"]</a>
+        </div>
+    </section>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    <div class="cl-layout">
+        <div class="cl-main">
+            <div class="ar-filters">
+                <div class="es-range">
+                    <a class="@(Model.Sort == null ? "on" : "")" href="@Link(null, Model.Game)">@T["En çok oy"]</a>
+                    <a class="@(Model.Sort == "new" ? "on" : "")" href="@Link("new", Model.Game)">@T["En yeni"]</a>
+                </div>
+                <form method="get" action="~/Klipler" class="ar-inline" style="flex:0 1 240px">
+                    @if (Model.Sort != null) { <input type="hidden" name="sort" value="@Model.Sort" /> }
+                    <select name="game" class="form-select" onchange="this.form.submit()" aria-label="@T["Oyun"]">
+                        <option value="">@T["Tüm oyunlar"]</option>
+                        @foreach (var g in Model.Games)
+                        {
+                            <option value="@g.Slug" selected="@(g.Slug == Model.Game ? "selected" : null)">@g.Name</option>
+                        }
+                    </select>
+                </form>
+            </div>
+            @if (Model.Clips.Count == 0)
+            {
+                <div class="es-empty">
+                    <p>@T["Bu hafta henüz klip paylaşılmadı."]</p>
+                    <p>@T["İlk klibi sen paylaş: en iyi anını Twitch, YouTube ya da Kick'ten bağlantıyla ekle."]</p>
+                </div>
+            }
+            else
+            {
+                <div class="cl-grid">
+                    @foreach (var c in Model.Clips)
+                    {
+                        <partial name="~/Views/Clips/_ClipCard.cshtml" model="c" view-data="ViewData" />
+                    }
+                </div>
+            }
+        </div>
+        <aside class="cl-side">
+            <div class="cm-box" id="paylas">
+                <h2>@T["Klip paylaş"]</h2>
+                @if (Model.MeId == null)
+                {
+                    <p class="es-muted">@T["Klip paylaşmak ve oy vermek için giriş yap."]</p>
+                    <a class="es-button primary" href="~/Account/Login?returnUrl=@Uri.EscapeDataString(Context.Request.PathBase + "/Klipler")">@T["Giriş yap"]</a>
+                }
+                else if (Model.MyClips >= o.MaxClipsPerWeek)
+                {
+                    <p class="es-muted">@T["Bu hafta en fazla {0} klip paylaşabilirsin.", o.MaxClipsPerWeek]</p>
+                }
+                else
+                {
+                    <form method="post" action="~/Klipler" class="cl-form">
+                        @Html.AntiForgeryToken()
+                        <label>@T["Klip bağlantısı"] <input name="url" class="form-control" required maxlength="400" value="@(TempData["ClipUrl"] as string)" placeholder="https://clips.twitch.tv/..." /></label>
+                        <label>@T["Başlık"] <input name="title" class="form-control" required minlength="4" maxlength="80" value="@(TempData["ClipTitle"] as string)" placeholder="@T["ör. 1v4 clutch, son saniye ace"]" /></label>
+                        <label>@T["Oyun"]
+                            <select name="gameId" class="form-select">
+                                <option value="">@T["Seç (isteğe bağlı)"]</option>
+                                @foreach (var g in Model.Games) { <option value="@g.Id">@g.Name</option> }
+                            </select>
+                        </label>
+                        <button class="es-button primary" type="submit">@T["Paylaş"]</button>
+                        <div class="es-muted small">@T["Bu hafta {0}/{1} klip paylaştın.", Model.MyClips, o.MaxClipsPerWeek]</div>
+                    </form>
+                }
+            </div>
+            <div class="cm-box">
+                <h2>@T["Kurallar"]</h2>
+                <ul class="cl-rules">
+                    <li>@T["Twitch klip, YouTube (video ya da Shorts) ve Kick klip bağlantıları kabul edilir; dosya yüklenmez."]</li>
+                    <li>@T["Haftada en fazla {0} klip paylaşabilir, {1} farklı klibe oy verebilirsin. Kendi klibine oy veremezsin.", o.MaxClipsPerWeek, o.VotesPerWeek]</li>
+                    <li>@T["Oylama pazar 23:59'da (TSİ) biter. İlk üç: +{0}, +{1}, +{2} sadakat puanı.", o.FirstPoints, o.SecondPoints, o.ThirdPoints]</li>
+                    <li>@T["Kendi klibin ya da izinli olduğun klipleri paylaş. Kurallara aykırı klipler moderatörlerce kaldırılır."]</li>
+                    <li>@T["Yeni hesaplar ilk 5 saat klip paylaşamaz ve oy veremez."]</li>
+                </ul>
+            </div>
+            @if (Model.LastWinner != null)
+            {
+                <div class="cm-box">
+                    <h2>🏆 @T["Geçen haftanın klibi"]</h2>
+                    <a class="cl-last" href="~/Klipler/@Model.LastWinner.Id"><strong>@Model.LastWinner.Title</strong></a>
+                    <div class="es-muted">@Model.LastWinner.User.Username · @T["{0} oy", Model.LastWinner.VoteCount]</div>
+                </div>
+            }
+        </aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/clips.js" asp-append-version="true"></script>
+}

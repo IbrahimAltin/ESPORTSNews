@@ -1,0 +1,41 @@
+@using ESPORTSNews.Services.Community
+@model ESPORTSNews.Controllers.ClipHistoryViewModel
+@{
+    ViewData["ParentHost"] = Model.ParentHost;
+    ViewData["Open"] = false;
+}
+<div class="es-main cl-page">
+    <section class="cm-hero cl-hero">
+        <div>
+            <div class="es-muted"><a href="~/Klipler">@T["Haftanın klibi"]</a> /</div>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0">@T["Geçmiş haftaların klipleri"]</h1>
+            <p class="es-muted">@T["Her haftanın en çok oy alan üç klibi."]</p>
+        </div>
+    </section>
+    @if (Model.Weeks.Count == 0)
+    {
+        <div class="es-empty"><p>@T["Henüz sonuçlanan hafta yok."]</p></div>
+    }
+    @foreach (var (week, top) in Model.Weeks)
+    {
+        <section class="cl-week-block">
+            <h2 class="es-subheading">📅 @ClipService.WeekLabel(week)</h2>
+            @if (top.Count == 0)
+            {
+                <div class="es-muted">@T["Bu hafta oy alan klip olmadı."]</div>
+            }
+            else
+            {
+                <div class="cl-grid">
+                    @foreach (var c in top)
+                    {
+                        <partial name="~/Views/Clips/_ClipCard.cshtml" model="c" view-data="ViewData" />
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>
+@section Scripts {
+    <script src="~/js/clips.js" asp-append-version="true"></script>
+}

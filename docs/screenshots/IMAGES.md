@@ -86,6 +86,8 @@ bilerek gösterilmez.
 50. [Battle royale (mobil)](#50-mobil-battle-royale)
 53. [Sezon sayfası](#53-sezon)
 54. [Sezonlar](#54-sezonlar)
+55. [Haftanın klibi](#55-haftanin-klibi)
+56. [Ana sayfa: haftanın klibi](#56-ana-sayfa-klip)
 
 ## Giriş: ilk bakış
 
@@ -478,3 +480,17 @@ Aylık sezon: turnuvalardan toplanan sezon puanları, finale çıkacak yeşil b�
 ### Sezonlar
 
 ![Sezonlar](54-sezonlar.png)
+
+<a id="55-haftanin-klibi"></a>
+### Haftanın klibi
+
+Bu haftanın klipleri: Twitch, YouTube ve Kick bağlantıları, oy sayıları, kalan oy hakkı, klip paylaşma formu ve kurallar.
+
+![Haftanın klibi](55-haftanin-klibi.png)
+
+<a id="56-ana-sayfa-klip"></a>
+### Ana sayfa: haftanın klibi
+
+Geçen haftanın kazanan klibi ana sayfada; oynatıcı tıklanınca yüklenir.
+
+![Ana sayfa: haftanın klibi](56-ana-sayfa-klip.png)

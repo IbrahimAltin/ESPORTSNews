@@ -1,0 +1,25 @@
+@using ESPORTSNews.Services.Community
+@model ESPORTSNews.Controllers.ClipPageViewModel
+@{
+    var c = Model.Clip;
+    ViewData["ParentHost"] = Model.ParentHost;
+    ViewData["MyVotes"] = Model.Voted ? new HashSet<int> { c.Id } : new HashSet<int>();
+    ViewData["MeId"] = Model.MeId;
+    ViewData["Open"] = Model.Open;
+    ViewData["IsStaff"] = Model.IsStaff;
+}
+<div class="es-main cl-page">
+    <div style="margin-bottom:12px"><a class="es-muted" href="~/Klipler">← @T["Haftanın klibi"]</a></div>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+    @if (c.HiddenAt != null) { <div class="cm-alert">@T["Bu klip kaldırıldı; yalnızca moderatörler görüyor."]</div> }
+    <div class="cl-detail">
+        <partial name="~/Views/Clips/_ClipCard.cshtml" model="c" view-data="ViewData" />
+        <div class="cm-box">
+            <div class="es-muted">📅 @ClipService.WeekLabel(c.WeekStart) · @(Model.Open ? T["Oylama sürüyor"] : T["Oylama bitti"])</div>
+            <p style="margin:8px 0 0"><a href="@c.SourceUrl" target="_blank" rel="noopener noreferrer nofollow">@T["{0} sitesinde aç ↗", ClipService.PlatformName(c.Platform)]</a></p>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/clips.js" asp-append-version="true"></script>
+}
