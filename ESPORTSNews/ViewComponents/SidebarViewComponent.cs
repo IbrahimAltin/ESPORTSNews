@@ -7,10 +7,19 @@ namespace ESPORTSNews.ViewComponents
     public class SidebarViewComponent : ViewComponent
     {
         private readonly SidebarService _sidebar;
+        private readonly ESPORTSNews.Services.Community.EventsService _events;
 
-        public SidebarViewComponent(SidebarService sidebar) => _sidebar = sidebar;
+        public SidebarViewComponent(SidebarService sidebar, ESPORTSNews.Services.Community.EventsService events)
+        {
+            _sidebar = sidebar;
+            _events = events;
+        }
 
         public async Task<IViewComponentResult> InvokeAsync()
-            => View(await _sidebar.GetAsync(HttpContext.RequestAborted));
+        {
+            // Etkinlikler bölümü (Faz 11a-5): öne çıkanlar, yoksa canlı ve yakında başlayanlar.
+            ViewData["SidebarEvents"] = await _events.SidebarAsync(HttpContext.RequestAborted);
+            return View(await _sidebar.GetAsync(HttpContext.RequestAborted));
+        }
     }
 }

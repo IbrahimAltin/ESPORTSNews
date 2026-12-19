@@ -7,6 +7,10 @@
 }
 
 <div class="es-main">
+    @if (ViewBag.Featured is List<ESPORTSNews.Services.Community.EventCard> featured && featured.Count > 0)
+    {
+        <div class="home-featured" id="one-cikanlar"><partial name="~/Views/Events/_Featured.cshtml" model="featured" /></div>
+    }
     <partial name="_NewsStrip" model="(List<ESPORTSNews.Models.News.NewsArticle>)ViewBag.News" />
 
     <section class="home-hero">
@@ -25,61 +29,6 @@
         <div class="home-stat"><span class="value" id="stat-teams">–</span><span class="label">@T["takım"]</span></div>
         <div class="home-stat accent"><span class="value" id="stat-viewers">–</span><span class="label">@T["anlık izleyici"]</span></div>
     </section>
-
-    @if (ViewBag.ArenaTournaments is List<ESPORTSNews.Models.Arena.ArenaTournament> arena && arena.Count > 0)
-    {
-        var counts = (Dictionary<int, int>)ViewBag.ArenaTeamCounts;
-        <section class="es-section home-arena" id="turnuvalar">
-            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
-                <h2 class="es-subheading" style="margin:0">🏆 @T["Topluluk turnuvaları"]</h2>
-                <a href="~/Arena/Turnuvalar" class="es-muted">@T["Tüm turnuvalar →"]</a>
-            </div>
-            <div class="ar-tgrid" style="margin-top:12px">
-                @foreach (var t in arena)
-                {
-                    ViewData["TeamCount"] = counts.TryGetValue(t.Id, out var c) ? c : 0;
-                    <partial name="~/Views/Arena/_TournamentCard.cshtml" model="t" view-data="ViewData" />
-                }
-            </div>
-        </section>
-    }
-
-    @if (ViewBag.NextQuiz is ValueTuple<ESPORTSNews.Models.Community.QuizNight, int, ESPORTSNews.Services.Community.QuizState> nq)
-    {
-        var (quiz, qCount, qState) = nq;
-        var isLive = qState == ESPORTSNews.Services.Community.QuizState.Live;
-        <section class="es-section" id="quiz-gecesi">
-            <a class="home-quiz @(isLive ? "live" : "")" href="@Url.Content("~" + ESPORTSNews.Services.Community.QuizService.Url(quiz))">
-                <span class="home-quiz-icon">🧠</span>
-                <span class="home-quiz-text">
-                    <span class="home-quiz-kicker">@(isLive ? "● " + T["Quiz gecesi şu an canlı"] : T["Quiz gecesi"])</span>
-                    <strong>@quiz.Title</strong>
-                    <span class="es-muted">@ESPORTSNews.Services.Arena.TournamentService.When(quiz.StartsAt) · @T["{0} soru", qCount]@(quiz.FirstPoints > 0 ? " · " + T["birinciye +{0} puan", quiz.FirstPoints] : "")</span>
-                </span>
-                @if (!isLive) { <span class="qz-count" data-countdown="@quiz.StartsAt.ToString("o")"></span> }
-                <span class="es-button primary">@(isLive ? T["Hemen katıl"] : T["Detaylar"])</span>
-            </a>
-        </section>
-    }
-
-    @if (ViewBag.ClipWinner is ESPORTSNews.Models.Community.Clip clip)
-    {
-        <section class="es-section" id="haftanin-klibi">
-            <div class="es-section-head" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
-                <h2 class="es-subheading" style="margin:0">🎬 @T["Haftanın klibi"]</h2>
-                <a href="~/Klipler" class="es-muted">@T["Bu haftanın klipleri →"]</a>
-            </div>
-            <div class="home-clip" style="margin-top:12px">
-                <partial name="~/Views/Clips/_ClipPlayer.cshtml" model="clip" view-data="ViewData" />
-                <div class="home-clip-info">
-                    <span class="ar-soon">🥇 @ESPORTSNews.Services.Community.ClipService.WeekLabel(clip.WeekStart)</span>
-                    <h3><a href="~/Klipler/@clip.Id">@clip.Title</a></h3>
-                    <div class="es-muted">@clip.User.Username@(clip.Game != null ? " · " + clip.Game.Name : "") · @T["{0} oy", clip.VoteCount]</div>
-                    <div><a class="es-button" href="~/Klipler#paylas">@T["Klibini paylaş"]</a></div>
-                </div>
-            </div>
-        </section>
-    }
 
     <section class="es-section">
         <h2 class="es-subheading" id="canli"><span class="es-live">●</span> @T["Şu an canlı"]</h2>
@@ -222,6 +171,5 @@
 </script>
 
 @section Scripts {
-    <script src="~/js/quiz.js" asp-append-version="true"></script>
-    <script src="~/js/clips.js" asp-append-version="true"></script>
+    <script src="~/js/events.js" asp-append-version="true"></script>
 }

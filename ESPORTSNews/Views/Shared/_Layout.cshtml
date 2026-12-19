@@ -64,6 +64,8 @@
     @{
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
         string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+        // Etkinlikler (Faz 11a-5): Tahmin, klip ve quiz sayfaları da bu sekmede.
+        var eventsActive = controller is "Events" or "Pickem" or "Clips" or "Quiz" ? "active" : "";
         var username = ViewContext.HttpContext.Session.GetString("Username");
         var unread = string.IsNullOrEmpty(username) ? 0 : await CurrentUser.UnreadCountAsync();
         var sessionUser = string.IsNullOrEmpty(username) ? null : await CurrentUser.GetAsync();
@@ -84,7 +86,7 @@
                         <li class="nav-item"><a class="nav-link @Active("Live")" href="~/Canli"><span class="live-dot"></span>@T["Canlı"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("News")" href="~/News">@T["Haberler"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Community")" href="~/Community">@T["Topluluk"]</a></li>
-                        <li class="nav-item"><a class="nav-link @Active("Pickem")" href="~/Tahmin">@T["Tahmin"]</a></li>
+                        <li class="nav-item"><a class="nav-link @eventsActive" href="~/Etkinlikler">@T["Etkinlikler"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Arena")" href="~/Arena">@T["Arena"]</a></li>
                         <li class="nav-item"><a class="nav-link @Active("Contact")" href="~/Contact">@T["İletişim"]</a></li>
                     </ul>

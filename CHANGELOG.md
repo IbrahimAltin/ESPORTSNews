@@ -189,6 +189,27 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
   sayfası, takım bul, takımlarım ve mobil görünümler. IMAGES.md'ye Arena bölümü, README'ye öne çıkan görseller eklendi.
   Yönetim sayfaları gösterilmez.
 
+**Etkinlikler merkezi ve öne çıkan etkinlikler (Faz 11a-5)**
+- Üst menüdeki "Tahmin" sekmesinin yerini "Etkinlikler" (`/Etkinlikler`) aldı. Tahmin, ağaç tahmini, klip ve quiz
+  sayfalarında da bu sekme seçili görünür; sayfa adresleri değişmedi. Arena ayrı sekme olarak kaldı.
+- Etkinlikler sayfası: en üstte öne çıkan etkinlikler; altında Maç tahmini, Ağaç tahmini, Haftanın klibi, Quiz
+  geceleri, Aylık sezonlar ve Topluluk turnuvaları kartları (her birinde canlı durum, ör. "3 maç tahmine açık");
+  önümüzdeki 14 günün "Yaklaşan" takvimi (quiz başlangıcı, kayıt kapanışı, ağaç kilidi, oylama bitişi, sezon
+  başlangıç ve bitişi); giriş yapan üyeye "Katıldıklarım" özeti (puan, bekleyen tahminler, ağaçlar, klipler ve oylar,
+  quiz hatırlatmaları, kayıtlı turnuvalar).
+- Etkinlik sayfalarında ortak alt menü: Genel bakış, Maç tahmini, Ağaç tahmini, Haftanın klibi, Quiz geceleri, Sezonlar.
+- Yönetim > Öne çıkanlar (`/Admin/OneCikanlar`): quiz, Arena turnuvası, sezon, ağaç tahmini, haftanın klibi ya da Tahmin
+  Ligi seçilir veya özel duyuru eklenir (başlık + site içi yol ya da https bağlantısı). İsteğe bağlı başlık ve açıklama,
+  gösterim başlangıç/bitişi, sıra, aç/kapat, sırayı değiştirme. Listede her kaydın durumu görünür (Görünüyor, Sırada,
+  Süresi doldu, Etkinlik bitti...).
+- En fazla 3 öne çıkan etkinlik ana sayfanın en üstünde ve Etkinlikler sayfasının başında gösterilir; geri sayım,
+  durum ve kısa bilgilerle. Etkinlik bitince, iptal edilince ya da süre dolunca kendiliğinden kalkar. Hiç seçili
+  etkinlik yoksa ana sayfada bölüm görünmez.
+- Ana sayfadaki ayrı turnuva, quiz ve klip bölümleri kaldırıldı; bunların yerini öne çıkanlar aldı. Sol menüdeki
+  Arena turnuvaları bölümü "Etkinlikler" oldu (öne çıkanlar, yoksa canlı ya da yakında başlayacak quiz ve turnuvalar).
+  Topluluk sayfasının yan sütunundaki klip ve quiz kutuları tek "Etkinlikler" kutusunda birleşti.
+- Yeni tablo `FeaturedEvents` (migration `FeaturedEvents`). 63 yeni metin 11 dile çevrildi (1580/1580).
+
 **Quiz geceleri (Faz 11a-4)**
 - Toplulukta yeni "Quiz geceleri" (`/Quiz`, `/Quiz/{id}`): yönetici bir e-spor bilgi yarışması hazırlar ve saatini
   belirler. Quiz o saatte kendiliğinden başlar; sorular sırayla ve süreli gelir (10-60 saniye, 2-4 seçenek). Her

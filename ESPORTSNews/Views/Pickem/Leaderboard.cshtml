@@ -5,6 +5,7 @@
     var periodName = Model.Period switch { LeaderboardPeriod.Week => T["Bu hafta"], LeaderboardPeriod.Month => T["Bu ay"], _ => T["Tüm zamanlar"] };
 }
 <div class="es-main">
+    <partial name="~/Views/Events/_EventsNav.cshtml" />
     <section class="pk-hero">
         <div>
             <h1 class="es-heading" style="text-align:left;margin:0">@T["Liderlik tablosu"]</h1>

@@ -101,14 +101,15 @@
     </div>
 
     <aside class="cm-side">
-        <a class="cm-box cl-promo" href="~/Klipler">
-            <h2>🎬 @T["Haftanın klibi"]</h2>
-            <p class="es-muted" style="margin:0">@T["Oyun kliplerini paylaş, haftanın en iyisini topluluk seçsin. Kazanana sadakat puanı."]</p>
-        </a>
-        <a class="cm-box cl-promo" href="~/Quiz">
-            <h2>🧠 @T["Quiz geceleri"]</h2>
-            <p class="es-muted" style="margin:0">@T["Canlı e-spor bilgi yarışması: süreli sorular, anlık sıralama, ilk üçe sadakat puanı."]</p>
-        </a>
+        <div class="cm-box ev-promo">
+            <h2>✨ <a href="~/Etkinlikler">@T["Etkinlikler"]</a></h2>
+            <ul>
+                <li><a href="~/Tahmin">🎯 @T["Maç tahmini"]</a></li>
+                <li><a href="~/Klipler">🎬 @T["Haftanın klibi"]</a></li>
+                <li><a href="~/Quiz">🧠 @T["Quiz geceleri"]</a></li>
+            </ul>
+            <a class="es-muted small" href="~/Etkinlikler">@T["Tüm etkinlikler →"]</a>
+        </div>
         <div class="cm-box">
             <h2>@T["Topluluklar"]</h2>
             <ul class="cm-communities">

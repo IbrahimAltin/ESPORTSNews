@@ -43,6 +43,7 @@ namespace ESPORTSNews.Data
         public DbSet<QuizAnswer> QuizAnswers => Set<QuizAnswer>();
         public DbSet<QuizResult> QuizResults => Set<QuizResult>();
         public DbSet<QuizReminder> QuizReminders => Set<QuizReminder>();
+        public DbSet<FeaturedEvent> FeaturedEvents => Set<FeaturedEvent>();
         public DbSet<PostFollow> PostFollows => Set<PostFollow>();
         public DbSet<PostLike> PostLikes => Set<PostLike>();
         public DbSet<Comment> Comments => Set<Comment>();
@@ -307,6 +308,7 @@ namespace ESPORTSNews.Data
                 e.HasOne(x => x.QuizNight).WithMany().HasForeignKey(x => x.QuizNightId).OnDelete(DeleteBehavior.Cascade);
                 e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             });
+            modelBuilder.Entity<FeaturedEvent>(e => e.HasIndex(x => new { x.IsActive, x.SortOrder }));
             modelBuilder.Entity<QuizReminder>(e =>
             {
                 e.HasIndex(x => new { x.QuizNightId, x.UserId }).IsUnique();

@@ -144,39 +144,44 @@
         <a class="sb-all" href="~/Tournament">@T["Tümünü göster"]</a>
     </section>
 
-    @if (Model.Arena.Count > 0)
-    {
-        <section class="sb-sec" aria-label="@T["Topluluk turnuvaları"]">
-            <a class="sb-head" href="~/Arena/Turnuvalar" title="@T["Topluluk turnuvaları"]">
-                <span class="sb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l4 4-3 3-4-4V3h3zM18 3h3v3l-4 4-3-3 4-4zM9 12l-5 5 3 3 5-5M15 12l5 5-3 3-5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-                <span class="sb-label">@T["Arena turnuvaları"]</span>
-            </a>
+    @{ var events = ViewData["SidebarEvents"] as List<ESPORTSNews.Services.Community.EventCard> ?? new(); }
+    <section class="sb-sec" aria-label="@T["Etkinlikler"]">
+        <a class="sb-head" href="~/Etkinlikler" title="@T["Etkinlikler"]">
+            <span class="sb-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg></span>
+            <span class="sb-label">@T["Etkinlikler"]</span>
+        </a>
+        @if (events.Count == 0)
+        {
+            <div class="sb-empty">@T["Tahmin, klip, quiz ve turnuvalar"]</div>
+        }
+        else
+        {
             <ul class="sb-list">
-                @foreach (var a in Model.Arena)
+                @foreach (var e in events)
                 {
-                    var state = a.State switch { 3 => T["Canlı"], 2 => T["Devam ediyor"], 1 => T["Kayıt kapandı"], _ => T["Kayıt açık"] };
+                    var href = e.External ? e.Url : Url.Content("~" + e.Url);
                     <li>
-                        <a class="sb-item" href="~/Arena/Turnuva/@a.Id/@a.Slug" title="@a.Title · @a.GameName · @state">
+                        <a class="sb-item" href="@href" title="@e.Title · @e.KindName@(e.State != null ? " · " + e.State : "")">
                             <span class="sb-thumb sb-thumb-sq">
-                                @if (!string.IsNullOrEmpty(a.GameImage))
+                                @if (!string.IsNullOrEmpty(e.ImageUrl))
                                 {
-                                    <img src="@Url.Content(a.GameImage)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
+                                    <img src="@Url.Content(e.ImageUrl)" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Placeholder'" />
                                 }
                                 else
                                 {
-                                    <span class="sb-initials">@Initials(a.Title)</span>
+                                    <span class="sb-initials sb-emoji">@e.Icon</span>
                                 }
-                                @if (a.State == 3) { <span class="sb-dot"></span> }
+                                @if (e.IsLive) { <span class="sb-dot"></span> }
                             </span>
                             <span class="sb-text">
-                                <b>@a.Title</b>
-                                <small>@a.GameName · @state · @T["{0} takım", a.Teams]</small>
+                                <b>@e.Title</b>
+                                <small>@e.Icon @e.KindName@(e.State != null ? " · " + e.State : "")</small>
                             </span>
                         </a>
                     </li>
                 }
             </ul>
-            <a class="sb-all" href="~/Arena/Turnuvalar">@T["Tümünü göster"]@(Model.ArenaTotal > Model.Arena.Count ? $" ({Model.ArenaTotal})" : "")</a>
-        </section>
-    }
+        }
+        <a class="sb-all" href="~/Etkinlikler">@T["Tümünü göster"]</a>
+    </section>
 </div>

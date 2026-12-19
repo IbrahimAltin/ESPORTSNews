@@ -8,9 +8,10 @@
     var half = (n + 1) / 2;
 }
 <div class="es-main qz-page">
+    <partial name="~/Views/Events/_EventsNav.cshtml" />
     <section class="cm-hero">
         <div>
-            <div class="es-muted"><a href="~/Community">@T["Topluluk"]</a> / <a href="~/Quiz">@T["Quiz geceleri"]</a> /</div>
+            <div class="es-muted"><a href="~/Etkinlikler">@T["Etkinlikler"]</a> / <a href="~/Quiz">@T["Quiz geceleri"]</a> /</div>
             <h1 class="es-heading" style="text-align:left;margin:4px 0">🧠 @q.Title</h1>
             <div class="qz-card-meta">
                 <span class="qz-pill @Model.State.ToString().ToLowerInvariant()" id="qz-pill">@(Model.State == QuizState.Live ? "● " : "")@QuizService.StateName(Model.State)</span>

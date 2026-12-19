@@ -1,0 +1,102 @@
+@using ESPORTSNews.Services.Arena
+@using ESPORTSNews.Services.Community
+@model ESPORTSNews.Controllers.FeaturedAdminViewModel
+@{
+    var f = Model.Form;
+    string Dt(DateTime? d) => d?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+    var action = Model.EditId == null ? "~/Admin/OneCikanlar" : $"~/Admin/OneCikanlar/{Model.EditId}";
+}
+<div class="es-main es-section ar-page">
+    <div class="cm-hero">
+        <div>
+            <h1 class="es-heading" style="text-align:left;margin:0">Yönetim · Öne çıkan etkinlikler</h1>
+            <div class="es-muted">Seçtiğin etkinlikler ana sayfanın ve Etkinlikler sayfasının en üstünde görünür (en fazla @EventsService.MaxFeatured, sıraya göre). Etkinlik bitince ya da süresi dolunca kendiliğinden kalkar. Hiçbiri yoksa bölüm görünmez.</div>
+        </div>
+    </div>
+    <div class="cm-toolbar">
+        <div class="es-range">
+            <a href="~/Admin">← Yönetim</a>
+            <a href="~/Admin/Quiz">Quiz geceleri</a>
+            <a href="~/Admin/Turnuvalar">Turnuvalar</a>
+            <a href="~/Admin/Sezonlar">Sezonlar</a>
+            <a href="~/Etkinlikler">Sitedeki görünüm</a>
+        </div>
+    </div>
+    <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
+
+    <h2 class="es-subheading">Şu an sitede</h2>
+    @if (Model.Visible.Count == 0) { <div class="es-empty">Şu an görünen öne çıkan etkinlik yok; ana sayfadaki bölüm gizli.</div> }
+    else
+    {
+        ViewData["FeaturedHeading"] = false;
+        <partial name="~/Views/Events/_Featured.cshtml" model="Model.Visible" view-data="ViewData" />
+    }
+
+    <h2 class="es-subheading">Kayıtlar</h2>
+    @if (Model.Rows.Count == 0) { <div class="es-empty">Henüz kayıt yok. Aşağıdan bir etkinlik seç.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="es-history cm-table">
+                <thead><tr><th>Sıra</th><th>Etkinlik</th><th>Görünürlük</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var (r, card, status) in Model.Rows)
+                    {
+                        <tr id="oc-@r.Id">
+                            <td>@r.SortOrder</td>
+                            <td>@EventsService.KindIcon(r.Kind) <strong>@(card?.Title ?? r.Title ?? EventsService.KindName(r.Kind))</strong><div class="es-muted small">@EventsService.KindName(r.Kind)</div></td>
+                            <td class="small">@(r.ShowFrom == null ? "Hemen" : TournamentService.WhenShort(r.ShowFrom.Value)) – @(r.ShowUntil == null ? "etkinlik bitene kadar" : TournamentService.WhenShort(r.ShowUntil.Value))</td>
+                            <td><span class="qz-pill @(status == "Görünüyor" ? "done" : "")">@status</span></td>
+                            <td>
+                                <div class="ar-inline" style="gap:6px;flex-wrap:wrap">
+                                    <form method="post" action="~/Admin/OneCikanlar/@r.Id/Tasi">@Html.AntiForgeryToken()<input type="hidden" name="delta" value="-1" /><button class="es-button" type="submit" aria-label="Yukarı">↑</button></form>
+                                    <form method="post" action="~/Admin/OneCikanlar/@r.Id/Tasi">@Html.AntiForgeryToken()<input type="hidden" name="delta" value="1" /><button class="es-button" type="submit" aria-label="Aşağı">↓</button></form>
+                                    <form method="post" action="~/Admin/OneCikanlar/@r.Id/Ac">@Html.AntiForgeryToken()<button class="es-button" type="submit">@(r.IsActive ? "Kapat" : "Aç")</button></form>
+                                    <a class="es-button" href="~/Admin/OneCikanlar?edit=@r.Id#oc-form">Düzenle</a>
+                                    <form method="post" action="~/Admin/OneCikanlar/@r.Id/Sil" data-confirm="Kayıt silinecek. Emin misin?">@Html.AntiForgeryToken()<button class="es-button" type="submit">Sil</button></form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2 class="es-subheading" id="oc-form">@(Model.EditId == null ? "Etkinlik öne çıkar" : "Kaydı düzenle")</h2>
+    <form method="post" action="@Url.Content(action)" class="ar-card ar-form" id="featured-form">
+        @Html.AntiForgeryToken()
+        <label>Etkinlik
+            <select name="Target" class="form-select" required>
+                <option value="">Seç...</option>
+                @foreach (var c in Model.Candidates)
+                {
+                    var v = $"{(int)c.Kind}:{c.RefId}";
+                    <option value="@v" selected="@(f.Target == v ? "selected" : null)">@c.Label</option>
+                }
+                <option value="0" selected="@(f.Target == "0" ? "selected" : null)">📣 Özel duyuru (başlık + bağlantı)</option>
+            </select>
+        </label>
+        <div class="ar-row">
+            <label>Başlık (özel duyuruda zorunlu, diğerlerinde isteğe bağlı) <input name="Title" class="form-control" maxlength="80" value="@f.Title" /></label>
+            <label>Kısa açıklama (isteğe bağlı) <input name="Subtitle" class="form-control" maxlength="160" value="@f.Subtitle" /></label>
+        </div>
+        <label>Bağlantı (yalnızca özel duyuru: /Topluluk/... gibi site içi yol ya da https adresi) <input name="Url" class="form-control" maxlength="300" value="@f.Url" placeholder="/Community/Post/123" /></label>
+        <div class="ar-row">
+            <label>Göster: başlangıç (TSİ, boşsa hemen) <input type="datetime-local" name="ShowFromLocal" class="form-control" value="@Dt(f.ShowFromLocal)" /></label>
+            <label>Göster: bitiş (TSİ, boşsa etkinlik bitene kadar) <input type="datetime-local" name="ShowUntilLocal" class="form-control" value="@Dt(f.ShowUntilLocal)" /></label>
+            <label>Sıra <input type="number" name="SortOrder" min="0" max="999" class="form-control" value="@f.SortOrder" /></label>
+        </div>
+        <label><span><input type="checkbox" name="IsActive" value="true" checked="@(f.IsActive ? "checked" : null)" /> Açık</span><input type="hidden" name="IsActive" value="false" /></label>
+        <div class="ar-inline" style="gap:8px">
+            <button class="es-button primary" type="submit">@(Model.EditId == null ? "Öne çıkar" : "Kaydet")</button>
+            @if (Model.EditId != null) { <a class="es-button" href="~/Admin/OneCikanlar">Vazgeç</a> }
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script src="~/js/events.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('submit', e => { const f = e.target; if (f.dataset.confirm && !confirm(f.dataset.confirm)) e.preventDefault(); });
+    </script>
+}

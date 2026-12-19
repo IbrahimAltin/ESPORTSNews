@@ -1,0 +1,37 @@
+@model List<ESPORTSNews.Services.Community.EventCard>
+@{
+    var heading = ViewData["FeaturedHeading"] as bool? != false;
+}
+@if (Model.Count > 0)
+{
+    <section class="ev-featured-wrap" aria-label="@T["Öne çıkan etkinlikler"]">
+        @if (heading) { <h2 class="es-subheading">✨ @T["Öne çıkan etkinlikler"]</h2> }
+        <div class="ev-featured n@(Model.Count)">
+            @foreach (var c in Model)
+            {
+                var href = c.External ? c.Url : Url.Content("~" + c.Url);
+                <a class="ev-fcard @(c.IsLive ? "live" : "")" href="@href" @(c.External ? Html.Raw("target=\"_blank\" rel=\"noopener noreferrer\"") : null)
+                   style="@(c.ImageUrl != null && !c.ImageUrl.Contains('"') && !c.ImageUrl.Contains(')') ? $"--cover:url('{Url.Content(c.ImageUrl)}')" : null)">
+                    <span class="ev-fcard-top">
+                        <span class="ev-kind">@c.Icon @c.KindName</span>
+                        @if (c.State != null) { <span class="ev-state @(c.IsLive ? "live" : "")">@(c.IsLive ? "● " : "")@c.State</span> }
+                    </span>
+                    <strong class="ev-fcard-title">@c.Title</strong>
+                    @if (!string.IsNullOrWhiteSpace(c.Subtitle)) { <span class="ev-fcard-sub">@c.Subtitle</span> }
+                    @if (c.Meta.Count > 0)
+                    {
+                        <span class="ev-meta">@foreach (var m in c.Meta) { <span>@m</span> }</span>
+                    }
+                    <span class="ev-fcard-foot">
+                        @if (c.CountdownTo != null && c.CountdownTo > DateTime.UtcNow)
+                        {
+                            <span class="ev-count"><small>@c.CountdownLabel</small> <b data-countdown="@c.CountdownTo.Value.ToString("o")"></b></span>
+                        }
+                        else { <span></span> }
+                        <span class="es-button primary">@c.Button</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </section>
+}

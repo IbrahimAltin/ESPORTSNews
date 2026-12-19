@@ -9,6 +9,7 @@
     ViewData["IsStaff"] = Model.IsStaff;
 }
 <div class="es-main cl-page">
+    <partial name="~/Views/Events/_EventsNav.cshtml" />
     <div style="margin-bottom:12px"><a class="es-muted" href="~/Klipler">← @T["Haftanın klibi"]</a></div>
     <partial name="~/Views/Arena/_ArenaAlerts.cshtml" />
     @if (c.HiddenAt != null) { <div class="cm-alert">@T["Bu klip kaldırıldı; yalnızca moderatörler görüyor."]</div> }

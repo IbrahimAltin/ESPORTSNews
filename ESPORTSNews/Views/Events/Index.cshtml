@@ -1,0 +1,72 @@
+@using ESPORTSNews.Services.Arena
+@model ESPORTSNews.Controllers.EventsViewModel
+<div class="es-main ev-page">
+    <partial name="~/Views/Events/_EventsNav.cshtml" />
+    <section class="cm-hero">
+        <div>
+            <h1 class="es-heading" style="text-align:left;margin:4px 0">✨ @T["Etkinlikler"]</h1>
+            <p class="es-muted">@T["Tahmin et, klibini paylaş, quizde yarış, takımınla turnuvaya gir. Hepsi sadakat puanı getirir; puanlar satın alınmaz ve paraya çevrilmez."]</p>
+        </div>
+    </section>
+
+    <partial name="~/Views/Events/_Featured.cshtml" model="Model.Featured" />
+
+    <h2 class="es-subheading">@T["Etkinlik seç"]</h2>
+    <div class="ev-sections">
+        @foreach (var s in Model.Sections)
+        {
+            <a class="ev-section @(s.Live ? "live" : "")" href="@Url.Content("~" + s.Url)" data-ev="@s.Key">
+                <span class="ev-section-icon">@s.Icon</span>
+                <span class="ev-section-body">
+                    <strong>@s.Name</strong>
+                    <span class="es-muted">@s.Description</span>
+                    <span class="ev-section-status">@(s.Live ? "● " : "")@s.Status</span>
+                </span>
+                <span class="ev-arrow" aria-hidden="true">→</span>
+            </a>
+        }
+    </div>
+
+    <div class="ev-bottom">
+        <section class="cm-box ev-calendar">
+            <h2>📆 @T["Yaklaşan"]</h2>
+            @if (Model.Calendar.Count == 0)
+            {
+                <p class="es-muted">@T["Önümüzdeki iki haftada planlanmış etkinlik yok."]</p>
+            }
+            else
+            {
+                <ol class="ev-cal">
+                    @foreach (var i in Model.Calendar)
+                    {
+                        <li>
+                            <time datetime="@i.At.ToString("o")">@TournamentService.WhenShort(i.At)</time>
+                            <a href="@Url.Content("~" + i.Url)"><span>@i.Icon</span> <strong>@i.Title</strong></a>
+                            <span class="es-muted small">@i.Label</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+        <section class="cm-box ev-mine">
+            <h2>🙋 @T["Katıldıklarım"]</h2>
+            @if (Model.Mine == null)
+            {
+                <p class="es-muted">@T["Etkinliklere katılmak ve puanını görmek için giriş yap."]</p>
+                <a class="es-button primary" href="~/Account/Login?returnUrl=@Uri.EscapeDataString(Context.Request.PathBase + "/Etkinlikler")">@T["Giriş yap"]</a>
+            }
+            else
+            {
+                <ul class="ev-mine-list">
+                    @foreach (var m in Model.Mine)
+                    {
+                        <li><a href="@Url.Content("~" + m.Url)"><span>@m.Icon @m.Label</span><b>@m.Value</b></a></li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/events.js" asp-append-version="true"></script>
+}

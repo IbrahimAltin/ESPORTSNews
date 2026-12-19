@@ -149,6 +149,14 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   paylaşılabilir), izleyiciye ya da başlama saatine göre sıralama, toplam izleyici sayacı, maç başına Twitch/Kick
   dağılım çubuğu, açılır izleyici grafiği ve "Birazdan başlıyor" listesinde canlı geri sayım. SignalR bildirimiyle
   kendini yeniler; skor değişen kart kısa süre vurgulanır.
+- Etkinlikler merkezi (`/Etkinlikler`): üst menüdeki "Etkinlikler" sekmesi Tahmin Ligi, turnuva ağacı tahmini,
+  haftanın klibi, quiz geceleri, aylık sezonlar ve topluluk turnuvalarını tek sayfada toplar. En üstte yöneticinin
+  seçtiği öne çıkan etkinlikler, altında canlı durumuyla seçilebilir etkinlik kartları, iki haftalık "Yaklaşan"
+  takvimi ve üyenin "Katıldıklarım" özeti var. Etkinlik sayfaları ortak bir alt menüyle birbirine bağlı.
+- Öne çıkan etkinlikler: yönetici quiz, turnuva, sezon, ağaç tahmini, haftanın klibi ya da Tahmin Ligi seçer veya
+  başlık ve bağlantıyla özel duyuru ekler; isteğe bağlı gösterim aralığı ve sıra verir. En fazla 3 tanesi ana sayfanın
+  ve Etkinlikler sayfasının en üstünde, ayrıca sol menüdeki Etkinlikler bölümünde görünür. Etkinlik bitince ya da
+  süresi dolunca kendiliğinden kalkar; hiç seçili etkinlik yoksa ana sayfada bu bölüm görünmez.
 - Tahmin Ligi (`/Tahmin`, Pick'em): üyeler maç başlamadan kazananı ve isteğe bağlı seri skorunu tahmin eder, maç
   başlayınca tahmin kilitlenir. Sonuç gelince puanlar otomatik dağıtılır: doğru kazanan +10, skor tam isabet +15,
   her 3'lü seride bonus. Topluluk yorumları da puan kazandırır (günlük sınırlı). Haftalık, aylık ve tüm zamanlar liderlik
@@ -160,7 +168,7 @@ Sitenin tüm herkese açık sayfaları ve özellikleri, baştan sona tanıtım s
   katılanlara sadakat puanı, hatırlatma bildirimi, sonuç konusu ve rozetler.
 - Haftanın klibi (`/Klipler`): üyeler Twitch, YouTube ve Kick klip bağlantısı paylaşır (haftada 2), 3 oy hakkıyla
   haftanın en iyisini seçer. Pazar gecesi oylama biter; ilk üçe +100/+50/+25 sadakat puanı, bildirim, toplulukta
-  duyuru ve ana sayfada kazanan klip kartı. Oynatıcı yalnızca tıklanınca yüklenir.
+  duyuru. Oynatıcı yalnızca tıklanınca yüklenir.
 - Aylık sezonlar (`/Arena/Sezonlar`): yönetici her oyun için aylık sezon açar, turnuvaları sezona bağlar. Biten her
   turnuva takımlara sezon puanı verir (katılım, galibiyet, ikincilik, şampiyonluk); sezon sıralaması canlı hesaplanır.
   Sezon bitince ilk sıralar davetli sezon finaline çağrılır, kazanan sezon şampiyonu olur. Sezon puanı sadakat
@@ -446,6 +454,7 @@ User                                                       → site kullanıcıl
 | `Reports`, `RoleAudits`, `ContactMessages` | Raporlanan içerik, rol değişikliği denetim kaydı, iletişim mesajları ve editör başvuruları. |
 | `NewsArticles` | Toplanan haberler: kaynak bağlantısı, Türkçe başlık, özet, öne çıkanlar, etiketler, oyun. |
 | `Predictions`, `PointTransactions` | Tahmin ligi tahminleri ve puan defteri (her puan hareketi nedeniyle). |
+| `FeaturedEvents` | Yöneticinin ana sayfada ve Etkinlikler sayfasında öne çıkardığı etkinlikler (tür, hedef, sıra, gösterim aralığı). |
 | `Squads`, `SquadMembers`, `SquadInvites` | Arena takımları, oyuncular (oyun içi adla) ve davet / katılma istekleri. |
 | `GameAccounts`, `LfgPosts` | Üyenin oyun başına oyun içi adı ve takım bul ilanları. |
 | `ArenaTournaments`, `ArenaEntries`, `ArenaEntryPlayers` | Arena turnuvaları, kayıtlı takımlar (yedek liste dahil) ve turnuva kadroları. |
@@ -469,6 +478,7 @@ ESPORTSNews/
 │  ├─ SearchController.cs             /Search
 │  ├─ NewsController.cs               /News
 │  ├─ CommunityController.cs          /Community (konular, yorumlar, anketler)
+│  ├─ EventsController.cs             /Etkinlikler (etkinlikler merkezi)
 │  ├─ PickemController.cs             /Tahmin (tahmin ligi)
 │  ├─ ReportController.cs             /Rapor (haftalık yayıncı raporu)
 │  ├─ FavoritesController.cs, NotificationsController.cs, PushController.cs
@@ -714,6 +724,8 @@ Ortam değişkeninde iki nokta yerine çift alt çizgi kullanılır (ör. `Panda
 | `/Notifications` | Bildirimler; tümünü okundu sayma (giriş gerekir) |
 | `/Community?sort=&feed=&q=` | Topluluk akışı. `sort`: `Active`, `New`, `Top`; `feed=joined` üye olunan topluluklar |
 | `/Community/{slug}` | Tek topluluk (ör. `/Community/cs2`), katıl/ayrıl |
+| `/Etkinlikler` | Etkinlikler merkezi: öne çıkan etkinlikler, etkinlik kartları, yaklaşan takvimi ve katıldıklarım |
+| `/Admin/OneCikanlar` | Yönetim: öne çıkan etkinlikleri seçme, sıralama, açma/kapama ve gösterim aralığı |
 | `/Quiz`, `/Quiz/{id}/{slug}` | Quiz geceleri: yaklaşan, canlı ve geçmiş quizler; canlı yarışma, sıralama ve sonuçlar |
 | `/Admin/Quiz` | Yönetim: quiz ve soru hazırlama, toplu soru ekleme, yayınlama, iptal |
 | `/Klipler?sort=&game=` | Haftanın klibi: bu haftanın klipleri, paylaşma ve oy verme (paylaşma ve oy için giriş gerekir) |
@@ -972,7 +984,7 @@ repoya dahil edilmez (`.gitignore`).
 | 10c | Check-in, harita seçimi (yasakla/seç, taraf), süre sayacı, maç ve turnuva sayfasının canlı güncellenmesi | ✅ Tamamlandı |
 | 10d | Turnuva puanları, ücretli seyirci tahminleri, yeni hesap kısıtı, rozetler, otomatik topluluk konusu, ana sayfa ve kenar çubuğu | ✅ Tamamlandı |
 | 10e | Çift eleme ✅, grup aşaması ✅, EA SPORTS FC: tek kişilik kayıt ve gol skoru ✅, LoL taraf seçimi ve fearless draft ✅, battle royale (Warzone / PUBG MOBILE) ✅, Discord duyuruları ✅ | Tamamlandı |
-| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi ✅, quiz geceleri ✅, ortak yayınlar | Sürüyor |
+| 11a | Etkinlikler: turnuva ağacı tahmini ✅, aylık sezon ✅, haftanın klibi ✅, quiz geceleri ✅, etkinlikler merkezi ve öne çıkanlar ✅, ortak yayınlar | Sürüyor |
 | 11b | Topluluk araçları: herkese açık profil, çoklu hesap önlemi, takım sıralaması (ELO), haftalık otomatik kupa, rozet bildirimi | Planlandı |
 | 12 | Yayına hazırlık: hosting, e-posta, hata takibi, KVKK, SEO; canlıya çıkış v1.0 | Planlandı |
 

@@ -1,0 +1,14 @@
+@{
+    var path = (Context.Request.Path.Value ?? "").TrimEnd('/');
+    // Dil öneki (/en/...) PathBase'e taşındığı için yol önek içermez.
+    bool On(string p) => path.StartsWith(p, StringComparison.OrdinalIgnoreCase);
+    var tree = On("/Tahmin/Agac");
+}
+<nav class="ev-nav" aria-label="@T["Etkinlikler"]">
+    <a class="@(On("/Etkinlikler") ? "active" : "")" href="~/Etkinlikler">✨ @T["Genel bakış"]</a>
+    <a class="@(On("/Tahmin") && !tree ? "active" : "")" href="~/Tahmin">🎯 @T["Maç tahmini"]</a>
+    <a class="@(tree ? "active" : "")" href="~/Tahmin/Agac">🌳 @T["Ağaç tahmini"]</a>
+    <a class="@(On("/Klipler") ? "active" : "")" href="~/Klipler">🎬 @T["Haftanın klibi"]</a>
+    <a class="@(On("/Quiz") ? "active" : "")" href="~/Quiz">🧠 @T["Quiz geceleri"]</a>
+    <a href="~/Arena/Sezonlar">📅 @T["Sezonlar"]</a>
+</nav>
