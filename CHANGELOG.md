@@ -166,6 +166,23 @@ yapılan her şey v0.9'dur; v0.9 etiketi canlıya çıkışa kadar her teslimde 
 - Kanıt görselleri yalnızca o takımın oyuncularına ve yöneticilere açık.
 - Yeni tablolar `ArenaBrGames`, `ArenaBrResults` (migration `ArenaBattleRoyale`). 41 yeni metin 11 dile çevrildi (1293/1293).
 
+**Discord (Faz 10e-4)**
+- Sitenin Discord sunucusu: `Discord:InviteUrl` ayarlıysa üst menüde Discord simgesi, altbilgide "Discord" bağlantısı ve
+  Arena, Turnuvalar ve Takım bul sayfalarında "Discord sunucumuza katıl" düğmesi görünür (yalnızca discord.gg ya da
+  discord.com/invite bağlantıları kabul edilir).
+- Webhook duyuruları (`Discord:WebhookUrl`): yeni turnuva (kayıt açıldı), turnuva başladı, yarı final ve final sonuçları
+  (çift elemede ağaç finalleri ve büyük final; `Discord:MatchResults` ile None / Finals / All), battle royale'de her
+  oyunun ilk üçü ve genel sıralama, şampiyon ya da iptal. Bağlantılar `Discord:SiteUrl` ile siteye gider.
+- Turnuva formunda "Bu turnuvayı Discord'da duyur" seçeneği ve isteğe bağlı turnuvaya özel webhook (ör. davetli topluluk
+  turnuvası kendi sunucusuna duyurur); yalnızca discord.com webhook adresleri kabul edilir.
+- Her olay bir kez gönderilir. Discord'a ulaşılamazsa sonra yeniden denenir, webhook isteği reddederse atlanır. 6 saatten
+  eski olaylar gönderilmez; migration mevcut turnuva ve sonuçları duyurulmuş sayar, webhook eklenince eskiler yığılmaz.
+  Duyurularda @everyone ve diğer bahsetmeler hiçbir zaman çalışmaz.
+- Yönetim > Turnuvalar: Discord durumu ve "Deneme duyurusu gönder" düğmesi; turnuva yönetim sayfasında gönderilen
+  duyurular.
+- Migration `ArenaDiscord` (`ArenaTournaments.DiscordAnnounce`, `DiscordWebhookUrl`, `DiscordState`;
+  `ArenaMatches.DiscordSentAt`, `ArenaBrGames.DiscordSentAt`). 2 yeni metin 11 dile çevrildi (1295/1295).
+
 ## v0.7 (2026-12-11): Topluluk, haberler ve Claude özetleri, yeni arayüz, Tahmin Ligi, 11 dil (Faz 5-9c)
 
 **Ekran görüntüleri baştan alındı**

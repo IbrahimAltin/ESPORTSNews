@@ -12,11 +12,14 @@ namespace ESPORTSNews.Controllers
         public List<ArenaTournament> Tournaments { get; set; } = new();
         public Dictionary<int, int> TeamCounts { get; set; } = new();
         public Dictionary<int, int> Disputes { get; set; } = new();
+        public bool DiscordWebhook { get; set; }
+        public bool DiscordInvite { get; set; }
     }
 
     public class ArenaAdminEditViewModel
     {
         public ArenaTournament? Tournament { get; set; }
+        public bool DiscordWebhook { get; set; }
         public ArenaTournamentForm Form { get; set; } = new();
         public List<Models.Esports.Game> Games { get; set; } = new();
         public string? Error { get; set; }
@@ -33,8 +36,14 @@ namespace ESPORTSNews.Controllers
         private readonly CurrentUser _current;
         private readonly TournamentService _tournaments;
 
-        public ArenaAdminController(AppDbContext db, CurrentUser current, TournamentService tournaments)
+        private readonly ESPORTSNews.Services.Discord.DiscordService _discord;
+        private readonly Microsoft.Extensions.Options.IOptions<ESPORTSNews.Services.Discord.DiscordOptions> _discordOptions;
+
+        public ArenaAdminController(AppDbContext db, CurrentUser current, TournamentService tournaments,
+            ESPORTSNews.Services.Discord.DiscordService discord, Microsoft.Extensions.Options.IOptions<ESPORTSNews.Services.Discord.DiscordOptions> discordOptions)
         {
+            _discord = discord;
+            _discordOptions = discordOptions;
             _db = db;
             _current = current;
             _tournaments = tournaments;
@@ -71,7 +80,41 @@ namespace ESPORTSNews.Controllers
                 .GroupBy(e => e.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
             var disputes = await _db.ArenaMatches.Where(m => m.Status == ArenaMatchStatus.Disputed)
                 .GroupBy(m => m.TournamentId).Select(g => new { g.Key, C = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.C, ct);
-            return View("~/Views/ArenaAdmin/Index.cshtml", new ArenaAdminListViewModel { Tournaments = list, TeamCounts = counts, Disputes = disputes });
+            return View("~/Views/ArenaAdmin/Index.cshtml", new ArenaAdminListViewModel
+            {
+                Tournaments = list, TeamCounts = counts, Disputes = disputes,
+                DiscordWebhook = _discord.HasGlobalWebhook,
+                DiscordInvite = ESPORTSNews.Services.Discord.DiscordService.Invite(_discordOptions.Value) != null
+            });
+        }
+
+        /// <summary>Discord webhook'una deneme duyurusu gönderir (genel webhook ya da turnuvaya özel olan).</summary>
+        [HttpPost("DiscordDene")]
+        [HttpPost("{id:int}/DiscordDene")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DiscordTest(int? id, CancellationToken ct)
+        {
+            var (deny, _) = await StaffAsync(ct);
+            if (deny != null) return deny;
+            string? hook = null;
+            if (id != null)
+            {
+                hook = await _db.ArenaTournaments.Where(t => t.Id == id).Select(t => t.DiscordWebhookUrl).FirstOrDefaultAsync(ct);
+                if (string.IsNullOrWhiteSpace(hook)) hook = null;
+            }
+            string? err = null, ok = null;
+            if (hook == null && !_discord.HasGlobalWebhook) err = "Discord webhook'u ayarlı değil (appsettings.Local.json > Discord:WebhookUrl ya da turnuvaya özel webhook).";
+            else
+            {
+                var r = await _discord.SendTestAsync(hook, ct);
+                if (r == ESPORTSNews.Services.Discord.DiscordService.SendResult.Sent) ok = "Deneme duyurusu Discord'a gönderildi.";
+                else err = r == ESPORTSNews.Services.Discord.DiscordService.SendResult.Retry
+                    ? "Discord'a şu an ulaşılamadı, biraz sonra yeniden deneyin."
+                    : "Discord webhook isteği reddetti. Webhook adresini kontrol edin.";
+            }
+            if (id != null) return Back(id.Value, err, ok, "#discord");
+            if (err != null) TempData["ArenaError"] = err; else TempData["ArenaMessage"] = ok;
+            return Redirect($"{Request.PathBase}/Admin/Turnuvalar");
         }
 
         [HttpGet("Yeni")]
@@ -114,6 +157,7 @@ namespace ESPORTSNews.Controllers
             ViewData["Title"] = "Yönetim: " + t.Title;
             return View("~/Views/ArenaAdmin/Manage.cshtml", new ArenaAdminEditViewModel
             {
+                DiscordWebhook = _discord.HasGlobalWebhook,
                 Tournament = t,
                 Games = await GamesAsync(ct),
                 Shape = TournamentService.Shape(t, t.Matches),
@@ -134,6 +178,7 @@ namespace ESPORTSNews.Controllers
             GroupCount = t.GroupCount, AdvancePerGroup = t.AdvancePerGroup, PlayoffFormat = t.PlayoffFormat,
             ScoreMode = t.ScoreMode, TwoLegs = t.TwoLegs, SideChoice = t.SideChoice, FearlessDraft = t.FearlessDraft,
             BrGames = t.BrGames, KillPoints = t.KillPoints, PlacementPoints = t.PlacementPoints, BrMap = t.BrMap,
+            DiscordAnnounce = t.DiscordAnnounce, DiscordWebhookUrl = t.DiscordWebhookUrl,
             StartsAtLocal = TimeZoneInfo.ConvertTimeFromUtc(t.StartsAt, TournamentService.Tz),
             RegistrationClosesAtLocal = t.RegistrationClosesAt == null ? null : TimeZoneInfo.ConvertTimeFromUtc(t.RegistrationClosesAt.Value, TournamentService.Tz)
         };

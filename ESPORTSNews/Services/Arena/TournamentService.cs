@@ -55,6 +55,8 @@ namespace ESPORTSNews.Services.Arena
         public int KillPoints { get; set; } = 1;
         public string? PlacementPoints { get; set; }
         public string? BrMap { get; set; }
+        public bool DiscordAnnounce { get; set; } = true;
+        public string? DiscordWebhookUrl { get; set; }
     }
 
     /// <summary>
@@ -173,6 +175,9 @@ namespace ESPORTSNews.Services.Arena
                 f.ScoreMode = ArenaScoreMode.Maps; f.TwoLegs = false;
             }
             else if (f.MaxTeams < 2 || f.MaxTeams > 64) return "Takım sınırı 2-64 arasında olmalı.";
+            f.DiscordWebhookUrl = string.IsNullOrWhiteSpace(f.DiscordWebhookUrl) ? null : f.DiscordWebhookUrl.Trim();
+            if (f.DiscordWebhookUrl != null && !ESPORTSNews.Services.Discord.DiscordService.IsWebhookUrl(f.DiscordWebhookUrl))
+                return "Discord webhook adresi https://discord.com/api/webhooks/... biçiminde olmalı.";
             if (f.TeamSize < 1 || f.TeamSize > 11) return "Asıl oyuncu sayısı 1-11 arasında olmalı.";
             if (f.MaxSubstitutes < 0 || f.MaxSubstitutes > 5) return "Yedek sayısı 0-5 arasında olmalı.";
             if (!AllowedBestOf.Contains(f.BestOf) || !AllowedBestOf.Contains(f.SemiFinalBestOf) || !AllowedBestOf.Contains(f.FinalBestOf))
@@ -309,6 +314,8 @@ namespace ESPORTSNews.Services.Arena
             t.KillPoints = f.KillPoints;
             t.PlacementPoints = f.Format == ArenaFormat.BattleRoyale ? f.PlacementPoints : null;
             t.BrMap = f.Format == ArenaFormat.BattleRoyale ? f.BrMap : null;
+            t.DiscordAnnounce = f.DiscordAnnounce;
+            t.DiscordWebhookUrl = f.DiscordWebhookUrl;
             t.SideChoice = f.SideChoice;
             t.FearlessDraft = f.FearlessDraft;
             t.ScoreMode = f.ScoreMode;

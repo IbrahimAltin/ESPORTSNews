@@ -406,9 +406,12 @@ namespace ESPORTSNews.Services.Arena
                     using var scope = _scopes.CreateScope();
                     var svc = scope.ServiceProvider.GetRequiredService<TournamentService>();
                     await svc.ProcessTimersAsync(stoppingToken);
-                    // Topluluk konuları yaklaşık 20 saniyede bir (Faz 10d).
+                    // Topluluk konuları ve Discord duyuruları (Faz 10e-4) yaklaşık 20 saniyede bir.
                     if (tick++ % 5 == 0)
+                    {
                         await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Community.AutoPostService>().ProcessArenaTournamentThreadsAsync(stoppingToken);
+                        await scope.ServiceProvider.GetRequiredService<ESPORTSNews.Services.Discord.DiscordService>().ProcessAsync(stoppingToken);
+                    }
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
                 catch (Exception ex) { _logger.LogWarning(ex, "Arena süre denetimi başarısız."); }

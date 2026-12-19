@@ -136,6 +136,12 @@ a:hover { color: var(--es-green-2); }
     background: var(--es-red); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
 }
 .es-bell-count[hidden] { display: none; }
+.es-discord:hover { color: #fff; background: rgba(88, 101, 242, .35); }
+.es-footer-discord { display: inline-flex; align-items: center; gap: 5px; }
+.es-footer-discord svg { width: 15px; height: 15px; }
+.ar-discord { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: rgba(88, 101, 242, .16); color: #c9cdfb; font-size: .9rem; text-decoration: none; }
+.ar-discord:hover { background: rgba(88, 101, 242, .3); color: #fff; }
+.ar-discord svg { width: 17px; height: 17px; }
 .es-toasts { position: fixed; right: 18px; bottom: 18px; z-index: 1080; display: flex; flex-direction: column; gap: 10px; max-width: min(360px, calc(100vw - 36px)); }
 .es-toast {
     display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-decoration: none; color: var(--es-text);

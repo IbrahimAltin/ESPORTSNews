@@ -372,3 +372,8 @@ a.ar-bm:hover { border-color: var(--es-green); color: inherit; }
 .ar-brtable td:last-child, .ar-brtable th:last-child { text-align: right; }
 .ar-brres { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--es-border); }
 .ar-brres.rejected { opacity: .65; }
+
+/* Faz 10e-4: Discord */
+.ar-discord-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 14px; }
+.ar-discord-admin strong { color: #fff; margin-right: 8px; }
+.ar-hero .ar-discord { margin-top: 8px; }

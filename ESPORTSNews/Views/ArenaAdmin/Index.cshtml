@@ -3,6 +3,22 @@
 @model ESPORTSNews.Controllers.ArenaAdminListViewModel
 <div class="es-main es-section ar-page">
     <partial name="_Head" />
+    <div class="ar-card ar-discord-admin" id="discord">
+        <div>
+            <strong>Discord</strong>
+            <span class="es-muted">
+                Sunucu bağlantısı: @(Model.DiscordInvite ? "ayarlı (menüde ve altbilgide görünüyor)" : "ayarlı değil (Discord:InviteUrl)") ·
+                Duyuru webhook'u: @(Model.DiscordWebhook ? "ayarlı" : "ayarlı değil (Discord:WebhookUrl)")
+            </span>
+        </div>
+        @if (Model.DiscordWebhook)
+        {
+            <form method="post" action="~/Admin/Turnuvalar/DiscordDene">
+                @Html.AntiForgeryToken()
+                <button class="es-button" type="submit">Deneme duyurusu gönder</button>
+            </form>
+        }
+    </div>
     @if (Model.Tournaments.Count == 0)
     {
         <div class="es-empty">Henüz turnuva yok. <a href="~/Admin/Turnuvalar/Yeni">İlk turnuvayı oluştur →</a></div>

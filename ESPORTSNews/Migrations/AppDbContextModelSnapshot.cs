@@ -33,6 +33,9 @@ namespace ESPORTSNews.Migrations
                     b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DiscordSentAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("LobbyInfo")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -238,6 +241,9 @@ namespace ESPORTSNews.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DiscordSentAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DisputeNote")
@@ -475,6 +481,16 @@ namespace ESPORTSNews.Migrations
 
                     b.Property<int>("CreatedById")
                         .HasColumnType("int");
+
+                    b.Property<bool>("DiscordAnnounce")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DiscordState")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DiscordWebhookUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<bool>("FearlessDraft")
                         .HasColumnType("bit");

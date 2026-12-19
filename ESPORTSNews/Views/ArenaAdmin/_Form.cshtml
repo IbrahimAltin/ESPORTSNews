@@ -175,6 +175,14 @@
             <label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="RemovePrizeImage" value="true" /> Görseli kaldır</label>
         </div>
     }
+    <fieldset class="ar-fieldset" id="ar-tdiscord">
+        <legend>Discord duyuruları</legend>
+        <label><span><input type="checkbox" name="DiscordAnnounce" value="true" checked="@(f.DiscordAnnounce ? "checked" : null)" /> Bu turnuvayı Discord'da duyur</span>
+            <span class="es-muted">Kayıt açılışı, başlangıç, yarı final ve final sonuçları (battle royale'de her oyun), şampiyon ya da iptal.</span>
+            <input type="hidden" name="DiscordAnnounce" value="false" /></label>
+        <label>Turnuvaya özel webhook <span class="es-muted">(isteğe bağlı; ör. davetli topluluk turnuvası kendi Discord sunucusuna duyursun. Boşsa sitenin genel webhook'u kullanılır.)</span>
+            <input name="DiscordWebhookUrl" class="form-control" maxlength="300" value="@f.DiscordWebhookUrl" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false" /></label>
+    </fieldset>
     <label>Kurallar <span class="es-muted">(Markdown; harita havuzu, gecikme kuralları, iletişim...)</span>
         <textarea name="Rules" class="form-control" rows="8" maxlength="8000">@f.Rules</textarea></label>
     <div class="ar-inline"><button class="es-button primary" type="submit">Kaydet</button></div>

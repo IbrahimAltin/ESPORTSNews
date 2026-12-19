@@ -177,6 +177,14 @@ namespace ESPORTSNews.Models.Arena
         [MaxLength(40)]
         public string? BrMap { get; set; }
 
+        /// <summary>Discord duyuruları (Faz 10e-4): açılış, başlangıç, sonuçlar ve şampiyon; isteğe bağlı turnuvaya özel webhook
+        /// (ör. davetli topluluk turnuvası kendi sunucusuna duyurur). Boşsa genel webhook kullanılır.</summary>
+        public bool DiscordAnnounce { get; set; } = true;
+        [MaxLength(300)]
+        public string? DiscordWebhookUrl { get; set; }
+        /// <summary>Gönderilen duyurular (bit maskesi, <see cref="ArenaDiscordState"/>).</summary>
+        public ArenaDiscordState DiscordState { get; set; }
+
         public List<ArenaBrGame> BrGameList { get; set; } = new();
 
         public List<ArenaEntry> Entries { get; set; } = new();
@@ -316,6 +324,8 @@ namespace ESPORTSNews.Models.Arena
 
         public DateTime? ReadyAt { get; set; }
         public DateTime? CompletedAt { get; set; }
+        /// <summary>Maç sonucu Discord'a duyurulduysa (ya da atlandıysa) zamanı.</summary>
+        public DateTime? DiscordSentAt { get; set; }
 
         [MaxLength(500)]
         public string? DisputeNote { get; set; }
@@ -449,6 +459,15 @@ namespace ESPORTSNews.Models.Arena
     }
 
     /// <summary>Battle royale lobi oyunu (1'den başlar).</summary>
+    [Flags]
+    public enum ArenaDiscordState
+    {
+        None = 0,
+        Opened = 1,
+        Started = 2,
+        Ended = 4
+    }
+
     public class ArenaBrGame
     {
         public int Id { get; set; }
@@ -465,6 +484,8 @@ namespace ESPORTSNews.Models.Arena
 
         public DateTime? OpenedAt { get; set; }
         public DateTime? ClosedAt { get; set; }
+        /// <summary>Oyun sonucu Discord'a duyurulduysa (ya da atlandıysa) zamanı.</summary>
+        public DateTime? DiscordSentAt { get; set; }
 
         public List<ArenaBrResult> Results { get; set; } = new();
     }

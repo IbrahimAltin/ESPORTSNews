@@ -56,6 +56,26 @@
         }
     </div>
 
+    <div class="ar-card ar-discord-admin" id="discord" style="margin-top:14px">
+        <div>
+            <strong>Discord</strong>
+            <span class="es-muted">
+                @if (!t.DiscordAnnounce) { <text>Bu turnuva duyurulmuyor.</text> }
+                else if (!string.IsNullOrWhiteSpace(t.DiscordWebhookUrl)) { <text>Turnuvaya özel webhook'a duyuruluyor.</text> }
+                else if (Model.DiscordWebhook) { <text>Sitenin genel webhook'una duyuruluyor.</text> }
+                else { <text>Webhook ayarlı değil; duyuru gönderilmez.</text> }
+                Gönderilenler: @(t.DiscordState.HasFlag(ArenaDiscordState.Opened) ? "açılış ✓" : "açılış –") · @(t.DiscordState.HasFlag(ArenaDiscordState.Started) ? "başlangıç ✓" : "başlangıç –") · @(t.DiscordState.HasFlag(ArenaDiscordState.Ended) ? "sonuç ✓" : "sonuç –")
+            </span>
+        </div>
+        @if (t.DiscordAnnounce && !string.IsNullOrWhiteSpace(t.DiscordWebhookUrl))
+        {
+            <form method="post" action="~/Admin/Turnuvalar/@t.Id/DiscordDene">
+                @Html.AntiForgeryToken()
+                <button class="es-button" type="submit">Deneme duyurusu gönder</button>
+            </form>
+        }
+    </div>
+
     <div class="ar-two" style="margin-top:14px">
         <div id="maclar">
             @if (TournamentService.IsBattleRoyale(t) && Model.BrGames.Count > 0)

@@ -1,10 +1,12 @@
 @inject ESPORTSNews.Services.Live.CurrentUser CurrentUser
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @inject ESPORTSNews.Services.I18n.TranslationStore LangStore
+@inject Microsoft.Extensions.Options.IOptions<ESPORTSNews.Services.Discord.DiscordOptions> DiscordOpts
 @{
     // Giriş/kayıt sonrası aynı sayfaya dönülür (giriş ve kayıt sayfalarının kendisi hariç).
     string? authReturn = Context.Request.Path.StartsWithSegments("/Account") ? null
         : Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+    var discordInvite = ESPORTSNews.Services.Discord.DiscordService.Invite(DiscordOpts.Value);
 }
 <!DOCTYPE html>
 <html lang="@T.Lang">
@@ -91,6 +93,12 @@
                         <input type="search" name="q" placeholder="@T["Takım, oyuncu ara..."]" aria-label="@T["Ara"]" />
                     </form>
                     <ul class="auth navbar-nav">
+                        @if (discordInvite != null)
+                        {
+                            <li class="nav-item">
+                                <a class="es-bell es-discord" href="@discordInvite" target="_blank" rel="noopener" title="@T["Discord sunucumuz"]" aria-label="@T["Discord sunucumuz"]"><partial name="_DiscordIcon" /></a>
+                            </li>
+                        }
                         <partial name="_LanguageMenu" />
                         @if (!string.IsNullOrEmpty(username))
                         {
@@ -171,6 +179,10 @@
                 <a href="~/Contact">@T["İletişim"]</a>
                 <a href="~/Rapor">@T["Yayıncı raporu"]</a>
                 <a href="~/Contact?type=EditorApplication">@T["Editör ol"]</a>
+                @if (discordInvite != null)
+                {
+                    <a href="@discordInvite" target="_blank" rel="noopener" class="es-footer-discord"><partial name="_DiscordIcon" /> Discord</a>
+                }
                 <a href="https://github.com/IbrahimAltin/ESPORTSNews" target="_blank" rel="noopener">@T["Kaynak kodu (BUSL-1.1)"]</a>
                 <span>@T["Veriler: PandaScore, Twitch, Kick"]</span>
             </div>

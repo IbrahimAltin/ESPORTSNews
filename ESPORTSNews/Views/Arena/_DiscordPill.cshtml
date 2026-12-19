@@ -1,0 +1,8 @@
+@inject Microsoft.Extensions.Options.IOptions<ESPORTSNews.Services.Discord.DiscordOptions> DiscordOpts
+@{
+    var invite = ESPORTSNews.Services.Discord.DiscordService.Invite(DiscordOpts.Value);
+}
+@if (invite != null)
+{
+    <a class="ar-discord" href="@invite" target="_blank" rel="noopener"><partial name="_DiscordIcon" /> @T["Turnuva duyuruları ve takım arama için Discord sunucumuza katıl"]</a>
+}
